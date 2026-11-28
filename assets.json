@@ -1,0 +1,148 @@
+[
+ {
+  "path": "/",
+  "type": "text/html; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b",
+   "z"
+  ],
+  "page": true,
+  "b": 0,
+  "brotli": true
+ },
+ {
+  "path": "/manifest.webmanifest",
+  "type": "application/manifest+json; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/manifest.webmanifest",
+  "b": 0
+ },
+ {
+  "path": "/sw.js",
+  "type": "text/javascript; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/sw.js",
+  "b": 0
+ },
+ {
+  "path": "/p",
+  "type": "text/html; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/p.html",
+  "b": 0
+ },
+ {
+  "path": "/icon-192.png",
+  "type": "image/png",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/icon-192.png",
+  "b": 1
+ },
+ {
+  "path": "/icon-512.png",
+  "type": "image/png",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/icon-512.png",
+  "b": 1
+ },
+ {
+  "path": "/icon-maskable-512.png",
+  "type": "image/png",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/icon-maskable-512.png",
+  "b": 1
+ },
+ {
+  "path": "/apple-touch-icon.png",
+  "type": "image/png",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/apple-touch-icon.png",
+  "b": 1
+ },
+ {
+  "path": "/index.html",
+  "type": "text/html; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "alias": "/"
+ },
+ {
+  "path": "/f",
+  "type": "text/html; charset=utf-8",
+  "keys": [
+   "t",
+   "d"
+  ],
+  "file": "public/f.html"
+ },
+ {
+  "path": "/pdf.min.mjs",
+  "type": "text/javascript; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b",
+   "z"
+  ],
+  "file": "public/pdf.min.mjs",
+  "b": 0,
+  "brotli": true
+ },
+ {
+  "path": "/pdf.worker.min.mjs",
+  "type": "text/javascript; charset=utf-8",
+  "keys": [
+   "t",
+   "d",
+   "b",
+   "z"
+  ],
+  "file": "public/pdf.worker.min.mjs",
+  "b": 0,
+  "brotli": true
+ },
+ {
+  "path": "/fonts/vazirmatn.woff2",
+  "type": "font/woff2",
+  "keys": [
+   "t",
+   "d",
+   "b"
+  ],
+  "file": "public/fonts/vazirmatn.woff2",
+  "b": 1
+ }
+]
