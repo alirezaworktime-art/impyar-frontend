@@ -8,6 +8,7 @@
     "build": "node tools/build.mjs",
     "test": "node tools/check.mjs",
     "leak-check": "node tools/leak-check.mjs",
-    "modules": "node tools/modules.mjs"
+    "modules": "node tools/modules.mjs",
+    "redef": "node tools/redef.mjs"
   }
 }
