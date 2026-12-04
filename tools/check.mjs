@@ -3,6 +3,7 @@
 //  2. every file listed in assets.json exists, and every file in public/ is listed (or is a known extra)
 //  3. every script parses (node --check, one file at a time; classic scripts share one scope, so only syntax is checked)
 //  4. every call of the tablet bridge (window.ImplantApp.x) is listed in contract/bridge.json
+//  5. every action name (and op) the page sends is offered by the server: tools/contract-check.mjs against contract/api.json
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import os from 'node:os';
 import { ROOT, walk, buildAssets } from './assets.mjs';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) bad++; };
@@ -20,4 +21,9 @@ fs.rmSync(tmp, { recursive: true, force: true }); ok(true, n + ' scripts parsed'
   const calls = new Set([...walk(path.join(ROOT, 'src')).map(f => 'src/' + f), ...walk(path.join(ROOT, 'public')).map(f => 'public/' + f)].filter(f => /.(js|html|mjs)$/.test(f))
     .flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/ImplantApp.([A-Za-z]+)/g)].map(m => m[1])));
   ok(calls.size > 0 && [...calls].every(c => names.has(c)), 'tablet bridge calls are in contract/bridge.json: ' + [...calls].join(', ')); }
+// 5. the server contract: contract/api.json is a pinned copy of the backend's generated contract (owned by impyar-backend)
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/contract-check.mjs')], { encoding: 'utf8' }), o = ((r.stdout || '') + (r.stderr || '')).trim().split(/\r?\n/);
+  const sent = (o.find(l => /action names sent by the page/.test(l)) || '').replace(/^\S+\s+/, '').replace(/ \(.*/, '');
+  ok(r.status === 0, 'contract-check: ' + (r.status === 0 ? sent + ': each offered by contract/api.json or in its ALLOW list (ops and known dynamic names ok)' : 'see below'));
+  if (r.status !== 0) o.filter(l => /^(FAIL|\s)/.test(l)).forEach(l => console.log('      ' + l)); }
 console.log(bad ? `\n${bad} check(s) FAILED` : '\nFRONTEND CHECKS ALL OK'); process.exit(bad ? 1 : 0);
