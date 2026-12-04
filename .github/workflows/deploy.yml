@@ -1,6 +1,10 @@
 # A push to dev / staging / demo / production here runs the deploy defined once in impyar-backend (its workflow from the SAME
-# branch, same version as its server scripts). The build always takes that branch of both repos.
-# Needs, in this repo's Environment named like the branch: secret SSH_KEY and variables SSH_HOST, SSH_PORT, KNOWN_HOSTS, URL_HOST.
+# branch, same version as its server scripts) — like yazd-frontend's staging-deploy / production-deploy. The build always takes
+# that branch of both repos. demo and production stay closed until the owner opens them (Environment variable ENABLED=yes, and
+# an instance marked with that name on the server).
+# A reusable workflow is resolved when the run starts: push impyar-backend's branch (with its deploy.yml) BEFORE this repo's.
+# Needs, in this repo's Environment named like the branch: secrets SSH_KEY, SSH_HOST, SSH_PORT, KNOWN_HOSTS; variable URL_HOST
+# (+ ENABLED for demo / production).
 name: Deploy
 on:
   push:
