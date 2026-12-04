@@ -14,3 +14,7 @@ Branch → edit `src/` → `npm test` here → in impyar-backend next to this fo
 
 ## Start here
 `README.md`, then `docs/HANDOFF.md`.
+
+## Deploy
+The deploy plan (branches main → dev → staging → demo / production, targets, GitHub environments, secret and variable names) is the
+"Deploy plan" section of impyar-backend `HOT-CO.md`; that file wins. Workflows: `.github/workflows/`. No address, port or key in this repo.
