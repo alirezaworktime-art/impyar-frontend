@@ -1,0 +1,12 @@
+{
+  "name": "impyar-frontend",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "IMPYar (commercial clinic treatment-plan product) — web front end: page, styles, scripts, public files",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/check.mjs",
+    "leak-check": "node tools/leak-check.mjs"
+  }
+}
