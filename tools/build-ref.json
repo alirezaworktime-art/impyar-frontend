@@ -1,0 +1,18 @@
+{
+ "page": "7570c47bdfc8c22e78559e165f8dc900",
+ "assets": {
+  "/": "e6a5e1a9b45a659482bc9e96a32d627b",
+  "/manifest.webmanifest": "12b79164f6b2cc41b5a44df69f0b2d51",
+  "/sw.js": "50ef6fa482be33eb995a096bc42b254c",
+  "/p": "430020ac23833eb54fa852375546af0a",
+  "/icon-192.png": "daa7dcd512af4870848e970b7a070a75",
+  "/icon-512.png": "b479cd6bd8f10c881bacc2b0512b0ae0",
+  "/icon-maskable-512.png": "9f96d808f8f42defb721aceecddaf2f3",
+  "/apple-touch-icon.png": "8dbd0923cb42a68038e0e0872e38fb38",
+  "/index.html": "2dd88554add10fb11850cb7d9a90515f",
+  "/f": "72e356a2ae5f9ad830aae930166ea4e4",
+  "/pdf.min.mjs": "c5e790a85d03bcafbd8e7bcd7d61a6e0",
+  "/pdf.worker.min.mjs": "4109cb91fe0993b3ee37175f4b4dee23",
+  "/fonts/vazirmatn.woff2": "dabf529714b5302b343bb6798d96f3d4"
+ }
+}
