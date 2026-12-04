@@ -1,0 +1,9 @@
+{
+ "about": "The JavaScript bridge this app gives the web page (window.ImplantApp). Owned by impyar-tablet; impyar-frontend keeps an identical copy in contract/bridge.json and may call only these methods. Change both together, with a new version.",
+ "version": 1,
+ "object": "ImplantApp",
+ "methods": [
+  { "name": "saveFile", "params": ["base64", "name", "mime"], "returns": "void", "does": "writes the file to Download and opens it" }
+ ],
+ "site": "https://*.impyar.ir/ (gradle property impyarHome); same-host links stay in the app, others open in the browser"
+}
