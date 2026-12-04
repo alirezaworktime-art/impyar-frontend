@@ -1,0 +1,39 @@
+# A push to dev / staging / demo / production here runs the deploy defined once in impyar-backend (its workflow from the SAME
+# branch, same version as its server scripts). The build always takes that branch of both repos.
+# Needs, in this repo's Environment named like the branch: secret SSH_KEY and variables SSH_HOST, SSH_PORT, KNOWN_HOSTS, URL_HOST.
+name: Deploy
+on:
+  push:
+    branches: [dev, staging, demo, production]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'deploy | preflight | rollback-code | rollback-all'
+        type: choice
+        options: [deploy, preflight, rollback-code, rollback-all]
+        default: deploy
+      confirm:
+        description: 'for rollback-all type ROLLBACK'
+        type: string
+        default: ''
+jobs:
+  dev:
+    if: ${{ github.ref_name == 'dev' }}
+    uses: alirezaworktime-art/impyar-backend/.github/workflows/deploy.yml@dev
+    with: { action: '${{ inputs.action }}', confirm: '${{ inputs.confirm }}' }
+    secrets: inherit
+  staging:
+    if: ${{ github.ref_name == 'staging' }}
+    uses: alirezaworktime-art/impyar-backend/.github/workflows/deploy.yml@staging
+    with: { action: '${{ inputs.action }}', confirm: '${{ inputs.confirm }}' }
+    secrets: inherit
+  demo:
+    if: ${{ github.ref_name == 'demo' }}
+    uses: alirezaworktime-art/impyar-backend/.github/workflows/deploy.yml@demo
+    with: { action: '${{ inputs.action }}', confirm: '${{ inputs.confirm }}' }
+    secrets: inherit
+  production:
+    if: ${{ github.ref_name == 'production' }}
+    uses: alirezaworktime-art/impyar-backend/.github/workflows/deploy.yml@production
+    with: { action: '${{ inputs.action }}', confirm: '${{ inputs.confirm }}' }
+    secrets: inherit

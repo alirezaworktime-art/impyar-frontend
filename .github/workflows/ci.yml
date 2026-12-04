@@ -1,0 +1,34 @@
+# CI on every push and pull request: the page checks of this repo, then the full build + every test suite with impyar-backend
+# (same branch name, falls back to main), and the leak check.
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: impyar-frontend }
+      - name: Same branch of impyar-backend
+        id: be
+        run: |
+          B="${{ github.head_ref || github.ref_name }}"
+          git ls-remote --exit-code --heads https://github.com/${{ github.repository_owner }}/impyar-backend "$B" >/dev/null && echo "ref=$B" >> $GITHUB_OUTPUT || echo "ref=main" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with: { repository: '${{ github.repository_owner }}/impyar-backend', ref: '${{ steps.be.outputs.ref }}', path: impyar-backend }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Page checks and leak check
+        working-directory: impyar-frontend
+        run: |
+          npm test
+          npm run -s leak-check
+      - name: Full build and every test suite
+        working-directory: impyar-backend
+        env: { IMPYAR_FRONTEND: '${{ github.workspace }}/impyar-frontend' }
+        run: |
+          npm ci --no-audit --no-fund
+          node tools/build.mjs
+          npm test 2>&1 | tail -n 40; test "${PIPESTATUS[0]}" = 0
