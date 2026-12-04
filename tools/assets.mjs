@@ -1,6 +1,7 @@
-// The site files for the server bundle. impyar-backend's build imports this file (../impyar-frontend/tools/assets.mjs) and puts
-// the returned ASSETS object into the bundle at '@ASSETS'. Keys and fields come out in the order recorded in assets.json, so the
-// bundle stays byte-identical. Never change the order or the compression settings without a golden before/after.
+// The site files for the server bundle. tools/build.mjs writes the returned ASSETS object to dist/site-assets.json; the
+// backend's build puts that file, byte for byte, into the bundle at '@ASSETS' (it never imports this file). Keys and fields
+// come out in the order recorded in assets.json, so the bundle stays byte-identical.
+// Never change the order or the compression settings without a golden before/after.
 //   buildPage(root)   → the app page: src/index.html with every @@INCLUDE css|js/<feature>/<file>@@ replaced by that file
 //   buildAssets(root) → { page, assets } ; assets = { '<path>': { t, d, b, z } }
 import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';

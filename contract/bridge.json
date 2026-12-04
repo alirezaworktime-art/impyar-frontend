@@ -1,5 +1,5 @@
 {
- "about": "The JavaScript bridge this app gives the web page (window.ImplantApp). Owned by impyar-tablet; impyar-frontend keeps an identical copy in contract/bridge.json and may call only these methods. Change both together, with a new version.",
+ "about": "The JavaScript bridge this app gives the web page (window.ImplantApp). Owned by the tablet repo; the frontend repo keeps an identical copy in contract/bridge.json and may call only these methods. Change both together, with a new version.",
  "version": 1,
  "object": "ImplantApp",
  "methods": [
