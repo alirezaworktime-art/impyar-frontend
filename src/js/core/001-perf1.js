@@ -265,16 +265,8 @@ function cbctHTML(x){const s=AS()[x.id],ct=!!s.isel['m:ct'],sp=!!(s.isel['zx:1']
   return `<div class="chips"><button type="button" class="chip" data-cmode="" aria-pressed="${!ct}">CBCT</button><button type="button" class="chip" data-cmode="ct" aria-pressed="${ct}">CT scan</button>
     <label class="pwshow" style="margin-inline-start:auto"><input type="checkbox" data-cspec ${sp?'checked':''}> خاص</label></div>`+(ct?`<p class="ctx">${CTTXT}</p>`:'')+
     (sp?`<div class="item-box"><div class="chips"><button type="button" class="chip" data-isid="cbct" data-ik="zs:1" aria-pressed="${!!s.isel['zs:1']}">CBCT ساب‌پریوستئال</button><button type="button" class="chip" data-isid="cbct" data-ik="z:1" aria-pressed="${!!s.isel['z:1']}">CBCT زایگوما، تریگوئید و نازال</button></div></div>`:'')}
-function spHTML__0(x){const s=AS()[x.id],rows=s.sp||[];if(SURG&&!rows.length)return '';const cat=SET.catalog||[];
-  const teeth=[];['UR','UL','LR','LL'].forEach(q=>{for(let i=1;i<=7;i++)teeth.push(q+i)});const selT=teeth.filter(k=>s.sel[k]);
-  const opt=v=>`<option value="">ناحیه / دندان</option>`+(selT.length?`<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k=>`<option value="${k}" ${v===k?'selected':''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`:'')+
-    `<optgroup label="ناحیه">${['UR','UL','LR','LL'].map(q=>`<option value="${q}" ${v===q?'selected':''}>${QNAME[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k=>!s.sel[k]).map(k=>`<option value="${k}" ${v===k?'selected':''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
-  return `<div class="sp"><div class="sp-h"><b>موارد خاص</b>${SURG?'':`<button type="button" class="btn sm ghost" data-spadd>+ افزودن مورد خاص</button>`}</div>`+
-    (rows.length?rows.map((r,i)=>`<div class="sp-row"><select data-sp="${i}" data-spf="k">${opt(r.k)}</select><input data-sp="${i}" data-spf="b" list="spBrands" placeholder="برند و سیستم" value="${esc(r.b)}"><input data-sp="${i}" data-spf="d" class="ltr" inputmode="decimal" placeholder="قطر Ø" value="${esc(r.d)}"><input data-sp="${i}" data-spf="l" class="ltr" inputmode="decimal" placeholder="طول" value="${esc(r.l)}">${SURG?'':`<button type="button" class="btn sm danger" data-spdel="${i}" aria-label="حذف">×</button>`}</div>`).join('')
-      :'<p class="note">برای برند، قطر یا طول خاص در یک ناحیه، «افزودن مورد خاص» را بزنید.</p>')+
-    `<datalist id="spBrands">${cat.map(c=>`<option value="${esc(c.b+(c.sys?' '+c.sys:''))}">`).join('')}</datalist></div>`}
-/* spHTML layer 1 (was js/plan/124-m55a.js, owner 2026-11-18): the box — the kind is picked from the list (روت، اشترومن، زایگوما، نازال، تریگوئید) */
-function spHTML__1(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !rows.length) return '';
+/* spHTML (final; was js/plan/124-m55a.js, owner 2026-11-18, replaced the base version): the box — the kind is picked from the list (روت، اشترومن، زایگوما، نازال، تریگوئید) */
+function spHTML(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !rows.length) return '';
   const teeth = []; ['UR', 'UL', 'LR', 'LL'].forEach(q => { for (let i = 1; i <= 7; i++) teeth.push(q + i) }); const selT = teeth.filter(k => s.sel[k]);
   const opt = v => `<option value="">دندان</option>` + (selT.length ? `<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>` : '') +
     `<optgroup label="ناحیه">${['UR', 'UL', 'LR', 'LL'].map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${QNAME[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k => !s.sel[k]).map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
@@ -284,8 +276,6 @@ function spHTML__1(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !ro
     (rows.length ? rows.map((r, i) => `<div class="sp-row"><select data-sp="${i}" data-spf="k">${opt(r.k)}</select><select data-sp="${i}" data-spf="b" class="m55k">${kind(r.b)}</select><input data-sp="${i}" data-spf="d" class="ltr" inputmode="decimal" placeholder="قطر Ø" value="${esc(r.d)}"><input data-sp="${i}" data-spf="l" class="ltr" inputmode="decimal" placeholder="طول" value="${esc(r.l)}">${SURG ? '' : `<button type="button" class="btn sm danger" data-spdel="${i}" aria-label="حذف">×</button>`}</div>`).join('')
       : '<p class="note">برای ایمپلنت روت، اشترومن، زایگوما، نازال یا تریگوئید روی یک دندان، «افزودن مورد خاص» را بزنید. دندان باید در «پایه ایمپلنت» هم انتخاب شده باشد.</p>') +
     (used.length && !SURG ? `<div class="m55p"><span>تعرفه‌ی هر پایه:</span>${used.map(k => `<label class="f">${M55_ZN[k]}<input class="price" inputmode="numeric" data-m55p="${k}" value="${esc(s.ip['sp' + k] || '')}"></label>`).join('')}</div>` : '') + '</div>' }
-/* spHTML: the version that runs during page load (boot renderForm at the end of this file); js/plan/124-m55a.js switches it to spHTML__1 */
-function spHTML(x){return spHTML__0.apply(this,arguments)}
 /* priceHTML__0: the base (several return points); priceHTML below adds the m43d layer */
 function priceHTML__0(x){const s=AS()[x.id];if(SURG)return '';if(x.price==='aox')return '';
   if(x.price==='brandUnit')return `<div class="grp"><span>قیمت هر واحد به تفکیک برند</span><div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}<input id="bp_${x.id}_${b.k}" class="price" inputmode="numeric" data-bp="${x.id}" data-b="${b.k}" value="${esc(s.bp[b.k])}"><small class="q2sum" data-q2s="${x.id}" data-q2b="${b.k}"></small></label>`).join('')}</div></div>`;
@@ -506,10 +496,8 @@ const INK='#111',GREY='#8a8a8a',RULE='#555',FAINT='#f1f1f1';
 let MC=null;const mctx=()=>MC||(MC=document.createElement('canvas').getContext('2d'));
 function setF(c,o){c.font=`${o.w||400} ${o.s||21}px ${FONT}`}
 function T__0(c,str,X,Y,o={}){setF(c,o);c.fillStyle=o.c||INK;c.textAlign=o.a||'right';c.direction='rtl';c.textBaseline='middle';c.fillText(str,X,Y)}
-/* T layer 1 (was js/other-clinics/067-m19.js, owner 2026-11-12): the clinic's own PDF sheet leaves out the grey «—» of an empty cell */
-function T__1(c, str, X, Y, o) { if (M19.on && str === '—' && o && o.c === '#bbb') return; return T__0.apply(this, arguments) }
-/* T: the version that runs during page load (PDFs of the outbox at boot); js/other-clinics/067-m19.js switches it to T__1 */
-function T(c,str,X,Y,o={}){return T__0.apply(this,arguments)}
+/* T (final) layer 1 (was js/other-clinics/067-m19.js, owner 2026-11-12): the clinic's own PDF sheet leaves out the grey «—» of an empty cell */
+function T(c, str, X, Y, o) { if (M19.on && str === '—' && o && o.c === '#bbb') return; return T__0.apply(this, arguments) }
 function Wd(c,str,o={}){setF(c,o);c.direction='rtl';return c.measureText(str).width}
 function wrap(c,str,maxW,o){const words=String(str).split(/\s+/).filter(Boolean),lines=[];let cur='';
   for(const w of words){const t=cur?cur+' '+w:w;if(Wd(c,t,o)>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines.length?lines:['']}
@@ -1170,7 +1158,9 @@ const $=id=>document.getElementById(id);
 const validEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||'');
 function step(n,st){$('st'+n).className='s '+(st||'')}
 function safeName(s){return String(s||'').replace(/[\/\\:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()}
-function alertMsg(t){const b=$('editNote');b.hidden=false;b.textContent=t;b.scrollIntoView({behavior:'smooth',block:'center'})}
+function alertMsg(t){/* m30 (owner, 2026-11-14, was js/archive/078-m30.js): a «#…» message outside the patient form is information — a normal toast */try{const f=$('viewForm');if((!f||f.hidden||f.offsetParent===null)&&/^#/.test(String(t||''))){toast(String(t));return}}catch(e){}
+  /* m28 (owner, 2026-11-13, was js/ui/076-m28.js): outside the patient form the message shows as a red toast */try{const f=$('viewForm');if(!f||f.hidden||f.offsetParent===null){toast(String(t==null?'':t),1);return}}catch(e){}
+  const b=$('editNote');b.hidden=false;b.textContent=t;b.scrollIntoView({behavior:'smooth',block:'center'})}
 async function openConfirm(){$('cClose').textContent='بستن';BACK_TO_Q=false;
   const msg=$('cMsg');msg.className='msg';msg.textContent='';$('cSteps').hidden=true;$('cPrev').innerHTML='';['st1','st2','st3'].forEach(id=>$(id).className='s');
   
@@ -1355,10 +1345,9 @@ const QIDLE=15*60*1000;
 async function pollQ__0(force){if(ROLE==='inventory'||ROLE==='lab'||ROLE==='accountant')return;if(!ROLE||QBUSY)return;if(!force){if(document.hidden)return;if(Date.now()-LAST_ACT>QIDLE&&Date.now()-LAST_POLL<30000)return}LAST_POLL=Date.now();if(FS_ON&&FS_UNSUB.length){fsRebuild(ROLE);return}QBUSY=true;
   try{const j=await api('queue',{ver:force?'':QV,qh:force?'':QH},{prio:'poll'});if(j&&j.qh)QH=j.qh;setLive(true);applyQueue(j);if(j&&j.sv&&SV&&j.sv!==SV){SV=j.sv;api('ping',{},{prio:'bg'}).then(p=>{if(p.settings)applySettings(p.settings)}).catch(()=>{})}if(j&&j.sv)SV=j.sv}
   catch(e){if(e.message!=='aborted')setLive(false)}finally{QBUSY=false}}
-/* pollQ__1 = the version during page load (boot calls it through home()); pollQ__2 = final, switched in where the lf1 layer was (js/lab/022-lf1.js) */
+/* pollQ = final (pollQ__1 + the lf1 layer) */
 function pollQ__1(f){/* «سایر کلینیک‌ها» (oclin, was js/core/001-perf1.js) */if(ROLE==='oclin')return Promise.resolve();return pollQ__0(f)}
-function pollQ__2(f){/* lf1 (was js/lab/022-lf1.js): lab-feedback roles load their own data */if(LF_ROLES[ROLE]){if(f||Date.now()-LF.at>25000)lfLoad(true);return Promise.resolve()}return pollQ__1.apply(this,arguments)}
-function pollQ(f){return pollQ__1.apply(this,arguments)}
+function pollQ(f){/* lf1 (was js/lab/022-lf1.js): lab-feedback roles load their own data */if(LF_ROLES[ROLE]){if(f||Date.now()-LF.at>25000)lfLoad(true);return Promise.resolve()}return pollQ__1.apply(this,arguments)}
 const NEWQ={doctor:'waiting',consultant:'consult',surgery:'surgery'};
 let SV='';
 let TASKS=[],TASK_ALL={fu:false,fp:false,uc:false,nb:false,lr:false,bo:false};
@@ -1394,15 +1383,14 @@ function applyQueue__0(j){if(!j||j.same||!j.items)return;if(Array.isArray(j.sett
   QSEEN=new Set(QITEMS.map(x=>x.id));
   if(NEWQ[ROLE]&&fresh.length){beep();fresh.forEach(id=>FRESH.add(id));setTimeout(()=>{fresh.forEach(id=>FRESH.delete(id));renderQ()},15000)}
   renderQ()}
-/* applyQueue__1 = the version during page load (base + the 001-perf1 layers); applyQueue__2 = final, switched in where the m42d layer was (js/surgery/093-m42d.js) */
+/* applyQueue__1 = base + the 001-perf1 layers; applyQueue = final (+ m12, pf1, m42d) */
 function applyQueue__1(j){/* fix6a: «سفارش لاب ثبت نشده» */if(j&&!j.same&&j.items){QF6=Array.isArray(j.f6no)?j.f6no:[];if(Array.isArray(j.pidle)&&QF6.length){const ids=new Set(QF6.map(x=>x.id));j.pidle=j.pidle.filter(x=>!(x.stage==='lab'&&ids.has(x.id)))}}/* fx: the next free file number */if(j&&!j.same&&j.fnext!==undefined)FX_NEXT=String(j.fnext||'');/* lab5: reception, today's prosthesis sessions */if(j&&!j.same&&j.items)QPSESS=Array.isArray(j.psess)?j.psess:[];/* lab3: prosthesis referrals */if(j&&!j.same&&j.items){QPREF=Array.isArray(j.pref)?j.pref:[];
     if(ROLE==='surgery'){const ids=new Set(QPREF.map(p=>p.id));if(L3SEEN&&QPREF.some(p=>!L3SEEN.has(p.id))){try{beep()}catch(e){}toast('بیمار تازه برای پروتز ارجاع شد.')}L3SEEN=ids}}
   const r=applyQueue__0(j);/* lab3 */try{if(ROLE==='surgery'&&$('viewPday')&&!$('viewPday').hidden)l3RenderRef();renderTiles()}catch(e){}/* fix6a */try{f6RenderStaff();f6RenderSurg()}catch(e){}return r}
-function applyQueue__2(j){/* m12 (was js/consultant/060-m12.js) */try { if (j && Array.isArray(j.items)) M12 = j.m12 || {} } catch (e) { }let r;
+function applyQueue(j){/* m12 (was js/consultant/060-m12.js) */try { if (j && Array.isArray(j.items)) M12 = j.m12 || {} } catch (e) { }let r;
   /* pf1 (1) (was js/manager/013-pf1.js): an «unchanged» poll does not rebuild the screen (at most once a minute) */if (!(j && j.same && !j.items && Date.now() - PF1_LR < 60000)) { PF1_LR = Date.now(); r = applyQueue__1.apply(this, arguments) }
   /* m12 */m12Deco();
   /* m42d (2026-11-17, was js/surgery/093-m42d.js): today's sessions of the surgery cartable (window.m42d.load is the IIFE's load) */try{if(ROLE==='surgery')m42d.load(false)}catch(e){}return r}
-function applyQueue(j){return applyQueue__1.apply(this,arguments)}
 const FRESH=new Set();
 function setLive(ok){['qLive','rLive'].forEach(id=>{const el=$(id);el.classList.toggle('off',!ok);el.textContent=ok?'زنده':'اتصال قطع است؛ دوباره تلاش می‌شود…'})}
 const qTime=iso=>{try{return new Date(iso).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
@@ -3845,10 +3833,8 @@ function showExtra__0(v){['cal','pros','lab','dash','pday','users','wb','acc','r
   if(v==='dash'){loadDash();try{mrApply()}catch(e){}}}
 /* showExtra layer 1 (was js/core/001-perf1.js, oc1 «سایر کلینیک‌ها»): the other-clinics view */
 function showExtra__1(v){showExtra__0(v);const el=$('viewOc');if(el)el.hidden=v!=='oc'}
-/* showExtra layer 2 (was js/lab/022-lf1.js, lf1 role plumbing): the lab-feedback view */
-function showExtra__2(v){showExtra__1(v);const el=$('viewLf');if(el)el.hidden=v!=='lf'}
-/* showExtra: the version that runs during page load (boot at the end of this file); js/lab/022-lf1.js switches it to showExtra__2 */
-function showExtra(v){return showExtra__1.apply(this,arguments)}
+/* showExtra (final) layer 2 (was js/lab/022-lf1.js, lf1 role plumbing): the lab-feedback view */
+function showExtra(v){showExtra__1(v);const el=$('viewLf');if(el)el.hidden=v!=='lf'}
 let RTAB=(()=>{try{return localStorage.getItem('implantRTab')||'ex'}catch(e){return 'ex'}})(),RAD='t',RAF={sg:'all',pr:'all'},CKM='',CKD='t',CKF='all';
 const raDayISO=x=>x==='f'?dAdd(tDay(),1):tDay();
 const apSort=(a,b)=>(a.time||'99').localeCompare(b.time||'99');

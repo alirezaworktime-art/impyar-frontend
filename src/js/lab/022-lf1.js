@@ -32,10 +32,9 @@ async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().t
   catch (e) { API.pw = ''; saveApi(); LROLE = 'lf'; lfLgUi(); m.className = 'msg err'; m.textContent = /رمز عبور اشتباه/.test(e.message) ? 'نام کاربری یا رمز عبور اشتباه است.' : e.message } }
 /* ===== role plumbing (same pattern as «سایر کلینیک‌ها») ===== */
 /* applyRole (lf1): folded into applyRole (js/core/001-perf1.js) */
-showExtra = showExtra__2; /* showExtra: final version from here on (layers folded at showExtra in js/core/001-perf1.js) */
+/* showExtra (lf1): folded into showExtra (js/core/001-perf1.js) */
 
-/* pollQ: from here on the final version with the lf1 layer (it was the last one) */
-pollQ=pollQ__2;
+/* pollQ (lf1): folded into pollQ (js/core/001-perf1.js) */
 /* logout (lf1): folded into logout (js/core/001-perf1.js) */
 TILES.lfdoc=()=>{const C=lfCases();return [
   {k:'lfnew',c:'surg',l:'ثبت مشکل تازه',s:'کار کدام کلینیک و کدام بیمار مشکل دارد',n:0,lseg:'new'},

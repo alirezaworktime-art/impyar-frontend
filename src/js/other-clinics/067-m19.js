@@ -16,7 +16,7 @@ const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.
 
 
 
-T = T__1; /* T: final version from here on (layer folded at T in js/core/001-perf1.js) */
+/* T (m19): folded into T (js/core/001-perf1.js) */
 /* guide + notes take the place of the price remarks */
 
 async function m19Pdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const d = m19Split(pl.note), r = blankForm(); r.s = secFrom(pl.s); r.brand = 'ko';

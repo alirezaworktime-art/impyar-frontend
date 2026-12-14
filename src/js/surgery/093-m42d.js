@@ -8,8 +8,7 @@ function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.le
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، تا پایان امروز می‌توانید همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود.</p>`+
     M.items.map(i=>`<div class="m42row"><div><span class="nm">${esc(i.name||'')}</span><div class="meta">جلسه‌ی ${fa(i.n)} · ${esc(jt(i.at))}${i.by?' · '+esc(i.by):''}${i.fin?' · پایان جراحی':''}${i.edits?' · '+fa(i.edits)+' بار ویرایش':''}</div></div><button type="button" class="btn sm ghost" data-m42de="${esc(i.id)}" data-n="${i.n}">ویرایش جلسه</button></div>`).join('')}
 async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!force&&Date.now()-M.t<30000){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){}}
-/* applyQueue: from here on the final version (the m42d layer was the last one) */
-applyQueue=applyQueue__2;
+/* applyQueue (m42d): folded into applyQueue (js/core/001-perf1.js) */
 /* show (m42d): folded into show (js/core/001-perf1.js) */
 /* logout (m42d): folded into logout (js/core/001-perf1.js) */
 async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
