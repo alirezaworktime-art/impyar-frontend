@@ -23,12 +23,11 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
 
 /* every reception card of that patient (tasks, appointments, lists) and the patient file */
 let M12 = {};
-{ const _a = applyQueue; applyQueue = function (j) { try { if (j && Array.isArray(j.items)) M12 = j.m12 || {} } catch (e) { } const r = _a.apply(this, arguments); m12Deco(); return r } }
 const m12Pill = v => `<span class="pill m12p" title="جمع چک‌ها و پرداخت‌ها با مبلغ طرح یکی نیست">⚠ مغایرت ${v > 0 ? 'مانده' : 'اضافه'} ${fa(Math.abs(v))}</span>`;
 let M12_T = 0;
 function m12Deco() { clearTimeout(M12_T); M12_T = setTimeout(() => { try { const K = Object.keys(M12 || {}); if (!K.length) return; const S = new Set(K);
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
     if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', m12Pill(M12[id])) }) } catch (e) { } }, 30) }
-['renderQ', 'renderTasks'].forEach(n => { try { const f = window[n]; if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); m12Deco(); return r } } catch (e) { } });
+['renderQ'].forEach(n => { try { const f = window[n]; if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); m12Deco(); return r } } catch (e) { } });
 

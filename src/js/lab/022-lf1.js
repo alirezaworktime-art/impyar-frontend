@@ -34,7 +34,8 @@ async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().t
 (function(){const _a=applyRole;applyRole=function(){_a.apply(this,arguments);if(LF_ROLES[ROLE]){try{$('attBtn').hidden=true}catch(e){}}}})();
 (function(){const _s=showExtra;showExtra=function(v){_s(v);const el=$('viewLf');if(el)el.hidden=v!=='lf'}})();
 (function(){const _h=home;home=function(){if(!LF_ROLES[ROLE])return _h.apply(this,arguments);show('lf');goTile((TSAVE&&TSAVE[ROLE])||'')}})();
-(function(){const _p=pollQ;pollQ=function(f){if(LF_ROLES[ROLE]){if(f||Date.now()-LF.at>25000)lfLoad(true);return Promise.resolve()}return _p.apply(this,arguments)}})();
+/* pollQ: from here on the final version with the lf1 layer (it was the last one) */
+pollQ=pollQ__2;
 (function(){const _l=logout;logout=function(){LF.d=null;LF.open='';LF.f=null;LF.img={};const r=_l.apply(this,arguments);try{lfLgUi()}catch(e){}return r}})();
 TILES.lfdoc=()=>{const C=lfCases();return [
   {k:'lfnew',c:'surg',l:'ثبت مشکل تازه',s:'کار کدام کلینیک و کدام بیمار مشکل دارد',n:0,lseg:'new'},

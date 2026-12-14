@@ -22,7 +22,6 @@ function m31Chips(){try{if(!SURG)return;const A=$('sgPick'),B=$('sgPick2');if(!A
   const nf=m31Fails().length,pf=`<button type="button" class="chip sgc${nf?' marked':''}" data-m31pf="1" aria-pressed="${!!SURG.m31pf}">فیل اولیه${nf?' ✓':''}</button>`,imp=document.querySelector('#sgPick [data-sgsec="imp"],#sgPick2 [data-sgsec="imp"]');
   if(imp)imp.insertAdjacentHTML('afterend',pf);else B.insertAdjacentHTML('beforeend',pf);
   B.insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${m31OthAny()?' marked':''}" data-m31oth="1" aria-pressed="${!!SURG.m31oth}">سایر درمان‌ها${m31OthAny()?' ✓':''}</button>`)}catch(e){}}
-{const _p=renderPick;renderPick=function(){const r=_p.apply(this,arguments);m31Chips();return r}}
 {const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);m31Cards();return r}}
 {const _i=renderImps;renderImps=function(){const r=_i.apply(this,arguments);try{if(SURG&&SURG.m31pf){const e=$('m31Pf');if(e)e.outerHTML=m31PfCard();else m31Cards()}}catch(e){}return r}}
 {const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.oth=[];const d=JSON.parse(localStorage.getItem(M31K(SURG.id))||'null');if(d&&d.d===jalali(new Date()).slash&&Array.isArray(d.oth)){SURG.oth=d.oth.slice(0,20).map(o=>({t:String(o.t||''),amt:String(o.amt||'')}));SURG.m31oth=SURG.oth.length>0}renderSurg()}}catch(e){}return r}}

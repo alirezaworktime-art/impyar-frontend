@@ -4,7 +4,7 @@
    (3) before a session is saved: a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation;
    (4) before a surgery is finished: a cost far from the plan (more than 30% and more than 5,000,000) asks for a confirmation. ---------- */
 (function(){
-const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},GT='سرجیکال گاید';
+const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},GT=M45A_GT;
 const SK=id=>'implantSurgSut:'+id;
 /* ---- (1) suture ---- */
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
@@ -13,11 +13,9 @@ function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data
 {const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK(SURG.id))||'null');if(d&&d.d===jalali(new Date()).slash&&SUT[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}return r}}
 {const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);try{sutUI()}catch(e){}return r}}
 /* ---- (2) surgical guide ---- */
-const gdRow=()=>((SURG&&SURG.oth)||[]).find(o=>String(o.t||'').trim().startsWith(GT))||null;
+const gdRow=m45aGdRow,gdChip=m45aGdChip;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
 const gdTar=()=>{try{return num((((SET&&SET.prices)||{}).arc_sgd||{}).price)}catch(e){return 0}};
-function gdChip(){try{if(!SURG||SURG.arc)return;const B=$('sgPick2');if(!B)return;B.querySelectorAll('[data-m45gd]').forEach(e=>e.remove());const on=!!gdRow(),o=B.querySelector('[data-m31oth]'),h=`<button type="button" class="chip sgc${on?' marked':''}" data-m45gd="1" aria-pressed="${on}">${GT}${on?' ✓':''}</button>`;if(o)o.insertAdjacentHTML('beforebegin',h);else B.insertAdjacentHTML('beforeend',h)}catch(e){}}
-{const _p=renderPick;renderPick=function(){const r=_p.apply(this,arguments);gdChip();return r}}
 let GD={j:'U',amt:''};
 function gdDraw(){const s=mkSheet('m45Gd',`<h3>${GT}</h3><p class="note">فکی که گاید برایش ساخته شد را انتخاب کنید. این ردیف در «سایر درمان‌ها»ی همین جلسه نوشته می‌شود.</p>
     <div class="chips" role="group">${Object.keys(JW).map(k=>`<button type="button" class="chip" data-m45j="${k}" aria-pressed="${GD.j===k}">${JW[k]}</button>`).join('')}</div>
