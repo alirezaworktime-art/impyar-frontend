@@ -22,13 +22,13 @@ function lb1Render() { const el = $('lbRoot'); if (!el || $('viewLb').hidden) re
     '<div class="kpis oc-k"><div class="kpi"><small>نزد لابراتوار</small><b>' + fa(O.length) + '</b></div><div class="kpi"><small>عقب‌افتاده</small><b' + (late.length ? ' style="color:var(--bad)"' : '') + '>' + fa(late.length) + '</b></div><div class="kpi"><small>موعد تا ۲ روز دیگر</small><b>' + fa(O.filter(x => x.due >= td && dDiff(x.due, td) <= 2).length) + '</b></div></div>' +
     (O.length ? '<div class="lb1-l">' + O.map(x => lb1Row(x, td)).join('') + '</div>' : '<p class="note">کاری نزد لابراتوار نیست.</p>') + '</div>' +
     (R.length ? '<details class="card lb1-old"><summary><b>رسیده‌های دو هفته‌ی اخیر</b> <small class="note">' + fa(R.length) + ' مورد</small></summary><ul class="rvl">' + R.map(x => '<li><b>' + esc(x.name) + '</b> — ' + esc(LB1_FOR[x.for] || 'کار لابراتوار') + ' · رسید ' + esc(jDay(String(x.upd).slice(0, 10))) + '</li>').join('') + '</ul></details>' : '') }
-document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('#viewLb button'); if (!t || !LB1.d) return; const d = t.dataset;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('#viewLb button'); if (!t || !LB1.d) return; const d = t.dataset;
   try {
     if (d.lb1ed) { LB1.ed = LB1.ed === d.lb1ed ? '' : d.lb1ed; lb1Render(); return }
     if (d.lb1save) { const due = parseJ($('lb1Due').value), m = $('lb1Msg'); if (!due) { m.hidden = false; m.className = 'msg err'; m.textContent = 'تاریخ را به شمسی بنویسید؛ مثل ۱۴۰۵/۰۹/۱۵'; return } try { await api('lb', { op: 'due', lid: d.lb1save, due }); toast('موعد عوض شد.'); LB1.ed = ''; await lb1Load() } catch (x) { m.hidden = false; m.className = 'msg err'; m.textContent = x.message } return }
     if (d.lb1ok) { const x = LB1.d.items.find(i => i.id === d.lb1ok), ok = await (typeof uxAsk === 'function' ? uxAsk({ title: 'کار «' + (x ? x.name : '') + '» از لابراتوار رسید؟', msg: 'بیمار برای نوبت مرحله‌ی بعد در فهرست منشی می‌آید.', ok: 'بله، رسید' }) : Promise.resolve(true)); if (!ok) return; t.disabled = true; await api('lb', { op: 'arrived', lid: d.lb1ok }); toast('ثبت شد؛ برای بیمار نوبت مرحله‌ی بعد بدهید.'); await lb1Load(); try { pollQ(true) } catch (x) { } return }
   } catch (x) { toast(x.message, 1) } });
-setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) lb1Bg() } catch (e) { } }, 60000);
+setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) lb1Bg() } catch (e) { } }, 60000);});
 /* the work-order sheet is gone: a prosthesis session is saved without an order (the server opens the lab item itself) */
 { const _a = api; api = function (action, body) { try { if (action === 'prosSess' && body && typeof body === 'object') { delete body.order; delete body.lid; delete body.due } } catch (e) { } return _a.apply(this, arguments) } }
 { const _l = l5Submit; l5Submit = async function (withLab, b) { return _l.call(this, false, b) } }

@@ -29,7 +29,7 @@ const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sg
     return { lab: a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
 
 /* (3) a doctor change refreshes the table at once */
-['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));
+__onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));});
 /* (4) pontic + uncover: «پزشک کلینیک» only */
 { const _n = a6NewLine; a6NewLine = function (k) { const l = _n.apply(this, arguments); if (l && A10_LOCK[k]) l.doc = ARC_DOC; return l } }
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
@@ -49,11 +49,11 @@ function ARC10_MSG() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msg
     <div class="btns"><button type="button" class="btn sm ghost" id="a10Add">+ توضیح دیگر</button></div></div>` }
 function a10Mount() { const ta = document.querySelector('#a6Root [data-a6h="note"]'), sec = ta && ta.closest('section'); if (!sec) return; const o = $('a10Msg'); if (o) o.remove(); sec.insertAdjacentHTML('beforeend', ARC10_MSG()) }
 { const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { a10Mount() } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a10to],[data-a10x],#a10Add'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); A6.dirty = true;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a10to],[data-a10x],#a10Add'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); A6.dirty = true;
   if (t.id === 'a10Add') { A6.msgs.push({ t: '', to: [] }); a10Mount(); const n = document.querySelector(`[data-a10t="${A6.msgs.length - 1}"]`); if (n) n.focus(); return }
   if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); a10Mount(); return }
   const m = A6.msgs[Number(t.dataset.a10i)]; if (!m) return; const k = t.dataset.a10to; m.to = (m.to || []).includes(k) ? m.to.filter(x => x !== k) : (m.to || []).concat(k); t.setAttribute('aria-pressed', String(m.to.includes(k))) }, true);
-document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || t.dataset.a10t == null || !A6) return; const m = A6.msgs[Number(t.dataset.a10t)]; if (m) { m.t = t.value; A6.dirty = true } }, true);
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || t.dataset.a10t == null || !A6) return; const m = A6.msgs[Number(t.dataset.a10t)]; if (m) { m.t = t.value; A6.dirty = true } }, true);});
 { const _a = api; api = function (action, payload) {
   if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const bad = (A6.msgs || []).find(m => String(m.t || '').trim() && !(m.to || []).length);
     if (bad) { const n = document.querySelector(`[data-a10t="${A6.msgs.indexOf(bad)}"]`); if (n) n.scrollIntoView({ block: 'center' }); return Promise.reject(new Error('برای هر توضیح بزنید برای کدام بخش است (جراح، پزشک آنکاوری، پزشک پروتز یا لابراتوار).')) }

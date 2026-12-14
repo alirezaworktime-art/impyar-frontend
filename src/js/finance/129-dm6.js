@@ -56,7 +56,7 @@ function dm6Render() { const el = $('dm6Root'); if (!el || $('viewDm6').hidden) 
   Object.keys(keep).forEach(k => { const i = $(k); if (i && keep[k] && i.id !== 'dm6d_d') i.value = keep[k] }) }
 async function dm6Do(body, okMsg) { try { const j = await api('dm6', body); toast(okMsg || 'ثبت شد.'); await dm6Load(); return j } catch (e) { toast(e.message, 1); dm6Render(); return null } }
 const dm6Clear = ids => ids.forEach(k => { const i = $(k); if (i && i.tagName === 'INPUT') i.value = '' });
-document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-dm6a],[data-dm6sec],[data-dm6g],#dm6rGo,#dm6sGo,#dm6dGo,#dm6View'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-dm6a],[data-dm6sec],[data-dm6g],#dm6rGo,#dm6sGo,#dm6dGo,#dm6View'); if (!t) return;
   if (t.id === 'dm6View') { t.remove(); return }
   if (t.dataset.dm6sec) { DM6.sec = t.dataset.dm6sec; dm6Render(); return }
   if (t.id === 'dm6rGo') { const title = $('dm6r_t').value.trim(), amount = num($('dm6r_a').value); if (title.length < 3) { toast('بنویسید پرداخت برای چیست.', 1); return } if (!amount) { toast('مبلغ را وارد کنید.', 1); return }
@@ -82,4 +82,4 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
   if (a === 'dview') { try { const j = await api('dm6', { op: 'docGet', did: id }, { timeout: 60000 }), f = j.file, url = 'data:' + f.mime + ';base64,' + f.data;
       if (f.mime === 'application/pdf') { const bin = atob(f.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const u = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })); const l = document.createElement('a'); l.href = u; l.download = (f.name || 'madrak') + '.pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000) }
       else { const v = document.createElement('div'); v.id = 'dm6View'; v.innerHTML = '<img alt=""><button type="button" class="btn">بستن</button>'; v.querySelector('img').src = url; v.querySelector('img').alt = f.name || ''; document.body.appendChild(v) } } catch (er) { toast(er.message, 1) } return } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const v = $('dm6View'); if (v) v.remove() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const v = $('dm6View'); if (v) v.remove() } });});

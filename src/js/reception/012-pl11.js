@@ -2,7 +2,7 @@
 (function () { const p = $('rc_ponly'), lb = p && p.closest('label'); if (!lb || $('rc_ionly')) return;
   lb.insertAdjacentHTML('afterend', '<label class="chk full rcponly"><input type="checkbox" id="rc_ionly"> فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود</label><label class="chk full rcponly"><input type="checkbox" id="rc_oonly"> فقط اوردنچر</label>') })();
 const PL11_K = ['rc_ponly', 'rc_ionly', 'rc_oonly'];
-document.addEventListener('change', e => { const t = e.target; if (!t || !PL11_K.includes(t.id) || !t.checked) return; PL11_K.forEach(id => { if (id !== t.id && $(id)) $(id).checked = false }) }, true);
+__onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !PL11_K.includes(t.id) || !t.checked) return; PL11_K.forEach(id => { if (id !== t.id && $(id)) $(id).checked = false }) }, true);});
 { const _a = api; api = function (action, payload) { try { if (['queueAdd', 'queueUpdate', 'queueReopen'].includes(action) && payload && payload.patient && $('rc_ionly') && ROLE === 'staff') { payload.patient.iOnly = $('rc_ionly').checked ? 1 : 0; payload.patient.oOnly = $('rc_oonly').checked ? 1 : 0 } } catch (e) { } return _a.apply(this, arguments) } }
 
 /* «فقط ایمپلنت»: no prosthesis part in the plan (crowns on implants, crowns, All on X / overdenture prosthesis) */
@@ -22,7 +22,7 @@ function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.i
     let b = $('pl11More'); if (!b) { ov.insertAdjacentHTML('afterend', '<div class="btns" id="pl11More"><button type="button" class="btn sm ghost" data-pl11more="1"></button></div>'); b = $('pl11More') } b.querySelector('button').textContent = PL11_SHOW ? 'پنهان کردن بقیه‌ی بخش‌ها' : 'نمایش بقیه‌ی بخش‌ها' } }
 { const _r = recalc; recalc = function () { try { if (F && F.h) pl11MarkAll(F) } catch (e) { } return _r.apply(this, arguments) } }
 
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);});
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
 function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
   if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
@@ -34,4 +34,4 @@ function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !PC.chq.length || !!PC.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !PC.chq.length || !!PC.dep;
   document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${fa(PC.rcash)}</b> تومان${PC.chq.length ? ` · ${fa(PC.chq.length)} چک به مبلغ ${fa(PC.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${Object.keys(cq).length ? ' · چک‌های ' + Object.keys(cq).map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}` }
 
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); pl11Part(t.dataset.pl11pt) }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); pl11Part(t.dataset.pl11pt) }, true);});

@@ -2,7 +2,7 @@
 LF_ROLES.lfnazer = 1; Object.assign(ROLE_LBL, { lfnazer: 'ناظر — تعامل لابراتوار و پزشک' }); LF_WHO.lfnazer = 'ناظر';
 Object.assign(LF_SEGT, { rep: 'از لابراتوار — منتظر پاسخ شما', rpt: 'گزارش ایرادها', new2: 'ثبت ایراد برای پزشک' });
 const M20U = { doctor: 'lfdoc', lab: 'lflab', nazer: 'lfnazer' };
-try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catch (e) { }
+__onReady(()=>{try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catch (e) { }});
 
 /* tiles */
 { const _l = TILES.lflab; TILES.lflab = () => { const L = _l(); L.splice(1, 0, { k: 'lfnew2', c: 'chk', l: 'ثبت ایراد برای پزشک', s: 'قالب، اسکن یا دستور کار مشکل دارد', n: 0, lseg: 'new' }); return L } }
@@ -44,14 +44,14 @@ function m20Xl() { const D = m20Data(), T = m20Tables(D), r = LF.r, sub = (r.fro
   xlsx([{ title: 'تعداد بیمار — کلینیک × نوع ایراد', sub, head: T.t1.head, rows: T.t1.rows }, { title: 'تعداد بیمار — ' + (D.byMonth ? 'ماه' : 'تاریخ') + ' × کلینیک', sub, head: T.t2.head, rows: T.t2.rows },
     { title: 'پرونده‌ها', sub, head: ['شماره', 'تاریخ ثبت', 'ثبت‌کننده', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'وضعیت', 'علت اصلی', 'نتیجه'], rows: D.L.map(c => [c.no, jDay(m20Day(c.at)), c.from === 'lab' ? 'لابراتوار' : 'پزشک', c.clinic, c.patient, c.part, c.issue, LF_ST[c.st] || '', c.cause || '', c.outcome || '']) }], 'lab-feedback-report-' + tDay() + '.xlsx') }
 
-document.addEventListener('click', e => { const root = $('lfRoot'); if (!root || !root.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', e => { const root = $('lfRoot'); if (!root || !root.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.m20p) { const r = LF.r, td = tDay(), back = n => new Date(Date.parse(td) - n * 864e5).toISOString().slice(0, 10); r.p = t.dataset.m20p;
     if (r.p === 'all') { r.from = ''; r.to = '' } else if (r.p === 'today') { r.from = r.to = td } else if (r.p === 'month') { r.from = parseJ(jDay(td).slice(0, 8) + '01') || ''; r.to = td } else { r.from = back(Number(r.p) - 1); r.to = td } lfRender(); return }
   if (t.id === 'm20Xl') { try { m20Xl() } catch (err) { toast(err.message, 1) } return } });
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.id) return;
   if (t.id === 'm20From' || t.id === 'm20To') { const k = t.id === 'm20From' ? 'from' : 'to', v = t.value.trim(), d = v ? parseJ(v) : ''; if (v && !d) { const m = $('m20Msg'); if (m) { m.className = 'msg err'; m.textContent = 'تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۰۱).' } return } LF.r[k] = d || ''; LF.r.p = ''; if (LF.r.from && LF.r.to && LF.r.from > LF.r.to) { const m = $('m20Msg'); if (m) { m.className = 'msg err'; m.textContent = 'تاریخ «از» بعد از «تا» است.' } return } lfRender(); return }
-  if (t.id === 'm20Cl') { LF.r.cl = t.value; lfRender(); return } if (t.id === 'm20Dir') { LF.r.dir = t.value; lfRender(); return } });
+  if (t.id === 'm20Cl') { LF.r.cl = t.value; lfRender(); return } if (t.id === 'm20Dir') { LF.r.dir = t.value; lfRender(); return } });});
 /* manager: the observer's password beside the other two */
 (function () { const d = document.querySelector('.lfpw'); if (!d) return; d.insertAdjacentHTML('beforeend', '<div class="fields"><label class="f">رمز تازه‌ی تعامل لابراتوار و پزشک — نام کاربری Nazer (ناظر؛ حداقل ۴ حرف)<input id="ua_lfnazer" type="password" autocomplete="new-password"></label></div><div class="btns"><button class="btn" type="button" data-lfpwset="nazer" data-rpin2="ua_lfnazer">ثبت رمز تازه‌ی Nazer</button></div>') })();
 /* a reload while signed in as the observer */
-if (ROLE === 'lfnazer') { try { applyRole(); home() } catch (e) { } }
+__onReady(()=>{if (ROLE === 'lfnazer') { try { applyRole(); home() } catch (e) { } }});

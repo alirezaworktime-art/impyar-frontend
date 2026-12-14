@@ -34,4 +34,4 @@ async function m19Pdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; 
     const o = await buildPDF(r, { title: 'طرح درمان', quote: true, dateLine: M19.when }); downloadBlob(o.blob, `${safeName(v.pat.name)} - ${safeName(m19Cl(c.name))} - ${j.dash}.pdf`); toast('PDF طرح درمان دانلود شد.') }
   catch (e) { toast('PDF ساخته نشد: ' + (e && e.message || e), 1) }
   finally { M19.on = false; OC3.pdf = k3; SET.clinic = keep } }
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#oc3PlanPdf'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled || t.dataset.busy) return; t.dataset.busy = '1'; m19Pdf().finally(() => { delete t.dataset.busy }) }, true);
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#oc3PlanPdf'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled || t.dataset.busy) return; t.dataset.busy = '1'; m19Pdf().finally(() => { delete t.dataset.busy }) }, true);});

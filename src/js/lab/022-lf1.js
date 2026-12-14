@@ -18,9 +18,9 @@ const lfL=()=>(LF.d&&LF.d.lists)||{clinics:[],parts:[],issues:[],causes:[],outco
   oc.parentNode.insertBefore(b,oc.nextSibling);
   const pl=$('lgPwLbl')&&$('lgPwLbl').closest('label');if(pl){const w=document.createElement('label');w.className='f';w.id='lfUserW';w.hidden=true;w.innerHTML='نام کاربری<input id="lf_user" class="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="doctor یا lab">';pl.parentNode.insertBefore(w,pl)}})();
 function lfLgUi(){const on=LROLE==='lf',w=$('lfUserW');if(!w)return;w.hidden=!on;if(on){let u='';try{u=localStorage.getItem('implantLfU')||''}catch(e){}if(!$('lf_user').value)$('lf_user').value=u;if(!$('lf_user').value)$('lf_user').focus()}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lrole]');if(t)setTimeout(lfLgUi,0)});
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lrole]');if(t)setTimeout(lfLgUi,0)});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#lgGo');if(!t||LROLE!=='lf')return;e.preventDefault();e.stopImmediatePropagation();lfLogin()},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||LROLE!=='lf'||!e.target||!['lg_pw','lf_user'].includes(e.target.id))return;e.preventDefault();e.stopImmediatePropagation();if(e.target.id==='lf_user')$('lg_pw').focus();else lfLogin()},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||LROLE!=='lf'||!e.target||!['lg_pw','lf_user'].includes(e.target.id))return;e.preventDefault();e.stopImmediatePropagation();if(e.target.id==='lf_user')$('lg_pw').focus();else lfLogin()},true);});
 /* lfLogin: earlier versions replaced by the layer below (dead at run time), folded away */
 /* lfLogin layer 1 (was js/lab/068-m20.js) */
 async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().toLowerCase(), pw = $('lg_pw').value;
@@ -181,7 +181,7 @@ function lfImgFill(){document.querySelectorAll('img[data-lfimg]').forEach(async 
 function lfSummary(c){return [`پرونده‌ی ${c.no} — ${LF_ST[c.st]||''}`,`کلینیک: ${c.clinic}`,`بیمار: ${c.patient}`,`نوع کار: ${c.part} · ایراد: ${c.issue}`,`دندان‌ها: ${lf2Pt(c)}`,`توضیح: ${c.desc||''}`].join('\n')}
 /* ===== events ===== */
 function lfOpen(id){LF.open=id;lfRender();window.scrollTo(0,0);const c=lfCases().find(x=>x.id===id);if(c&&lfUnread(c)){c.seen=Object.assign({},c.seen||{},{[ROLE]:new Date().toISOString()});api('lf',{op:'seen',id},{prio:'bg'}).catch(()=>{});try{renderTiles()}catch(e){}}}
-document.addEventListener('click',async e=>{const root=$('lfRoot');if(!root||!root.contains(e.target))return;const t=e.target.closest('button');if(!t)return;
+__onReady(()=>{document.addEventListener('click',async e=>{const root=$('lfRoot');if(!root||!root.contains(e.target))return;const t=e.target.closest('button');if(!t)return;
   if(t.dataset.lfopen){lfOpen(t.dataset.lfopen);return}
   if(t.id==='lfBack'){LF.open='';lfRender();return}
   if(t.dataset.lfgo){goTile(t.dataset.lfgo);return}
@@ -208,7 +208,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t)return;
   if(t.id==='lfShip'&&LF.f){LF.f.ship=t.checked;return}
   if(t.id==='lfFc'||t.id==='lfFp'||t.id==='lfFs'){LF[t.id==='lfFc'?'fc':t.id==='lfFp'?'fp':'fs']=t.value;lfRender();return}
   if(t.dataset&&t.dataset.lfpin){const w=t.dataset.lfpin,o=w==='f'?LF.f:LF.a;if(!o)return;const files=[...t.files];t.value='';
-    for(const f of files){if(o.images.length>=6){toast('حداکثر ۶ عکس در هر پیام.',1);break}try{o.images.push(await lfShrink(f))}catch(err){toast(err.message,1)}}lfPicsRe(w)}});
+    for(const f of files){if(o.images.length>=6){toast('حداکثر ۶ عکس در هر پیام.',1);break}try{o.images.push(await lfShrink(f))}catch(err){toast(err.message,1)}}lfPicsRe(w)}});});
 function lfPicsRe(w){const o=w==='f'?LF.f:LF.a,el=document.querySelector(`[data-lfpw="${w}"]`);if(!el||!o)return;const d=document.createElement('div');d.innerHTML=lfPicsHTML(w,o.images);el.replaceWith(d.firstElementChild)}
 async function lfSendNew__0(btn){const f=LF.f,m=$('lfFMsg'),bad=t=>{m.className='msg err';m.textContent=t};
   if(!f.clinic)return bad('کلینیک را انتخاب کنید.');if(!f.patient.trim())return bad('نام بیمار را بنویسید.');if(!f.part)return bad('نوع کار را انتخاب کنید.');if(!f.issue)return bad('نوع ایراد را انتخاب کنید.');
@@ -238,8 +238,8 @@ async function lfDoAct(btn){const a=LF.a;if(ROLE==='lflab'&&a&&a.cause==='سای
   d.innerHTML=`<div class="fields"><label class="f">رمز تازه‌ی تعامل لابراتوار و پزشک — نام کاربری doctor (حداقل ۴ حرف)<input id="ua_lfdoc" type="password" autocomplete="new-password"></label></div><div class="btns"><button class="btn" type="button" data-lfpwset="doctor" data-rpin2="ua_lfdoc">ثبت رمز تازه‌ی doctor</button></div>
    <div class="fields"><label class="f">رمز تازه‌ی تعامل لابراتوار و پزشک — نام کاربری lab (حداقل ۴ حرف)<input id="ua_lflab" type="password" autocomplete="new-password"></label></div><div class="btns"><button class="btn" type="button" data-lfpwset="lab" data-rpin2="ua_lflab">ثبت رمز تازه‌ی lab</button></div>`;
   m.parentNode.insertBefore(d,m)})();
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lfpwset]');if(!t)return;const who=t.dataset.lfpwset,i=$(t.dataset.rpin2),m=$('uaRoleMsg'),v=i?i.value:'';
+__onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-lfpwset]');if(!t)return;const who=t.dataset.lfpwset,i=$(t.dataset.rpin2),m=$('uaRoleMsg'),v=i?i.value:'';
   if(v.length<4){m.className='msg err';m.textContent=`رمز ${who} حداقل ۴ حرف باشد.`;return}
   t.disabled=true;try{await api('lfPw',{who,pw:v});i.value='';m.className='msg ok';m.textContent=`رمز ${who} در تعامل لابراتوار و پزشک عوض شد؛ رمز قبلی از همین حالا کار نمی‌کند.`}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}});
 /* a reload while signed in as doctor/lab: the boot ran before this script, so open the section now */
-if(LF_ROLES[ROLE]){try{applyRole();home()}catch(e){}}
+if(LF_ROLES[ROLE]){try{applyRole();home()}catch(e){}}});

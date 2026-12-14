@@ -40,32 +40,32 @@ function pl9PL(r, x, L) {
       const ch = `<div class="chips pl9an" role="group" aria-label="نوع">${x.items.map(it => `<button type="button" class="chip" data-pl9an="${it.k}" aria-pressed="${on(it.k)}">${it.l}</button>`).join('')}</div>`;
       const pr = SURG ? '' : `<div class="fields">${x.items.map(it => `<label class="f">قیمت ${it.l}<input class="price" inputmode="numeric" data-ip="anes" data-ik="${it.k}" value="${esc(s.ip[it.k] || '')}"></label>`).join('')}</div>`;
       h = h.replace('</h2>', '</h2>' + ch); if (!SURG) { h = h.replace(/<label class="f">قیمت<input id="pr_anes"[^>]*><\/label>/, m0 => (num(s.price) && !x.items.some(it => on(it.k))) ? m0 : ''); const i = h.lastIndexOf('<div class="calc" id="calc_anes">'); if (i >= 0) h = h.slice(0, i) + pr + h.slice(i) } } } catch (e) { } return h } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
-  Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); reSec('anes') }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
+  Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); reSec('anes') }, true);});
 /* (8) surgery day: GBR units per tooth (s.icnt['gn:UR4']; default 1) */
 qty = qty__1; /* qty: final version from here on (layers folded at qty in js/core/001-perf1.js) */
 
 function pl9GbrHTML() { if (!SURG || SURG.arc) return ''; const s = SURG.s.gbr; if (!s) return ''; const T = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k)).sort(); if (!T.length) return '';
   return `<div class="pl9gn"><small>تعداد GBR استفاده‌شده روی هر دندان</small>${T.map(k => { const n = Math.max(1, num(s.icnt['gn:' + k])); return `<span class="pl9g"><b>${esc(toothTxt([k]))}</b><button type="button" data-pl9g="${k}|-1" aria-label="کمتر"${n <= 1 ? ' disabled' : ''}>−</button><b class="n">${fa(n)}</b><button type="button" data-pl9g="${k}|1" aria-label="بیشتر">+</button></span>` }).join('')}</div>` }
 { const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (x.id === 'gbr' && SURG) { const g = pl9GbrHTML(); if (g) { const i = h.lastIndexOf('<div class="calc" id="calc_gbr">'); h = i >= 0 ? h.slice(0, i) + g + h.slice(i) : h.replace('</section>', g + '</section>') } } } catch (e) { } return h } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9g]'); if (!t || !SURG) return; e.preventDefault(); e.stopPropagation(); const [k, d] = t.dataset.pl9g.split('|'), s = SURG.s.gbr; s.icnt = s.icnt || {};
-  const n = Math.max(1, Math.min(20, Math.max(1, num(s.icnt['gn:' + k])) + Number(d))); if (n > 1) s.icnt['gn:' + k] = String(n); else delete s.icnt['gn:' + k]; SURG.dirty = true; reSec('gbr') }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9g]'); if (!t || !SURG) return; e.preventDefault(); e.stopPropagation(); const [k, d] = t.dataset.pl9g.split('|'), s = SURG.s.gbr; s.icnt = s.icnt || {};
+  const n = Math.max(1, Math.min(20, Math.max(1, num(s.icnt['gn:' + k])) + Number(d))); if (n > 1) s.icnt['gn:' + k] = String(n); else delete s.icnt['gn:' + k]; SURG.dirty = true; reSec('gbr') }, true);});
 /* (5) surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
 const PL9D = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
 { const _s = sectionHTML; sectionHTML = function (x) { try { if (SURG) { SURG.pl9st = SURG.pl9st || {}; if (SURG.st && SURG.st[x.id] && !SURG.pl9st[x.id]) SURG.pl9st[x.id] = Object.assign({}, SURG.st[x.id]) } } catch (e) { }
   const h = _s.apply(this, arguments); try { if (SURG && SURG.pl9st && SURG.pl9st[x.id]) { SURG.st = SURG.st || {}; SURG.st[x.id] = SURG.pl9st[x.id] } } catch (e) { } return h } }
 
 
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !SURG) return;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !SURG) return;
   if (t.dataset.pl9b) { e.stopImmediatePropagation(); const id = t.dataset.pl9b; SURG.pl9b = SURG.pl9b || {}; SURG.pl9b[id] = SURG.pl9b[id] === t.dataset.n ? '' : t.dataset.n; reSec(id); return }
   const set = (id, k, B) => { const a1 = SURG.sa[id] || SURG.asst || ''; SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (B === a1) delete m[k]; else m[k] = B; SURG.st = SURG.st || {}; SURG.st[id] = m };
   if (t.dataset.pl9u) { e.stopImmediatePropagation(); const [id, k] = t.dataset.pl9u.split('|'), B = (SURG.pl9b || {})[id]; if (!B) { toast('اول پزشک را از ردیف بالا بزنید.'); return } const a1 = SURG.sa[id] || SURG.asst || '', cur = ((SURG.pl9st || {})[id] || {})[k] || a1; set(id, k, cur === B ? a1 : B); SURG.dirty = true; reSec(id); return }
-  if (t.dataset.pl9all) { e.stopImmediatePropagation(); const id = t.dataset.pl9all, B = (SURG.pl9b || {})[id]; if (!B) return; p5Units(SURG.s[id]).forEach(k => set(id, k, B)); SURG.dirty = true; reSec(id); return } }, true);
+  if (t.dataset.pl9all) { e.stopImmediatePropagation(); const id = t.dataset.pl9all, B = (SURG.pl9b || {})[id]; if (!B) return; p5Units(SURG.s[id]).forEach(k => set(id, k, B)); SURG.dirty = true; reSec(id); return } }, true);});
 /* (10) uncover 2–7 months; default 3, Korean 4 until the assistant picks one */
 const pl9G = m => { if (!m) return ''; if (m.g) return m.g; const c = (SET.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };
 function pl9UncPaint() { document.querySelectorAll('[data-unc]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.unc) === Number(SURG && SURG.unc)))) }
 { const _r = renderImps; renderImps = function () { const r = _r.apply(this, arguments); try { if (SURG && !SURG.arc && !SURG.pl9um) { const ko = Object.values(SURG.imp || {}).some(m => m && m.ht === 'cover' && pl9G(m) === 'ko'); SURG.unc = ko ? 4 : 3; pl9UncPaint() } } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-unc]'); if (t && SURG) SURG.pl9um = true }, true);
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-unc]'); if (t && SURG) SURG.pl9um = true }, true);});
 /* (4) payment: «نقد کامل» (amount, method, cash discount) or «اقساط» (cash % and cheques per part); (6) what was received today: deposit or treatment cash */
 (function () {
   const pc = $('payCard'); if (!pc || $('pl9Pm')) return; const h = pc.querySelector('h2');
@@ -93,10 +93,10 @@ function pl9PayUI() {
   document.querySelectorAll('[data-pl9mt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9mt === p.mt)));
   const n = $('pl9RcvNote'); if (n) { let t = ''; try { const c = chqFor(F), a = num(p.rcv); if (a && p.rk === 'dep') t = `مانده‌ی نقد (${fa(Math.max(0, c.cash - a))} تومان)${c.chq.length ? ' و چک‌ها' : ''} را منشی روزی که نوبت جراحی می‌دهد در «تعیین تکلیف مالی» می‌گیرد.`; else if (a && p.rk === 'cash' && a < c.cash) t = `${fa(c.cash - a)} تومان کمتر از نقد طرح است؛ مانده را منشی در «تعیین تکلیف مالی» می‌گیرد.` } catch (e) { } n.textContent = t; n.hidden = !t } }
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { pl9Calc() } catch (e) { } try { pl9PayUI() } catch (e) { } return r } }
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9pm],[data-pl9rk],[data-pl9mt]'); if (!t || !F || !F.pay) return; e.preventDefault(); const p = F.pay;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9pm],[data-pl9rk],[data-pl9mt]'); if (!t || !F || !F.pay) return; e.preventDefault(); const p = F.pay;
   if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) i.value = v }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
   else if (t.dataset.pl9rk) p.rk = p.rk === t.dataset.pl9rk ? '' : t.dataset.pl9rk; else p.mt = p.mt === t.dataset.pl9mt ? '' : t.dataset.pl9mt;
   touch(); recalc() }, true);
-document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'pl9_rcv' || !F || !F.pay) return; const v = toEn(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; F.pay.rcv = v; touch(); try { pl9PayUI() } catch (x) { } }, true);
+document.addEventListener('input', e => { const i = e.target; if (!i || i.id !== 'pl9_rcv' || !F || !F.pay) return; const v = toEn(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; F.pay.rcv = v; touch(); try { pl9PayUI() } catch (x) { } }, true);});
 /* after the final confirmation the collection sheet starts from what the consultant wrote; for reception it is «تعیین تکلیف مالی» */
 

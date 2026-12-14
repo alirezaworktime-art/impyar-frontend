@@ -34,11 +34,11 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
 
 function m2Tot() { if (!A6) return; for (const l of A6.lines.filter(x => M2_AX[x.k])) { const o = m2Only(), i = m2ImpAmt(l), p = o === 'i' ? 0 : a6Amt(l);
   const s = (k, v) => { const e = document.querySelector(`[data-${k}="${l.id}"]`); if (e) e.textContent = fa(v) }; s('m2ia', i); s('m2pa', p); s('m2ta', i + p) } }
-document.addEventListener('input', () => { try { if (A6 && !$('viewArc6').hidden) m2Tot() } catch (e) {} });
+__onReady(()=>{document.addEventListener('input', () => { try { if (A6 && !$('viewArc6').hidden) m2Tot() } catch (e) {} });
 /* teeth: brand + size window (not for «فقط پروتز»), chips of the kind */
 window.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('button'); if (!t || !A6) return; const d = t.dataset;
   if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; m2Sync(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
-  if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);
+  if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);});
 /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
 { const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { payload.arc.only = m2Only();
     payload.arc.lines = (payload.arc.lines || []).map(x => { const l = M2_AX[x.k] && A6.lines.find(y => y.id === x.id); if (!l) return x;
@@ -46,9 +46,9 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
 /* ---- «فیل اولیه» (owner 2026-11-10): per tooth, in the brand / size window of «پایه ایمپلنت», All on X and overdenture; its tariff is a box of the session (default = the brand tariff) ---- */
 const m3F = (l, t) => !!(((l && l.imp) || {})[t] || {}).f;
 const m3Nf = l => (l.teeth || []).filter(t => m3F(l, t)).length;
-document.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);
+__onReady(()=>{document.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);
 document.addEventListener('keydown', e => { const b = e.target && e.target.closest && e.target.closest('[data-m3f]'); if (!b || !ARB.p || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); ARB.p.f = b.dataset.m3f === '1'; b.closest('.chips').querySelectorAll('[data-m3f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))) }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m3fp || !A6) return; const l = a6L(i.dataset.m3fp); if (!l) return; const raw = toEn(i.value).replace(/[^\d]/g, ''); l.fp = raw === '' ? '' : Number(raw); i.value = raw === '' ? '' : +raw === 0 ? '0' : fmtInput(i.value); A6.dirty = true;
-  try { m2Sync() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { m2Tot() } catch (x) {} try { a6MoneyLite() } catch (x) {} });
+  try { m2Sync() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { m2Tot() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
 /* file box and PDF */
 { const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) payload.arc.lines = (payload.arc.lines || []).map(x => { const l = A6.lines.find(y => y.id === x.id); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) } catch (e) {} return _a.apply(this, arguments) } }

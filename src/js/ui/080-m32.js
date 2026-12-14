@@ -81,12 +81,12 @@ function m32Open(sel, seed) {
   if (seed) { inp.value = seed; m32Filter() }
   if (!coarse || seed || S.items.length >= 8) try { inp.focus({ preventScroll: true }) } catch (e) {} else try { list.focus({ preventScroll: true }) } catch (e) {}
 }
-document.addEventListener('mousedown', e => { if (e.button) return; const s = e.target && e.target.closest && e.target.closest('select'); if (!m32Ok(s)) return; e.preventDefault(); try { s.focus({ preventScroll: true }) } catch (x) {} m32Open(s) }, true);
+__onReady(()=>{document.addEventListener('mousedown', e => { if (e.button) return; const s = e.target && e.target.closest && e.target.closest('select'); if (!m32Ok(s)) return; e.preventDefault(); try { s.focus({ preventScroll: true }) } catch (x) {} m32Open(s) }, true);});
 { let T = null;
-  document.addEventListener('touchstart', e => { const s = e.target && e.target.closest && e.target.closest('select'); const p = e.touches && e.touches[0]; T = m32Ok(s) && p ? { s, x: p.clientX, y: p.clientY } : null }, { capture: true, passive: true });
+  __onReady(()=>{document.addEventListener('touchstart', e => { const s = e.target && e.target.closest && e.target.closest('select'); const p = e.touches && e.touches[0]; T = m32Ok(s) && p ? { s, x: p.clientX, y: p.clientY } : null }, { capture: true, passive: true });
   document.addEventListener('touchend', e => { const t = T; T = null; if (!t || !e.cancelable) return; const p = e.changedTouches && e.changedTouches[0]; if (!p || Math.abs(p.clientX - t.x) > 10 || Math.abs(p.clientY - t.y) > 10) return;
-    if (!t.s.isConnected || !m32Ok(t.s)) return; e.preventDefault(); m32Open(t.s) }, { capture: true, passive: false }); }
-document.addEventListener('keydown', e => {
+    if (!t.s.isConnected || !m32Ok(t.s)) return; e.preventDefault(); m32Open(t.s) }, { capture: true, passive: false });}); }
+__onReady(()=>{document.addEventListener('keydown', e => {
   if (M32) { const k = e.key;
     if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); m32Close(true) }
     else if (k === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); m32Move(1) }
@@ -100,4 +100,4 @@ document.addEventListener('keydown', e => {
   if (k === ' ' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'F4') { e.preventDefault(); e.stopPropagation(); m32Open(s) }
   else if (k.length === 1 && !e.altKey) { e.preventDefault(); e.stopPropagation(); m32Open(s, k) }
 }, true);
-window.addEventListener('popstate', () => { if (M32) m32Close(false) });
+window.addEventListener('popstate', () => { if (M32) m32Close(false) });});

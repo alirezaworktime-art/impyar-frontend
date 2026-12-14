@@ -8,7 +8,7 @@ const comp=m44bComp,twins=m44bTwins;
 const pick=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-m44b],[data-m3f]');if(!b||!ARB.p)return false;
   if(b.dataset.m3f!==undefined){const w=$('m44bRow');if(w)w.hidden=b.dataset.m3f!=='1';return false}
   e.preventDefault();ARB.p.m44=b.dataset.m44b==='1';b.closest('.chips').querySelectorAll('[data-m44b]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return true};
-document.addEventListener('pointerdown',pick,true);
-document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')pick(e)},true);
+__onReady(()=>{document.addEventListener('pointerdown',pick,true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')pick(e)},true);});
 window.m44b={comp,twins};
 })();

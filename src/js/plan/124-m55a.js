@@ -32,9 +32,9 @@ const m55Parts = (s, rt) => { const L = []; try { const GN = g => { const b = BR
   if (last >= 0) { L.splice(last + 1, 0, ...m55Parts(s, rt).map(t => ({ t: 'خاص: ' + LRM + t, c: '#444', s: 16 }))); try { const c = mctx(), W = C.priceW - 28; L.forEach(o => { let z = o.s || 20; while (z > 10 && Wd(c, o.t, { s: z, w: o.b ? 800 : 400 }) > W) z--; o.s = z }) } catch (e) { } }
   L.forEach(o => delete o._b) } } catch (e) { console.error('m55a pdf', e) } return L } }
 spHTML = spHTML__1; /* spHTML: final version from here on (the box — the kind is picked from the list; folded at spHTML in js/core/001-perf1.js) */
-document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('select[data-sp][data-spf="b"],select[data-sp][data-spf="k"]')) return; setTimeout(() => { try { const z = ['z', 'n', 't'], s = AS().imp, had = !!document.querySelector('[data-sec="imp"] .m55p'), need = (s.sp || []).some(r => z.includes(m55Ty(r.b)));
+__onReady(()=>{document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('select[data-sp][data-spf="b"],select[data-sp][data-spf="k"]')) return; setTimeout(() => { try { const z = ['z', 'n', 't'], s = AS().imp, had = !!document.querySelector('[data-sec="imp"] .m55p'), need = (s.sp || []).some(r => z.includes(m55Ty(r.b)));
   if (had !== need || need) reSec('imp'); else recalc() } catch (x) { } }, 0) });
-document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m55p) return; try { const s = AS().imp; s.ip['sp' + i.dataset.m55p] = i.value; touch(); recalc() } catch (x) { } });
+document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m55p) return; try { const s = AS().imp; s.ip['sp' + i.dataset.m55p] = i.value; touch(); recalc() } catch (x) { } });});
 /* surgery day: an implant placed on a tooth that the plan marks as زایگوما / نازال / تریگوئید is priced with that tariff (not the brand of the fixture),
    so the surgery amount equals the plan and no false difference is made */
 

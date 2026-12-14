@@ -17,9 +17,9 @@ function m18Sheet() { let s = $('m18Sheet'); if (s) return s; s = document.creat
       s.hidden = true; renderTasks(); toast(j.later ? 'پیگیری به ' + jDay(j.later) + ' رفت.' : body.how === 'did' ? 'انجام شد.' : 'ثبت شد؛ بیمار در «بازگشت بیماران» است.'); pollQ(true) }
     catch (err) { m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } });
   return s }
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = TASKS.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !M18K.includes(tk.kind)) return;
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tdone]'); if (!t) return; const tk = TASKS.find(x => x.id === t.dataset.tdone); if (!tk || tk.done || !M18K.includes(tk.kind)) return;
   e.preventDefault(); e.stopImmediatePropagation(); M18T = tk; const s = m18Sheet(); $('m18T').textContent = (tk.name || '') + ' — ' + ((TLBL[tk.kind] || [tk.kind])[0]); $('m18Why').value = ''; $('m18Msg').textContent = '';
-  $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);
+  $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);});
 /* (3) win-back list: search + more */
 { WB.n = 300; WB.q = '';   /* renderWb: folded at its definition (js/core/001-perf1.js) */
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } }) }
+  __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } })}); }

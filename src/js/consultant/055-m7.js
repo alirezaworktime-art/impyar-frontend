@@ -20,4 +20,4 @@ function m7Read(test) {
   return o
 }
 
-document.addEventListener('click', e => { if (!e.target || e.target.id !== 'cpTest') return; const o = m7Read(true); if (!o) return; printHTML(m7Html(o, true)); const m = $('cpMsg'); m.className = 'msg ok'; m.textContent = 'برگه‌ی آزمایشی فرستاده شد: آن را روی چک بگذارید و جلوی نور ببینید؛ اگر جابه‌جا بود، «جابه‌جایی» را تنظیم کنید.' });
+__onReady(()=>{document.addEventListener('click', e => { if (!e.target || e.target.id !== 'cpTest') return; const o = m7Read(true); if (!o) return; printHTML(m7Html(o, true)); const m = $('cpMsg'); m.className = 'msg ok'; m.textContent = 'برگه‌ی آزمایشی فرستاده شد: آن را روی چک بگذارید و جلوی نور ببینید؛ اگر جابه‌جا بود، «جابه‌جایی» را تنظیم کنید.' });});

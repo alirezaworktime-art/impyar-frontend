@@ -1,6 +1,6 @@
 /* ---------- m15: owner requests 2026-11-11 (2) — (1) plan form order: «پایه پونتیک» right under «پایه ایمپلنت», «ایمپلنت ساب‌پریوستئال» after «پیوند استخوان بلاک راموس» · (2) doctor plan form: the notes block («توضیح‌ها») moves to the end of the list; a new note's writer = دکتر آرش نیک‌منش · (3) surgery day: no «فقط روکش» · (4) paper file: «بستن هیلینگ» in the right (surgery) column; after an uncover the impression follow-up defaults to two weeks later · (5) paper file All on X: prosthesis = bases × All on X tariff (19,000,000), implants = bases × the tariff of their kind (پلاس/JD Plus، زایگوما، تریگوئید، نازال — from the brand / system name) ---------- */
 /* 1 */
-(function () { const mv = (id, after) => { const i = SECTIONS.findIndex(x => x.id === id); if (i < 0) return; const [x] = SECTIONS.splice(i, 1); const j = SECTIONS.findIndex(y => y.id === after); SECTIONS.splice(j < 0 ? SECTIONS.length : j + 1, 0, x) }; try { mv('pon', 'imp'); mv('sub', 'ram') } catch (e) { } })();
+__onReady(()=>{(function () { const mv = (id, after) => { const i = SECTIONS.findIndex(x => x.id === id); if (i < 0) return; const [x] = SECTIONS.splice(i, 1); const j = SECTIONS.findIndex(y => y.id === after); SECTIONS.splice(j < 0 ? SECTIONS.length : j + 1, 0, x) }; try { mv('pon', 'imp'); mv('sub', 'ram') } catch (e) { } })();});
 
 /* 4 */
 try { const i = A6CAT.findIndex(x => x.k === 'heal'); if (i >= 0) { const [h] = A6CAT.splice(i, 1); h.s = 'R'; const j = A6CAT.findIndex(x => x.k === 'unc'); A6CAT.splice(j < 0 ? A6CAT.length : j + 1, 0, h) } } catch (e) { }

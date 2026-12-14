@@ -48,9 +48,9 @@ function dm4Go(k) { DM4.chq = false; const N = $('dm4Nav'); if (N) N.classList.r
   const sec = k === 'chq7' ? 'rcv' : k.slice(2); FIN.sec = sec; FIN.due7 = DM4.chq = k === 'chq7';
   if ($('viewFin').hidden) { $('tabFin').click(); if ($('viewFin').hidden) return; TILE = 'fin'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) { } document.body.dataset.tile = TILE; renderTiles() }
   else finRender(); window.scrollTo(0, 0) }
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-dm4],[data-dm4tg]'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-dm4],[data-dm4tg]'); if (!t) return;
   if (t.dataset.dm4tg) { $('dm4Nav').classList.toggle('open'); return } dm4Go(t.dataset.dm4) });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.dm4d) DM4['o' + d.dataset.dm4d] = d.open }, true);
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.dm4d) DM4['o' + d.dataset.dm4d] = d.open }, true);});
 /* the old finance tiles stay in the list (so every old path keeps working) but are not drawn; «داشبورد و گزارش‌ها» sits beside «مالی» */
 { const _t = tileList; tileList = function () { if (dm4On()) { try { M1.more = true } catch (e) { } } let L = _t.apply(this, arguments); if (!dm4On()) return L;
     const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L } }
@@ -60,4 +60,4 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 { const _s = show; show = function () { const r = _s.apply(this, arguments); try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) } return r } }
 { const _f = finRender; finRender = function () { if (FIN.due7) DM4.chq = true; if (FIN.sec !== 'rcv') DM4.chq = false; try { dm4Draw() } catch (e) { } return _f.apply(this, arguments) } }
 
-try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { }
+__onReady(()=>{try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { }});

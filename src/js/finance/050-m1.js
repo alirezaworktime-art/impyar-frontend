@@ -103,10 +103,10 @@ function m1Render__2() { const r = m1Render__1.apply(this, arguments); try { if 
 function m1Render__3() { const r = m1Render__2.apply(this, arguments); try { if (M1.sec !== 'imp') return r; document.querySelectorAll('[data-ft="m49br"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m49b = td.textContent.trim(); tr.setAttribute('tabindex', '0'); if (tr.dataset.m49b === M1.ibr) tr.classList.add('m49on') }); document.querySelectorAll('[data-ft="m5isz"] tbody tr[data-m5s]').forEach(tr => { if (tr.dataset.m5s === M1.isz) tr.classList.add('m49on') }) } catch (e) { } return r }
 /* m1Render layer 4 (was js/finance/128-dm4.js) */
 function m1Render() { const r = m1Render__3.apply(this, arguments); try { dm4Draw() } catch (e) { } return r }
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m1pre],[data-m1sec],[data-m1go],#m1Go'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m1pre],[data-m1sec],[data-m1go],#m1Go'); if (!t) return;
   if (t.dataset.m1pre) { const k = t.dataset.m1pre; M1.pk = k; if (k !== 'c') { M1.per = i2Range(k); m1Render(); m1Load() } else m1Render(); return }
   if (t.dataset.m1sec) { M1.sec = t.dataset.m1sec; m1Render(); return }
   if (t.dataset.m1go) { M1.more = true; goTile(t.dataset.m1go); return }
-  if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; m1Render(); m1Load() } });
+  if (t.id === 'm1Go') { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } M1.per = { from: f, to: o }; M1.pk = 'c'; m1Render(); m1Load() } });});
 /* ---- inventory for the manager / accountant: only «گزارش‌ها» and the two stock tabs; the report select (duplicate of the side list) and the duplicate reports go ---- */
 const M1_IDUP = ['users', 'bysup', 'pers', 'kpi'];

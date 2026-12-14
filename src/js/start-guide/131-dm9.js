@@ -26,10 +26,10 @@ const dm9Mark = () => { try { const o = JSON.parse(localStorage.getItem('implant
 function dm9Guide() { const S = dm9Steps(); if (!S.length) return;
   const s = mkSheet('dm9Sheet', `<h3 id="dm9GT">شروع کار · ${esc(ROLE_LBL[ROLE] || '')}</h3><p class="note">کارهای این کارتابل به ترتیب. با «باز کن» به همان بخش می‌روید؛ این راهنما همیشه از دکمه‌ی «راهنما» بالای صفحه در دسترس است.</p><ol class="dm9g">${S.map(x => `<li><div><b>${esc(x.l)}</b><small>${esc(x.t)}</small></div><button type="button" class="btn sm" data-dm9go="${esc(x.k)}">باز کن</button></li>`).join('')}</ol><div class="btns"><button class="btn ghost" type="button" id="dm9GClose">بستن</button></div>`);
   s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'dm9GT'); s.hidden = false; dm9Mark() }
-document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#dm9Help,#dm9BanGo,#dm9BanNo,#dm9GClose,[data-dm9go]'); if (!t) return;
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#dm9Help,#dm9BanGo,#dm9BanNo,#dm9GClose,[data-dm9go]'); if (!t) return;
   if (t.id === 'dm9Help' || t.id === 'dm9BanGo') { dm9Guide(); return } if (t.id === 'dm9BanNo') { dm9Mark(); return }
   const s = $('dm9Sheet'); if (s) s.hidden = true; if (t.id === 'dm9GClose') return;
-  const k = t.dataset.dm9go; try { if (k.slice(0, 3) === 'd4:') dm4Go(k.slice(3)); else goTile(k) } catch (er) { toast(er.message, 1) } });
+  const k = t.dataset.dm9go; try { if (k.slice(0, 3) === 'd4:') dm4Go(k.slice(3)); else goTile(k) } catch (er) { toast(er.message, 1) } });});
 /* the «راهنما» button beside «نمایش», and a one-time line above the tiles until the guide is opened or dismissed */
 { const _r = renderTiles; renderTiles = function () { const r = _r.apply(this, arguments); try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
     let h = $('dm9Help'); const th = $('themeBtn'); if (has && !h && th && th.parentNode) { h = document.createElement('button'); h.className = 'tab'; h.id = 'dm9Help'; h.type = 'button'; h.title = 'راهنمای شروع کار'; h.innerHTML = '<span aria-hidden="true" style="font-weight:800">؟</span><span>راهنما</span>'; th.parentNode.insertBefore(h, th) } if (h) h.hidden = !has;
@@ -37,4 +37,4 @@ document.addEventListener('click', e => { const t = e.target && e.target.closest
     if (!b) { b = document.createElement('div'); b.id = 'dm9Ban'; b.innerHTML = '<b>تازه شروع کرده‌اید؟</b><span>راهنمای کوتاه این کارتابل نشان می‌دهد از کجا شروع کنید.</span><button type="button" class="btn sm" id="dm9BanGo">راهنمای شروع</button><button type="button" class="btn sm ghost" id="dm9BanNo">نمی‌خواهم</button>' }
     if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } return r } }
 /* the page may have drawn its tiles before this block ran (the session is restored while the page is still being parsed): draw once more */
-try { if ($('tiles') && typeof ROLE !== 'undefined' && ROLE) renderTiles() } catch (e) { }
+__onReady(()=>{try { if ($('tiles') && typeof ROLE !== 'undefined' && ROLE) renderTiles() } catch (e) { }});

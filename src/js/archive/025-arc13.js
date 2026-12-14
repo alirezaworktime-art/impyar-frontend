@@ -19,14 +19,14 @@ function a13Lab(l){let s=a13Lab__0.apply(this,arguments);
 {const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;return l}}
 {const _r=a6Render;a6Render=function(){const r=_r.apply(this,arguments);try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}return r}}
 const a13Re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
-window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
+__onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.a6t){const l=a6L(d.l);if(!l||l.k!=='pros')return;e.preventDefault();e.stopImmediatePropagation();const k=d.a6t;l.pt=l.pt||{};
     if(!l.teeth.includes(k)){l.teeth.push(k);l.pt[k]='a'}else if(l.pt[k]!=='p')l.pt[k]='p';else{l.teeth=l.teeth.filter(x=>x!==k);delete l.pt[k]}l.n=1;A6.dirty=true;a13Re();return}
   if(d.a13ri!==undefined){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.ri=+d.a13ri;A6.dirty=true;a13Re();try{a6MoneyLite()}catch(x){}return}
   if(d.a13redo!==undefined){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.redo=d.a13redo==='1';if(l.redo){l.p0=l.price;l.price=0}else if(l.p0!=null){l.price=l.p0;delete l.p0}A6.dirty=true;a13Re();try{a6MoneyLite()}catch(x){}return}
   if(d.a13cem){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.cem=d.a13cem;A6.dirty=true;a13Re();return}},true);
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||!s.dataset.a13ty||!A6)return;const l=a6L(s.dataset.a13ty);if(!l)return;l.ty=s.value;
-  if(!A13_TEETH[l.ty]&&l.redo){l.redo=false;if(l.p0!=null){l.price=l.p0;delete l.p0}}if(l.ty!=='cem')l.cem='';A6.dirty=true;a13Re()});
+  if(!A13_TEETH[l.ty]&&l.redo){l.redo=false;if(l.p0!=null){l.price=l.p0;delete l.p0}}if(l.ty!=='cem')l.cem='';A6.dirty=true;a13Re()});});
 /* save: checks, and the new fields go to the server */
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(x.k==='imp'){x.ri=+l.ri||0;if(x.ri)x.price=0}
