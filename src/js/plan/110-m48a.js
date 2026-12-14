@@ -20,7 +20,6 @@ document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))m48Hin
 /* (7) a real press on the button always asks the result again */
 window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);
 /* (3) */
-{const _v=m11Vis;m11Vis=function(){const r=_v.apply(this,arguments);try{m48More()}catch(e){}return r}}
 function m48More(){const b=$('m11More'),bar=document.querySelector('#formBar .btns');let x=$('m48BarMore');
   if(!b||ROLE!=='consultant'||(typeof SURG!=='undefined'&&SURG)){if(x)x.remove();return}
   const bt=b.querySelector('button');if(bt){bt.className='m48more';bt.dataset.on=M11_SHOW?'1':'0'}
@@ -31,7 +30,13 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* (2) */
 const M48_GT='بیمار نیاز به مشاوره‌ی دندانپزشک عمومی دارد';
 function m48GenCan(){return ROLE==='doctor'||ROLE==='consultant'}
-function m48GenMount(){try{const old=$('m48Gen'),ob=$('m48GenB');if(!F||!F.h||(typeof SURG!=='undefined'&&SURG)){if(old)old.remove();if(ob)ob.remove();return}
+/* m48GenMount: base + layer folded (was plan/110-m48a.js, consultant/113-m50b.js); M50_RT exists only once consultant/113-m50b.js has run, as the layer did */
+function m48GenMount(){const r=m48GenMountCore.apply(this,arguments);
+  /* m50b (3): «ارجاع به پزشک دیگر» in the same card + banner (was consultant/113-m50b.js) */ if (typeof M50_RT !== 'undefined') { try { const card = $('m48Gen'), ob = $('m50RdB'); if (!card || !F || !F.h) { if (ob) ob.remove(); return r }
+  const on = !!F.h.rdoc, ro = !m48GenCan(); const h2 = card.querySelector('h2'); if (h2 && h2.firstChild && h2.firstChild.nodeType === 3) h2.firstChild.textContent = 'مشاوره‌ی عمومی و ارجاع ';
+  if (!card.querySelector('#m50RdC')) card.insertAdjacentHTML('beforeend', `<label class="chk full" style="margin-top:10px"><input type="checkbox" id="m50RdC"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${M50_RT}</label><label class="f"${on ? '' : ' hidden'}>به کدام پزشک؟<input id="m50RdN" maxlength="80" value="${esc(F.h.rdocN || '')}" placeholder="نام پزشک را بنویسید"${ro ? ' disabled' : ''}></label>`);
+  const sn = $('m48GenB') || $('staffNote'); if (on) { const t = `<div class="m48genb" id="m50RdB">↪ ${M50_RT}<small class="m50rn">${esc(F.h.rdocN || '')}</small></div>`; if (ob) ob.outerHTML = t; else if (sn) sn.insertAdjacentHTML('afterend', t) } else if (ob) ob.remove() } catch (e) { console.error('m50b rdoc', e) } } return r }
+function m48GenMountCore(){try{const old=$('m48Gen'),ob=$('m48GenB');if(!F||!F.h||(typeof SURG!=='undefined'&&SURG)){if(old)old.remove();if(ob)ob.remove();return}
   const on=!!F.h.gen,ro=!m48GenCan(),h=`<section class="card" id="m48Gen"><h2>مشاوره‌ی عمومی <span class="tag">دندانپزشک عمومی</span></h2><label class="chk full"><input type="checkbox" id="m48GenC"${on?' checked':''}${ro?' disabled':''}> ${M48_GT}</label><p class="note">با زدن این گزینه، مشاور و پذیرش می‌بینند که باید برای بیمار وقت ویزیت با دندانپزشک عمومی گذاشته شود.</p><label class="f"${on?'':' hidden'}>برای چه کاری؟ (اختیاری)<input id="m48GenN" maxlength="200" value="${esc(F.h.genN||'')}" placeholder="مثلاً ترمیم، عصب‌کشی، جرم‌گیری"${ro?' disabled':''}></label></section>`;
   const tc=$('q5Card')||$('totalsCard');if(old)old.outerHTML=h;else if(tc)tc.insertAdjacentHTML('beforebegin',h);
   const sn=$('staffNote');if(on){const t=`<div class="m48genb" id="m48GenB">⚠ ${M48_GT}${ROLE==='consultant'?'<small>به پذیرش بگویید وقت ویزیت با دندانپزشک عمومی بدهد.</small>':''}<small class="m48gn">${esc(F.h.genN||'')}</small></div>`;if(ob)ob.outerHTML=t;else if(sn)sn.insertAdjacentHTML('afterend',t)}else if(ob)ob.remove()}catch(e){console.error('m48a gen',e)}}

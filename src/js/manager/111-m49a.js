@@ -6,7 +6,6 @@
 M1.ibr = '';
 const M49_RS = { new: 'کاشت موفق', redo: 'کاشت مجدد', fail: 'فیل اولیه' };
 const m49K = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
-{ let seq = 0; m1Load = async function () { const my = ++seq, p = m1Per(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== seq) return; M1.d = j } catch (e) { if (my !== seq) return; M1.d = { error: e.message } } finally { if (my === seq) M1.busy = false } m1Render() } }
 document.addEventListener('change', e => { const t = e.target; if (!t || (t.id !== 'm1From' && t.id !== 'm1To')) return; try { const f = parseJ($('m1From').value), o = parseJ($('m1To').value); if (!f || !o || f > o) return; const p = M1.per || {}; if (p.from === f && p.to === o) return; M1.per = { from: f, to: o }; M1.pk = 'c'; m1Load() } catch (x) { } });
 
 

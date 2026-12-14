@@ -24,10 +24,6 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);
 /* (3) */
 const M50_RT = 'ارجاع به پزشک دیگر';
-{ const _m = m48GenMount; m48GenMount = function () { const r = _m.apply(this, arguments); try { const card = $('m48Gen'), ob = $('m50RdB'); if (!card || !F || !F.h) { if (ob) ob.remove(); return r }
-  const on = !!F.h.rdoc, ro = !m48GenCan(); const h2 = card.querySelector('h2'); if (h2 && h2.firstChild && h2.firstChild.nodeType === 3) h2.firstChild.textContent = 'مشاوره‌ی عمومی و ارجاع ';
-  if (!card.querySelector('#m50RdC')) card.insertAdjacentHTML('beforeend', `<label class="chk full" style="margin-top:10px"><input type="checkbox" id="m50RdC"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${M50_RT}</label><label class="f"${on ? '' : ' hidden'}>به کدام پزشک؟<input id="m50RdN" maxlength="80" value="${esc(F.h.rdocN || '')}" placeholder="نام پزشک را بنویسید"${ro ? ' disabled' : ''}></label>`);
-  const sn = $('m48GenB') || $('staffNote'); if (on) { const t = `<div class="m48genb" id="m50RdB">↪ ${M50_RT}<small class="m50rn">${esc(F.h.rdocN || '')}</small></div>`; if (ob) ob.outerHTML = t; else if (sn) sn.insertAdjacentHTML('afterend', t) } else if (ob) ob.remove() } catch (e) { console.error('m50b rdoc', e) } return r } }
 document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'm50RdC' || !F || !F.h || !m48GenCan()) return; if (t.checked) F.h.rdoc = 1; else { delete F.h.rdoc; delete F.h.rdocN } touch(); m48GenMount(); if (t.checked) setTimeout(() => { try { $('m50RdN').focus() } catch (x) { } }, 30) });
 document.addEventListener('input', e => { const t = e.target; if (!t || t.id !== 'm50RdN' || !F || !F.h || !m48GenCan()) return; F.h.rdocN = t.value.slice(0, 80); touch(); const s = document.querySelector('#m50RdB .m50rn'); if (s) s.textContent = F.h.rdocN });
 

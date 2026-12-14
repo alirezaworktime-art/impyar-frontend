@@ -11,15 +11,6 @@ function oc3Mount__0(secs) { if (!OC3.kf) OC3.kf = F; const f = blankForm(); f.s
 /* oc3Mount layer 1 (was js/plan/098-m43d.js, m43d 2026-11-17) */
 function oc3Mount(){const f=oc3Mount__0.apply(this,arguments);try{if(f&&f.s&&f.s.tmp&&f.s.tmp.ip){f.s.tmp.ip.m43d='';f.s.tmp.ip.es='';f.s.tmp.ip.dn=''}}catch(e){}return f}
 function oc3Unmount() { if (OC3.kf) { F = OC3.kf; OC3.kf = null } OC3.mode = ''; OC3.f = null; try { dirty = false } catch (e) { } }
-/* ===== patient page: header + tabs ===== */
-function oc2PatHTML() {
-  const v = OC2.v, p = v.pat, c = ocCl(p.clinic);
-  const T = [['plan', 'طرح درمان'], ['work', 'انجام کار'], ['pros', 'پروتز']];
-  return `<div class="card"><div class="oc2-h"><button class="btn sm ghost" type="button" id="oc2Back">→ فهرست</button><h2>${esc(p.name)} <small>${esc(c.name)}</small></h2></div>
-  <div class="seg oc3-tabs" role="tablist">${T.map(([k, l]) => `<button type="button" role="tab" data-oc3tab="${k}" aria-pressed="${OC3.tab === k}">${l}</button>`).join('')}</div>
-  <div class="oc2-kpi"><div><small>کارها</small><b>${fa(v.ses.filter(s => s.kind !== 'pros').length)}</b></div><div><small>پروتز</small><b>${fa(v.ses.filter(s => s.kind === 'pros').length)}${v.stage ? ' · ' + esc(oc2PSN(v.stage)) : ''}</b></div><div><small>جمع</small><b>${ocR(v.total)}</b></div><div><small>طرح</small><b>${v.plan ? 'ثبت شده' : '—'}</b></div></div>
-  <div id="oc3Body">${OC3.tab === 'plan' ? oc3PlanHTML() : oc3TabHTML(OC3.tab)}</div></div>`
-}
 /* the plan summary (teeth marked in the plan) shown on top of the work / prosthesis tabs */
 function oc3PlanSum() { const pl = OC2.v && OC2.v.plan; if (!pl || !Object.keys(pl.s || {}).length) return '<p class="note">برای این بیمار طرح درمان ثبت نشده است.</p>'; const S = secFrom(pl.s); return `<div class="oc3-plan-sum"><b>طرح درمان:</b> ${secLines(S).map(l => `<span><i>${esc(l.t)}:</i> ${esc(l.d)}</span>`).join('')}</div>` }
 /* ===== «طرح درمان»: all the plan sections, no price ===== */

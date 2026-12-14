@@ -6,7 +6,6 @@ const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: '�
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 (function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
 { const _s = show; show = function (v) { const r = _s.apply(this, arguments); const el = $('viewM1'); if (el) el.hidden = v !== 'm1'; return r } }
-{ const _t = ttlNow; ttlNow = function () { const el = $('viewM1'); if (el && !el.hidden) return 'مالی'; return _t.apply(this, arguments) } }
 for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { let L = _t(); const H = M1_HIDE[role];
   if (!M1.more && H.includes(TSAVE[role] || '')) M1.more = true;
   const T = { k: 'm1', c: 'fin', l: 'مالی', s: 'دریافتی، بدهی بیماران، سهم پزشکان، سود', n: 0, m1: 1 };
@@ -20,7 +19,10 @@ for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t)
   TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
   show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); m1Render(); m1Load() } }
 function m1Per() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
-async function m1Load() { if (M1.busy) return; M1.busy = true; const p = m1Per(); try { const j = await api('m1Rep', { from: p.from, to: p.to }); M1.d = j; } catch (e) { M1.d = { error: e.message } } finally { M1.busy = false } m1Render() }
+/* m1Load: layers folded (was finance/050-m1.js, manager/111-m49a.js replacement, finance/129-dm6.js); the first body here was replaced by m49a, dead at run time */
+let m1LoadSeq = 0;
+async function m1Load() { /* dm6: the count on the finance menu comes with the first look at the finance section (was finance/129-dm6.js) */ try { if (dm6Fin() && !DM6.d && !DM6.busy) dm6Load() } catch (e) { }
+  /* m49a (owner, 2026-11-18): a new period chosen while the report was still loading — the last request wins (was manager/111-m49a.js) */ const my = ++m1LoadSeq, p = m1Per(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1LoadSeq) return; M1.d = j } catch (e) { if (my !== m1LoadSeq) return; M1.d = { error: e.message } } finally { if (my === m1LoadSeq) M1.busy = false } m1Render() }
 function m1Head() { const p = m1Per(), c = M1.pk === 'c';
   return `<div class="card m1top"><div class="m1per"><span class="chips">${M1_PRE.map(([k, l]) => `<button type="button" class="chip" data-m1pre="${k}" aria-pressed="${M1.pk === k}">${l}</button>`).join('')}</span>
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="m1From" inputmode="numeric" value="${esc(jDay(p.from))}"></label><label class="f">تا<input id="m1To" inputmode="numeric" value="${esc(jDay(p.to))}"></label><button type="button" class="btn sm" id="m1Go">نمایش</button></div>

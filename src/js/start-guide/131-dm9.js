@@ -7,10 +7,7 @@ const DM9_G = [
   ['m1:pl', 'سود و زیان', [['m1:pl', 'سود و زیان دوره', 'دریافتی منهای سهم پزشکان، هزینه‌ها و مواد مصرفی در بازه‌ی انتخابی.'], ['f:prof', 'سود هر بیمار و پزشک', '']]]];
 const dm9Has = k => k !== 'dr' || ROLE === 'manager';
 const dm9Grp = k => DM9_G.find(g => g[2].some(t => t[0] === k && dm9Has(k)));
-{ const _m = dm4Menu; dm4Menu = function () { const M = _m.apply(this, arguments); const fix = L => L.filter(([k]) => { const g = dm9Grp(k); return !g || g[0] === k }).map(([k, l]) => { const g = dm9Grp(k); return g ? [k, g[1]] : [k, l] });
-    M.main = M.main.map(([t, L]) => [t, fix(L)]); return M } }
-const dm9Raw = dm4Cur;
-{ const _c = dm4Cur; dm4Cur = function () { const k = _c.apply(this, arguments), g = k && dm9Grp(k); return g ? g[0] : k } }
+const dm9Raw = dm4CurBase;
 
 
 /* (۱) the first steps of each cartable. Every step names a tile that this cartable really has; a step whose tile is missing is left out. */

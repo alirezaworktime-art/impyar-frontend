@@ -7522,7 +7522,14 @@ addEventListener('scroll',()=>requestAnimationFrame(sgPickTop),{passive:true});a
 {const _rs=renderSurg;renderSurg=function(){const r=_rs.apply(this,arguments);sgPickTop();return r}}
 
 /* ---------- ttl1: the app-bar title names the section the user is in (not always «طرح درمان ایمپلنت») ---------- */
-function ttlNow(){if(!ROLE||!$('viewLogin').hidden)return 'ایمپ‌یار';
+/* ttlNow: base + layers folded (was core/001-perf1.js, finance/050-m1.js, finance/083-m35.js, finance/128-dm4.js, finance/129-dm6.js); the views' sections are created by those files, so the checks below are inert until each file has run */
+function ttlNow(){
+  /* dm6 (was finance/129-dm6.js) */ { const el = $('viewDm6'); if (el && !el.hidden && !dm6Fin()) return DM6_ROLES[ROLE] || 'درخواست پرداخت' }
+  /* dm4 (was finance/128-dm4.js; dm4View exists only once that file has run) */ if (typeof dm4View === 'function' && dm4View()) return 'مالی';
+  /* m35 (was finance/083-m35.js) */ { const el = $('viewDr'); if (el && !el.hidden) return 'گزارش پزشکان' }
+  /* m1 (was finance/050-m1.js) */ { const el = $('viewM1'); if (el && !el.hidden) return 'مالی' }
+  /* arc6 (was core/001-perf1.js) */ { const el = $('viewArc6'); if (el && !el.hidden) return 'پرونده‌ی جا مانده' }
+  if(!ROLE||!$('viewLogin').hidden)return 'ایمپ‌یار';
   const vs=$('viewSurg');if(vs&&!vs.hidden)return SURG&&SURG.arc?'بایگانی · پرونده‌ی جا مانده':'روز جراحی';
   const vf=$('viewForm');if(vf&&!vf.hidden)return 'طرح درمان';
   let t=null;try{t=tileList().find(x=>x.k===TILE)}catch(e){}
@@ -7732,7 +7739,6 @@ function a6Open__3(j) { const r = a6Open__2.apply(this, arguments); const key = 
 function a6Open() { M51.told = {}; M51.key = ''; M51.res = null; const r = a6Open__3.apply(this, arguments); m51Later(1200); return r }
 
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);const el=$('viewArc6');if(el)el.hidden=v!=='arc6';return r}}
-{const _t=ttlNow;ttlNow=function(){const el=$('viewArc6');if(el&&!el.hidden)return 'پرونده‌ی جا مانده';return _t.apply(this,arguments)}}
 /* reception: a clear entry in its own tiles */
 {const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 {const _g=goTile;goTile=function(k,opt){const t=tileList().find(x=>x.k===k);if(t&&t.a6){fxArcOpen(null);return}
@@ -7792,7 +7798,20 @@ function a6Calc(){const S=A6,cost=S.lines.reduce((s,l)=>s+a6Amt(l),0),pa=p=>{con
   const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?num(p.amount):0),0);
   const arcP=S.pays.reduce((a,p)=>a+num(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:num(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
   return {cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid}}
-function a6MoneyHTML(){const C=a6Calc(),S=A6,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?faD(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${fa(w==='c'?C.dc:C.dd)}</b></div>`};
+/* a6MoneyHTML: base + layers folded (was core/001-perf1.js, archive/007-arc8.js, ui/088-m41.js, archive/089-m41b.js) */
+function a6MoneyHTML() { let h = a6MoneyHTMLCore.apply(this, arguments);
+  /* arc8: the file-level discount editor stays only for an old file that has no per-treatment discount yet (was archive/007-arc8.js) */
+  try { if (a8Any() || !(num((A6.disc.c || {}).v) || num((A6.disc.d || {}).v))) h = h.replace(/<div class="seg" role="group"><button type="button" data-a6dm="(c|d)"[\s\S]*?<\/div><input data-a6dv="\1"[^>]*>/g, '<span class="a8sum">جمع تخفیف درمان‌ها</span>') } catch (e) { }
+  /* m41 (owner, 2026-11-17): a line under «مانده‌ی بدهی طبق پرونده» says what the field means (was ui/088-m41.js) */
+  try{const C=a6Calc(),S=A6;
+    const hint=`<p class="m41hint">«مانده‌ی بدهی طبق پرونده» یعنی بدهی‌ای که <b>بعد از پرداخت‌های بالا</b> هنوز مانده است. اگر بیمار همه را پرداخته، این خانه را خالی بگذارید و «حساب تسویه است» را بزنید.${S.rem!==''&&S.rem!=null&&!S.lines.length?' برای ذخیره، اول درمان‌های پرونده را وارد کنید.':''}${C.m41over>0?' جمع هزینه‌ی درمان‌های واردشده '+fa(C.m41over)+' تومان کمتر از «پرداخت‌ها + مانده» است؛ همین مقدار به جمع پرونده اضافه می‌شود.':''}</p>`;
+    h=h.replace('<div class="a6sum"><span>جمع پرداخت‌ها</span>',hint+'<div class="a6sum"><span>جمع پرداخت‌ها</span>')}catch(e){}
+  /* m41b (owner, 2026-11-17): earlier payments above the cost after discount show the patient in credit (was archive/089-m41b.js) */
+  try{const C=a6Calc();if(C.bal<0){
+    const hint=`<p class="m41hint" id="m41bCr">پرداخت‌ها ${fa(-C.bal)} تومان بیشتر از هزینه پس از تخفیف است؛ بیمار همین مقدار <b>بستانکار</b> ثبت می‌شود و در درمان بعدی از بدهی او کم می‌شود.</p>`;
+    h=h.replace('<div class="a6sum"><span>جمع پرداخت‌ها</span>',hint+'<div class="a6sum"><span>جمع پرداخت‌ها</span>')}}catch(e){}
+  return h }
+function a6MoneyHTMLCore(){const C=a6Calc(),S=A6,dm=(w)=>{const p=S.disc[w];return `<div class="a6dr"><span>${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}</span><div class="seg" role="group"><button type="button" data-a6dm="${w}" data-m="p" aria-pressed="${p.m==='p'}">درصد</button><button type="button" data-a6dm="${w}" data-m="a" aria-pressed="${p.m!=='p'}">مبلغ</button></div><input data-a6dv="${w}" inputmode="numeric" value="${esc(p.v===''||p.v==null?'':p.m==='p'?faD(String(p.v)):fmtInput(String(p.v)))}" placeholder="${p.m==='p'?'٪':'تومان'}" aria-label="${w==='c'?'تخفیف سهم کلینیک':'تخفیف سهم پزشک'}"><b>${fa(w==='c'?C.dc:C.dd)}</b></div>`};
   return `<h2>هزینه‌ها، تخفیف و پرداخت‌ها</h2>${S.warn?`<div class="banner info">${esc(S.warn)}</div>`:''}
    <div id="a6Tab">${a6TabHTML(C)}</div>${ARC9_GD()}
    <div class="a6disc">${dm('c')}${dm('d')}<div class="a6dr a6dt"><span>تخفیف کل</span><b>${fa(C.dc+C.dd)}</b></div></div>
@@ -8415,19 +8434,15 @@ function oc2HTML() {
   <div class="btns"><button class="btn main" type="button" id="oc2New">+ جلسه‌ی تازه (بیمار جدید یا قبلی)</button></div>
   <div class="oc-list oc2-pats">${OC2.pats.length ? OC2.pats.map(p => `<button type="button" class="oc2-pat" data-oc2pat="${esc(p.id)}"><b>${esc(p.name)}</b><small>${fa(p.ns)} جلسه${p.stage ? ' · پروتز: ' + esc(oc2PSN(p.stage)) : ''}</small></button>`).join('') : '<div class="empty">بیماری ثبت نشده. با «جلسه‌ی تازه» اولین بیمار را ثبت کنید.</div>'}</div></div>`
 }
-/* ===== patient page: teeth so far, sessions, prosthesis ===== */
+/* oc2PatHTML: the redeclaration in other-clinics/009-oc3.js replaced the earlier body here (teeth so far, sessions, prosthesis), dead at run time, folded away */
+/* ===== patient page: header + tabs (was other-clinics/009-oc3.js) ===== */
 function oc2PatHTML() {
-  const v = OC2.v, p = v.pat, c = ocCl(p.clinic), PS = oc2PS(), ci = PS.findIndex(s => s[0] === v.stage);
-  const teeth = Object.keys(v.teeth).sort(), nxt = v.next;
+  const v = OC2.v, p = v.pat, c = ocCl(p.clinic);
+  const T = [['plan', 'طرح درمان'], ['work', 'انجام کار'], ['pros', 'پروتز']];
   return `<div class="card"><div class="oc2-h"><button class="btn sm ghost" type="button" id="oc2Back">→ فهرست</button><h2>${esc(p.name)} <small>${esc(c.name)}</small></h2></div>
-  <div class="oc2-kpi"><div><small>جلسه‌ها</small><b>${fa(v.ses.length)}</b></div><div><small>ایمپلنت</small><b>${fa(teeth.length)}</b></div><div><small>جمع</small><b>${ocR(v.total)}</b></div><div><small>پروتز</small><b>${v.stage ? esc(oc2PSN(v.stage)) : '—'}</b></div></div>
-  ${teeth.length ? `<div class="oc-lbl">ایمپلنت‌های کاشته‌شده</div><div class="oc2-teeth">${teeth.map(k => `<span class="oc2-t"><b>${esc(k)}</b> ${esc(GRPN[v.teeth[k].g] || '')}${v.teeth[k].b ? ' · ' + esc(v.teeth[k].b) : ''}${v.teeth[k].d ? ' · ' + esc(v.teeth[k].d) + '×' + esc(v.teeth[k].l) : ''}<small>جلسه ${fa(v.teeth[k].ses)}</small></span>`).join('')}</div>` : ''}
-  <div class="oc-lbl">جلسه‌ها</div>${v.ses.length ? v.ses.map(s => `<div class="oc-it oc2-ses"><div><b>جلسه ${fa(s.n)}</b> · ${esc(jDay(s.day))}${s.last ? ' · <span class="pill ok">آخرین جلسه</span>' : ''}<br><small>${Object.keys(s.imp).length ? 'ایمپلنت: ' + Object.keys(s.imp).map(k => k + ' (' + (GRPN[s.imp[k].g] || '') + ')').join('، ') : ''}${s.items.length ? (Object.keys(s.imp).length ? ' · ' : '') + ocItemsTxt(s.items) : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></div><div class="oc-amt">${ocR(s.amount)}</div><div class="oc-act"><button class="btn sm ghost" type="button" data-oc2sed="${esc(s.id)}">ویرایش</button><button class="btn sm ghost danger" type="button" data-oc2sdel="${esc(s.id)}">حذف</button></div></div>`).join('') : '<div class="empty">هنوز جلسه‌ای ثبت نشده.</div>'}
-  <div class="btns">${v.last ? '<span class="note">جراحی تمام شده (آخرین جلسه ثبت شد).</span>' : ''}<button class="btn" type="button" id="oc2SesNew">+ جلسه‌ی ${fa(v.ses.length + 1)}</button></div>
-  <div class="oc-lbl">پروتز</div><div class="stepper oc2-st">${PS.map(([k, l], i) => `<span class="ps${i <= ci ? ' ok' : ''}${i === ci + 1 ? ' cur' : ''}"><i></i><b>${esc(l)}</b><small>${i <= ci ? esc(jDay((v.pros.find(r => r.stage === k) || {}).day || '')) : i === ci + 1 ? 'مرحله‌ی بعدی' : ''}</small></span>`).join('')}</div>
-  ${v.pros.length ? `<div class="oc-list">${v.pros.map((r, i) => `<div class="oc-it"><div><b>${esc(oc2PSN(r.stage))}</b> · ${esc(jDay(r.day))}${r.note ? '<br><small>' + esc(r.note) + '</small>' : ''}</div><div class="oc-amt">${r.amount ? ocR(r.amount) : '—'}</div>${i === v.pros.length - 1 ? `<div class="oc-act"><button class="btn sm ghost danger" type="button" data-oc2pdel="${esc(r.id)}">برداشتن</button></div>` : ''}</div>`).join('')}</div>` : ''}
-  ${nxt ? `<div class="fields oc2-pf"><label class="f">تاریخ<input id="oc2pday" data-jd inputmode="numeric" value="${esc(jDay(tDay()))}"></label><label class="f">توضیح<input id="oc2pnote" maxlength="300"></label></div><div class="btns"><button class="btn main" type="button" id="oc2ProsGo" data-stage="${esc(nxt)}">ثبت «${esc(oc2PSN(nxt))}»${nxt !== 'done' && !oc2Pr(c, 'ps_' + nxt) ? ' <small>(تعرفه صفر)</small>' : nxt !== 'done' ? ' — ' + ocR(oc2Pr(c, 'ps_' + nxt)) : ''}</button></div>` : '<p class="note">پروتز تحویل شده است.</p>'}
-  <div class="msg" id="oc2Msg" role="alert"></div></div>`
+  <div class="seg oc3-tabs" role="tablist">${T.map(([k, l]) => `<button type="button" role="tab" data-oc3tab="${k}" aria-pressed="${OC3.tab === k}">${l}</button>`).join('')}</div>
+  <div class="oc2-kpi"><div><small>کارها</small><b>${fa(v.ses.filter(s => s.kind !== 'pros').length)}</b></div><div><small>پروتز</small><b>${fa(v.ses.filter(s => s.kind === 'pros').length)}${v.stage ? ' · ' + esc(oc2PSN(v.stage)) : ''}</b></div><div><small>جمع</small><b>${ocR(v.total)}</b></div><div><small>طرح</small><b>${v.plan ? 'ثبت شده' : '—'}</b></div></div>
+  <div id="oc3Body">${OC3.tab === 'plan' ? oc3PlanHTML() : oc3TabHTML(OC3.tab)}</div></div>`
 }
 /* ===== session form: tooth chart (same classes as the surgery day) + implant sheet + services ===== */
 /* oc2NewSes: earlier versions replaced by the layer below (dead at run time), folded away */
