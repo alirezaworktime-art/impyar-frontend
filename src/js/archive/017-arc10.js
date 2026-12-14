@@ -32,8 +32,6 @@ const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sg
 ['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));
 /* (4) pontic + uncover: «پزشک کلینیک» only */
 { const _n = a6NewLine; a6NewLine = function (k) { const l = _n.apply(this, arguments); if (l && A10_LOCK[k]) l.doc = ARC_DOC; return l } }
-{ const _l = a6Line; a6Line = function (l) { if (l && A10_LOCK[l.k]) l.doc = ARC_DOC; let h = _l.apply(this, arguments); if (!l || !A10_LOCK[l.k]) return h;
-  try { h = h.replace(/<select data-a6f="doc"[^>]*>[\s\S]*?<\/select>/, `<select data-a6f="doc" data-l="${l.id}" disabled title="فقط پزشک کلینیک"><option selected>${esc(ARC_DOC)}</option></select>`) } catch (e) { } return h } }
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
 const a10Nm = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 

@@ -6,17 +6,6 @@ const m34G = l => l.grp || l.id;
 const m34Sib = l => A6.lines.filter(x => x.k === 'imp' && !x.ax && m34G(x) === m34G(l));
 let M34A = {}; /* active tab per group */
 const m34Act = l => { const g = m34G(l), sib = m34Sib(l); let a = M34A[g]; if (a == null || !sib.some(x => (+x.ri || 0) === a)) a = +(sib[0] || l).ri || 0; return a };
-{ const _l = a6Line; a6Line = function (l) { let h = _l.apply(this, arguments); if (!l || l.k !== 'imp' || l.ax || !A6) return h;
-  try { const sib = m34Sib(l), act = m34Act(l), mine = +l.ri || 0;
-    const cnt = v => { const x = sib.find(s => (+s.ri || 0) === v); return x && x.teeth && x.teeth.length ? ' (' + fa(x.teeth.length) + ')' : '' };
-    h = h.replace(/(<button type="button" class="chip" role="radio" data-a13ri="(\d)" data-l="[^"]*" aria-pressed=")(true|false)(" aria-checked=")(true|false)(">)([^<]*)(<\/button>)/g,
-      (m, a, v, p1, b, p2, c, t, e) => (a + (+v === act) + b + (+v === act) + c + t + cnt(+v) + e).replace('data-a13ri=', 'data-m34ri='));
-    h = h.replace('<div class="a13ri"><span>این جلسه</span>', '<div class="a13ri"><span>این جلسه (هر کدام جدا)</span>');
-    { const gs = [...new Set(A6.lines.filter(x => x.k === 'imp' && !x.ax).map(m34G))], gi = gs.indexOf(m34G(l));
-      h = h.replace(/<div class="a6lh"><b>[^<]*<\/b>/, '<div class="a6lh"><b>' + (gs.length > 1 ? 'جلسه‌ی ' + fa(gi + 1) : 'جلسه') + ' · ' + esc(A13_RI[mine] || '') + '</b>');
-      if (sib.length > 1) h = h.replace(/(data-a6del="[^"]*">)حذف این جلسه(<\/button>)/, '$1حذف «' + esc(A13_RI[mine] || '') + '»$2') }
-    if (mine !== act) h = h.replace(/^(\s*)<div class="a6l/, '$1<div hidden class="m34off a6l'); } catch (e) {}
-  return h } }
 window.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m34ri]'); if (!t || !A6) return; const l = a6L(t.dataset.l); if (!l || l.k !== 'imp') return;
   e.preventDefault(); e.stopImmediatePropagation(); const v = +t.dataset.m34ri, g = m34G(l), sib = m34Sib(l);
   let x = sib.find(s => (+s.ri || 0) === v);

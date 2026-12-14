@@ -19,16 +19,6 @@ a6Calc=function(){const S=A6,cost=S.lines.reduce((s,l)=>s+arbAmt(l),0),pa=p=>{co
   const arcP=S.pays.reduce((a,p)=>a+num(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:num(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
   return {cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid}};
 
-/* the implant session: per-tooth brand/size chips and one tariff box per brand group */
-{const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);if(l.k!=='imp')return h;try{
-  h=h.replace(/<label class="f">برند<input data-a6f="b"[^>]*><\/label>/,'');
-  h=h.replace(/<div class="a6dl">[\s\S]*?<\/span><\/div>/,'');
-  const miss=arbMiss(l),G=arbGroups(l),money=a6Money0();
-  const chips=l.teeth.length?`<div class="arbl">${l.teeth.map(t=>{const m=(l.imp||{})[t]||{},ok=m.b&&m.d&&m.l;return `<button type="button" class="arbc${ok?'':' bad'}" data-arbt="${t}" data-l="${l.id}"><b>${esc(toothTxt([t]))}</b> ${ok?esc(m.b)+' · '+faD(String(m.d))+'×'+faD(String(m.l)):'برند و سایز را بزنید'}</button>`}).join('')}</div>`:'';
-  const pr=money?`<div class="arbp">${Object.keys(G).filter(Boolean).sort((a,b)=>ARB_GO.indexOf(a)-ARB_GO.indexOf(b)).map(g=>{const p=arbPr(l,g),d=arbDef(g);return `<label class="f">تعرفه‌ی ایمپلنت ${ARB_GL[g]} (هر عدد، تومان)<input data-arbgp="${g}" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(fmtInput(String(p)))}"><small class="a6def">${fa(G[g].length)} عدد = <b data-arbga="${l.id}-${g}">${fa(G[g].length*p)}</b>${p!==d?' · پیش‌فرض '+fa(d)+' <button type="button" class="lnk" data-arbdef="'+g+'" data-l="'+l.id+'">برگرداندن</button>':''}</small></label>`}).join('')}<div class="a6amt"><span>مبلغ</span><b data-arbamt="${l.id}">${fa(arbAmt(l))}</b></div></div>`:'';
-  h=h.replace(/<label class="f">تعرفه‌ی هر واحد \(تومان\)[\s\S]*?<\/b><\/div>/,'');
-  h=h.replace('<div class="a6sut">',`${chips}${miss.length&&l.teeth.length?'<p class="note arbm">برای '+fa(miss.length)+' دندان برند و سایز ثبت نشده؛ روی آن بزنید.</p>':''}${pr}<div class="a6sut">`);
-  h=h.replace('دندان‌ها را بزنید','روی هر دندان بزنید و برند و سایزش را انتخاب کنید')}catch(e){}return h}}
 /* the small window */
 function arbOpen(l,t){const m=(l.imp||{})[t]||{},last=ARB.last||{};const b=m.b||last.b||'';const c=arbCat(b);
   ARB.p={lid:l.id,t,had:l.teeth.includes(t),b,c,d:m.d||'',len:m.l||'',ob:c||!b?'':b};arbDraw()}

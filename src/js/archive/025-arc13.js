@@ -11,20 +11,6 @@ function a13Lab(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+
   let s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';return s+(r?' — '+r:'')}
 /* new and opened lines */
 {const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;return l}}
-/* one session line */
-{const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);if(!l||(l.k!=='pros'&&l.k!=='imp'))return h;try{
-  if(l.k==='imp'){const ri=+l.ri||0;
-    const ch=`<div class="a13ri"><span>این جلسه</span><div class="chips" role="radiogroup" aria-label="جدید یا کاشت مجدد">${[0,1,2].map(v=>`<button type="button" class="chip" role="radio" data-a13ri="${v}" data-l="${l.id}" aria-pressed="${ri===v}" aria-checked="${ri===v}">${A13_RI[v]}</button>`).join('')}</div>${ri?'<small>کاشت مجدد رایگان است؛ مبلغ این جلسه صفر.</small>':''}</div>`;
-    h=h.replace('<div class="a6g2">',ch+'<div class="a6g2">');if(ri)h=h.replace('<div class="a6l" data-l=','<div class="a6l a13free" data-l=');return h}
-  const tt=!!A13_TEETH[l.ty],free=a13Free(l);
-  const top=`<div class="a13top"><label class="f">نوع کار *<select data-a13ty="${l.id}"><option value="">انتخاب کنید</option>${A13_TY.map(([k,n])=>`<option value="${k}"${l.ty===k?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${tt?`<div class="a13g"><span>مجدد بوده؟</span><div class="chips"><button type="button" class="chip" data-a13redo="0" data-l="${l.id}" aria-pressed="${!l.redo}">نه</button><button type="button" class="chip" data-a13redo="1" data-l="${l.id}" aria-pressed="${!!l.redo}">بله، ${esc(A13_TN[l.ty])} مجدد (رایگان)</button></div></div>`:''}
-    ${l.ty==='cem'?`<div class="a13g"><span>نوع چسب *</span><div class="chips">${Object.keys(A13_CEM).map(k=>`<button type="button" class="chip" data-a13cem="${k}" data-l="${l.id}" aria-pressed="${l.cem===k}">${A13_CEM[k]}</button>`).join('')}</div></div>`:''}</div>`;
-  h=h.replace('<div class="a6g2">',top+'<div class="a6g2">');
-  h=h.replace('<div class="a6l" data-l=',`<div class="a6l a13p${tt?'':' a13nt'}${free?' a13free':''}" data-l=`);
-  h=h.replace('تعرفه‌ی هر واحد (تومان)','مبلغ این جلسه (تومان)');
-  if(free)h=h.replace(`data-a6f="price" data-l="${l.id}"`,`data-a6f="price" data-l="${l.id}" disabled`);
-  if(tt)h=h.replace('<div class="a6sut">',`<div class="a13ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${l.teeth.length?' — '+esc(a13Roles(l)):''}</p>${a6Teeth(l)}</div><div class="a6sut">`)}catch(e){}return h}}
 {const _r=a6Render;a6Render=function(){const r=_r.apply(this,arguments);try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}return r}}
 const a13Re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
