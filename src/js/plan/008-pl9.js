@@ -49,8 +49,6 @@ function pl9PL(r, x, L) {
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
   Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); reSec('anes') }, true);});
-/* (8) surgery day: GBR units per tooth (s.icnt['gn:UR4']; default 1) */
-qty = qty__1; /* qty: final version from here on (layers folded at qty in js/core/001-perf1.js) */
 
 function pl9GbrHTML() { if (!SURG || SURG.arc) return ''; const s = SURG.s.gbr; if (!s) return ''; const T = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k)).sort(); if (!T.length) return '';
   return `<div class="pl9gn"><small>تعداد GBR استفاده‌شده روی هر دندان</small>${T.map(k => { const n = Math.max(1, num(s.icnt['gn:' + k])); return `<span class="pl9g"><b>${esc(toothTxt([k]))}</b><button type="button" data-pl9g="${k}|-1" aria-label="کمتر"${n <= 1 ? ' disabled' : ''}>−</button><b class="n">${fa(n)}</b><button type="button" data-pl9g="${k}|1" aria-label="بیشتر">+</button></span>` }).join('')}</div>` }

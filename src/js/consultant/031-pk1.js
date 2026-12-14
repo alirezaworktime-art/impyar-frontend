@@ -8,8 +8,6 @@ const pk1N=v=>{const n=Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,''));
 function pk1Sgd(p){p=p||{};const j=PK1_J[p.sgdj]?p.sgdj:'';const a=Math.round(pk1N(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
 function pk1GdRaw(p){p=p||{};const v=pk1N(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:PK1_W[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
 function pk1GdAmt(p,gross){const g=pk1GdRaw(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
-/* totals: guide added to the surgery part of every brand; the global discount taken off the surgery / prosthesis parts (percent per part; a toman amount split by the selected brand's parts) */
-totals = totals__1; /* totals: final version from here on (layers folded at totals in js/core/001-perf1.js) */
 /* the recorded sessions' actual cost: sessions priced without the file-level items, then the guide once and the surgery share of the discount once */
 
 /* form block (consultant) */
@@ -36,7 +34,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 
 /* PDF: the guide and the discount under «شرایط پرداخت» */
 
-/* patient file summary (consultant / reception): one line */
-pSumRender = pSumRender__1; /* pSumRender: final version from here on (layers folded at pSumRender in js/core/001-perf1.js) */
 /* thousands separators while typing (toman boxes) */
 __onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!i||!F||!F.pay)return;if(i.id==='p_sgda'||(i.id==='p_gdv'&&(F.pay.gdm||'a')!=='p')){try{const v=fmtInput(i.value);if(v!==i.value)i.value=v}catch(x){}}},true);});
