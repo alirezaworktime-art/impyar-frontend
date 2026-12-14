@@ -7,7 +7,9 @@ const oc3Svc = c => (c.svc || []).filter(s => !/^(ps_|bp_)/.test(s.k));
 const oc3SvcOf = (c, kind) => oc3Svc(c).filter(s => kind === 'pros' ? oc3Pros().includes(s.sec) : !oc3Pros().includes(s.sec));
 const oc3Qty = (x, s) => x.kind === 'items' || x.id === 'anes' ? (x.items || []).reduce((a, it) => a + itemQty(s, it), 0) : qty(s, x);
 /* the plan-form globals point at the open oc3 form while a tab form is on screen */
-function oc3Mount(secs) { if (!OC3.kf) OC3.kf = F; const f = blankForm(); f.s = secFrom(secs || {}); f.brand = 'ko'; F = f; CUR = 1; SURG = null; try { dirty = false } catch (e) { } return f }
+function oc3Mount__0(secs) { if (!OC3.kf) OC3.kf = F; const f = blankForm(); f.s = secFrom(secs || {}); f.brand = 'ko'; F = f; CUR = 1; SURG = null; try { dirty = false } catch (e) { } return f }
+/* oc3Mount layer 1 (was js/plan/098-m43d.js, m43d 2026-11-17) */
+function oc3Mount(){const f=oc3Mount__0.apply(this,arguments);try{if(f&&f.s&&f.s.tmp&&f.s.tmp.ip){f.s.tmp.ip.m43d='';f.s.tmp.ip.es='';f.s.tmp.ip.dn=''}}catch(e){}return f}
 function oc3Unmount() { if (OC3.kf) { F = OC3.kf; OC3.kf = null } OC3.mode = ''; OC3.f = null; try { dirty = false } catch (e) { } }
 /* ===== patient page: header + tabs ===== */
 function oc2PatHTML() {

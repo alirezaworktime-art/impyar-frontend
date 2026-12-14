@@ -22,15 +22,10 @@ const m54Read = (pre, F) => { const x = {}; F.forEach(f => { if (f[0] === 'h') r
 const m54Hide = id => { const s = $(id); if (s) s.hidden = true };
 /* patient file */
 async function m54Load(id, force) { if (!force && M54.c[id]) return M54.c[id]; try { const j = await api('m54Pat', { id, op: 'get' }, { prio: 'bg', timeout: 12000 }); M54.c[id] = { p: j.p || {}, s: j.s || {}, c: j.c || null } } catch (e) { M54.c[id] = M54.c[id] || { p: {}, s: {}, c: null } } return M54.c[id] }
+/* m54Card (m54c 2026-11-18, was js/archive/123-m54c.js): the card shows only the closed banner and the close / open button */
 function m54Card() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) return; const D = M54.c[PF.id]; const old = $('m54Card'); if (old) old.remove(); if (!D) return;
-  const p = D.p || {}, s = D.s || {}, c = D.c, L = [];
-  M54_F.forEach(f => { const k = f[0]; if (k === 'h' || M54_AL[k] || !p[k]) return; L.push(`<span>${esc(f[1])}: <b>${f[2] === 'chk' ? 'بله' : esc(faD(String(p[k])))}</b></span>`) });
-  const AL = Object.keys(M54_AL).filter(k => p[k]).map(k => `<span class="m54al">⚠ ${M54_AL[k]}</span>`).join('');
-  const SG = Object.keys(s).sort((a, b) => a - b).map(n => { const x = s[n] || {}, T = []; M54_SF.forEach(f => { if (x[f[0]]) T.push(esc(f[1]) + ': <b>' + esc(faD(String(x[f[0]]))) + '</b>') });
-    Object.keys(x.imp || {}).forEach(t => { const v = x.imp[t]; T.push('دندان ' + esc(t) + ': ' + [v.lot && 'LOT ' + esc(v.lot), v.exp && 'انقضا ' + esc(faD(v.exp)), v.tq && 'تورک ' + esc(faD(v.tq)), v.isq && 'ISQ ' + esc(faD(v.isq)), v.bone && 'استخوان ' + esc(v.bone)].filter(Boolean).join('، ')) });
-    return T.length ? `<div class="m54ln">ثبت تکمیلی جراحی · جلسه‌ی ${fa(Number(n))}: ${T.join(' · ')}</div>` : '' }).join('');
-  if (!c && !AL && !L.length && !SG && !m54Can()) return;
-  B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${AL}${L.length ? `<div class="m54ln">${L.join(' · ')}</div>` : ''}${SG}${m54Can() ? `<div class="btns"><button type="button" class="btn sm ghost" id="m54Edit">مشخصات تکمیلی</button>${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
+  const c = D.c; if (!c && !m54Can()) return;
+  B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { m54Card() } catch (e) { console.error('m54a', e) } return r } }
 
 function m54Sheet(vals, title, onSave) { const s = fxSheet('m54Sh', `<h3>${esc(title)}</h3><div class="fields">${M54_F.map(f => m54In('m54_', f, (vals || {})[f[0]])).join('')}</div><div class="msg" id="m54Msg"></div><div class="btns"><button type="button" class="btn" id="m54Save">ذخیره</button><button type="button" class="btn ghost" id="m54No">انصراف</button></div>`); s._save = onSave; return s }
@@ -49,9 +44,12 @@ window.addEventListener('click', async e => { const t = e.target.closest && e.ta
   if (t.id === 'm54SgSave' && SURG) { const x = m54Read('m54s_', M54_SF), imp = {}; document.querySelectorAll('#m54SgSh [data-m54t]').forEach(r => { const v = {}; r.querySelectorAll('[data-m54i]').forEach(i => { if (i.value.trim()) v[i.dataset.m54i] = i.value.trim() }); if (Object.keys(v).length) imp[r.dataset.m54t] = v }); if (Object.keys(imp).length) x.imp = imp;
     M54.sx = Object.keys(x).length ? { id: SURG.id, x } : null; m54Hide('m54SgSh'); const b = $('m54SgB'); if (b) b.textContent = M54.sx ? 'ثبت تکمیلی جراحی ✓' : 'ثبت تکمیلی جراحی'; return } }, true);
 /* reception form + surgery day */
-function m54Mounts() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
+/* m54Mounts__0: the m54a version (reception «مشخصات تکمیلی…» and surgery-day «ثبت تکمیلی جراحی» buttons); it is what runs at this point of page load */
+function m54Mounts__0() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
   const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
-m54Mounts(); { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); m54Mounts(); return r } }
+/* m54Mounts (m54c 2026-11-18, was js/archive/123-m54c.js): those extra fields are taken away again */
+function m54Mounts() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
+m54Mounts__0(); { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); m54Mounts(); return r } }
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { m54Mounts(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
   setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await m54Load(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r } }
 /* api: extras after queueAdd / surgSave; result of a follow-up call */

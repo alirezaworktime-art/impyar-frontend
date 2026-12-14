@@ -21,6 +21,6 @@ async function q6Mount(host,id,where){if(!host||!id)return;const old=document.qu
 /* surgery day */
 {const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());q6Files(x.id).then(files=>{const m2=$('sgMed');if(m2&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',q6StripHTML(files,x.id))})}}catch(e){}return r}}
 /* prosthesis session page */
-{const _l=typeof l5Render==='function'?l5Render:null;if(_l)l5Render=function(){const r=_l.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',q6StripHTML(PF.j.files||[],PF.id))}}catch(e){}return r}}
+
 /* uncover / visit «ثبت انجام» sheet (surgeon) */
 

@@ -44,10 +44,8 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
 /* stage choices */
 
 /* the «پایه ایمپلنت» panel never shows the companions */
-{ const _p = a6Panel; a6Panel = function (k) { if (k !== 'imp' || !A6) return _p.apply(this, arguments); const keep = A6.lines; const own = keep.filter(l => !l.ax);
-  if (!own.some(l => l.k === 'imp' || l.k === 'reimp')) return ''; A6.lines = own; try { return _p.apply(this, arguments) } finally { A6.lines = keep } } }
-{ const _p = a6Panel; a6Panel = function (k) { let h = _p.apply(this, arguments); if (!M2_AX[k]) return h;
-  return h.replace(/(<h3>[^<]*<small>)[^<]*(<\/small>)/, `$1تعرفه‌ی پروتز ${fa((A6C[k].p({}) || 0))} تومان ${k === 'aox' ? 'برای هر پایه' : 'برای هر فک'} + ایمپلنت‌ها با تعرفه‌ی برندشان$2`) } }
+
+
 /* one All on X / overdenture session */
 { const _l = a6Line; a6Line = function (l) { if (!l || !M2_AX[l.k]) return _l.apply(this, arguments); try { m2Sync() } catch (e) {} let h = _l.apply(this, arguments); try {
   const o = m2Only(), money = a6Money0(), G = arbGroups(l), miss = o === 'p' ? [] : arbMiss(l), u = m2Units(l), uL = l.k === 'aox' ? 'پایه' : 'فک';

@@ -36,10 +36,10 @@ function cmHTML(j){const L=cmList(j);
   return h}}
 {const _h=pfTabHTML;pfTabHTML=function(tab,j,r){if(tab==='cm'){try{return cmHTML(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}}return _h.apply(this,arguments)}}
 /* the treatment-plan step in «سیر درمان» before the final approval */
-const hasPlan=j=>{try{if(['consult','consulting','undecided'].includes(j.queue))return true;if(j.queue!=='lost')return false;const r=fromDoc(j.id||(PF&&PF.id)||'',j.data||{});return !/طرحی ثبت نشده/.test(planViewHTML(r.s))}catch(e){return false}};
-const planAt=j=>{let at=j.updatedAt||j.queuedAt||j.createdAt;if(j.lost&&j.lost.at&&String(at)>String(j.lost.at))at=j.lost.at;if(String(at)<String(j.createdAt||''))at=j.createdAt;return at};
+const hasPlan=m42bHasPlan;
+const planAt=m42bPlanAt;
 /* the path bar on top of the file: «طرح درمان» is done once the plan was given to the patient (it stayed empty until the final approval) */
-{const _pb=pathBar;pathBar=function(j){try{if(j&&!j.consultAt&&!(j.status==='confirmed'||j.status==='modified')&&hasPlan(j))return _pb.call(this,Object.assign({},j,{consultAt:planAt(j)}))}catch(e){console.error('m42b bar',e)}return _pb.apply(this,arguments)}}
+
 
 {const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const j=PF.j,box=document.querySelector('#pfBody .tl');
     if(box&&!j.jalali&&!box.querySelector('.m42bp')){const r=fromDoc(PF.id,j.data||{}),h=r.h||{};

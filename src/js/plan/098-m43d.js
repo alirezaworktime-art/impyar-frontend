@@ -33,7 +33,7 @@ const mark=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tm
 /* a plan that is not finally approved and has nothing in «روکش موقت» yet moves to the new way */
 {const _d=fromDoc;fromDoc=function(id,d){const r=_d.apply(this,arguments);try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!NEWM(S.tmp)&&!used(S.tmp))mark(S)})}catch(e){}return r}}
 /* «سایر کلینیک‌ها»: that form has no prices and keeps the plain «نوع» choice */
-try{if(typeof oc3Mount==='function'){const _m=oc3Mount;oc3Mount=function(){const f=_m.apply(this,arguments);try{if(f&&f.s&&f.s.tmp&&f.s.tmp.ip){f.s.tmp.ip.m43d='';f.s.tmp.ip.es='';f.s.tmp.ip.dn=''}}catch(e){}return f}}}catch(e){}
+
 {const _r=rowTotals;rowTotals=function(r,x){const o=_r.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}return o}}
 {const _c=chipsHTML;chipsHTML=function(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
     if(!NEWM(s))return _c.call(this,Object.assign({},x,{groups:[x.groups[0]]}));
@@ -66,7 +66,7 @@ const chips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<but
 {const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);try{
   if(isJ(l))h=h.replace(/<label class="f a6n">[\s\S]*?<\/label>/,`<div class="grp m43jw"><span>کدام فک * — مبلغ برای ${fa(jn(l))} فک</span>${chips(l,l.scan||'U')}</div>`).replace('تعرفه‌ی هر واحد (تومان)','تعرفه‌ی هر فک (تومان)');
   else if(l&&l.k==='pros'&&l.ty==='essix')h=h.replace('<div class="a6sut">',`<div class="grp m43jw"><span>Essix برای کدام فک${l.m43new?' *':''}</span>${chips(l,l.scan||'')}</div><div class="a6sut">`)}catch(e){console.error('m43d line',e)}return h}}
-{const _p=a6Panel;a6Panel=function(k){let h=_p.apply(this,arguments);try{if(k==='esx'||k==='dnt')h=h.replace(' برای هر واحد</small>',' برای هر فک</small>');if(k==='pros')h=h.replace(/ <small>تعرفه [^<]*<\/small>/,' <small>مبلغ پیش‌فرض هر مرحله از تعرفه‌های مدیر می‌آید و قابل تغییر است</small>')}catch(e){}return h}}
+
 /* a new step follows the tariff until an amount is typed */
 function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=stepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
 {const _r=a6Render;a6Render=function(){try{fill()}catch(e){}return _r.apply(this,arguments)}}

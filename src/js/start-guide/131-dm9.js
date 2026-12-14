@@ -11,11 +11,7 @@ const dm9Grp = k => DM9_G.find(g => g[2].some(t => t[0] === k && dm9Has(k)));
     M.main = M.main.map(([t, L]) => [t, fix(L)]); return M } }
 const dm9Raw = dm4Cur;
 { const _c = dm4Cur; dm4Cur = function () { const k = _c.apply(this, arguments), g = k && dm9Grp(k); return g ? g[0] : k } }
-{ const _d = dm4Draw; dm4Draw = function () { const r = _d.apply(this, arguments); try { const v = dm4View(), k = v ? dm9Raw() : '', g = k && dm9Grp(k); let T = $('dm9Tabs');
-    if (!g) { if (T) T.remove(); return r }
-    if (!T) { T = document.createElement('div'); T.id = 'dm9Tabs' } const N = $('dm4Nav'); if (T.parentNode !== v || T.previousElementSibling !== N) v.insertBefore(T, N ? N.nextSibling : v.firstChild);
-    const L = g[2].filter(t => dm9Has(t[0])), cur = L.find(t => t[0] === k) || L[0];
-    T.innerHTML = '<div class="seg" role="tablist" aria-label="' + esc(g[1]) + '">' + L.map(t => '<button type="button" role="tab" data-dm4="' + t[0] + '" aria-current="' + (t[0] === k) + '" aria-pressed="' + (t[0] === k) + '">' + esc(t[1]) + '</button>').join('') + '</div>' + (cur[2] ? '<p class="note">' + esc(cur[2]) + '</p>' : '') } catch (e) { } return r } }
+
 
 /* (۱) the first steps of each cartable. Every step names a tile that this cartable really has; a step whose tile is missing is left out. */
 const DM9_S = {

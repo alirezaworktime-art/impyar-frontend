@@ -18,7 +18,7 @@ function dm4View() { if (!dm4On()) return null; for (const id of DM4_VIEWS) { co
 function dm4Cur() { const v = dm4View(); if (!v) return '';
   if (v.id === 'viewM1') return 'm1:' + (M1.sec || 'rcv'); if (v.id === 'viewDr') return 'dr'; if (v.id === 'viewAcc') return 'acc'; if (v.id === 'viewDm6') return 'x:' + DM6.sec;
   return DM4.chq && FIN.sec === 'rcv' ? 'chq7' : 'f:' + FIN.sec }
-function dm4Draw() { const v = dm4View(); let N = $('dm4Nav');
+function dm4Draw__0() { const v = dm4View(); let N = $('dm4Nav');
   document.querySelectorAll('.dm4sh').forEach(e => { if (e !== v) e.classList.remove('dm4sh') });
   if (!v) { if (N) N.remove(); return }
   if (!N) { N = document.createElement('nav'); N.id = 'dm4Nav'; N.className = 'fnav'; N.setAttribute('aria-label', 'بخش‌های مالی') }
@@ -29,6 +29,12 @@ function dm4Draw() { const v = dm4View(); let N = $('dm4Nav');
   const det = (t, L, id) => '<details data-dm4d="' + id + '"' + (L.some(x => x[0] === cur) || DM4['o' + id] ? ' open' : '') + '><summary>' + t + '</summary><div>' + L.map(b).join('') + '</div></details>';
   const h = main + det('دفتر اکسل', M.xl, 'x') + det('حسابداری پیشرفته', M.adv, 'a');
   N.innerHTML = '<div class="dm4hd">مالی</div><button type="button" class="dm4tg" data-dm4tg="1"><span>بخش‌های مالی <small>· ' + esc(curL) + '</small></span><span aria-hidden="true">☰</span></button><div class="dm4bd">' + h + '</div>' }
+/* dm4Draw layer 1 (was js/start-guide/131-dm9.js, dm9 2026-11-25) */
+function dm4Draw() { const r = dm4Draw__0.apply(this, arguments); try { const v = dm4View(), k = v ? dm9Raw() : '', g = k && dm9Grp(k); let T = $('dm9Tabs');
+    if (!g) { if (T) T.remove(); return r }
+    if (!T) { T = document.createElement('div'); T.id = 'dm9Tabs' } const N = $('dm4Nav'); if (T.parentNode !== v || T.previousElementSibling !== N) v.insertBefore(T, N ? N.nextSibling : v.firstChild);
+    const L = g[2].filter(t => dm9Has(t[0])), cur = L.find(t => t[0] === k) || L[0];
+    T.innerHTML = '<div class="seg" role="tablist" aria-label="' + esc(g[1]) + '">' + L.map(t => '<button type="button" role="tab" data-dm4="' + t[0] + '" aria-current="' + (t[0] === k) + '" aria-pressed="' + (t[0] === k) + '">' + esc(t[1]) + '</button>').join('') + '</div>' + (cur[2] ? '<p class="note">' + esc(cur[2]) + '</p>' : '') } catch (e) { } return r }
 function dm4Go(k) { DM4.chq = false; const N = $('dm4Nav'); if (N) N.classList.remove('open');
   if (k.slice(0, 2) === 'x:') { dm6Open(k.slice(2)); return }
   if (k === 'acc' && ROLE === 'accountant') { $('tabAcc').click(); if (!$('viewAcc').hidden) { TILE = 'm1'; TSAVE[ROLE] = TILE; document.body.dataset.tile = TILE; renderTiles(); window.scrollTo(0, 0) } return }
