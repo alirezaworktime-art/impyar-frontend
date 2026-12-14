@@ -3,9 +3,6 @@
    (no «نقد درمان»); POS / account names; deposit saved with the final confirmation (no sheet); referral locked until settled ---------- */
 /* (1) duplicate patient = same national id */
 
-/* (2) All on X lower jaw: only Plus fixtures */
-aoxMix = aoxMix__1; /* aoxMix: final version from here on (layer folded at aoxMix in js/core/001-perf1.js) */
-aoxMixHTML = aoxMixHTML__1; /* aoxMixHTML: final version from here on (layer folded at aoxMixHTML in js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-mx]'); if (t && /^L:/.test(t.dataset.mx)) { e.preventDefault(); e.stopImmediatePropagation() } }, true);
 /* (3) consultant form: Enter confirms the field and moves to the next one */
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.isComposing || ROLE !== 'consultant') return; const t = e.target, R = $('viewForm'); if (!R || R.hidden || !t || !R.contains(t) || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])')) return;

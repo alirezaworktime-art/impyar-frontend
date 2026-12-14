@@ -204,10 +204,8 @@ function exRefresh__0(sid){if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec
 /* exRefresh layer 1 (was js/plan/008-pl9.js) */
 function exRefresh(sid) { const r = exRefresh__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { } return r }
 function toothBtn__0(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];return `<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`}
-/* toothBtn layer (was js/plan/008-pl9.js, owner 2026-11-05): (1) a tooth is either an implant or a pontic */
-function toothBtn__1(sid, key) { let h = toothBtn__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h }
-/* toothBtn: the version that runs during page load (boot renderForm at the end of this file); js/plan/008-pl9.js switches it to toothBtn__1 */
-function toothBtn(sid,key,label){return toothBtn__0.apply(this,arguments)}
+/* toothBtn: final version (base toothBtn__0 + layer folded; load-time switch removed) — layer (was js/plan/008-pl9.js, owner 2026-11-05): (1) a tooth is either an implant or a pontic */
+function toothBtn(sid, key) { let h = toothBtn__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h }
 function jawCntHTML(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(SURG&&!(SURG.arc&&x.id==='gbr'))return '';const s=AS()[x.id];
   if(jawBlocked(x.id,j))return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick" style="opacity:.35;cursor:not-allowed">—</span></div>`;
   if(teethSel(s,j))return `<div class="jcnt" title="شماره‌ی دندان انتخاب شده؛ تعداد کل خاموش است"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick off" style="opacity:.35;cursor:not-allowed">✕</span></div>`;
@@ -256,18 +254,14 @@ function aoxTypeHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];return `<div cla
 const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نازال','mn']];
 const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
 function aoxMix__0(s,j){const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
-/* aoxMix layer 1 (was js/consultant/011-pl10.js, owner 2026-11-05): (2) All on X lower jaw = Plus only */
-function aoxMix__1(s, j) { if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } } return aoxMix__0.apply(this, arguments) }
-/* aoxMix: the version that runs during page load (boot renderForm at the end of this file); js/consultant/011-pl10.js switches it to aoxMix__1 */
-function aoxMix(s,j){return aoxMix__0.apply(this,arguments)}
+/* aoxMix: final version (base aoxMix__0 + layer folded; load-time switch removed) — layer 1 (was js/consultant/011-pl10.js, owner 2026-11-05): (2) All on X lower jaw = Plus only */
+function aoxMix(s, j) { if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } } return aoxMix__0.apply(this, arguments) }
 function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a+m.p*num(s.ip.cb)+MXT.reduce((b,[k,,pk])=>b+m[k]*num(s.ip[pk]),0)},0)}
 function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
 function aoxMixHTML__0(x){const s=AS()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
   return `<div class="mixw">${J.map(j=>{const m=aoxMix(s,j);return `<div class="mix"><b>فک ${j==='U'?'بالا':'پایین'} · ${fa(m.N)} پایه</b><div class="mixr"><span>پلاس</span><span class="mxv">${fa(m.p)}</span></div>${MXT.map(([k,l])=>`<div class="mixr"><span>${l}</span><span class="mxc"><button type="button" class="btn sm ghost" data-mx="${j}:${k}:-1"${m[k]?'':' disabled'} aria-label="کم کردن ${l}">−</button><span class="mxv">${fa(m[k])}</span><button type="button" class="btn sm ghost" data-mx="${j}:${k}:1"${m.p?'':' disabled'} aria-label="افزودن ${l}">+</button></span></div>`).join('')}</div>`}).join('')}<p class="note">هر پایه‌ای که زایگوما، تریگوئید یا نازال نباشد «پلاس» حساب می‌شود.</p></div>`}
-/* aoxMixHTML layer (was js/consultant/011-pl10.js): (2) the lower jaw shows Plus only */
-function aoxMixHTML__1(x) { let h = aoxMixHTML__0.apply(this, arguments); try { const i = h.indexOf('<div class="mix"><b>فک پایین'); if (i >= 0) { const j = h.indexOf('<div class="mix">', i + 5), end = j >= 0 ? j : h.indexOf('<p class="note">', i); const blk = h.slice(i, end), k = blk.indexOf('</div>', blk.indexOf('<div class="mixr">')) + 6; h = h.slice(0, i) + blk.slice(0, k) + '<p class="note pl10lo">فک پایین فقط پایه‌ی پلاس.</p></div>' + h.slice(end) } } catch (e) { } return h }
-/* aoxMixHTML: the version that runs during page load (boot renderForm at the end of this file); js/consultant/011-pl10.js switches it to aoxMixHTML__1 */
-function aoxMixHTML(x){return aoxMixHTML__0.apply(this,arguments)}
+/* aoxMixHTML: final version (base aoxMixHTML__0 + layer folded; load-time switch removed) — layer (was js/consultant/011-pl10.js): (2) the lower jaw shows Plus only */
+function aoxMixHTML(x) { let h = aoxMixHTML__0.apply(this, arguments); try { const i = h.indexOf('<div class="mix"><b>فک پایین'); if (i >= 0) { const j = h.indexOf('<div class="mix">', i + 5), end = j >= 0 ? j : h.indexOf('<p class="note">', i); const blk = h.slice(i, end), k = blk.indexOf('</div>', blk.indexOf('<div class="mixr">')) + 6; h = h.slice(0, i) + blk.slice(0, k) + '<p class="note pl10lo">فک پایین فقط پایه‌ی پلاس.</p></div>' + h.slice(end) } } catch (e) { } return h }
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mx]');if(!t||t.disabled)return;const [j,k,d]=t.dataset.mx.split(':'),s=AS().aox,m=aoxMix(s,j),v=m[k]+Number(d);if(v<0||(Number(d)>0&&!m.p))return;s.icnt['mx:'+j+':'+k]=String(v);reSec('aox');touch();recalc()});});
 function aoxHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];
   if(L)return aoxTypeHTML(x)+`<div class="fields dr"><label class="f full">توضیحات All on X لانگ<input data-aoxn value="${esc(s.ip.ln||'')}" placeholder="مثلاً نوع پایه‌ها، ناحیه، …"></label>
@@ -965,10 +959,8 @@ function obBar(){const el=$('obBar'),n=OUTBOX.filter(o=>(o.role||'doctor')===ROL
   el.textContent=err?`ارسال ${fa(n)} طرح درمان انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${fa(n)} طرح درمان در پس‌زمینه…`}
 function toast__0(t,bad){/* ux8: undo toast 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
   if(!live){el.textContent=t;el.className='toast'+(bad?' err':'');el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000);return}let s=el.querySelector('.ux8m');if(!s){s=document.createElement('div');s.className='ux8m';el.appendChild(s)}s.textContent=t;s.classList.toggle('err',!!bad)}
-/* toast layer 1 (was js/lab/071-m23.js, owner 2026-11-13): «اصلاح» before the lab starts is an edit, not a return */
-function toast__1(t,bad){if(M23_E0&&Date.now()-M23_E0<5000&&!bad&&/^وضعیت سفارش/.test(String(t||''))){M23_E0=0;t='لابراتوار هنوز این سفارش را شروع نکرده بود؛ اصلاح به‌عنوان ویرایش سفارش ثبت شد و برگشتی حساب نمی‌شود.'}return toast__0.call(this,t,bad)}
-/* toast: the version that runs during page load (boot code at the end of this file); js/lab/071-m23.js switches it to toast__1 */
-function toast(t,bad){return toast__0.apply(this,arguments)}
+/* toast: final version (base toast__0 + layer folded; load-time switch removed) — layer 1 (was js/lab/071-m23.js, owner 2026-11-13): «اصلاح» before the lab starts is an edit, not a return */
+function toast(t,bad){if(M23_E0&&Date.now()-M23_E0<5000&&!bad&&/^وضعیت سفارش/.test(String(t||''))){M23_E0=0;t='لابراتوار هنوز این سفارش را شروع نکرده بود؛ اصلاح به‌عنوان ویرایش سفارش ثبت شد و برگشتی حساب نمی‌شود.'}return toast__0.call(this,t,bad)}
 async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf');
   if(OB_RUN||!ROLE||!mine().length)return obBar();OB_RUN=true;clearTimeout(OB_TIMER);
   try{while(mine().length){const o=mine()[0];obBar();
@@ -1235,10 +1227,8 @@ function rcReset__0(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_ME
   $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
   /* reception: the prosthesis-only box */const c=$('rc_ponly');if(c)c.checked=false;
   /* pl11 (owner 2026-11-05): the «فقط ایمپلنت» / «فقط اوردنچر» boxes */ try { ['rc_ionly', 'rc_oonly'].forEach(id => { if ($(id)) $(id).checked = false }) } catch (e) { }}
-/* rcReset layer 1 (was js/surgery/015-ex1.js): a finished patient who comes back — the link to the previous file is cleared */
-function rcReset__1(){RC_PREV = null; return rcReset__0.apply(this, arguments)}
-/* rcReset: the version that runs during page load (boot home() at the end of this file); js/surgery/015-ex1.js switches it to rcReset__1 */
-function rcReset(){return rcReset__0.apply(this,arguments)}
+/* rcReset: final version (base rcReset__0 + layer folded; load-time switch removed) — layer 1 (was js/surgery/015-ex1.js): a finished patient who comes back — the link to the previous file is cleared */
+function rcReset(){RC_PREV = null; return rcReset__0.apply(this, arguments)}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
 async function sendToDoctor__0(pid,name,phone){if(ROLE!=='staff')return;rcReset();let note='';
   if(pid){try{const j=await api('get',{id:pid},{timeout:12000});const q=j.queue||'',d=j.data||{},h=d.h||{};
@@ -2179,10 +2169,8 @@ const wDayS=d=>{try{return new Intl.DateTimeFormat('fa-IR',{weekday:'short',time
 function j2g(jy,jm,jd){jy+=1595;let days=-355668+(365*jy)+(~~(jy/33)*8)+~~(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);let gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}let gd=days+1;const sal=[0,31,((gy%4===0&&gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return [gy,gm,gd]}
 function parseJ__0(s){const m=toEn(s||'').trim().match(/^(\d{2,4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})$/);if(!m)return '';let y=+m[1];if(y<100)y+=1400;const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31||(mo>6&&d>30))return '';
   const [gy,gm,gd]=j2g(y,mo,d),iso=`${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;const back=toEn(jDay(iso)).split('/').map(Number);return back[0]===y&&back[1]===mo&&back[2]===d?iso:''}
-/* parseJ layer (was js/ui/003-ux8.js): (2) accuracy — Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
-function parseJ__1(s){const r=parseJ__0.apply(this,arguments);if(!r)return r;const y=+String(r).slice(0,4);if(y&&(y<1971||y>2052))return '';return r}
-/* parseJ: the version that runs during page load (boot code at the end of this file); js/ui/003-ux8.js switches it to parseJ__1 */
-function parseJ(s){return parseJ__0.apply(this,arguments)}
+/* parseJ: final version (base parseJ__0 + layer folded; load-time switch removed) — layer (was js/ui/003-ux8.js): (2) accuracy — Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
+function parseJ(s){const r=parseJ__0.apply(this,arguments);if(!r)return r;const y=+String(r).slice(0,4);if(y&&(y<1971||y>2052))return '';return r}
 function dayHint(iso){if(!iso)return '';const n=dDiff(iso,tDay());return wDay(iso)+' · '+(n===0?'امروز':n===1?'فردا':n===-1?'دیروز':n>0?fa(n)+' روز دیگر':fa(-n)+' روز پیش')}
 const JMN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const money=n=>fa(n)+' تومان';
@@ -4499,10 +4487,8 @@ function pr2DecItems(R,A){QPDEC.filter(x=>!A.some(a=>a.plan===x.id)).forEach(x=>
 /* lab order specs: impression method, redo count */
 function labSpecs__0(d){/* l2: the clinic side sees the lab progress on every order card */const c=l2CurTxt(d||{});const S=[d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.meth&&PR2.METH[d.meth]&&'قالب: '+PR2.METH[d.meth],d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
   return ((d.redo?`<span class="p2redo">اصلاح ${fa(d.redo)}${d.redoFor?' · '+esc(pr2Lbl(d.redoFor)):''}</span>`:'')+S)+(d&&d.wt?`<span>${esc(d.wt)}</span>`:'')+(c?`<span class="l2cur">${esc(c)}</span>`:'')}
-/* labSpecs layer 1 (was js/lab/071-m23.js, owner 2026-11-13): paused-prosthesis warning first */
-function labSpecs__1(d){return m23Pz(d)+labSpecs__0.apply(this,arguments)}
-/* labSpecs: the version that runs during page load (lab cartable at boot); js/lab/071-m23.js switches it to labSpecs__1 */
-function labSpecs(d){return labSpecs__0.apply(this,arguments)}
+/* labSpecs: final version (base labSpecs__0 + layer folded; load-time switch removed) — layer 1 (was js/lab/071-m23.js, owner 2026-11-13): paused-prosthesis warning first */
+function labSpecs(d){return m23Pz(d)+labSpecs__0.apply(this,arguments)}
 /* prosthesis board / list cards */
 function pr2Flag(x){return x.stage==='pause'?`<div class="meta"><b class="late">متوقف${x.pause&&x.pause.stop?' — ادامه نمی‌دهد':''}</b>${x.pause&&x.pause.until&&!x.pause.stop?' · تماس '+esc(jDay(x.pause.until)):''}</div>`:x.stage==='fail'?'<div class="meta"><b class="late">شکست ایمپلنت</b></div>':x.repair?`<div class="meta"><b class="late">مشکل بعد از تحویل: ${esc(PR2.REP[x.repair]||'')}</b></div>`:x.wait?'<div class="meta"><b>نتیجه‌ی تست ثبت نشده</b></div>':''}
 /* patient file › prosthesis */

@@ -24,7 +24,6 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
   e.preventDefault();e.stopImmediatePropagation();
   const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
   if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
-parseJ = parseJ__1; /* parseJ: final version from here on ((2) Jalali years outside 1350–1430 are not dates; folded at parseJ in js/core/001-perf1.js) */
 /* more money fields take digits only (same check and message as the fx7 ones) */
 const UX8_AMT='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
 __onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);

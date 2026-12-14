@@ -6,8 +6,6 @@
   if (SEC.tmp) SEC.tmp.pros = false;
   const a = SEC.anes; if (a) { a.t = 'بیهوشی / سدیشن'; a.items = [{ k: 'ga', l: 'بیهوشی عمومی', type: 'toggle', pk: 'anes_ga' }, { k: 'sd', l: 'سدیشن', type: 'toggle', pk: 'anes_sd' }]; }
 })();
-/* (1) a tooth is either an implant or a pontic */
-toothBtn = toothBtn__1; /* toothBtn: final version from here on (layer folded at toothBtn in js/core/001-perf1.js) */
 
 /* (3) every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;
