@@ -6,7 +6,7 @@ const A9 = { pend: [], scan: { U: 'فک بالا', L: 'فک پایین', B: 'ه�
 /* (3) surgical guide as a treatment */
 (function () { if (A6C.sgd) return; const i = A6CAT.findIndex(x => x.k === 'pon'); const e = { k: 'sgd', t: 'سرجیکال گاید', s: 'R', m: 't', p: () => A6P('arc_sgd') }; A6CAT.splice(i >= 0 ? i + 1 : A6CAT.length, 0, e); A6C.sgd = e; })();
 const a9Jaws = l => l.scan === 'B' ? 2 : 1;
-{ const _n = a6NewLine; a6NewLine = function (k) { const l = _n.apply(this, arguments); try { if (l && (k === 'pon' || k === 'unc') && !l.doc) l.doc = ARC_DOC; /* (1) */ if (l && k === 'sgd') { l.scan = 'U'; l.n = 1 } } catch (e) { } return l } }
+/* a6NewLine layer ((1) doctor, (3) guide): folded into a6NewLine (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9scan]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.scan = t.dataset.a9scan; l.n = a9Jaws(l); A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc) }, true);});
 /* (4) next stage: waiting for the (rest of the) implant surgery */
 if (!A7_ST.some(x => x[0] === 'impw')) A7_ST.splice(A7_ST.findIndex(x => x[0] === 'unc') + 1, 0, ['impw', 'منتظر کاشت ایمپلنت (ادامه‌ی جراحی ناتمام)']);

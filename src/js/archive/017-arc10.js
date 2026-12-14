@@ -31,7 +31,7 @@ const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sg
 /* (3) a doctor change refreshes the table at once */
 __onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));});
 /* (4) pontic + uncover: «پزشک کلینیک» only */
-{ const _n = a6NewLine; a6NewLine = function (k) { const l = _n.apply(this, arguments); if (l && A10_LOCK[k]) l.doc = ARC_DOC; return l } }
+/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
 const a10Nm = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 
@@ -48,7 +48,7 @@ function ARC10_MSG() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msg
     <div class="chips" role="group" aria-label="برای کدام بخش"><small class="nt2l">برای:</small>${Object.keys(A10T).map(k => `<button type="button" class="chip" data-a10to="${k}" data-a10i="${i}" aria-pressed="${(m.to || []).includes(k)}">${A10T[k]}</button>`).join('')}${M.length > 1 ? `<button type="button" class="chip a10x" data-a10x="${i}">حذف</button>` : ''}</div></div>`).join('')}
     <div class="btns"><button type="button" class="btn sm ghost" id="a10Add">+ توضیح دیگر</button></div></div>` }
 function a10Mount() { const ta = document.querySelector('#a6Root [data-a6h="note"]'), sec = ta && ta.closest('section'); if (!sec) return; const o = $('a10Msg'); if (o) o.remove(); sec.insertAdjacentHTML('beforeend', ARC10_MSG()) }
-{ const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { a10Mount() } catch (e) { } return r } }
+/* a6Render layer (a10Mount): folded into a6Render (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a10to],[data-a10x],#a10Add'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); A6.dirty = true;
   if (t.id === 'a10Add') { A6.msgs.push({ t: '', to: [] }); a10Mount(); const n = document.querySelector(`[data-a10t="${A6.msgs.length - 1}"]`); if (n) n.focus(); return }
   if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); a10Mount(); return }

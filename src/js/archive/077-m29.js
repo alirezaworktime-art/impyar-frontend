@@ -5,7 +5,7 @@
 (function(){try{if(A6C.ifail)return;const i=A6CAT.findIndex(x=>x.k==='imp'),e={k:'ifail',t:'فیلد شدن ایمپلنت',s:'R',m:'t',p:()=>0};A6CAT.splice(i>=0?i+1:A6CAT.length,0,e);A6C.ifail=e}catch(e){}})();
 try{TLBL.aexam=['معاینه (پرونده‌ی جا مانده)','برای معاینه‌ی بیمار نوبت بدهید.'];TLBL.afup=['پیگیری (پرونده‌ی جا مانده)','با بیمار تماس بگیرید و پیگیری کنید.'];TGRP.aexam='sg';TGRP.afup='fl'}catch(e){}
 const M29_RM=[1,2,3,4,5,6,7,8,9,10,11,12,18,24],M29_SUB={exam:'معاینه',fup:'پیگیری'};
-{const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);try{if(l&&k==='ifail'){l.price=0;l.rm=''}}catch(e){}return l}}
+/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
 /* what was placed on that tooth before the failure (from the «پایه ایمپلنت» lines of this file) */
 function m29Was(l){try{return (l.teeth||[]).map(t=>{const c=A6.lines.filter(x=>(x.k==='imp'||x.k==='sub'||x.k==='reimp')&&x.id!==l.id&&(x.teeth||[]).includes(t)&&x.day&&(!l.day||x.day<=l.day)).sort((p,q)=>String(q.day).localeCompare(String(p.day)))[0];if(!c)return '';const m=(c.imp||{})[t]||{},b=m.b||c.b||'';return toothTxt([t])+': '+(b||'برند نامشخص')+(m.d||m.l?' '+faD(String(m.d||'؟'))+'×'+faD(String(m.l||'؟')):'')+' (کاشت '+jDay(c.day)+')'}).filter(Boolean).join(' · ')}catch(e){return ''}}
 const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));if(d<tDay())d=tDay();return 'در '+jDay(d)+' در کارتابل منشی «کاشت دوباره‌ی ایمپلنت — نوبت جراحی بدهید» می‌آید.'}catch(e){return ''}};

@@ -6,7 +6,20 @@ const M14K = { doc: ['پزشک (نوبت‌دهی، لابراتوار، پرو�
 function m14Box() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }
 async function m14Load() { const b = m14Box(); if (!b) return; b.innerHTML = '<p class="note">در حال خواندن جدول حسابداری…</p>'; try { M14 = await api('m14Cat', {}); m14Render() } catch (e) { b.innerHTML = `<p class="msg err">${esc(e.message)}</p>` } }
 const m14Fee = (s, p) => { const f = (M14.fees || []).find(x => x.svc === s && x.payee === p); return f ? Number(f.amount) || 0 : 0 };
-function m14Render() { const b = m14Box(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
+/* m43f (owner, 2026-11-17): the new name is chosen from the personal accounts of the clinic — state and helpers shared by m14Render and js/manager/101-m43f.js (was js/manager/101-m43f.js) */
+const M43F=(function(){
+let USERS=null,asked=false;
+const nrm=s=>{try{return normN(s)}catch(e){return String(s||'').trim()}};
+function cand(){const have=((typeof M14!=='undefined'&&M14&&M14.payees)||[]).map(p=>p.name),L=[];(USERS||[]).forEach(u=>{const n=String(u.name||'').trim();if(!n||u.active===0||u.active===false||u.lab)return;if(have.some(x=>nrm(x)===nrm(n))||L.some(x=>nrm(x.n)===nrm(n)))return;L.push({n,r:u.role})});return L}
+function fit(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const lab=i.closest('label');if(!lab||lab.querySelector('#m43fSel'))return;const L=cand();
+  i.insertAdjacentHTML('beforebegin',`<select id="m43fSel" aria-label="نام تازه"><option value="">— انتخاب کنید —</option>${L.map(x=>`<option value="${esc(x.n)}" data-r="${esc(x.r||'')}">${esc(x.n)}</option>`).join('')}<option value="__">نام دیگر… (نوشتن)</option></select>`);
+  i.hidden=true;i.value='';if(!L.length&&USERS){$('m43fSel').value='__';i.hidden=false}}
+function after(){fit();if(!USERS&&!asked&&ROLE==='manager'){asked=true;api('userList',{}).then(j=>{USERS=(j&&(j.items||j.users||j.rows))||[];const s=$('m43fSel');if(s){s.remove();fit()}}).catch(()=>{USERS=[];const s=$('m43fSel');if(s){s.remove();fit()}})}}
+return {cand,after,reset:()=>{USERS=null;asked=false}};
+})();
+/* m14Render: base + layer folded (was js/manager/101-m43f.js) */
+function m14Render() { const r = m14RenderCore.apply(this, arguments); /* m43f: name chooser */try{M43F.after()}catch(e){console.error('m43f',e)}return r }
+function m14RenderCore() { const b = m14Box(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
   if (M14_WHO && !PY.some(p => p.id === M14_WHO)) M14_WHO = ''; const who = PY.find(p => p.id === M14_WHO), CAT = { s: 'جراحی', p: 'پروتز', o: 'سایر' };
   b.innerHTML = `<h3>پزشکان، کارکنان، سهم پزشک و تعرفه‌ی حسابداری</h3><p class="note">نامی که این‌جا اضافه شود هم در فهرست‌های تنظیمات (نوبت‌دهی، لابراتوار، پروتز، روز جراحی) و هم در حسابداری می‌آید. تعرفه‌های بالای همین صفحه با «ذخیره تنظیمات» در تعرفه‌ی حسابداری هم ثبت می‌شوند.</p>
     <div class="m14row"><label class="f">نام تازه<input id="m14Name" placeholder="مثلاً دکتر رضایی"></label><label class="f">نقش<select id="m14Kind">${Object.entries(M14K).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label><button type="button" class="btn sm" id="m14Add">افزودن</button></div>

@@ -27,14 +27,12 @@ try{if(!A6C.esx){const i=A6CAT.findIndex(x=>x.k==='tmp'),t=A6CAT[i];if(t)t.t='ر
 const isJ=m43dIsJ;
 const jn=m43dJn;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
-const stepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
-const stepDef=l=>{if(!l||!l.ty||l.redo)return 0;return PRT('pr_'+l.ty)*stepN(l)};
+const stepN=m43dStepN;   /* moved to js/core/001-perf1.js (shared with a6Render) */
+const stepDef=m43dStepDef;
 try{A6C.pros.p=l=>stepDef(l)}catch(e){}
-{const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);try{if(l&&(k==='esx'||k==='dnt')){l.scan='U';l.n=1;l.teeth=[]}if(l&&k==='pros'){l.m43new=1;l.pm=0}}catch(e){}return l}}
+/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
 
-/* a new step follows the tariff until an amount is typed */
-function fill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=stepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
-{const _r=a6Render;a6Render=function(){try{fill()}catch(e){}return _r.apply(this,arguments)}}
+/* a new step follows the tariff until an amount is typed: fill is m43dFill (js/core/001-perf1.js), called by a6Render */
 const re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}

@@ -16,8 +16,8 @@ function a13Lab(l){let s=a13Lab__0.apply(this,arguments);
   /* m43d (owner 2026-11-17): the Essix step names its jaw */ try{if(l&&l.k==='pros'&&l.ty==='essix'&&M43D_JW[l.scan])s+=' — '+M43D_JW[l.scan]}catch(e){}
   return s}
 /* new and opened lines */
-{const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;return l}}
-{const _r=a6Render;a6Render=function(){const r=_r.apply(this,arguments);try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}return r}}
+/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
+/* a6Render layer (abutment / pontic marks): folded into a6Render (js/core/001-perf1.js) */
 const a13Re=()=>{const sc=window.scrollY;a6Render();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.a6t){const l=a6L(d.l);if(!l||l.k!=='pros')return;e.preventDefault();e.stopImmediatePropagation();const k=d.a6t;l.pt=l.pt||{};

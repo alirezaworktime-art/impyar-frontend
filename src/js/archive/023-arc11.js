@@ -6,7 +6,7 @@ A6CAT.push({k:'reimp',t:'ایمپلنت مجدد',s:'X',m:'t',p:()=>0});
 A6C.gbr4=A6CAT.find(x=>x.k==='gbr4');A6C.reimp=A6CAT.find(x=>x.k==='reimp');A6SOLO.reimp=1;
 /* (2) the re-implant lines live in the «پایه ایمپلنت» card */
 
-{const _r=a6Render;a6Render=function(){if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');const r=_r.apply(this,arguments);try{a11Unc()}catch(e){}return r}}
+/* a6Render layer (reimp card, a11Unc): folded into a6Render (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a11re]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();
   A6.op.add('imp');A6.op.add('reimp');const l=a6NewLine('reimp');A6.dirty=true;const sc=window.scrollY;a6Render();window.scrollTo(0,sc);
   const el=document.querySelector(`.a6l[data-l="${l.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},true);});

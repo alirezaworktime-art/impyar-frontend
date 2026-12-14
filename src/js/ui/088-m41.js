@@ -23,8 +23,6 @@ let T=0;const later=()=>{clearTimeout(T);T=setTimeout(()=>{try{tick()}catch(e){c
 __onReady(()=>{addEventListener('scroll',later,{passive:true});addEventListener('resize',later);});
 const start=()=>{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled']});later()};
 __onReady(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();});
-/* paper file: the same arithmetic as the server */
-try{const _c=a6Calc;a6Calc=function(){const C=_c.apply(this,arguments);try{const S=A6,rem=S.rem===''||S.rem==null?null:num(S.rem),want=C.paid+(!S.settled&&rem!=null?rem:0),vt=Math.max(C.net-C.imp,want>C.net?want:0);C.m41over=vt-(C.net-C.imp);C.bal=vt-C.paid}catch(e){}return C};
-  }catch(e){}
+/* paper file: the same arithmetic as the server — folded into a6Calc (js/core/001-perf1.js) */
 window.m41={tick};
 })();

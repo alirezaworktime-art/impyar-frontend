@@ -19,7 +19,7 @@ const a8Any = () => (A6 && A6.lines || []).some(l => l.ds && ['c', 'd', 't'].som
 function a8Sync__0() { if (!A6 || !a8Any()) return; let c = 0, d = 0; A6.lines.forEach(l => { const r = a8Line(l); c += r.c; d += r.d }); A6.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } } }
 /* a8Sync layer 1 (was js/archive/016-arc9.js) */
 function a8Sync() { const r = a8Sync__0.apply(this, arguments); try { const g = a9GdAmt(); if (g) { if (!a8Any()) { let d = 0; A6.lines.forEach(l => { d += a8Line(l).d }); A6.disc = { c: { m: 'a', v: String(g) }, d: { m: 'a', v: String(d) } } } else A6.disc.c = { m: 'a', v: String(num(A6.disc.c.v) + g) } } } catch (e) { } return r }
-{ const _c = a6Calc; a6Calc = function () { try { a8Sync() } catch (e) { } return _c.apply(this, arguments) } }
+/* a6Calc layer (a8Sync first): folded into a6Calc (js/core/001-perf1.js) */
 function a8LineHTML(l) {
   if (!a6Money0()) return ''; const ds = l.ds || {}, r = a8Line(l);
   return `<div class="a8ds" data-a8l="${l.id}">${A8_K.map(([k, lb]) => { const p = ds[k] || { m: 'a', v: '' }; return `<div class="a8r"><span>${lb}</span><div class="seg" role="group"><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="p" aria-pressed="${p.m === 'p'}">درصد</button><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="a" aria-pressed="${p.m !== 'p'}">مبلغ</button></div><input data-a8v="${k}" data-l="${l.id}" inputmode="numeric" value="${esc(p.v === '' || p.v == null ? '' : p.m === 'p' ? faD(String(p.v)) : fmtInput(String(p.v)))}" placeholder="${p.m === 'p' ? '٪' : 'تومان'}" aria-label="${lb}"><b data-a8o="${k}-${l.id}">${fa(r[k])}</b></div>` }).join('')}<div class="a8r a8net"><span>پس از تخفیف</span><b data-a8o="n-${l.id}">${fa(r.base - r.t)}</b></div></div>`

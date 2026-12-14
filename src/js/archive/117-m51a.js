@@ -15,4 +15,4 @@ const m51Later = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { m51Chec
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });});
 
-{ const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { } return r } }
+/* a6Render layer (announce again after a redraw): folded into a6Render (js/core/001-perf1.js) */

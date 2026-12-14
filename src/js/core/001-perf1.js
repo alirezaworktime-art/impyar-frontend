@@ -3998,15 +3998,11 @@ function renderSd__0(){const L=$('sdList');if(!L)return;const ae=document.active
       <label class="f full">توضیحات ترخیص<input data-sdnote="${esc(x.id)}" value="${esc((SDC[x.id]||{}).note||'')}" placeholder="مثلاً: همراه دارد، داروها تحویل شد"></label>
       <div class="acts"><button class="btn" type="button" data-sdgo="${esc(x.id)}"${(care&&!st&&x.fno)?'':' disabled'}>ترخیص</button>${x.phone?`<a class="btn sm ghost" href="tel:${esc(toEn(x.phone))}">تماس</a>`:''}<button class="btn sm ghost" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}">پرونده</button></div></div>`}).join(''):'<div class="empty">امروز بیماری جراحی نشده.</div>';
   try{tidySecs()}catch(e){}}
-/* renderSd layer 1 (was js/core/001-perf1.js, perf1: capped work lists) */
-function renderSd__1(){SD_TOT=0;try{return renderSd__0.apply(this,arguments)}finally{const L=$('sdList');if(L&&SD_TOT>SDCAP&&!L.querySelector('.capmore')){L.dataset.n=SD_TOT;L.insertAdjacentHTML('beforeend',capBtn('sd',SD_TOT,SDCAP))}}}
-/* renderSd layer 2 (was js/finance/083-m35.js): drug tracking code at discharge (one code for the whole prescription; optional) */
-function renderSd__2 () { const r = renderSd__1.apply(this, arguments); try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
-  const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {} return r }
-/* renderSd layer 3 (was js/finance/112-m50a.js, (B)): the patient's remaining balance on the discharge card */
-function renderSd__3 () { const r = renderSd__2.apply(this, arguments); try { m50Sd() } catch (e) { console.error('m50a sd', e) } return r }
-/* renderSd: the version that runs during page load (boot at the end of this file); js/finance/083-m35.js switches it to renderSd__2 and js/finance/112-m50a.js to renderSd__3 */
-function renderSd(){return renderSd__1.apply(this,arguments)}
+/* renderSd: base + layers folded (was core/001-perf1.js perf1, finance/083-m35.js, finance/112-m50a.js) */
+function renderSd(){/* perf1: capped work lists */SD_TOT=0;let r;try{r=renderSd__0.apply(this,arguments)}finally{const L=$('sdList');if(L&&SD_TOT>SDCAP&&!L.querySelector('.capmore')){L.dataset.n=SD_TOT;L.insertAdjacentHTML('beforeend',capBtn('sd',SD_TOT,SDCAP))}}
+  /* m35: drug tracking code at discharge (one code for the whole prescription; optional) (was finance/083-m35.js) */try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
+  const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {}
+  /* m50a (owner, 2026-11-18) (B): the patient's remaining balance on the discharge card (was finance/112-m50a.js) */try { m50Sd() } catch (e) { console.error('m50a sd', e) } return r }
 const SDC={};
 __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdcare){SDC[t.dataset.sdcare]=Object.assign(SDC[t.dataset.sdcare]||{},{care:t.checked});renderSd()}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sdnote)SDC[t.dataset.sdnote]=Object.assign(SDC[t.dataset.sdnote]||{},{note:t.value})});
@@ -8265,6 +8261,10 @@ function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
 const M43D_JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 const m43dIsJ=l=>l&&(l.k==='esx'||l.k==='dnt');
 const m43dJn=l=>l.scan==='B'?2:1;
+/* m43d «مراحل پروتز»: default amount of a step; a new step follows the tariff until an amount is typed (shared with js/plan/098-m43d.js and a6Render) */
+const m43dStepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
+const m43dStepDef=l=>{if(!l||!l.ty||l.redo)return 0;return M43D.PRT('pr_'+l.ty)*m43dStepN(l)};
+function m43dFill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=m43dStepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
 /* a6From before js/archive/051-m2.js wrapped it: base + the arc layers below */
 function a6FromCore(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
@@ -8504,11 +8504,19 @@ function a6Group(g){const K=A6CAT.filter(x=>x.g===g);
   return `<section class="card a6p a6grp" data-a6p="${g}"><h3>${esc(A6G[g])}</h3><div class="chips" role="group" aria-label="${esc(A6G[g])}">${K.map(x=>{const n=A6.lines.filter(l=>l.k===x.k).length;return `<button type="button" class="chip" data-a6lv="${x.k}" aria-pressed="${A6.op.has(x.k)}">${esc(x.t)}${n?' ✓':''}</button>`}).join('')}</div>
    ${K.filter(x=>A6.op.has(x.k)).map(x=>a6Panel(x.k)).join('')}</section>`}
 const a6Money0=()=>['staff','consultant','accountant','manager'].includes(ROLE);
-function a6Calc(){const S=A6,cost=S.lines.reduce((s,l)=>s+a6Amt(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEn(String(p.v)).replace(/[^\d.]/g,''))||0)/100):num(p.v);return v};
+/* a6Calc: base replaced by js/archive/005-arcb1.js + layers folded (was archive/007-arc8.js, ui/088-m41.js, archive/089-m41b.js) */
+function a6Calc(){/* arc8: the per-line discounts are summed into the file discount first (was archive/007-arc8.js) */try{a8Sync()}catch(e){}
+  /* arcb1 (owner, 2026-11-05): totals use the per-group tariffs (was archive/005-arcb1.js) */
+  const S=A6,cost=S.lines.reduce((s,l)=>s+arbAmt(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEn(String(p.v)).replace(/[^\d.]/g,''))||0)/100):num(p.v);return v};
   const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+num(x.amount),0);
   const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?num(p.amount):0),0);
   const arcP=S.pays.reduce((a,p)=>a+num(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:num(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
-  return {cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid}}
+  const C={cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid};
+  /* m41 (owner, 2026-11-17): paper file — the same arithmetic as the server (was ui/088-m41.js) */
+  try{const S=A6,rem=S.rem===''||S.rem==null?null:num(S.rem),want=C.paid+(!S.settled&&rem!=null?rem:0),vt=Math.max(C.net-C.imp,want>C.net?want:0);C.m41over=vt-(C.net-C.imp);C.bal=vt-C.paid}catch(e){}
+  /* m41b (owner, 2026-11-17): earlier payments above the cost after discount show the patient in credit, unless settled or a remaining debt is given (was archive/089-m41b.js) */
+  try{const S=A6;if(!S.settled&&(S.rem===''||S.rem==null)){C.m41over=0;C.bal=C.net-C.imp-C.paid}}catch(e){}
+  return C}
 /* a6MoneyHTML: base + layers folded (was core/001-perf1.js, archive/007-arc8.js, ui/088-m41.js, archive/089-m41b.js) */
 function a6MoneyHTML() { let h = a6MoneyHTMLCore.apply(this, arguments);
   /* arc8: the file-level discount editor stays only for an old file that has no per-treatment discount yet (was archive/007-arc8.js) */
@@ -8561,7 +8569,21 @@ function a6DueDef__0(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().
   if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();return {d,clamp}}
 /* a6DueDef layer 1 (was js/plan/063-m15.js) */
 function a6DueDef() { const r = a6DueDef__0.apply(this, arguments); try { if (A6 && A6.stage === 'imprw') { const u = A6.lines.filter(l => l.k === 'unc' && l.day).map(l => l.day).sort().pop(); if (u) { let d = dAdd(u, 14); const clamp = d < tDay(); if (clamp) d = tDay(); return { d, clamp } } } } catch (e) { } return r }
-function a6Render(){const R=$('a6Root');if(!R||!A6)return;const S=A6,keys=[];
+/* a6Render: base + layers folded (was archive/017-arc10.js, archive/023-arc11.js, archive/025-arc13.js, archive/051-m2.js, archive/082-m34.js, plan/098-m43d.js, archive/117-m51a.js) */
+function a6Render(){
+  /* m43d (owner, 2026-11-17): a new step follows the tariff until an amount is typed (was plan/098-m43d.js) */try{m43dFill()}catch(e){}
+  /* m34 (owner, 2026-11-16): deleting the shown tab shows another tab of the same session (was archive/082-m34.js) */try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
+  /* m2 (owner, 2026-11-10): keep the All on X / overdenture companions in step (was archive/051-m2.js) */try { m2Sync() } catch (e) {}
+  /* arc11 (2): the re-implant lines live in the «پایه ایمپلنت» card (was archive/023-arc11.js) */if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
+  const r=a6RenderCore.apply(this,arguments);
+  /* arc10 (5): notes for the next departments, at the end of the form (was archive/017-arc10.js) */try { a10Mount() } catch (e) { }
+  /* arc11 (1): uncover 1…7 months after the last treatment (was archive/023-arc11.js) */try{a11Unc()}catch(e){}
+  /* arc13: abutment / pontic marks on the prosthesis chart (was archive/025-arc13.js) */try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}
+  /* m2 (owner, 2026-11-10): «کامل / فقط ایمپلنت / فقط پروتز» under the patient details (was archive/051-m2.js) */try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = m2Only();
+      g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}
+  /* m51a (owner, 2026-11-18): a repeated file number / national id is announced again after a redraw (was archive/117-m51a.js) */try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { }
+  return r}
+function a6RenderCore(){const R=$('a6Root');if(!R||!A6)return;const S=A6,keys=[];
   A6CAT.forEach(x=>{const key=x.g||x.k;if(!keys.includes(key)&&S.op.has(key))keys.push(key)});
   const docs=a6Docs(S.doc),mo=a6Money0(),cat=[...new Set((SET.catalog||[]).map(c=>c.b).filter(Boolean))];
   R.innerHTML=`<datalist id="a6Br">${cat.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
@@ -8591,7 +8613,15 @@ function a6DueUpd(){const i=$('a6Due');if(!i||!A6)return;if(!A6.dueTouched){cons
 function a6MoneyUpd(){const m=$('a6Money');if(!m||!A6)return;const f=document.activeElement,fid=f&&f.closest&&f.closest('#a6Money')?(f.dataset.a6dv?'[data-a6dv="'+f.dataset.a6dv+'"]':f.id?'#'+f.id:f.dataset.a6pf?`[data-a6pf="${f.dataset.a6pf}"][data-p="${f.dataset.p}"]`:''):'',ss=fid&&f.selectionStart;
   m.innerHTML=a6MoneyHTML();if(fid){const n=m.querySelector(fid);if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
 const a6L=id=>A6.lines.find(l=>l.id===id),a6Pp=id=>A6.pays.find(p=>p.id===id);
-function a6NewLine(k){const c=A6C[k],last=A6.lines.filter(l=>l.k===k).pop()||{};const l={id:a6Id('l'),k,dayJ:A6.last.dayJ||'',day:A6.last.day||'',doc:last.doc||A6.last.doc||'',teeth:[],n:c.m==='t'?0:'',price:0,sut:'',txt:'',imp:{},b:last.b||''};l.price=c.p(l)||0;A6.lines.push(l);return l}
+/* a6NewLine: base + layers folded (was archive/002-ux7.js, archive/016-arc9.js, archive/017-arc10.js, archive/025-arc13.js, archive/077-m29.js, plan/098-m43d.js) */
+function a6NewLine(k){const c=A6C[k],last=A6.lines.filter(l=>l.k===k).pop()||{};const l={id:a6Id('l'),k,dayJ:A6.last.dayJ||'',day:A6.last.day||'',doc:last.doc||A6.last.doc||'',teeth:[],n:c.m==='t'?0:'',price:0,sut:'',txt:'',imp:{},b:last.b||''};l.price=c.p(l)||0;A6.lines.push(l);
+  /* ux7: one suture field for the paper file (was archive/002-ux7.js) */try{if(A6)l.sut=A6.sut||''}catch(e){}
+  /* arc9 (1): default doctor of pontic / uncover = «پزشک کلینیک»; (3) surgical guide (was archive/016-arc9.js) */try { if (l && (k === 'pon' || k === 'unc') && !l.doc) l.doc = ARC_DOC; /* (1) */ if (l && k === 'sgd') { l.scan = 'U'; l.n = 1 } } catch (e) { }
+  /* arc10 (4): pontic + uncover: «پزشک کلینیک» only (was archive/017-arc10.js) */if (l && A10_LOCK[k]) l.doc = ARC_DOC;
+  /* arc13: «مراحل پروتز» / «پایه ایمپلنت» new session (was archive/025-arc13.js) */if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;
+  /* m29 (owner, 2026-11-14): «فیلد شدن ایمپلنت» is free (was archive/077-m29.js) */try{if(l&&k==='ifail'){l.price=0;l.rm=''}}catch(e){}
+  /* m43d (owner, 2026-11-17): Essix / denture by jaw; a new prosthesis step follows the tariff (was plan/098-m43d.js) */try{if(l&&(k==='esx'||k==='dnt')){l.scan='U';l.n=1;l.teeth=[]}if(l&&k==='pros'){l.m43new=1;l.pm=0}}catch(e){}
+  return l}
 /* ---- events ---- */
 __onReady(()=>{document.addEventListener('click',e=>{const R=$('a6Root');if(!A6||!R||!R.contains(e.target))return;const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.a6k){const k=d.a6k;if(A6.op.has(k))A6.op.delete(k);else{A6.op.add(k);if(!A6G[k]&&!A6.lines.some(l=>l.k===k)){a6NewLine(k);A6.dirty=true}}a6Render();if(A6.op.has(k)){const s=R.querySelector(`[data-a6p="${k}"]`);if(s)s.scrollIntoView({behavior:'smooth',block:'nearest'})}return}

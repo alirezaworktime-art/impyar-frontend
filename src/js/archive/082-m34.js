@@ -16,7 +16,7 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
       if (!l.grp) sib.forEach(s => { s.grp = g }) } }
   M34A[g] = v; A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); try { a6MoneyLite() } catch (x2) {} }, true);});
 /* deleting the shown tab: show another tab of the same session */
-{ const _r = a6Render; a6Render = function () { try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {} return _r.apply(this, arguments) } }
+/* a6Render layer: folded into a6Render (js/core/001-perf1.js) */
 /* every line keeps its group on the way to the server */
 { const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} return _a.apply(this, arguments) } }
 /* the side list counts sessions, not tabs */
