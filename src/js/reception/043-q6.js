@@ -17,7 +17,7 @@ function q6StripHTML(files,id){const pre=files.filter(f=>Q6_G[0][2].includes(q6K
 async function q6Mount(host,id,where){if(!host||!id)return;const old=document.querySelector(`.q6strip[data-q6plan="${CSS.escape(id)}"]`);if(old&&old.isConnected&&host.contains(old))return;document.querySelectorAll('.q6strip').forEach(x=>{if(x.dataset.q6plan!==id)x.remove()});
   const files=await q6Files(id);if(!host.isConnected)return;const old2=host.querySelector(':scope > .q6strip');if(old2)old2.remove();host.insertAdjacentHTML(where||'beforeend',q6StripHTML(files,id))}
 /* surgery day */
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){document.querySelectorAll('#viewSurg .q6strip').forEach(e=>e.remove());q6Files(x.id).then(files=>{const m2=$('sgMed');if(m2&&!document.querySelector('#viewSurg .q6strip'))m2.insertAdjacentHTML('afterend',q6StripHTML(files,x.id))})}}catch(e){}return r}}
+/* openSurg (the strip on the surgery-day page): folded into openSurg (js/core/001-perf1.js) */
 /* prosthesis session page */
 
 /* uncover / visit «ثبت انجام» sheet (surgeon) */

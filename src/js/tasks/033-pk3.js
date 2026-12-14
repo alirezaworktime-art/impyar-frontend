@@ -24,7 +24,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
 {const _a=api;api=function(action,payload){const r=_a.apply(this,arguments);try{if(action==='fxNote'&&payload&&['add','edit','del'].includes(payload.op)&&r&&r.then)r.then(()=>{delete PK3.cache[payload.id];document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s=>pk3Fill(s,true))}).catch(()=>{})}catch(e){}return r}}
 /* (b) surgery day */
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{const m=$('sgMed');if(m&&x&&x.id){const old=document.querySelector('#sgMed ~ .pk3n');if(old)old.remove();m.insertAdjacentHTML('afterend',pk3Panel(x.id,'surg',{name:x.name||''}));pk3Fill(document.querySelector('#sgMed ~ .pk3n'))}}catch(e){}return r}}
+/* openSurg (surgery-day notes panel): folded into openSurg (js/core/001-perf1.js) */
 /* (c) prosthesis session («جلسه‌ی پروتز») + the «پزشک» login's file: the notes block near the top */
 
 /* (d) reception: editing a queued patient */

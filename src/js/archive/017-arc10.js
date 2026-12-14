@@ -65,8 +65,7 @@ document.addEventListener('input', e => { const t = e.target; if (!t || !t.datas
 function a10Box(M, keys, cls) { const L = a10Clean(M).filter(m => m.to.some(k => keys.includes(k))); if (!L.length) return '';
   return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>${m.day ? esc(jDay(m.day)) + ' · ' : ''}${m.by ? 'نویسنده: ' + esc(m.by) + ' · ' : ''}برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
 const a10Of = d => (((d || {}).arc || {}).msgs) || [];
-{ const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { const o = $('sgA10'); if (o) o.remove(); const put = d => { const b = a10Box(a10Of(d), ['surg', 'unc']); if (b && SURG && SURG.id === x.id) $('sgMed').insertAdjacentHTML('beforebegin', b.replace('class="a10box ', 'id="sgA10" class="a10box ')) };
-    const d = x.data || {}; if (d.arc) put(d); else if ((d.h || {}).arc) api('get', { id: x.id }, { prio: 'bg' }).then(j => put(j.data)).catch(() => { }) } catch (e) { } return r } }
+/* surgery day: the notes for the surgeon: folded into openSurg (js/core/001-perf1.js) */
 /* l2Render layer: folded into l2Render__5 (js/core/001-perf1.js) */
 /* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const A10_TP = [['arc_unc', 'آنکاوری · هر واحد', 0], ['arc_heal', 'بستن هیلینگ · هر واحد', 0], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

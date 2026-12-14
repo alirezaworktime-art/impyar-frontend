@@ -17,16 +17,7 @@ api=async function(action,payload,opt){
     const o={id:payload.id,name:'',n:(payload.session||{}).n||0,at:Date.now(),role:role(),p:payload};Q.push(o);
     if(!save()){Q=Q.filter(x=>x!==o);throw e}
     JUST=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}};
-const _c=surgCommit;
-surgCommit=async function(t){JUST=null;const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
-  await _c.apply(this,arguments);
-  if(!JUST)return;const o=JUST;JUST=null;o.name=nm;save();
-  try{localStorage.removeItem(SGDK(id))}catch(e){}try{localStorage.removeItem(M31K(id))}catch(e){}
-  try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
-  try{show('queue')}catch(e){}bar();
-  try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}};
-const _o=openSurg;
-openSurg=function(x){if(x&&Q.some(o=>o.id===x.id)){try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}return}return _o.apply(this,arguments)};
+/* surgCommit (keep the session on this device) and openSurg (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
 async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
     try{await _a('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
@@ -60,5 +51,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));
 setInterval(()=>{if(Q.some(o=>!o.err))run(false);else bar()},20000);
 setTimeout(()=>run(false),4000);});
-window.m38={q:()=>Q,run,bar};
+window.m38={q:()=>Q,run,bar,save,just:()=>JUST,setJust:v=>{JUST=v}};
 })();

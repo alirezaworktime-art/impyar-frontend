@@ -30,7 +30,4 @@ function m10DocBar() { const sh = $('pfSheet'); if (!sh || sh.hidden) return; co
 __onReady(()=>{try { new MutationObserver(() => { try { m10DocBar() } catch (e) { } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) { }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m10doc]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); M10D = t.dataset.m10doc; try { localStorage.setItem('implantM10PDoc', M10D) } catch (x) { } document.querySelectorAll('[data-m10doc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m10doc === M10D))) }, true);});
 { const _api = api; api = function (act, body) { try { if (act === 'prosSess' && body && $('m10Doc')) { const d = m10DocPick(); if (d) body.by = d } } catch (e) { } return _api.apply(this, arguments) } }
-/* 6 */
-{ const _s = openSurg; openSurg = function () { const r = _s.apply(this, arguments); try { if (SURG && !SURG.arc) { let ch = 0; SECTIONS.filter(x => x.pros).forEach(x => { const s = SURG.s && SURG.s[x.id]; if (!s) return;
-  ['sel', 'isel'].forEach(f => { if (s[f] && typeof s[f] === 'object') Object.keys(s[f]).forEach(k => { if (s[f][k]) { s[f][k] = false; ch = 1 } }) }); if (s.jc) { if (s.jc.U || s.jc.L) ch = 1; s.jc = { U: '', L: '' } } if (s.cnt) { s.cnt = ''; ch = 1 }
-  if (SURG.need) delete SURG.need[x.id]; if (SURG.openSecs) SURG.openSecs.delete(x.id) }); if (ch) renderSurg() } } catch (e) { } return r } }
+/* 6: folded into openSurg (js/core/001-perf1.js) */

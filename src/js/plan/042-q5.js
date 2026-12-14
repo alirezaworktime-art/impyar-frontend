@@ -24,4 +24,4 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 
 /* patient file head (folded into renderFile, js/core/001-perf1.js) + surgery-day meta */
-{const _s=openSurg;openSurg=function(x){const r=_s.apply(this,arguments);try{const h=((x&&x.data)||{}).h||{},t=q5Txt(h),m=$('sgMeta');if(t&&m&&!/سرجیکال گاید/.test(m.textContent))m.textContent+=(m.textContent?' · ':'')+'سرجیکال گاید: '+t}catch(e){}return r}}
+/* openSurg (the surgical guide on the surgery-day page): folded into openSurg (js/core/001-perf1.js) */

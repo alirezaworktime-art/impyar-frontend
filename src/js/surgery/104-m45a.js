@@ -5,15 +5,12 @@
    (4) before a surgery is finished: a cost far from the plan (more than 30% and more than 5,000,000) asks for a confirmation. ---------- */
 (function(){
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT=m45aSUT,GT=M45A_GT;
-const SK=id=>'implantSurgSut:'+id;
+const SK=m45aSK; /* moved next to m45aSUT in js/core/001-perf1.js */
 /* ---- (1) suture ---- */
-function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
-  if(!w){host.insertAdjacentHTML('beforebegin',`<div id="m45Sut" class="m45sut"><span>بخیه‌ی این جلسه</span><div class="chips" role="group">${Object.keys(SUT).map(k=>`<button type="button" class="chip" data-m45sut="${k}">${SUT[k]}</button>`).join('')}</div></div>`);w=$('m45Sut')}
-  w.hidden=!!SURG.arc;w.querySelectorAll('[data-m45sut]').forEach(b=>b.setAttribute('aria-pressed',String(SURG.sut===b.dataset.m45sut)))}
-{const _o=openSurg;openSurg=function(x){const r=_o.apply(this,arguments);try{if(SURG){SURG.sut='';SURG.m45ack='';const d=JSON.parse(localStorage.getItem(SK(SURG.id))||'null');if(d&&d.d===jalali(new Date()).slash&&SUT[d.sut])SURG.sut=d.sut;sutUI();gdChip()}}catch(e){console.error('m45a open',e)}return r}}
-{const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);try{sutUI()}catch(e){}return r}}
+const sutUI=m45aSutUI; /* moved next to m45aSUT in js/core/001-perf1.js */
+/* openSurg, renderSurg (the suture chips): folded into those functions (js/core/001-perf1.js) */
 /* ---- (2) surgical guide ---- */
-const gdRow=m45aGdRow,gdChip=m45aGdChip;
+const gdRow=m45aGdRow;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
 const gdTar=()=>{try{return num((((SET&&SET.prices)||{}).arc_sgd||{}).price)}catch(e){return 0}};
 let GD={j:'U',amt:''};
@@ -26,11 +23,8 @@ function gdOpen(){const o=gdRow();GD={j:o?gdJaw(o):'U',amt:o?num(o.amt||''):(gdT
 function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().startsWith(GT)&&(String(o.t||'').trim()||String(o.amt||'').trim()));
   if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{m31Keep()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
 /* ---- (3) the same tooth again ---- */
-function dups(){const had={};(SURG.prev||[]).forEach((ss,i)=>Object.keys((ss&&ss.imp)||{}).forEach(k=>{const m=ss.imp[k]||{};if(m.rs==='fail'&&!Number(m.rep))return;had[k.replace(/b+$/,'')]=ss.n||i+1}));
-  return Object.keys(SURG.imp||{}).filter(k=>isTooth(k)&&had[k]&&(SURG.imp[k]||{}).b&&!['redo','fail'].includes((SURG.imp[k]||{}).rs)).map(k=>({k,n:had[k]}))}
-{const _s=surgSave;surgSave=function(t){try{if(SURG&&!SURG.arc){const D=dups(),key=D.map(d=>d.k).sort().join();
-    if(D.length&&SURG.m45ack!==key){uxAsk({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+fa(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&SURG){SURG.m45ack=key;surgSave(t)}});return}}}catch(e){console.error('m45a dup',e)}
-  const r=_s.apply(this,arguments);try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){if(SUT[SURG.sut]){SGP.ses.sut=SURG.sut;const b=$('srBody');if(b&&!b.querySelector('.m45r'))b.insertAdjacentHTML('beforeend',`<p class="m45r" style="margin:6px 0 0"><b>بخیه:</b> ${SUT[SURG.sut]}</p>`)}else delete SGP.ses.sut}}catch(e){}return r}}
+const dups=m45aDups; /* moved next to m45aSUT in js/core/001-perf1.js */
+/* surgSave (the confirmation; the suture goes with the session): folded into surgSave (js/core/001-perf1.js) */
 /* ---- (4) cost far from the plan ---- */
 {const _a=api;api=function(action,payload,opt){try{if(action==='surgSave'&&payload&&payload.finish&&SURG&&SURG.id===payload.id&&!payload.m45ok){const a=Number(payload.actual),p=Number(payload.planned)||0,d=a-p;
     if(Number.isFinite(a)&&p>0&&Math.abs(d)>Math.max(0.3*p,5e6)){const self=this,args=arguments;

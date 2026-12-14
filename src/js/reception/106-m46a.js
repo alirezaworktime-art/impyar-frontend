@@ -11,6 +11,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   return Promise.resolve(p).catch(e=>{try{if(/برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e&&e.message)||''))setTimeout(()=>{try{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.p4rest=payload.id;document.body.appendChild(b);b.click();b.remove()}catch(x){}},400)}catch(x){}throw e})}}
 /* ---- (2) the brand of the patient ---- */
 const brandLine=m46aBrandLine; /* moved next to renderFile in js/core/001-perf1.js */
-{const _r=renderSurg;renderSurg=function(){const r=_r.apply(this,arguments);try{const el=$('sgPlan');if(el&&SURG&&!SURG.arc){const old=el.querySelector('.m46b');if(old)old.remove();const t=brandLine(SURG.rec);if(t)el.insertAdjacentHTML('afterbegin',`<p class="m46b">${esc(t)}</p>`)}}catch(e){console.error('m46a brand',e)}return r}}
+/* renderSurg (the brand line on the surgery-day plan): folded into renderSurg (js/core/001-perf1.js) */
 window.m46a={brandLine};
 })();
