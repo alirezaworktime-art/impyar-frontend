@@ -18,9 +18,6 @@ const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));i
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});
 /* the next step: two sub-stages */
 
-{const _f=a6From;a6From=function(j){const S=_f.apply(this,arguments);try{const sb=((((j||{}).data||{}).arc)||{}).sub;if(sb&&M29_SUB[sb.k]){S.open=true;S.stage=sb.k;S.dueJ=jDay(sb.due);S.dueTouched=true;S.m29due0=sb.due}}catch(e){}return S}}
-{const _s=a6Save;a6Save=async function(btn,ack){try{const S=A6;if(S){S.m29due=undefined;if(S.open&&M29_SUB[S.stage]){const m=$('a6Msg'),nm=M29_SUB[S.stage],due=parseJ(S.dueJ||''),bad=t=>{m.className='msg err';m.textContent=t;const n=$('a6Due');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}};
-  if(!due)return bad('تاریخ '+nm+' را درست بزنید.');if(due<tDay()&&due!==S.m29due0)return bad('تاریخ '+nm+' نمی‌تواند گذشته باشد.');S.m29due=due}}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){(payload.arc.lines||[]).forEach(x=>{if(x.k!=='ifail')return;const l=A6.lines.find(y=>y.id===x.id);if(l){x.rm=l.rm||'';x.price=0}});
   if(payload.arc.open&&M29_SUB[payload.arc.stage]&&A6.m29due)payload.arc.due=A6.m29due}}catch(e){}return _a.apply(this,arguments)}}
 /* (3) continue a paper file from the quick search and the archive */

@@ -28,12 +28,6 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
   M34A[g] = v; A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); try { a6MoneyLite() } catch (x2) {} }, true);
 /* deleting the shown tab: show another tab of the same session */
 { const _r = a6Render; a6Render = function () { try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {} return _r.apply(this, arguments) } }
-/* save: an empty tab next to a filled one is dropped; the error for an empty tab opens that tab */
-{ const _s = a6Save; a6Save = function () { try { if (A6) { const G = {}; A6.lines.filter(x => x.k === 'imp' && !x.ax).forEach(x => (G[m34G(x)] = G[m34G(x)] || []).push(x));
-    for (const g of Object.keys(G)) { const L = G[g]; if (L.length > 1 && L.some(x => (x.teeth || []).length)) { const drop = L.filter(x => !(x.teeth || []).length); if (drop.length) { A6.lines = A6.lines.filter(x => !drop.includes(x)); if (drop.some(x => (+x.ri || 0) === M34A[g])) delete M34A[g] } }
-      const empty = (G[g] || []).find(x => A6.lines.includes(x) && !(x.teeth || []).length); if (empty) M34A[g] = +empty.ri || 0 }
-    a6Render() } } catch (e) {} return _s.apply(this, arguments) } }
-{ const _f = a6From; a6From = function () { M34A = {}; return _f.apply(this, arguments) } }
 /* every line keeps its group on the way to the server */
 { const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} return _a.apply(this, arguments) } }
 /* the side list counts sessions, not tabs */

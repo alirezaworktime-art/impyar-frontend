@@ -11,8 +11,6 @@ function a13Lab(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+
   let s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';return s+(r?' — '+r:'')}
 /* new and opened lines */
 {const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;return l}}
-{const _f=a6From;a6From=function(){const S=_f.apply(this,arguments);try{S.lines.forEach(l=>{if(l.k==='reimp'){l.k='imp';l.ri=1;l.price=0}if(l.k==='pros'){l.n=1;l.pt=l.pt||{};l.teeth=l.teeth||Object.keys(l.pt)}if(l.k==='imp')l.ri=+l.ri||0});
-  if(S.lines.some(l=>l.k==='pros'))S.op.add('pros');S.op.delete('reimp')}catch(e){}return S}}
 /* one session line */
 {const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);if(!l||(l.k!=='pros'&&l.k!=='imp'))return h;try{
   if(l.k==='imp'){const ri=+l.ri||0;
@@ -38,10 +36,6 @@ window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||!s.dataset.a13ty||!A6)return;const l=a6L(s.dataset.a13ty);if(!l)return;l.ty=s.value;
   if(!A13_TEETH[l.ty]&&l.redo){l.redo=false;if(l.p0!=null){l.price=l.p0;delete l.p0}}if(l.ty!=='cem')l.cem='';A6.dirty=true;a13Re()});
 /* save: checks, and the new fields go to the server */
-{const _s=a6Save;a6Save=async function(btn){try{const m=$('a6Msg'),bad=(t,l)=>{m.className='msg err';m.textContent=t;const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'})};
-  for(const l of (A6&&A6.lines||[])){if(l.k!=='pros')continue;if(!A13_TN[l.ty])return bad('مراحل پروتز: نوع کار را انتخاب کنید.',l);
-    if(A13_TEETH[l.ty]&&!l.teeth.length)return bad('مراحل پروتز ('+A13_TN[l.ty]+'): شماره‌ی پایه و پونتیک را روی شکل دندان‌ها بزنید.',l);
-    if(l.ty==='cem'&&!A13_CEM[l.cem])return bad('مراحل پروتز (چسب مجدد): نوع چسب را انتخاب کنید.',l)}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(x.k==='imp'){x.ri=+l.ri||0;if(x.ri)x.price=0}
   if(x.k==='pros'){x.ty=l.ty;x.cem=l.cem||'';x.redo=!!(l.redo&&A13_TEETH[l.ty]);x.teeth=A13_TEETH[l.ty]?l.teeth.slice():[];x.pt=Object.fromEntries(x.teeth.map(t=>[t,(l.pt||{})[t]==='p'?'p':'a']));x.n=1;if(x.redo)x.price=0}})}catch(e){}return _a.apply(this,arguments)}}

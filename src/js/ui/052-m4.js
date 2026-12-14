@@ -59,6 +59,5 @@ function m4A6Save() { try { if (!A6 || !A6.dirty || !m4Vis('viewArc6')) return; 
     localStorage.setItem(m4A6Key(A6), JSON.stringify({ at: Date.now(), when: jalali(new Date()).slash, s: o })) } catch (e) {} }
 setInterval(m4A6Save, 3000); addEventListener('pagehide', m4A6Save); document.addEventListener('visibilitychange', m4A6Save);
 
-{ const _s = a6Save; a6Save = async function () { const S = A6; const r = await _s.apply(this, arguments); try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) m4A6Del(S) } catch (e) {} return r } }
 /* a closed tab or reload: the browser's own warning when something is unsaved */
 window.addEventListener('beforeunload', e => { try { m4A6Save(); if ((A6 && A6.dirty && m4Vis('viewArc6')) || (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) || m4Sheets().length) { e.preventDefault(); e.returnValue = '' } } catch (x) {} });

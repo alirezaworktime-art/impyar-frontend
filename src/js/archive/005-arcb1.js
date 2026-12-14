@@ -12,14 +12,6 @@ const arbPr=(l,g)=>+l.ri>0?(l.gp&&l.gp[g]!=null&&l.gp[g]!==''?num(l.gp[g]):0):l.
 const arbGroups=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]||{};const g=m.b?arbG(m.b):'';(o[g]=o[g]||[]).push(t)});return o};
 const arbAmt=l=>{if(typeof m15Amt==='function'){const v=m15Amt(l);if(v!=null)return v}if(!l||l.k!=='imp')return num(l&&l.n)*num(l&&l.price);let s=0;const G=arbGroups(l),fp=l.fp!=null&&l.fp!==''?num(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?arbPr(l,g):0)),0);return s};/* m2: «فیل اولیه» tariff */
 const arbMiss=l=>(l.teeth||[]).filter(t=>{const m=(l.imp||{})[t]||{};return !m.b||!m.d||!m.l});
-/* opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
-{const _f=a6From;a6From=function(){const S=_f.apply(this,arguments);try{const out=[],by={};
-  S.lines.forEach(l=>{if(l.k!=='imp'){out.push(l);return}l.imp=l.imp||{};(l.teeth||[]).forEach(t=>{const m=l.imp[t]=l.imp[t]||{};if(!m.b&&l.b)m.b=l.b});
-    const key=String(l.id).replace(/-(ir|ko|it|sw|rt)$/,'')+'|'+[l.day,l.doc,l.sut||'',+l.ri||0].join('|'),G=arbGroups(l),gs=Object.keys(G).filter(Boolean);
-    let base=by[key];if(!base){base=Object.assign({},l,{id:String(l.id).replace(/-(ir|ko|it|sw|rt)$/,''),teeth:[],imp:{},gp:{}});by[key]=base;out.push(base)}
-    (l.teeth||[]).forEach(t=>{if(!base.teeth.includes(t)){base.teeth.push(t);base.imp[t]=l.imp[t]}});
-    if(gs.length===1)base.gp[gs[0]]=num(l.price);base.n=base.teeth.length});
-  S.lines=out}catch(e){}return S}}
 /* totals use the per-group tariffs */
 a6Calc=function(){const S=A6,cost=S.lines.reduce((s,l)=>s+arbAmt(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEn(String(p.v)).replace(/[^\d.]/g,''))||0)/100):num(p.v);return v};
   const dc=pa(S.disc.c),dd=pa(S.disc.d),net=cost-dc-dd,j=S.j||{},rf=(j.refunds||[]).filter(x=>x.st==='paid').reduce((a,x)=>a+num(x.amount),0);
@@ -71,7 +63,6 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
-{const _s=a6Save;a6Save=async function(btn){try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];
   for(const x of payload.arc.lines||[]){const l=x.k==='imp'&&A6.lines.find(y=>y.id===x.id);if(!l){out.push(x);continue}
     const G=arbGroups(l),gs=Object.keys(G).sort((a,b)=>ARB_GO.indexOf(a)-ARB_GO.indexOf(b));

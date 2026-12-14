@@ -6,7 +6,7 @@
    (3) paper files «مراحل پروتز»: PMMA steps ask for the teeth, the Essix step for the jaw; every step has a default amount from the tariffs
        (per tooth / per jaw / per session) that can be typed over. ---------- */
 (function(){
-const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},JO=['بالا','پایین'],LRM='‎';
+const JW=M43D_JW,JO=['بالا','پایین'],LRM='‎';
 const PRT=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
 try{A13_TEETH.pmma=1;A13_TEETH.pmmail=1}catch(e){}
 try{M2_NO_I.esx=1;M2_NO_I.dnt=1}catch(e){}
@@ -47,14 +47,13 @@ const parts=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c
 try{if(!A6C.esx){const i=A6CAT.findIndex(x=>x.k==='tmp'),t=A6CAT[i];if(t)t.t='روکش موقت PMMA';const side=t?t.s:'L';
   const e1={k:'esx',t:'روکش موقت Essix',s:side,m:'n',u:'فک',p:()=>A6P('tmp_es')},e2={k:'dnt',t:'روکش موقت دنچر',s:side,m:'n',u:'فک',p:()=>A6P('tmp_dn')};
   A6CAT.splice(i>=0?i+1:A6CAT.length,0,e1,e2);A6C.esx=e1;A6C.dnt=e2}}catch(e){console.error('m43d cat',e)}
-const isJ=l=>l&&(l.k==='esx'||l.k==='dnt');
-const jn=l=>l.scan==='B'?2:1;
+const isJ=m43dIsJ;
+const jn=m43dJn;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
 const stepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
 const stepDef=l=>{if(!l||!l.ty||l.redo)return 0;return PRT('pr_'+l.ty)*stepN(l)};
 try{A6C.pros.p=l=>stepDef(l)}catch(e){}
 {const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);try{if(l&&(k==='esx'||k==='dnt')){l.scan='U';l.n=1;l.teeth=[]}if(l&&k==='pros'){l.m43new=1;l.pm=0}}catch(e){}return l}}
-{const _f=a6From;a6From=function(){const S=_f.apply(this,arguments);try{(S.lines||[]).forEach(l=>{if(isJ(l)){l.scan=JW[l.scan]?l.scan:(num(l.n)>=2?'B':'U');l.n=jn(l)}if(l.k==='pros')l.pm=1})}catch(e){}return S}}
 const chips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<button type="button" class="chip" data-m43scan="${s}" data-l="${l.id}" aria-pressed="${v===s}">${JW[s]}</button>`).join('')}</div>`;
 {const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);try{
   if(isJ(l))h=h.replace(/<label class="f a6n">[\s\S]*?<\/label>/,`<div class="grp m43jw"><span>کدام فک * — مبلغ برای ${fa(jn(l))} فک</span>${chips(l,l.scan||'U')}</div>`).replace('تعرفه‌ی هر واحد (تومان)','تعرفه‌ی هر فک (تومان)');
@@ -69,7 +68,6 @@ window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target
   if(d.a6defp){const l=a6L(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);
 {const _lb=a13Lab;a13Lab=function(l){let s=_lb.apply(this,arguments);try{if(l&&l.k==='pros'&&l.ty==='essix'&&JW[l.scan])s+=' — '+JW[l.scan]}catch(e){}return s}}
-{const _s=a6Save;a6Save=async function(btn){try{const m=$('a6Msg');for(const l of (A6&&A6.lines||[])){if(l.k==='pros'&&l.ty==='essix'&&l.m43new&&!JW[l.scan]){m.className='msg err';m.textContent='مراحل پروتز (قالب‌گیری Essix): فک را انتخاب کنید.';const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}return _s.apply(this,arguments)}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(isJ(l)){x.scan=l.scan||'U';x.n=jn(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW[l.scan])x.scan=l.scan})}catch(e){}return _a.apply(this,arguments)}}
 window.m43d={tcalc,NEWM,stepDef};
