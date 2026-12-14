@@ -21,13 +21,5 @@ window.addEventListener('click', e => { const t = e.target.closest && e.target.c
   e.preventDefault(); e.stopImmediatePropagation(); M18T = tk; const s = m18Sheet(); $('m18T').textContent = (tk.name || '') + ' — ' + ((TLBL[tk.kind] || [tk.kind])[0]); $('m18Why').value = ''; $('m18Msg').textContent = '';
   $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);
 /* (3) win-back list: search + more */
-{ const _rw = renderWb; WB.n = 300; WB.q = '';
-  renderWb = function () { const all = WB.items; try { let q = $('wbQ'); if (!q) { $('wbList').insertAdjacentHTML('beforebegin', '<input id="wbQ" type="search" placeholder="جستجوی نام یا موبایل" autocomplete="off">'); q = $('wbQ'); q.addEventListener('input', () => { WB.q = q.value.trim(); WB.n = 300; renderWb() }) }
-      const k = toEn(WB.q || '').replace(/\s+/g, ''), V0 = WB.q ? all.filter(x => String(x.name || '').includes(WB.q) || (k && toEn(String(x.phone || '')).includes(k))) : all, V = WB.k === 'all' ? V0 : V0.filter(x => x.kind === WB.k);
-      if (V.length <= 300) { WB.items = V0; _rw(); WB.items = all; return }
-      /* long list: draw it page by page with the original card of each row */
-      const cut = V.slice(0, WB.n); WB.items = cut; const k0 = WB.k; WB.k = 'all'; _rw(); WB.k = k0; WB.items = V0; const cnt = {}; V0.forEach(x => cnt[x.kind] = (cnt[x.kind] || 0) + 1);
-      $('wbF').innerHTML = [['all', 'همه', V0.length], ...Object.keys(WBK).map(z => [z, WBK[z][0], cnt[z] || 0])].map(([z, l, n]) => `<button type="button" class="chip" data-wbk="${z}" aria-pressed="${WB.k === z}">${esc(l)} <b>${fa(n)}</b></button>`).join('');
-      WB.items = all; if (V.length > WB.n) $('wbList').insertAdjacentHTML('beforeend', `<div class="btns"><button class="btn ghost" type="button" id="wbMore">نمایش ${fa(Math.min(300, V.length - WB.n))} مورد بعدی (از ${fa(V.length - WB.n)} مورد مانده)</button></div>`) }
-    catch (e) { WB.items = all; _rw() } };
+{ WB.n = 300; WB.q = '';   /* renderWb: folded at its definition (js/core/001-perf1.js) */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWb() } }) }

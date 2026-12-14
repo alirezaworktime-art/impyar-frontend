@@ -159,7 +159,11 @@ function jawBlocked(id,j){const xb=xBlock(id,j);if(xb)return xb;if(!EXG.includes
 function exRefresh__0(sid){if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec(sid);if(EXG.includes(sid))EXG.forEach(o=>{if(o!==sid)reSec(o)});if(SURG)return;const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(SEC[o])reSec(o)})}}
 /* exRefresh layer 1 (was js/plan/008-pl9.js) */
 function exRefresh(sid) { const r = exRefresh__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { } return r }
-function toothBtn(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];return `<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`}
+function toothBtn__0(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];return `<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`}
+/* toothBtn layer (was js/plan/008-pl9.js, owner 2026-11-05): (1) a tooth is either an implant or a pontic */
+function toothBtn__1(sid, key) { let h = toothBtn__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h }
+/* toothBtn: the version that runs during page load (boot renderForm at the end of this file); js/plan/008-pl9.js switches it to toothBtn__1 */
+function toothBtn(sid,key,label){return toothBtn__0.apply(this,arguments)}
 function jawCntHTML(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(SURG&&!(SURG.arc&&x.id==='gbr'))return '';const s=AS()[x.id];
   if(jawBlocked(x.id,j))return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick" style="opacity:.35;cursor:not-allowed">—</span></div>`;
   if(teethSel(s,j))return `<div class="jcnt" title="شماره‌ی دندان انتخاب شده؛ تعداد کل خاموش است"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick off" style="opacity:.35;cursor:not-allowed">✕</span></div>`;
@@ -173,8 +177,14 @@ function lockNote(x){if(SURG||!['crw','sub','aox'].includes(x.id))return '';cons
 function cntHTML(x){const s=AS()[x.id];if(SURG&&x.id==='imp')return '<p class="note">روی شماره‌ی دندان بزنید و برند و سایز فیکسچر را انتخاب کنید.</p>';
   if(x.cnt==='one')return `<div class="fields"><div class="f"><span>تعداد کل (به جای انتخاب تک‌تک دندان‌ها)</span>${pickHTML(`data-cnt="${x.id}"`,x.max,s.cnt,x.t+'، تعداد کل')}</div></div>`;
   return ''}
-function chipsHTML(x){return x.groups.map((g,gi)=>{const bl=EXG.includes(x.id)&&g.single?jawBlocked(x.id,gi===0?'U':'L'):'';
+function chipsHTML__0(x){return x.groups.map((g,gi)=>{const bl=EXG.includes(x.id)&&g.single?jawBlocked(x.id,gi===0?'U':'L'):'';
   return `<div class="grp">${g.l?`<span>${g.l}${bl?` <small style="color:var(--warn)">(در این فک «${esc(bl)}» انتخاب شده)</small>`:''}</span>`:''}<div class="chips">${g.o.map(o=>{const k=gi+':'+o;return `<button type="button" class="chip" data-sid="${x.id}" data-k="${esc(k)}" data-g="${gi}" ${g.single?'data-single="1"':''} aria-pressed="${!bl&&!!AS()[x.id].sel[k]}"${bl?' disabled':''}>${o}</button>`}).join('')}</div></div>`}).join('')}
+/* chipsHTML layer (was js/plan/098-m43d.js, owner 2026-11-17): «روکش موقت» — PMMA by tooth, Essix and denture by jaw */
+function chipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
+    if(!m43dNewm(s))return chipsHTML__0.call(this,Object.assign({},x,{groups:[x.groups[0]]}));
+    const h=chipsHTML__0.apply(this,arguments),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return chipsHTML__0.apply(this,arguments)}
+/* m43d: a plan on the new temporary-crown prices (moved from js/plan/098-m43d.js; used there too) */
+const m43dNewm=s=>!!(s&&s.ip&&s.ip.m43d);
 /* surgery day: where the All on X / overdenture fixtures went */
 function sgChartHTML(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}
 /* surgery day: plan used «total count»; the teeth have to be picked now */
@@ -201,11 +211,19 @@ function itemsHTML(x){const s=AS()[x.id];
 function aoxTypeHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];return `<div class="grp aot"><span>نوع All on X</span><div class="chips"><button type="button" class="chip" data-aot="" aria-pressed="${!L}">کلاسیک</button><button type="button" class="chip" data-aot="long" aria-pressed="${L}">لانگ</button></div></div>`}
 const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نازال','mn']];
 const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
-function aoxMix(s,j){const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
+function aoxMix__0(s,j){const N=jawN(s,j),o={N,z:0,t:0,n:0};let left=N;MXT.forEach(([k])=>{const v=Math.min(left,num(s.icnt['mx:'+j+':'+k]));o[k]=v;left-=v});o.p=left;return o}
+/* aoxMix layer 1 (was js/consultant/011-pl10.js, owner 2026-11-05): (2) All on X lower jaw = Plus only */
+function aoxMix__1(s, j) { if (j === 'L') { const N = jawN(s, j); return { N, z: 0, t: 0, n: 0, p: N } } return aoxMix__0.apply(this, arguments) }
+/* aoxMix: the version that runs during page load (boot renderForm at the end of this file); js/consultant/011-pl10.js switches it to aoxMix__1 */
+function aoxMix(s,j){return aoxMix__0.apply(this,arguments)}
 function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a+m.p*num(s.ip.cb)+MXT.reduce((b,[k,,pk])=>b+m[k]*num(s.ip[pk]),0)},0)}
 function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
-function aoxMixHTML(x){const s=AS()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
+function aoxMixHTML__0(x){const s=AS()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
   return `<div class="mixw">${J.map(j=>{const m=aoxMix(s,j);return `<div class="mix"><b>فک ${j==='U'?'بالا':'پایین'} · ${fa(m.N)} پایه</b><div class="mixr"><span>پلاس</span><span class="mxv">${fa(m.p)}</span></div>${MXT.map(([k,l])=>`<div class="mixr"><span>${l}</span><span class="mxc"><button type="button" class="btn sm ghost" data-mx="${j}:${k}:-1"${m[k]?'':' disabled'} aria-label="کم کردن ${l}">−</button><span class="mxv">${fa(m[k])}</span><button type="button" class="btn sm ghost" data-mx="${j}:${k}:1"${m.p?'':' disabled'} aria-label="افزودن ${l}">+</button></span></div>`).join('')}</div>`}).join('')}<p class="note">هر پایه‌ای که زایگوما، تریگوئید یا نازال نباشد «پلاس» حساب می‌شود.</p></div>`}
+/* aoxMixHTML layer (was js/consultant/011-pl10.js): (2) the lower jaw shows Plus only */
+function aoxMixHTML__1(x) { let h = aoxMixHTML__0.apply(this, arguments); try { const i = h.indexOf('<div class="mix"><b>فک پایین'); if (i >= 0) { const j = h.indexOf('<div class="mix">', i + 5), end = j >= 0 ? j : h.indexOf('<p class="note">', i); const blk = h.slice(i, end), k = blk.indexOf('</div>', blk.indexOf('<div class="mixr">')) + 6; h = h.slice(0, i) + blk.slice(0, k) + '<p class="note pl10lo">فک پایین فقط پایه‌ی پلاس.</p></div>' + h.slice(end) } } catch (e) { } return h }
+/* aoxMixHTML: the version that runs during page load (boot renderForm at the end of this file); js/consultant/011-pl10.js switches it to aoxMixHTML__1 */
+function aoxMixHTML(x){return aoxMixHTML__0.apply(this,arguments)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mx]');if(!t||t.disabled)return;const [j,k,d]=t.dataset.mx.split(':'),s=AS().aox,m=aoxMix(s,j),v=m[k]+Number(d);if(v<0||(Number(d)>0&&!m.p))return;s.icnt['mx:'+j+':'+k]=String(v);reSec('aox');touch();recalc()});
 function aoxHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];
   if(L)return aoxTypeHTML(x)+`<div class="fields dr"><label class="f full">توضیحات All on X لانگ<input data-aoxn value="${esc(s.ip.ln||'')}" placeholder="مثلاً نوع پایه‌ها، ناحیه، …"></label>
@@ -217,7 +235,7 @@ function cbctHTML(x){const s=AS()[x.id],ct=!!s.isel['m:ct'],sp=!!(s.isel['zx:1']
   return `<div class="chips"><button type="button" class="chip" data-cmode="" aria-pressed="${!ct}">CBCT</button><button type="button" class="chip" data-cmode="ct" aria-pressed="${ct}">CT scan</button>
     <label class="pwshow" style="margin-inline-start:auto"><input type="checkbox" data-cspec ${sp?'checked':''}> خاص</label></div>`+(ct?`<p class="ctx">${CTTXT}</p>`:'')+
     (sp?`<div class="item-box"><div class="chips"><button type="button" class="chip" data-isid="cbct" data-ik="zs:1" aria-pressed="${!!s.isel['zs:1']}">CBCT ساب‌پریوستئال</button><button type="button" class="chip" data-isid="cbct" data-ik="z:1" aria-pressed="${!!s.isel['z:1']}">CBCT زایگوما، تریگوئید و نازال</button></div></div>`:'')}
-function spHTML(x){const s=AS()[x.id],rows=s.sp||[];if(SURG&&!rows.length)return '';const cat=SET.catalog||[];
+function spHTML__0(x){const s=AS()[x.id],rows=s.sp||[];if(SURG&&!rows.length)return '';const cat=SET.catalog||[];
   const teeth=[];['UR','UL','LR','LL'].forEach(q=>{for(let i=1;i<=7;i++)teeth.push(q+i)});const selT=teeth.filter(k=>s.sel[k]);
   const opt=v=>`<option value="">ناحیه / دندان</option>`+(selT.length?`<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k=>`<option value="${k}" ${v===k?'selected':''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`:'')+
     `<optgroup label="ناحیه">${['UR','UL','LR','LL'].map(q=>`<option value="${q}" ${v===q?'selected':''}>${QNAME[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k=>!s.sel[k]).map(k=>`<option value="${k}" ${v===k?'selected':''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
@@ -225,6 +243,19 @@ function spHTML(x){const s=AS()[x.id],rows=s.sp||[];if(SURG&&!rows.length)return
     (rows.length?rows.map((r,i)=>`<div class="sp-row"><select data-sp="${i}" data-spf="k">${opt(r.k)}</select><input data-sp="${i}" data-spf="b" list="spBrands" placeholder="برند و سیستم" value="${esc(r.b)}"><input data-sp="${i}" data-spf="d" class="ltr" inputmode="decimal" placeholder="قطر Ø" value="${esc(r.d)}"><input data-sp="${i}" data-spf="l" class="ltr" inputmode="decimal" placeholder="طول" value="${esc(r.l)}">${SURG?'':`<button type="button" class="btn sm danger" data-spdel="${i}" aria-label="حذف">×</button>`}</div>`).join('')
       :'<p class="note">برای برند، قطر یا طول خاص در یک ناحیه، «افزودن مورد خاص» را بزنید.</p>')+
     `<datalist id="spBrands">${cat.map(c=>`<option value="${esc(c.b+(c.sys?' '+c.sys:''))}">`).join('')}</datalist></div>`}
+/* spHTML layer 1 (was js/plan/124-m55a.js, owner 2026-11-18): the box — the kind is picked from the list (روت، اشترومن، زایگوما، نازال، تریگوئید) */
+function spHTML__1(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !rows.length) return '';
+  const teeth = []; ['UR', 'UL', 'LR', 'LL'].forEach(q => { for (let i = 1; i <= 7; i++) teeth.push(q + i) }); const selT = teeth.filter(k => s.sel[k]);
+  const opt = v => `<option value="">دندان</option>` + (selT.length ? `<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>` : '') +
+    `<optgroup label="ناحیه">${['UR', 'UL', 'LR', 'LL'].map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${QNAME[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k => !s.sel[k]).map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
+  const kind = v => { const known = M55_T.some(([l]) => l === v); return `<option value="">نوع ایمپلنت</option>` + M55_T.map(([l]) => `<option value="${l}" ${v === l ? 'selected' : ''}>${l}</option>`).join('') + (v && !known ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : '') };
+  const used = ['z', 'n', 't'].filter(k => rows.some(r => m55Ty(r.b) === k));
+  return `<div class="sp"><div class="sp-h"><b>موارد خاص</b>${SURG ? '' : `<button type="button" class="btn sm ghost" data-spadd>+ افزودن مورد خاص</button>`}</div>` +
+    (rows.length ? rows.map((r, i) => `<div class="sp-row"><select data-sp="${i}" data-spf="k">${opt(r.k)}</select><select data-sp="${i}" data-spf="b" class="m55k">${kind(r.b)}</select><input data-sp="${i}" data-spf="d" class="ltr" inputmode="decimal" placeholder="قطر Ø" value="${esc(r.d)}"><input data-sp="${i}" data-spf="l" class="ltr" inputmode="decimal" placeholder="طول" value="${esc(r.l)}">${SURG ? '' : `<button type="button" class="btn sm danger" data-spdel="${i}" aria-label="حذف">×</button>`}</div>`).join('')
+      : '<p class="note">برای ایمپلنت روت، اشترومن، زایگوما، نازال یا تریگوئید روی یک دندان، «افزودن مورد خاص» را بزنید. دندان باید در «پایه ایمپلنت» هم انتخاب شده باشد.</p>') +
+    (used.length && !SURG ? `<div class="m55p"><span>تعرفه‌ی هر پایه:</span>${used.map(k => `<label class="f">${M55_ZN[k]}<input class="price" inputmode="numeric" data-m55p="${k}" value="${esc(s.ip['sp' + k] || '')}"></label>`).join('')}</div>` : '') + '</div>' }
+/* spHTML: the version that runs during page load (boot renderForm at the end of this file); js/plan/124-m55a.js switches it to spHTML__1 */
+function spHTML(x){return spHTML__0.apply(this,arguments)}
 function priceHTML(x){const s=AS()[x.id];if(SURG)return '';if(x.price==='aox')return '';
   if(x.price==='brandUnit')return `<div class="grp"><span>قیمت هر واحد به تفکیک برند</span><div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}<input id="bp_${x.id}_${b.k}" class="price" inputmode="numeric" data-bp="${x.id}" data-b="${b.k}" value="${esc(s.bp[b.k])}"><small class="q2sum" data-q2s="${x.id}" data-q2b="${b.k}"></small></label>`).join('')}</div></div>`;
   if(x.price==='implantBrand')return '<p class="note">هزینه: تعداد پایه‌ی انتخاب‌شده × تعرفه‌ی پایه ایمپلنت هر برند (از بخش «پایه ایمپلنت»).</p>'+
@@ -392,7 +423,11 @@ const C={R:PW-M,L:M,labW:235,priceW:255};C.labL=C.R-C.labW;C.priceR=C.L+C.priceW
 const INK='#111',GREY='#8a8a8a',RULE='#555',FAINT='#f1f1f1';
 let MC=null;const mctx=()=>MC||(MC=document.createElement('canvas').getContext('2d'));
 function setF(c,o){c.font=`${o.w||400} ${o.s||21}px ${FONT}`}
-function T(c,str,X,Y,o={}){setF(c,o);c.fillStyle=o.c||INK;c.textAlign=o.a||'right';c.direction='rtl';c.textBaseline='middle';c.fillText(str,X,Y)}
+function T__0(c,str,X,Y,o={}){setF(c,o);c.fillStyle=o.c||INK;c.textAlign=o.a||'right';c.direction='rtl';c.textBaseline='middle';c.fillText(str,X,Y)}
+/* T layer 1 (was js/other-clinics/067-m19.js, owner 2026-11-12): the clinic's own PDF sheet leaves out the grey «—» of an empty cell */
+function T__1(c, str, X, Y, o) { if (M19.on && str === '—' && o && o.c === '#bbb') return; return T__0.apply(this, arguments) }
+/* T: the version that runs during page load (PDFs of the outbox at boot); js/other-clinics/067-m19.js switches it to T__1 */
+function T(c,str,X,Y,o={}){return T__0.apply(this,arguments)}
 function Wd(c,str,o={}){setF(c,o);c.direction='rtl';return c.measureText(str).width}
 function wrap(c,str,maxW,o){const words=String(str).split(/\s+/).filter(Boolean),lines=[];let cur='';
   for(const w of words){const t=cur?cur+' '+w:w;if(Wd(c,t,o)>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines.length?lines:['']}
@@ -801,7 +836,12 @@ function saveOutbox(){try{localStorage.setItem('implantOutbox',JSON.stringify(OU
 function obBar(){const el=$('obBar'),n=OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf').length;if(!n){el.hidden=true;return}
   const err=OUTBOX.find(o=>o.err&&o.kind!=='pdf'&&(o.role||'doctor')===ROLE);el.hidden=false;el.className='obbar'+(err?' err':'');
   el.textContent=err?`ارسال ${fa(n)} طرح درمان انجام نشد؛ خودکار دوباره تلاش می‌شود…`:`در حال ارسال ${fa(n)} طرح درمان در پس‌زمینه…`}
-function toast(t,bad){const el=$('toast');el.textContent=t;el.className='toast'+(bad?' err':'');el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
+function toast__0(t,bad){/* ux8: undo toast 10 s, and a plain message no longer wipes a live «برگرداندن» button (it goes to a second line) */const el=$('toast');const live=el&&el._ux8u&&el._ux8u>Date.now()&&!el.hidden&&el.querySelector('.tundo:not(:disabled)');
+  if(!live){el.textContent=t;el.className='toast'+(bad?' err':'');el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000);return}let s=el.querySelector('.ux8m');if(!s){s=document.createElement('div');s.className='ux8m';el.appendChild(s)}s.textContent=t;s.classList.toggle('err',!!bad)}
+/* toast layer 1 (was js/lab/071-m23.js, owner 2026-11-13): «اصلاح» before the lab starts is an edit, not a return */
+function toast__1(t,bad){if(M23_E0&&Date.now()-M23_E0<5000&&!bad&&/^وضعیت سفارش/.test(String(t||''))){M23_E0=0;t='لابراتوار هنوز این سفارش را شروع نکرده بود؛ اصلاح به‌عنوان ویرایش سفارش ثبت شد و برگشتی حساب نمی‌شود.'}return toast__0.call(this,t,bad)}
+/* toast: the version that runs during page load (boot code at the end of this file); js/lab/071-m23.js switches it to toast__1 */
+function toast(t,bad){return toast__0.apply(this,arguments)}
 async function processOutbox(){processPdf();const mine=()=>OUTBOX.filter(o=>(o.role||'doctor')===ROLE&&o.kind!=='pdf');
   if(OB_RUN||!ROLE||!mine().length)return obBar();OB_RUN=true;clearTimeout(OB_TIMER);
   try{while(mine().length){const o=mine()[0];obBar();
@@ -1043,8 +1083,14 @@ const RCF=['name','nid','date','phone','age','asst','city','ref','note'];
 function fillRecep(v){const el=$('rc_asst');if(!el)return;const L=(SET.recep||[]).filter(Boolean);const cur=v!==undefined?v:el.value;
   el.innerHTML=`<option value="">${L.length?'— انتخاب پذیرنده —':'— فهرست پذیرنده‌ها در تنظیمات وارد نشده —'}</option>`+L.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')+(cur&&!L.includes(cur)?`<option selected>${esc(cur)}</option>`:'');
   if(!cur){let last='';try{last=localStorage.getItem('implantRecep')||''}catch(e){}if(L.includes(last))el.value=last}}
-function rcReset(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
-  $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true}
+function rcReset__0(){RC_EDIT=null;RC_REOPEN=null;RC_INTAKE='';fillRecep();RC_MED=blankMed();renderMed('rc');const keep=$('rc_asst').value;RCF.forEach(k=>$('rc_'+k).value='');$('rc_asst').value=keep;$('rc_date').value=jalali(new Date()).slash;
+  $('rcTitle').textContent='پذیرش بیمار';$('rcSend').textContent='ارسال به کارتابل پزشک';$('rcCancel').hidden=true;
+  /* reception: the prosthesis-only box */const c=$('rc_ponly');if(c)c.checked=false;
+  /* pl11 (owner 2026-11-05): the «فقط ایمپلنت» / «فقط اوردنچر» boxes */ try { ['rc_ionly', 'rc_oonly'].forEach(id => { if ($(id)) $(id).checked = false }) } catch (e) { }}
+/* rcReset layer 1 (was js/surgery/015-ex1.js): a finished patient who comes back — the link to the previous file is cleared */
+function rcReset__1(){RC_PREV = null; return rcReset__0.apply(this, arguments)}
+/* rcReset: the version that runs during page load (boot home() at the end of this file); js/surgery/015-ex1.js switches it to rcReset__1 */
+function rcReset(){return rcReset__0.apply(this,arguments)}
 /* reception: send any patient to the doctor's inbox (existing plan is reopened; plan in surgery → new plan) */
 async function sendToDoctor__0(pid,name,phone){if(ROLE!=='staff')return;rcReset();let note='';
   if(pid){try{const j=await api('get',{id:pid},{timeout:12000});const q=j.queue||'',d=j.data||{},h=d.h||{};
@@ -1943,8 +1989,12 @@ const jDay=d=>{if(!d)return '';try{return jalali(new Date(d+'T12:00:00Z')).slash
 const wDay=d=>{try{return new Intl.DateTimeFormat('fa-IR',{weekday:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))}catch(e){return ''}};
 const wDayS=d=>{try{return new Intl.DateTimeFormat('fa-IR',{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))}catch(e){return ''}};
 function j2g(jy,jm,jd){jy+=1595;let days=-355668+(365*jy)+(~~(jy/33)*8)+~~(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);let gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}let gd=days+1;const sal=[0,31,((gy%4===0&&gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return [gy,gm,gd]}
-function parseJ(s){const m=toEn(s||'').trim().match(/^(\d{2,4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})$/);if(!m)return '';let y=+m[1];if(y<100)y+=1400;const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31||(mo>6&&d>30))return '';
+function parseJ__0(s){const m=toEn(s||'').trim().match(/^(\d{2,4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})$/);if(!m)return '';let y=+m[1];if(y<100)y+=1400;const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31||(mo>6&&d>30))return '';
   const [gy,gm,gd]=j2g(y,mo,d),iso=`${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;const back=toEn(jDay(iso)).split('/').map(Number);return back[0]===y&&back[1]===mo&&back[2]===d?iso:''}
+/* parseJ layer (was js/ui/003-ux8.js): (2) accuracy — Jalali years outside 1350–1430 are not dates (a Gregorian 2026/11/04 or a typo like 140/8/1) */
+function parseJ__1(s){const r=parseJ__0.apply(this,arguments);if(!r)return r;const y=+String(r).slice(0,4);if(y&&(y<1971||y>2052))return '';return r}
+/* parseJ: the version that runs during page load (boot code at the end of this file); js/ui/003-ux8.js switches it to parseJ__1 */
+function parseJ(s){return parseJ__0.apply(this,arguments)}
 function dayHint(iso){if(!iso)return '';const n=dDiff(iso,tDay());return wDay(iso)+' · '+(n===0?'امروز':n===1?'فردا':n===-1?'دیروز':n>0?fa(n)+' روز دیگر':fa(-n)+' روز پیش')}
 const JMN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const money=n=>fa(n)+' تومان';
@@ -2089,7 +2139,6 @@ async function pollLab__1(force){if(ROLE!=='lab'||document.hidden&&!force)return
 async function pollLab__2(){const r=await pollLab__1.apply(this,arguments);if(ROLE==='lab'&&!L5.boot&&!L5.booting){L5.booting=1;l5Boot().then(()=>{L5.booting=0;l5Nav()}).catch(()=>{L5.booting=0})}return r}
 /* pollLab layer 3 (was js/core/001-perf1.js) */
 async function pollLab(){const r=await pollLab__2.apply(this,arguments);try{if(ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'&&!L6.statsBusy){L6.statsBusy=1;l6Stats().finally(()=>{L6.statsBusy=0})}}catch(e){}return r}
-function labSpecs(d){return [d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('')}
 function labLog(log){return (log||[]).length?`<ul class="llog">${log.slice(-6).map(g=>`<li class="${g.lab?'lab':''}"><b>${esc(g.st?LST[g.st]||g.st:'پیام')}</b>${g.note?' — '+esc(g.note):''}<small>${esc(jt(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`:''}
 function renderLab(){const n={};LB_SEGS.forEach(([k,,f])=>n[k]=LB.items.filter(f).length);
   $('lbSeg').innerHTML=LB_SEGS.map(([k,l])=>`<button type="button" data-lbs="${k}" aria-pressed="${LB.seg===k}">${l}${n[k]?' ('+fa(n[k])+')':''}</button>`).join('');
@@ -2723,7 +2772,7 @@ function wbMsg(x){const n=x.name||'',c=SET.clinic||'کلینیک',p=SET.phone?' 
     :x.kind==='recall'?`سلام ${n} عزیز، زمان چکاپ دوره‌ای ایمپلنت‌های شما در ${c} رسیده است. برای گرفتن نوبت با ما تماس بگیرید.${p}`
     :`سلام ${n} عزیز، برای ادامه‌ی مرحله‌ی پروتز ایمپلنت‌ها در ${c} منتظر شما هستیم. برای گرفتن نوبت با ما تماس بگیرید.${p}`}
 async function loadWb(){try{const j=await api('winback');WB.items=j.items||[];renderWb()}catch(e){$('wbList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function renderWb(){const A=WB.items,cnt={};A.forEach(x=>cnt[x.kind]=(cnt[x.kind]||0)+1);
+function renderWb__0(){const A=WB.items,cnt={};A.forEach(x=>cnt[x.kind]=(cnt[x.kind]||0)+1);
   $('wbF').innerHTML=[['all','همه',A.length],...Object.keys(WBK).map(k=>[k,WBK[k][0],cnt[k]||0])].map(([k,l,n])=>`<button type="button" class="chip" data-wbk="${k}" aria-pressed="${WB.k===k}">${esc(l)} <b>${fa(n)}</b></button>`).join('');
   const V=WB.k==='all'?A:A.filter(x=>x.kind===WB.k);
   $('wbList').innerHTML=V.length?V.slice(0,300).map((x,i)=>{const tx=wbMsg(x),wa=x.phone?waLink(x.phone,tx):'',sm=x.phone?smsLink(x.phone,tx):'';
@@ -2731,6 +2780,15 @@ function renderWb(){const A=WB.items,cnt={};A.forEach(x=>cnt[x.kind]=(cnt[x.kind
       <div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${x.since?'از '+esc(x.since.length>10?jd(x.since):jDay(x.since)):''}${x.info?' · '+esc(x.kind==='pros'?(PSTN[x.info]||x.info):x.info):''}</div></div>
       <div class="acts">${x.phone?`<a class="btn sm" href="tel:${esc(String(x.phone).replace(/[^\d+]/g,''))}">تماس</a>`:''}${wa?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(wa)}">واتس‌اپ</a>`:''}${sm?`<a class="btn sm ghost" href="${esc(sm)}">پیامک</a>`:''}
       <button class="btn sm ghost" type="button" data-wbfile="${esc(x.id)}" data-wbn="${esc(x.name)}">پرونده</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="30">یک ماه بعد</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="3650">دیگر پیگیری نشود</button></div></div></div>`}).join('')+(V.length>300?`<p class="note">${fa(V.length-300)} مورد دیگر هم هست.</p>`:''):'<div class="empty">موردی نیست.</div>'}
+/* renderWb layer (was js/tasks/066-m18.js): (3) win-back list — search + more */
+function renderWb() { const all = WB.items; try { let q = $('wbQ'); if (!q) { $('wbList').insertAdjacentHTML('beforebegin', '<input id="wbQ" type="search" placeholder="جستجوی نام یا موبایل" autocomplete="off">'); q = $('wbQ'); q.addEventListener('input', () => { WB.q = q.value.trim(); WB.n = 300; renderWb() }) }
+      const k = toEn(WB.q || '').replace(/\s+/g, ''), V0 = WB.q ? all.filter(x => String(x.name || '').includes(WB.q) || (k && toEn(String(x.phone || '')).includes(k))) : all, V = WB.k === 'all' ? V0 : V0.filter(x => x.kind === WB.k);
+      if (V.length <= 300) { WB.items = V0; renderWb__0(); WB.items = all; return }
+      /* long list: draw it page by page with the original card of each row */
+      const cut = V.slice(0, WB.n); WB.items = cut; const k0 = WB.k; WB.k = 'all'; renderWb__0(); WB.k = k0; WB.items = V0; const cnt = {}; V0.forEach(x => cnt[x.kind] = (cnt[x.kind] || 0) + 1);
+      $('wbF').innerHTML = [['all', 'همه', V0.length], ...Object.keys(WBK).map(z => [z, WBK[z][0], cnt[z] || 0])].map(([z, l, n]) => `<button type="button" class="chip" data-wbk="${z}" aria-pressed="${WB.k === z}">${esc(l)} <b>${fa(n)}</b></button>`).join('');
+      WB.items = all; if (V.length > WB.n) $('wbList').insertAdjacentHTML('beforeend', `<div class="btns"><button class="btn ghost" type="button" id="wbMore">نمایش ${fa(Math.min(300, V.length - WB.n))} مورد بعدی (از ${fa(V.length - WB.n)} مورد مانده)</button></div>`) }
+    catch (e) { WB.items = all; renderWb__0() } }
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabWb'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('wb');return}
   if(t.dataset.wbk){WB.k=t.dataset.wbk;renderWb();return}
@@ -4173,8 +4231,12 @@ function pr2CallItem(R,t,td){const late=dDiff(td,t.due);R.push({pid:t.plan,c:'co
 function pr2DecItems(R,A){QPDEC.filter(x=>!A.some(a=>a.plan===x.id)).forEach(x=>R.push({pid:x.id,c:'pros',name:x.name,why:x.repair?'نوبت ترمیم بعد از تحویل انجام شد؛ نتیجه را ثبت کنید (حل شد / سفارش دوباره‌ی لابراتوار)':`${esc(pr2Lbl(x.stage,x.type))} انجام شد؛ «تأیید» یا «اصلاح» را ثبت کنید`+(x.redo?` · تا حالا ${fa(x.redo)} بار اصلاح`:''),w:48,
   act:`<button class="btn sm main" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">ثبت نتیجه</button>`}))}
 /* lab order specs: impression method, redo count */
-function labSpecs(d){const S=[d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.meth&&PR2.METH[d.meth]&&'قالب: '+PR2.METH[d.meth],d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
-  return (d.redo?`<span class="p2redo">اصلاح ${fa(d.redo)}${d.redoFor?' · '+esc(pr2Lbl(d.redoFor)):''}</span>`:'')+S}
+function labSpecs__0(d){/* l2: the clinic side sees the lab progress on every order card */const c=l2CurTxt(d||{});const S=[d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.meth&&PR2.METH[d.meth]&&'قالب: '+PR2.METH[d.meth],d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
+  return ((d.redo?`<span class="p2redo">اصلاح ${fa(d.redo)}${d.redoFor?' · '+esc(pr2Lbl(d.redoFor)):''}</span>`:'')+S)+(d&&d.wt?`<span>${esc(d.wt)}</span>`:'')+(c?`<span class="l2cur">${esc(c)}</span>`:'')}
+/* labSpecs layer 1 (was js/lab/071-m23.js, owner 2026-11-13): paused-prosthesis warning first */
+function labSpecs__1(d){return m23Pz(d)+labSpecs__0.apply(this,arguments)}
+/* labSpecs: the version that runs during page load (lab cartable at boot); js/lab/071-m23.js switches it to labSpecs__1 */
+function labSpecs(d){return labSpecs__0.apply(this,arguments)}
 /* prosthesis board / list cards */
 function pr2Flag(x){return x.stage==='pause'?`<div class="meta"><b class="late">متوقف${x.pause&&x.pause.stop?' — ادامه نمی‌دهد':''}</b>${x.pause&&x.pause.until&&!x.pause.stop?' · تماس '+esc(jDay(x.pause.until)):''}</div>`:x.stage==='fail'?'<div class="meta"><b class="late">شکست ایمپلنت</b></div>':x.repair?`<div class="meta"><b class="late">مشکل بعد از تحویل: ${esc(PR2.REP[x.repair]||'')}</b></div>`:x.wait?'<div class="meta"><b>نتیجه‌ی تست ثبت نشده</b></div>':''}
 /* patient file › prosthesis */
@@ -4902,7 +4964,6 @@ function l2Late(x,s){const f=l2Dept(s.dept).flags||{},now=Date.now(),pt=s.part||
 function l2Dots(steps){return (steps||[]).length?`<div class="l2dots" aria-hidden="true">${steps.map(s=>`<i class="${s.st}" title="${esc(s.dname+' · '+L2_STL[s.st])}"></i>`).join('')}</div>`:''}
 function l2CurTxt(d){const c=d&&d.cur;if(!c||!c.t)return '';return c.all?'همه‌ی مراحل ساخت انجام شد':`مرحله‌ی ${fa(c.n+1>c.t?c.t:c.n+1)} از ${fa(c.t)}${c.d?': '+c.d:''}${c.by?' · در دست '+c.by:''}`}
 /* the clinic side sees the lab progress on every order card */
-(function(){const _s=labSpecs;labSpecs=function(d){const c=l2CurTxt(d||{});return _s.apply(this,arguments)+(d&&d.wt?`<span>${esc(d.wt)}</span>`:'')+(c?`<span class="l2cur">${esc(c)}</span>`:'')}})();
 function l2Btn(l){return `<div class="acts" style="margin-top:6px"><button class="btn sm ghost" type="button" data-l2open="${esc(l.id)}">مراحل، فایل‌ها و اسکن${l.no?' · #'+l2No(l.no):''}</button></div>`}
 
 /* ---------- list of the lab cartable ---------- */
@@ -5354,8 +5415,6 @@ document.addEventListener('click',e=>{const sh=e.target;if(!sh||!sh.classList||!
 /* ---------- ponly: prosthesis-only patients, abutment/pontic required in the lab order, full patient info for the prosthesis doctor ---------- */
 const l4Map=j=>(j&&j.pros&&j.pros.map)||{};
 const l4HasA=j=>Object.values(l4Map(j)).includes('a');
-/* reception */
-(function(){const _r=rcReset;rcReset=function(){const r=_r.apply(this,arguments);const c=$('rc_ponly');if(c)c.checked=false;return r}})();
 
 /* prosthesis doctor: patient info + abutment/pontic on top of the lab order */
 function l4Info(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},imp=implantsOf(j),ms=medShort(r.med);let lines=[];try{lines=secLines(r.s||{})}catch(e){}

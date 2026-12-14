@@ -7,7 +7,7 @@
   const a = SEC.anes; if (a) { a.t = 'بیهوشی / سدیشن'; a.items = [{ k: 'ga', l: 'بیهوشی عمومی', type: 'toggle', pk: 'anes_ga' }, { k: 'sd', l: 'سدیشن', type: 'toggle', pk: 'anes_sd' }]; }
 })();
 /* (1) a tooth is either an implant or a pontic */
-{ const _t = toothBtn; toothBtn = function (sid, key) { let h = _t.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h } }
+toothBtn = toothBtn__1; /* toothBtn: final version from here on (layer folded at toothBtn in js/core/001-perf1.js) */
 
 /* (3) every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;

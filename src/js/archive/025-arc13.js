@@ -7,8 +7,14 @@ const A13_TN=Object.fromEntries(A13_TY),A13_TEETH={impr:1,rscr:1,rabt:1,deliv:1}
 A6CAT.splice(Math.max(0,A6CAT.findIndex(x=>x.k==='crw')),0,{k:'pros',t:'مراحل پروتز',s:'L',m:'n',p:()=>0});A6C.pros=A6CAT.find(x=>x.k==='pros');
 const a13Free=l=>l.k==='pros'?!!(l.redo&&A13_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
 const a13Roles=l=>{const pt=l.pt||{},a=l.teeth.filter(t=>pt[t]!=='p'),p=l.teeth.filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
-function a13Lab(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+l.ri||0]+' (رایگان)';
+function a13Lab__0(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+l.ri||0]+' (رایگان)';
   let s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';return s+(r?' — '+r:'')}
+/* a13Lab layers (was js/archive/029-arc15.js, 030-arc16.js, js/plan/098-m43d.js) */
+function a13Lab(l){let s=a13Lab__0.apply(this,arguments);
+  /* arc15: the note of a prosthesis step */ s=l&&l.k==='pros'&&String(l.note||'').trim()?s+' — توضیح: '+String(l.note).trim():s;
+  /* arc16: a re-implant is no longer free */ s=l&&l.k==='imp'?s.replace(' (رایگان)',''):s;
+  /* m43d (owner 2026-11-17): the Essix step names its jaw */ try{if(l&&l.k==='pros'&&l.ty==='essix'&&M43D_JW[l.scan])s+=' — '+M43D_JW[l.scan]}catch(e){}
+  return s}
 /* new and opened lines */
 {const _n=a6NewLine;a6NewLine=function(k){const l=_n.apply(this,arguments);if(l&&k==='pros'){l.n=1;l.ty='';l.pt={};l.redo=false;l.cem='';l.price=0}if(l&&k==='imp')l.ri=0;return l}}
 {const _r=a6Render;a6Render=function(){const r=_r.apply(this,arguments);try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}return r}}

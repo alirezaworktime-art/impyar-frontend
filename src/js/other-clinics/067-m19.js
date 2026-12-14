@@ -16,7 +16,7 @@ const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.
 
 
 
-{ const _T = T; T = function (c, str, X, Y, o) { if (M19.on && str === '—' && o && o.c === '#bbb') return; return _T.apply(this, arguments) } }
+T = T__1; /* T: final version from here on (layer folded at T in js/core/001-perf1.js) */
 /* only the chosen options of a row */
 
 { const _r = sectionRow; sectionRow = function (r, x) { const b = _r.apply(this, arguments); if (!M19.on) return b;

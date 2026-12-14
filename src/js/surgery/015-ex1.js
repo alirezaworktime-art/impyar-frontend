@@ -25,7 +25,7 @@ function ex1Ask(owe, name) { return new Promise(res => {
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (!(action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))) return p;
   return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return _a(action, Object.assign({}, payload, { ex1: r })) }) } }
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
-{ const _r = rcReset; rcReset = function () { RC_PREV = null; return _r.apply(this, arguments) } }
+rcReset = rcReset__1; /* rcReset: final version from here on (layer folded at rcReset in js/core/001-perf1.js) */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }
   if (t.dataset.ex1new && PF) { const h = ((PF.j || {}).data || {}).h || {}; sendToDoctor(PF.id, h.name || PF.j.name || '', h.phone || '') } }, true);

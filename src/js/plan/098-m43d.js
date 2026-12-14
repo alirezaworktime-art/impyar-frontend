@@ -16,7 +16,7 @@ try{['روکش موقت Essix','روکش موقت دنچر'].forEach(n=>{if(type
 /* ===== (1) plan form ===== */
 const T=SEC.tmp;
 try{if(T&&T.groups&&T.groups.length===1)T.groups.push({l:'Essix — فک',o:JO.slice()},{l:'دنچر — فک',o:JO.slice()})}catch(e){}
-const NEWM=s=>!!(s&&s.ip&&s.ip.m43d);
+const NEWM=m43dNewm;
 const jw=(s,g)=>JO.filter(o=>s.sel[g+':'+o]).length;
 function tcalc(s){const pm=teethQty(s,T),es=jw(s,1),dn=jw(s,2),pp=num(s.price),pe=num(s.ip.es),pd=num(s.ip.dn);return {pm,es,dn,pp,pe,pd,sum:pm*pp+es*pe+dn*pd}}
 function sync(s){const c=tcalc(s);s.sel['0:PMMA']=c.pm>0;s.sel['0:Essix']=c.es>0;s.sel['0:دنچر']=c.dn>0;return c}
@@ -28,9 +28,6 @@ const mark=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tm
 /* «سایر کلینیک‌ها»: that form has no prices and keeps the plain «نوع» choice */
 
 {const _r=rowTotals;rowTotals=function(r,x){const o=_r.apply(this,arguments);try{if(x&&x.id==='tmp'&&r&&r.s&&NEWM(r.s.tmp)){const c=sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}return o}}
-{const _c=chipsHTML;chipsHTML=function(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
-    if(!NEWM(s))return _c.call(this,Object.assign({},x,{groups:[x.groups[0]]}));
-    const h=_c.apply(this,arguments),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return _c.apply(this,arguments)}}
 {const _p=priceHTML;priceHTML=function(x){let h=_p.apply(this,arguments);try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(NEWM(s)){
     h=h.replace('قیمت هر واحد','قیمت PMMA هر واحد');
     h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}return h}}
@@ -63,7 +60,6 @@ window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target
   if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}
   if(d.a6defp){const l=a6L(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);
-{const _lb=a13Lab;a13Lab=function(l){let s=_lb.apply(this,arguments);try{if(l&&l.k==='pros'&&l.ty==='essix'&&JW[l.scan])s+=' — '+JW[l.scan]}catch(e){}return s}}
 {const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
   if(isJ(l)){x.scan=l.scan||'U';x.n=jn(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW[l.scan])x.scan=l.scan})}catch(e){}return _a.apply(this,arguments)}}
 window.m43d={tcalc,NEWM,stepDef};
