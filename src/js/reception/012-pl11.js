@@ -20,7 +20,7 @@ function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.i
   if (oo && !SURG) { const ov = document.querySelector('[data-sec="ovd"]'); if (!ov) return; const par = ov.parentElement, first = par.querySelector('[data-sec]'); if (first && first !== ov) par.insertBefore(ov, first);
     par.querySelectorAll(':scope > [data-sec]').forEach(c => { if (c.dataset.sec !== 'ovd') c.classList.toggle('pl11hide', !PL11_SHOW) });
     let b = $('pl11More'); if (!b) { ov.insertAdjacentHTML('afterend', '<div class="btns" id="pl11More"><button type="button" class="btn sm ghost" data-pl11more="1"></button></div>'); b = $('pl11More') } b.querySelector('button').textContent = PL11_SHOW ? 'پنهان کردن بقیه‌ی بخش‌ها' : 'نمایش بقیه‌ی بخش‌ها' } }
-{ const _r = recalc; recalc = function () { try { if (F && F.h) pl11MarkAll(F) } catch (e) { } return _r.apply(this, arguments) } }
+
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);});
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */

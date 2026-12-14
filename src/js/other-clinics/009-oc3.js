@@ -50,7 +50,7 @@ function oc3Cards(kind) { const c = ocCl(OC2.v.pat.clinic); return oc3SvcOf(c, k
 function oc3Price(s) { return OC3.pr[s.k] !== undefined ? Number(OC3.pr[s.k]) || 0 : Number(s.p) || 0 }
 function oc3Lines(kind) { const f = OC3.f, c = ocCl(OC2.v.pat.clinic), out = []; oc3SvcOf(c, kind).forEach(s => { const x = SEC[s.sec]; const q = x ? oc3Qty(x, f.s[x.id]) : (f.q[s.k] || 0); if (q) out.push({ k: s.k, n: s.n, q, p: oc3Price(s), sec: s.sec || '' }) }); return out }
 function oc3LineHTML(s, x) { const q = oc3Qty(x, OC3.f.s[x.id]), p = oc3Price(s); return `<div class="oc3-line" data-oc3l="${esc(s.k)}"><span class="oc3-sn">${esc(s.n)}</span><label class="f oc3-pf">تعرفه (ریال)<input class="price" inputmode="numeric" data-oc3p="${esc(s.k)}" value="${p ? esc(fa(p)) : ''}" placeholder="۰"></label><b class="pl9m" dir="ltr">${fa(q)} × ${fa(p)} = ${fa(q * p)}</b>${!p ? '<i class="oc-warn">تعرفه صفر</i>' : ''}</div>` }
-{ const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (OC3.mode && OC3.f && (OC3.mode === 'work' || OC3.mode === 'pros')) { const s = oc3Cards(OC3.mode).find(v => v.sec === x.id); if (s) { h = h.replace('<span class="h2t">' + x.t + '</span>', '<span class="h2t">' + esc(s.n) + ' <small class="note">(' + x.t + ')</small></span>'); const i = h.lastIndexOf('</section>'); h = h.slice(0, i) + oc3LineHTML(s, x) + h.slice(i) } /* teeth of the plan show faintly */ const pl = OC2.v && OC2.v.plan && OC2.v.plan.s && OC2.v.plan.s[x.id]; if (pl) (pl.sel || []).forEach(k => { h = h.replace(`class="t" data-sid="${x.id}" data-k="${k}"`, `class="t pl" data-sid="${x.id}" data-k="${k}"`) }) } } catch (e) { } return h } }
+
 function oc3FormHTML(kind) {
   const f = OC3.f, c = ocCl(OC2.v.pat.clinic), cards = oc3Cards(kind), cnt = oc3SvcOf(c, kind).filter(s => !s.sec);
   const sum = oc3Lines(kind).reduce((a, l) => a + l.q * l.p, 0);
@@ -65,7 +65,7 @@ function oc3FormHTML(kind) {
   <div class="btns"><button class="btn main" type="button" id="oc3Save">ثبت</button><button class="btn ghost" type="button" id="oc3Back2">انصراف</button></div>`
 }
 function oc3Paint() { if (!OC3.f || !(OC3.mode === 'work' || OC3.mode === 'pros')) return; const c = ocCl(OC2.v.pat.clinic); oc3Cards(OC3.mode).forEach(s => { const x = SEC[s.sec], el = document.querySelector(`[data-oc3l="${CSS.escape(s.k)}"]`); if (!el || !x) return; const q = oc3Qty(x, OC3.f.s[x.id]), p = oc3Price(s); el.querySelector('b.pl9m').textContent = `${fa(q)} × ${fa(p)} = ${fa(q * p)}`; const w = el.querySelector('i.oc-warn'); if (w && p) w.remove() }); const sm = $('oc3Sum'); if (sm) sm.textContent = ocR(oc3Lines(OC3.mode).reduce((a, l) => a + l.q * l.p, 0)); void c }
-{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { oc3Paint() } catch (e) { } return r } }
+
 function oc3Read() { const f = OC3.f; if (!f) return; const dy = $('oc3day'), nt = $('oc3note'), ls = $('oc3last'); if (dy) { const v = parseJ(dy.value.trim()); if (v) f.day = v } if (nt) f.note = nt.value; if (ls) f.last = ls.checked }
 /* ===== PDF of the plan for the clinic: our plan layout, the clinic's name in the header, no prices / payment / consent ===== */
 
@@ -94,9 +94,9 @@ __onReady(()=>{document.addEventListener('click', async e => {
 }, true);
 document.addEventListener('input', e => { const i = e.target; if (!i || !OC3.f) return; if (i.dataset && i.dataset.oc3p !== undefined) { const v = toEn(i.value).replace(/[^\d]/g, ''); i.value = v ? fmtInput(v) : ''; OC3.pr[i.dataset.oc3p] = Number(v) || 0; oc3Paint(); return } if (['oc3day', 'oc3note', 'oc3last'].includes(i.id)) oc3Read() }, true);});
 /* leaving the «سایر کلینیک‌ها» view or the patient page restores the plan-form globals */
-{ const _r = ocRender; ocRender = function () { if (OC3.f && (!OC2.pat || OC.seg !== 'tr')) oc3Unmount(); return _r.apply(this, arguments) } }
+
 /* ===== tariff editor: each service gets a «بخش» (the plan section it is marked on); the per-group implant rows are gone ===== */
 const OC3_SECL = () => [['', 'شمارشی (بدون نمودار)']].concat(oc3Secs().map(id => [id, (SEC[id] || {}).t || id]));
 function oc3SecSel() { document.querySelectorAll('.oc-clc').forEach(card => { const id = card.dataset.ocid, e = OC.edit[id]; if (!e) return; card.querySelectorAll('[data-ocsv][data-f="n"]').forEach(i => { const s = e.svc[+i.dataset.ocsv]; if (!s) return; if (s.sec === undefined) { const o = (ocCl(id).svc || []).find(v => v.k === s.k); s.sec = o ? o.sec || '' : '' } const row = i.closest('.oc-row'); if (!row || row.querySelector('[data-f="sec"]')) return; if (s.k === 'imp') { s.sec = 'imp'; i.readOnly = true; i.title = 'ردیف ثابت — فقط تعرفه را عوض کنید'; const del = row.querySelector('[data-ocsvdel]'); if (del) del.remove(); row.dataset.fixed = '1'; return } if (/^ps_/.test(s.k)) return; const sel = document.createElement('select'); sel.dataset.ocsv = i.dataset.ocsv; sel.dataset.f = 'sec'; sel.className = 'oc3-sec'; sel.setAttribute('aria-label', 'بخش ' + s.n); sel.innerHTML = OC3_SECL().map(([k, l]) => `<option value="${k}"${(s.sec || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join(''); i.after(sel) }) }) }
-{ const _r = ocRender; ocRender = function () { const r = _r.apply(this, arguments); try { if (OC.seg === 'cl') oc3SecSel() } catch (e) { } return r } }
+
 __onReady(()=>{document.addEventListener('change', e => { const s = e.target; if (s && s.dataset && s.dataset.f === 'sec' && s.dataset.ocsv !== undefined) { const card = s.closest('.oc-clc'), ed = card && OC.edit[card.dataset.ocid]; if (ed && ed.svc[+s.dataset.ocsv]) ed.svc[+s.dataset.ocsv].sec = s.value } }, true);});

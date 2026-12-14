@@ -277,11 +277,29 @@ function asstSel(x) { if (!SURG) return ''; return SOLO.includes(x.id) ? asstSel
 /* renderAsst: earlier versions replaced by the layer below (dead at run time), folded away */
 /* renderAsst layer 1 (was js/ui/127-dm3.js) */
 function renderAsst() { const i = $('sg_asst'); if (i && document.activeElement !== i) i.value = (SURG && SURG.asst) || '' }
-function sectionHTML(x){const s=AS()[x.id];
+function sectionHTML__0(x){const s=AS()[x.id];
   const tag=x.pros?'<span class="tag p">پروتز</span>':(x.price?'<span class="tag">جراحی</span>':'');const wide=x.kind==='teeth'||(x.kind==='items'&&x.n);
   return `<section class="card" data-sec="${x.id}" data-kind="${x.pros?'pros':x.price?'surg':'info'}"${wide?' data-wide':''}><h2><span class="h2t">${x.t}</span>${SURG?asstSel(x):tag}</h2>${lockNote(x)}${x.kind==='teeth'?chartHTML(x)+(x.groups?chipsHTML(x):'')+cntHTML(x)+needHTML(x):x.kind==='chips'?(x.price==='aox'?'<p class="note">فقط برند ایتالیایی.</p>':'')+chipsHTML(x)+(x.price==='aox'?aoxHTML(x):'')+(SURG&&x.sgt?sgChartHTML(x):''):x.kind==='items'?(x.n?chartHTML(x)+cntHTML(x):'')+(x.base&&!SURG?`<label class="f">قیمت جراحی هر واحد<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="bcalc_${x.id}"></div>`:'')+itemsHTML(x):x.kind==='quad'?quadHTML(x)+(x.id==='cbct'?cbctHTML(x):''):''}${x.id==='imp'?spHTML(x):''}
     ${x.text?`<label class="f">${x.text}<input id="tx_${x.id}" data-tx="${x.id}" value="${esc(s.text)}"></label>`:''}
     ${priceHTML(x)}<div class="calc" id="calc_${x.id}"></div></section>`}
+/* sectionHTML layer 1 (was js/core/001-perf1.js) */
+function sectionHTML__1(x){let h=sectionHTML__0.apply(this,arguments);try{if(SURG){SURG.st=SURG.st||{};if(SURG.sa2[x.id]===undefined)delete SURG.st[x.id];const sp=p5SplitHTML(x);if(sp){const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+sp+h.slice(i+5)}}}catch(e){}return h}
+/* sectionHTML layer 2 (was js/plan/008-pl9.js) */
+function sectionHTML__2(x) { let h = sectionHTML__1.apply(this, arguments); try { if (x.id === 'anes') { const s = AS()[x.id]; const on = k => !!Object.keys(s.isel || {}).some(z => s.isel[z] && z.startsWith(k + ':'));
+      const ch = `<div class="chips pl9an" role="group" aria-label="نوع">${x.items.map(it => `<button type="button" class="chip" data-pl9an="${it.k}" aria-pressed="${on(it.k)}">${it.l}</button>`).join('')}</div>`;
+      const pr = SURG ? '' : `<div class="fields">${x.items.map(it => `<label class="f">قیمت ${it.l}<input class="price" inputmode="numeric" data-ip="anes" data-ik="${it.k}" value="${esc(s.ip[it.k] || '')}"></label>`).join('')}</div>`;
+      h = h.replace('</h2>', '</h2>' + ch); if (!SURG) { h = h.replace(/<label class="f">قیمت<input id="pr_anes"[^>]*><\/label>/, m0 => (num(s.price) && !x.items.some(it => on(it.k))) ? m0 : ''); const i = h.lastIndexOf('<div class="calc" id="calc_anes">'); if (i >= 0) h = h.slice(0, i) + pr + h.slice(i) } } } catch (e) { } return h }
+/* sectionHTML layer 3 (was js/plan/008-pl9.js) */
+function sectionHTML__3(x) { let h = sectionHTML__2.apply(this, arguments); try { if (x.id === 'gbr' && SURG) { const g = pl9GbrHTML(); if (g) { const i = h.lastIndexOf('<div class="calc" id="calc_gbr">'); h = i >= 0 ? h.slice(0, i) + g + h.slice(i) : h.replace('</section>', g + '</section>') } } } catch (e) { } return h }
+/* sectionHTML layer 4 (was js/plan/008-pl9.js) */
+function sectionHTML__4(x) { try { if (SURG) { SURG.pl9st = SURG.pl9st || {}; if (SURG.st && SURG.st[x.id] && !SURG.pl9st[x.id]) SURG.pl9st[x.id] = Object.assign({}, SURG.st[x.id]) } } catch (e) { }
+  const h = sectionHTML__3.apply(this, arguments); try { if (SURG && SURG.pl9st && SURG.pl9st[x.id]) { SURG.st = SURG.st || {}; SURG.st[x.id] = SURG.pl9st[x.id] } } catch (e) { } return h }
+/* sectionHTML layer 5 (was js/other-clinics/009-oc3.js) */
+function sectionHTML__5(x) { let h = sectionHTML__4.apply(this, arguments); try { if (OC3.mode && OC3.f && (OC3.mode === 'work' || OC3.mode === 'pros')) { const s = oc3Cards(OC3.mode).find(v => v.sec === x.id); if (s) { h = h.replace('<span class="h2t">' + x.t + '</span>', '<span class="h2t">' + esc(s.n) + ' <small class="note">(' + x.t + ')</small></span>'); const i = h.lastIndexOf('</section>'); h = h.slice(0, i) + oc3LineHTML(s, x) + h.slice(i) } /* teeth of the plan show faintly */ const pl = OC2.v && OC2.v.plan && OC2.v.plan.s && OC2.v.plan.s[x.id]; if (pl) (pl.sel || []).forEach(k => { h = h.replace(`class="t" data-sid="${x.id}" data-k="${k}"`, `class="t pl" data-sid="${x.id}" data-k="${k}"`) }) } } catch (e) { } return h }
+/* sectionHTML layer 6 (was js/surgery/057-m9.js) */
+function sectionHTML(x) { let h = sectionHTML__5.apply(this, arguments); try { if (!x || !m9On(x.id)) return h;
+  h = h.replace(/(<button\b[^>]*>)([\s\S]*?)(<\/button>)/g, (m, o, inner, c) => { const sid = /data-(?:sid|isid)="([^"]+)"/.exec(o), k = /data-(?:k|ik)="([^"]+)"/.exec(o); if (!sid || !k || sid[1] !== x.id || !/aria-pressed="true"/.test(o) || / disabled[\s>=]/.test(o)) return m;
+    const n = m9Who(x.id, k[1]); if (!n) return m; const col = m9Col(n); return o.replace(/class="/, 'class="m9w ').replace(/^<button\b/, `<button style="--c:${col}"`).replace(/title="[^"]*"/, '') .replace(/>$/, ` title="${esc(n)}">`) + inner + `<i class="m9d">${esc(m9Ini(n))}</i>` + c }) } catch (e) { } return h }
 /* renderForm: the version that runs during page load (boot renderForm at the end of this file); js/plan/110-m48a.js switches it to renderForm__1 */
 function renderForm(){return renderForm__0.apply(this,arguments)}
 function renderForm__0(){
@@ -322,7 +340,7 @@ function renderPlanSw(){const m=F.alt.mode;
   const N=m==='full'?(F.sx||[]).length:0;
   document.getElementById('planSw').innerHTML=`<button type="button" class="ps" data-plan="1" aria-pressed="${CUR===1}">طرح ۱</button>`+
     (m==='none'?`<button type="button" class="ps add" id="altAdd">+ طرح دوم</button>`:m==='text'?`<button type="button" class="ps" data-plan="2" aria-pressed="${CUR===2}">طرح ۲ (توضیحات)</button>`:Array.from({length:N},(_,i)=>`<button type="button" class="ps" data-plan="${i+2}" aria-pressed="${CUR===i+2}">طرح ${fa(i+2)}</button>`).join('')+((ROLE==='doctor'||ROLE==='consultant')?`<button type="button" class="ps add" id="altAdd">+ طرح دیگر</button>`:''))}
-function recalc(){if(SURG)setTimeout(needUpd,0);const pv={s:AS(),brand:F.brand,pay:F.pay};
+function recalc__0(){if(SURG)setTimeout(needUpd,0);const pv={s:AS(),brand:F.brand,pay:F.pay};
   SECTIONS.forEach(x=>{const el=document.getElementById('calc_'+x.id);if(!el)return;const s=pv.s[x.id],q=qty(s,x);try{el.closest('.card').classList.toggle('used',!!rowUsed({s:pv.s,brand:'ko',pay:{}},x))}catch(e){}
     if(x.price==='unit'&&q)el.innerHTML=`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(num(s.price))} = <b>${fa(q*num(s.price))}</b>`;
     else if(x.price==='aox'){}
@@ -350,6 +368,30 @@ function recalc(){if(SURG)setTimeout(needUpd,0);const pv={s:AS(),brand:F.brand,p
   const p=F.pay;document.querySelectorAll('#payOpt .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.opt===p.opt));$('p_cs').placeholder=fa(p.opt==='1'?30:50);
   document.getElementById('lblN1').hidden=p.opt!=='1';document.getElementById('lblM2').hidden=p.opt!=='2';
   try{localStorage.setItem('implantPlanDraft',JSON.stringify(F))}catch(e){}}
+/* recalc layer 1 (was js/core/001-perf1.js) */
+function recalc__1(){const v=recalc__0.apply(this,arguments);try{if(!SURG){const pv={s:AS()},d=p8Dup(pv),el=document.getElementById('calc_crw');
+  if(el&&d.length){const s=pv.s.crw,q=qty(s,SEC.crw),n=Math.max(0,q-d.length),u=num(s.price);el.innerHTML=(n?`${fa(n)} واحد × ${fa(u)} = <b>${fa(n*u)}</b><br>`:'')+`<span class="note">${esc(toothTxt(d))}: ایمپلنت همین طرح است و روکشش در «پایه ایمپلنت» حساب شده؛ دوباره حساب نشد.</span>`}}}catch(e){}return v}
+/* recalc layer 2 (was js/core/001-perf1.js) */
+function recalc__2(){const r=recalc__1.apply(this,arguments);try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}return r}
+/* recalc layer 3 (was js/plan/008-pl9.js) */
+function recalc__3() { const r = recalc__2.apply(this, arguments); try { pl9Calc() } catch (e) { } try { pl9PayUI() } catch (e) { } return r }
+/* recalc layer 4 (was js/other-clinics/009-oc3.js) */
+function recalc__4() { const r = recalc__3.apply(this, arguments); try { oc3Paint() } catch (e) { } return r }
+/* recalc layer 5 (was js/consultant/011-pl10.js) */
+function recalc__5() { const r = recalc__4.apply(this, arguments); try { pl10PayUI() } catch (e) { } return r }
+/* recalc layer 6 (was js/reception/012-pl11.js) */
+function recalc__6() { try { if (F && F.h) pl11MarkAll(F) } catch (e) { } return recalc__5.apply(this, arguments) }
+/* recalc layer 7 (was js/consultant/031-pk1.js) */
+function recalc__7(){const r=recalc__6.apply(this,arguments);try{if(F&&F.pay){const T=totals({s:AS(),brand:F.brand,pay:F.pay});F.pay.gdAmt=T.gd?String(T.gd.d):'';F.pay.gdS=T.gd?String(T.gd.dS):'';F.pay.gdP=T.gd?String(T.gd.dP):'';F.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}pk1Rows();pk1Refresh()}catch(e){}return r}
+/* recalc layer 8 (was js/plan/039-q2.js) */
+function recalc__8(){const r=recalc__7.apply(this,arguments);q2Paint();return r}
+/* recalc layer 9 (was js/plan/041-q4.js) */
+function recalc__9(){const r=recalc__8.apply(this,arguments);q4Apply();return r}
+/* recalc layer 10 (was js/plan/044-q7.js) */
+function recalc__10(){const r=recalc__9.apply(this,arguments);try{q7RefCard()}catch(e){}return r}
+/* recalc layer 11 (was js/plan/059-m11.js) */
+function recalc() { const r = recalc__10.apply(this, arguments); try { m11Brands(); m11Vis(false);
+  if (!SURG && F) M11_UX.forEach(id => { const el = document.getElementById('calc_' + id); if (!el) return; el.querySelectorAll('.m11unc').forEach(z => z.remove()); const t = m11UncTxt({ s: AS(), pay: F.pay }, SEC[id]); if (t) el.insertAdjacentHTML('beforeend', `<div class="m11unc">${esc(t)}</div>`) }) } catch (e) { } return r }
 const MAIN_DOC="دکتر آرش نیک‌منش";/* doc1: name */let HDOC_O=false;
 function hdocSync(){const i=$('h_doc');if(!i)return;i.hidden=!HDOC_O;document.querySelectorAll('[data-hdoc]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.hdoc==='o')===HDOC_O))}
 __onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hdoc]');if(!b)return;HDOC_O=b.dataset.hdoc==='o';F.h.doc=HDOC_O?'':MAIN_DOC;$('h_doc').value=F.h.doc;hdocSync();touch();if(HDOC_O)$('h_doc').focus()});});
@@ -978,7 +1020,17 @@ let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
 function applyRole(){document.body.dataset.role=ROLE||'';try{$('attBtn').hidden=!ROLE||!CF_ON}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(ROLE)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!CF_ON));$('undBtn').hidden=true;$('whoami').textContent=ROLE?(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:''):'';$('qTitle').textContent=ROLE==='consultant'?'کارتابل مشاور':ROLE==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار'}
-function home(){if(ROLE==='lab'){show('lab');return}if(ROLE==='accountant'){show('fin');return}if(ROLE==='manager'){show('dash');return}if(ROLE==='inventory'){show('inv');renderInv();pollInv(true);return}if(ROLE==='staff'){show('recep');rcReset()}else show('queue');renderQ();pollQ(false);if(CF_ON&&(ROLE==='doctor'||ROLE==='consultant'))pollInv(true)}
+function home__0(){if(ROLE==='lab'){show('lab');return}if(ROLE==='accountant'){show('fin');return}if(ROLE==='manager'){show('dash');return}if(ROLE==='inventory'){show('inv');renderInv();pollInv(true);return}if(ROLE==='staff'){show('recep');rcReset()}else show('queue');renderQ();pollQ(false);if(CF_ON&&(ROLE==='doctor'||ROLE==='consultant'))pollInv(true)}
+/* home layer 1 (was js/core/001-perf1.js) */
+function home__1(){home__0();try{if(!TILE||!tileList().some(t=>t.k===TILE))TILE=TSAVE[ROLE]||'';goTile(TILE||(tileList()[0]||{}).k,{keep:1})}catch(e){console.error(e)}}
+/* home layer 2 (was js/core/001-perf1.js) */
+function home__2(){if(MQ_HOME[ROLE]){TILE=TSAVE[ROLE]&&TSAVE[ROLE]!=='q'&&tileList().some(t=>t.k===TSAVE[ROLE])?TSAVE[ROLE]:'q'}home__1();try{if(ROLE==='manager'){mqInit();goTile('q',{keep:1})}}catch(e){console.error(e)}}
+/* home layer 3 (was js/core/001-perf1.js) */
+function home__3(){if(ROLE!=='oclin')return home__2();show('oc');const k=(TSAVE&&TSAVE.oclin)||'add';goTile(k)}
+/* home layer 4 (was js/lab/022-lf1.js) */
+function home__4(){if(!LF_ROLES[ROLE])return home__3.apply(this,arguments);show('lf');goTile((TSAVE&&TSAVE[ROLE])||'')}
+/* home layer 5 (was js/ui/127-dm3.js) */
+function home() { window.DM3_IN_HOME = 1; let r; try { r = home__4.apply(this, arguments) } finally { window.DM3_IN_HOME = 0 } try { dm3Home() } catch (e) { console.error('dm3 home', e) } return r }
 let AC=null;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[0,0.18].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=i?1046:784;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.25,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.16);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+0.17)})}catch(e){}}
 function startPoll(){stopPoll();if(FS_ON){fsListen();return}QTIMER=setInterval(()=>pollQ(false),QPOLL)}
 function stopPoll(){if(QTIMER)clearInterval(QTIMER);QTIMER=null;if(FS_ON)fsStopListen()}
@@ -2958,9 +3010,11 @@ function finMsg(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'
 /* ---------- panel ---------- */
 async function loadFin(){const N=$('finNav');N.innerHTML=xlNav();
   $('finMain').innerHTML='<div class="empty">در حال بارگذاری…</div>';try{await finCat(true);await finRender()}catch(e){$('finMain').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-async function finRender(){document.querySelectorAll('[data-fsec]').forEach(b=>b.setAttribute('aria-current',b.dataset.fsec===FIN.sec));const M=$('finMain'),s=FIN.sec;
+async function finRender__0(){document.querySelectorAll('[data-fsec]').forEach(b=>b.setAttribute('aria-current',b.dataset.fsec===FIN.sec));const M=$('finMain'),s=FIN.sec;
   const head=t=>`<div class="qhead"><h2>${esc(t)}</h2></div><div class="msg" id="finMsg"></div>`;M.innerHTML=head(xlSecName(s))+'<div id="finB"><div class="empty">در حال بارگذاری…</div></div>';
   try{await (FREND[s]||(()=>{}))($('finB'))}catch(e){$('finB').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+/* finRender layer 1 (was js/finance/128-dm4.js) */
+function finRender() { if (FIN.due7) DM4.chq = true; if (FIN.sec !== 'rcv') DM4.chq = false; try { dm4Draw() } catch (e) { } return finRender__0.apply(this, arguments) }
 const FREND={};
 /* dashboard */
 FREND.dash=async B=>{const [y,m]=jYM(),months=[];for(let i=5;i>=0;i--){let yy=y,mm=m-i;while(mm<1){mm+=12;yy--}months.push(jmRange(yy,mm))}
@@ -3524,11 +3578,39 @@ const TILES={
 const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان',fol:'پیگیری‌ها و تماس‌ها',surg:'نوبت جراحی',sdone:'جراحی‌شده‌ی امروز',chk:'چکاپ و بخیه',unc:'انکاوری',pros:'نوبت پروتز'},
   consultant:{cons:'بیماران منتظر مشاور',chq:'چک‌های سررسید (تا یک هفته‌ی آینده)',und:'بیماران مردد (طرح تأییدنشده)'},
   surgery:{surg:'جراحی امروز',chk:'ویزیت و کشیدن بخیه — امروز',unc:'انکاوری — امروز'},doctor:{plan:'بیماران امروز برای طرح درمان'}};
-function tileList(){const f=TILES[ROLE];return f?f():[]}
-function renderTiles(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
-  const L=tileList();el.dataset.n=L.length;el.hidden=!ROLE||!L.length||TILE_HIDE;
-  el.innerHTML=L.map(t=>`<button type="button" class="htile tc-${t.c}" data-tile="${t.k}" aria-current="${TILE===t.k}"><span class="tn">${t.n?fa(t.n):''}</span><span><span class="tl">${esc(t.l)}</span><span class="ts">${esc(t.s)}</span></span></button>`).join('');
+function tileList__0(){const f=TILES[ROLE];return f?f():[]}
+/* tileList layer 1 (was js/core/001-perf1.js) */
+function tileList__1(){const L=tileList__0();if(!MQ_HOME[ROLE])return L;const n=ROLE==='manager'?0:mqItems().length;return [{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
+/* tileList layer 2 (was js/ui/127-dm3.js) */
+function tileList__2() { return tileList__1.apply(this, arguments).filter(t => !(t.k === 'q' && ROLE !== 'manager') && t.k !== 'lfm' && t.k !== 'lfmr' && t.k !== 'oc') }
+/* tileList layer 3 (was js/finance/128-dm4.js) */
+function tileList() { if (dm4On()) { try { M1.more = true } catch (e) { } } let L = tileList__2.apply(this, arguments); if (!dm4On()) return L;
+    const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L }
+/* renderTiles: earlier versions replaced by the layer below (dead at run time), folded away */
+/* renderTiles layer 1 (was js/core/001-perf1.js) */
+function renderTiles__1(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
+  const L=tileList(),C=TCOUNT[ROLE]||[];el.dataset.n=L.length;el.hidden=!ROLE||!L.length||TILE_HIDE;
+  el.innerHTML=L.map(t=>{const counted=C.includes(t.k),zero=counted&&!t.n;
+    return `<button type="button" class="htile x tc-${t.c}${zero?' zero':''}${t.k==='q'?' hq':''}" data-tile="${t.k}" aria-current="${TILE===t.k}" title="${esc(t.s||'')}"><span class="hi">${tIco(t.k)}</span><span class="hn">${t.n?fa(t.n):counted?'—':''}</span><span class="hl">${esc(t.l)}</span><span class="hs">${esc(t.s||'')}</span></button>`}).join('');
   tileHead()}
+/* renderTiles layer 2 (was js/core/001-perf1.js) */
+function renderTiles__2() { renderTiles__1(); try { renderPi(); } catch (e) { } }
+/* renderTiles layer 3 (was js/core/001-perf1.js) */
+function renderTiles__3(){const r=renderTiles__2.apply(this,arguments);try{uxTileSync()}catch(e){}return r}
+/* renderTiles layer 4 (was js/core/001-perf1.js) */
+function renderTiles__4(){const r=renderTiles__3.apply(this,arguments);ttlSet();return r}
+/* renderTiles layer 5 (was js/core/001-perf1.js) */
+function renderTiles__5(){if(!ROLE){ttlLoginClean();return}return renderTiles__4.apply(this,arguments)}
+/* renderTiles layer 6 (was js/finance/128-dm4.js) */
+function renderTiles__6() { const r = renderTiles__5.apply(this, arguments); try { const el = $('tiles'); if (el && dm4On()) {
+      DM4_HIDE.forEach(k => { const b = el.querySelector('[data-tile="' + k + '"]'); if (b) b.remove() }); el.dataset.n = el.querySelectorAll('.htile').length;
+      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } return r }
+/* renderTiles layer 7 (was js/start-guide/131-dm9.js) */
+function renderTiles() { const r = renderTiles__6.apply(this, arguments); try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
+    let h = $('dm9Help'); const th = $('themeBtn'); if (has && !h && th && th.parentNode) { h = document.createElement('button'); h.className = 'tab'; h.id = 'dm9Help'; h.type = 'button'; h.title = 'راهنمای شروع کار'; h.innerHTML = '<span aria-hidden="true" style="font-weight:800">؟</span><span>راهنما</span>'; th.parentNode.insertBefore(h, th) } if (h) h.hidden = !has;
+    let b = $('dm9Ban'); const el = $('tiles'); if (!has || dm9Seen() || !el || !el.parentNode) { if (b) b.remove(); return r }
+    if (!b) { b = document.createElement('div'); b.id = 'dm9Ban'; b.innerHTML = '<b>تازه شروع کرده‌اید؟</b><span>راهنمای کوتاه این کارتابل نشان می‌دهد از کجا شروع کنید.</span><button type="button" class="btn sm" id="dm9BanGo">راهنمای شروع</button><button type="button" class="btn sm ghost" id="dm9BanNo">نمی‌خواهم</button>' }
+    if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } return r }
 let TILE_HIDE=false;
 function tileHead(){tileHeadCore();
   /* bkd: big «نوبت‌دهی» button on the booking tile, refresh on the booked tile */if(ROLE==='staff'){const h=document.querySelector('.tilehd');if(h){
@@ -3540,7 +3622,7 @@ function tileHeadCore(){const L=tileList(),t=L.find(x=>x.k===TILE);document.quer
   const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;
   const acts={staff:{surg:'<button class="btn sm" type="button" data-rfab="book">+ اخذ نوبت جراحی</button>',chk:'<button class="btn sm" type="button" data-tnew="chks">+ نوبت چکاپ</button>',unc:'<button class="btn sm" type="button" data-tnew="uncover">+ نوبت انکاوری</button>',pros:'<button class="btn sm" type="button" data-tnew="impr">+ نوبت پروتز</button>'}}[ROLE]||{};
   const h=document.createElement('div');h.className='tilehd tc-'+t.c;h.innerHTML=`<h2><i></i>${esc(H)}${t.n?` <span class="tnow">(${fa(t.n)} مورد)</span>`:''}</h2><div class="acts">${acts[TILE]||''}</div>`;host.insertBefore(h,host.firstChild)}
-function goTile(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||L[0];if(!t)return;if(t.act){const b=$(t.tab);if(b)b.click();return}if(dirty&&!$('viewForm').hidden&&t.tab){$(t.tab).click();if(dirty&&!$('viewForm').hidden)return}TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}
+function goTile__0(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||L[0];if(!t)return;if(t.act){const b=$(t.tab);if(b)b.click();return}if(dirty&&!$('viewForm').hidden&&t.tab){$(t.tab).click();if(dirty&&!$('viewForm').hidden)return}TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}
   document.body.dataset.tile=TILE;
   if(t.view==='recep'){if($('viewRecep').hidden){show('recep');pollQ(true)}else renderQ()}
   else if(t.tab){const b=$(t.tab);if(b&&b.getAttribute('aria-current')!=='true')b.click()}
@@ -3548,6 +3630,48 @@ function goTile(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||L[0];if(!t)re
   else if(t.iseg){if($('viewInv').hidden)$('tabInv').click();INV.seg=t.iseg;try{renderInv()}catch(e){}}
   else if(t.fsec){FIN.sec=t.fsec;FIN.due7=t.k==='chq';if($('viewFin').hidden)$('tabFin').click();else finRender()}
   renderTiles();tileEmpty();if(!opt.keep)window.scrollTo(0,0)}
+/* goTile layer 1 (was js/core/001-perf1.js) */
+function goTile__1(k,opt){if(k==='q'&&ROLE!=='staff'){TILE='q';TSAVE[ROLE]='q';try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile='q';if($('viewQueue').hidden)show('queue');else renderQ();renderTiles();if(!(opt&&opt.keep))window.scrollTo(0,0);return}return goTile__0(k,opt)}
+/* goTile layer 2 (was js/core/001-perf1.js) */
+function goTile__2(){const r=goTile__1.apply(this,arguments);try{if(ROLE==='manager')mrApply()}catch(e){}return r}
+/* goTile layer 3 (was js/core/001-perf1.js) */
+function goTile__3(k){const r=goTile__2.apply(this,arguments);try{if(ROLE==='staff'&&TILE==='bkd'){bkdLoad(true);bkdRender()}}catch(e){}return r}
+/* goTile layer 4 (was js/core/001-perf1.js) */
+function goTile__4(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k);if(!t||!t.oseg)return goTile__3(k,opt);
+  if(dirty&&!$('viewForm').hidden)return;TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile=TILE;
+  OC.seg=ROLE==='accountant'&&OC.seg&&OC.seg!=='add'?OC.seg:t.oseg;show('oc');renderTiles();if(!opt.keep)window.scrollTo(0,0);ocRender();ocLoadSoft()}
+/* goTile layer 5 (was js/core/001-perf1.js) */
+function goTile__5(k,opt){const t=tileList().find(x=>x.k===k);if(t&&t.a6){fxArcOpen(null);return}
+  const v=$('viewArc6');if(A6&&A6.dirty&&v&&!v.hidden){uxAsk({title:'خروج بدون ذخیره',msg:'اطلاعاتی که در پرونده‌ی جا مانده وارد کرده‌اید ذخیره نمی‌شود.',ok:'خروج',danger:true}).then(y=>{if(y){A6=null;goTile__4(k,opt)}});return}
+  return goTile__4.apply(this,arguments)}
+/* goTile layer 6 (was js/core/001-perf1.js) */
+function goTile__6(k){if(k==='lev'&&ROLE==='manager'){l8EvSheet();return}return goTile__5.apply(this,arguments)}
+/* goTile layer 7 (was js/lab/022-lf1.js) */
+function goTile__7(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||(LF_ROLES[ROLE]?L[0]:null);if(!t||!t.lseg)return goTile__6.apply(this,arguments);
+  if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden)return;TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile=TILE;
+  LF.seg=t.lseg;LF.open='';show('lf');renderTiles();if(!opt.keep)window.scrollTo(0,0);lfRender();lfLoad(!!LF.d)}
+/* goTile layer 8 (was js/finance/050-m1.js) */
+function goTile__8(k, opt = {}) { const t = tileList().find(x => x.k === k); if (!t) return goTile__7.apply(this, arguments);
+  if (t.m1more) { M1.more = !M1.more; renderTiles(); return }
+  if (!t.m1) return goTile__7.apply(this, arguments);
+  if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
+  TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
+  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); m1Render(); m1Load() }
+/* goTile layer 9 (was js/finance/083-m35.js) */
+function goTile__9(k, opt = {}) { const t = (tileList() || []).find(x => x.k === k); if (!t || !t.dr) return goTile__8.apply(this, arguments);
+  if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
+  TILE = 'dr'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
+  show('dr'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); drRender(); drLoad() }
+/* goTile layer 10 (was js/lab/126-lb1.js) */
+function goTile__10(k, opt = {}) { const L = tileList(), t = L.find(x => x.k === k); if (!t || !t.lb) return goTile__9(k, opt);
+  if (dirty && !$('viewForm').hidden) return; TILE = t.k; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) { } document.body.dataset.tile = TILE;
+  show('lb'); renderTiles(); try { tileEmpty() } catch (e) { } lb1Render(); lb1Load() }
+/* goTile layer 11 (was js/ui/127-dm3.js) */
+function goTile__11() { document.body.classList.remove('dm3home'); return goTile__10.apply(this, arguments) }
+/* goTile layer 12 (was js/finance/129-dm6.js) */
+function goTile__12(k, opt = {}) { const t = (tileList() || []).find(x => x.k === k); if (!t || !t.dm6) return goTile__11.apply(this, arguments); dm6Open(dm6Secs().includes(DM6.sec) ? DM6.sec : 'req', opt) }
+/* goTile layer 13 (was js/tasks/130-dm8.js) */
+function goTile(k, opt = {}) { const t = (tileList() || []).find(x => x.k === k); if (!t || !t.dm8) return goTile__12.apply(this, arguments); dm6Open('auto', opt) }
 function tileEmpty(){const host=ROLE==='staff'?$('rAll'):null;document.querySelectorAll('.tileEmpty').forEach(x=>x.remove());if(!host||!TILE||TILE==='q')return;
   const vis=[...host.querySelectorAll('[data-tile~="'+TILE+'"]')].filter(s=>!s.hidden&&s.querySelector('.list')&&getComputedStyle(s).display!=='none').length;
   if(!vis){const d=document.createElement('div');d.className='empty tileEmpty';d.textContent='در این بخش فعلاً کاری نیست.';host.appendChild(d)}}
@@ -3555,7 +3679,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppt({kind:n.dataset.tnew,grp:'all'});return}});});
 /* wrap the existing navigation so the tiles stay in sync */
 const _applyRole=applyRole;applyRole=function(){_applyRole();try{renderTiles()}catch(e){}};
-const _home=home;home=function(){_home();try{if(!TILE||!tileList().some(t=>t.k===TILE))TILE=TSAVE[ROLE]||'';goTile(TILE||(tileList()[0]||{}).k,{keep:1})}catch(e){console.error(e)}};
+const _home=home__0;
 const _show=show;show=function(v){_show(v);try{TILE_HIDE=v==='login';const el=$('tiles');if(el)el.hidden=TILE_HIDE||!ROLE;if(v==='login'){TILE='';delete document.body.dataset.tile}
   if(v==='queue'||v==='recep'){const L=tileList(),want=v==='recep'?(x=>x.view==='recep'):(x=>x.tab==='tabQueue'),cur=L.find(x=>x.k===TILE);if(!cur||!want(cur)){const t=L.find(want);if(t){TILE=t.k;document.body.dataset.tile=TILE;renderTiles();tileEmpty()}}}}catch(e){}};
 const _renderQ=renderQ;renderQ=function(){_renderQ();try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgAppts2();tileEmpty()}catch(e){console.error(e)}};
@@ -3804,11 +3928,11 @@ function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='c
     <p class="note">جزئیات مالی در «داشبورد» و «حسابداری کامل».</p>`}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});});
 /* home tile + rail */
-const _tileList=tileList;tileList=function(){const L=_tileList();if(!MQ_HOME[ROLE])return L;const n=ROLE==='manager'?0:mqItems().length;return [{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)};
-const _goTile=goTile;goTile=function(k,opt){if(k==='q'&&ROLE!=='staff'){TILE='q';TSAVE[ROLE]='q';try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile='q';if($('viewQueue').hidden)show('queue');else renderQ();renderTiles();if(!(opt&&opt.keep))window.scrollTo(0,0);return}return _goTile(k,opt)};
+const _tileList=tileList__0;
+const _goTile=goTile__0;
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
 const _renderQ2=renderQ;renderQ=function(){_renderQ2();try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}};
-const _home2=home;home=function(){if(MQ_HOME[ROLE]){TILE=TSAVE[ROLE]&&TSAVE[ROLE]!=='q'&&tileList().some(t=>t.k===TSAVE[ROLE])?TSAVE[ROLE]:'q'}_home2();try{if(ROLE==='manager'){mqInit();goTile('q',{keep:1})}}catch(e){console.error(e)}};
+const _home2=home__1;
 /* the tile head text for the home tile */
 TILE_HD.staff.q='';
 __onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);});
@@ -3992,11 +4116,7 @@ AKL.visit='ویزیت اول';
 const TI={q:'M4 6h16M4 12h16M4 18h10',plan:'M9 4h6l1 2h3v14H5V6h3zM9 12h6M9 16h4',fol:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',surg:'M4 20 14 10M14 10l3-3 3 3-3 3zM4 20l2-6 4 4z',sdone:'M5 12l4 4 10-10',chk:'M12 3v6M9 6h6M5 13a7 7 0 0 0 14 0M12 20v-1',unc:'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',pros:'M7 4c-2 0-3 2-3 5 0 4 2 11 4 11s2-5 4-5 2 5 4 5 4-7 4-11c0-3-1-5-3-5-2 0-3 1-5 1S9 4 7 4z',wb:'M4 12a8 8 0 1 0 3-6M4 4v4h4',arch:'M4 5h16v4H4zM5 9v10h14V9M10 13h4',new:'M12 5v14M5 12h14',rx:'M7 4h6a4 4 0 0 1 0 8H7zM7 12v8M12 12l6 8M18 12l-6 8',cons:'M4 5h16v10H9l-5 4z',chq:'M3 7h18v10H3zM7 12h6M16 12h2',und:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 10a2 2 0 1 1 3 2c-1 .5-1 1-1 2M12 17h.01',acc:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',inv:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',set:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2',dash:'M4 20V10M10 20V4M16 20v-7M22 20H2',fin:'M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',users:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a6 6 0 0 1 12 0M16 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-6',work:'M14 7l3-3 3 3-3 3zM4 20l9-9',ready:'M3 7h13v10H3zM16 10h3l2 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',done:'M5 12l4 4 10-10',fix:'M12 3v18M8 6h8M8 10h8M9 14h6M10 18h4',log:'M4 6h16M4 12h16M4 18h16'};
 const TCOUNT={staff:['plan','fol','surg','sdone','chk','unc','pros','wb'],doctor:['plan'],consultant:['cons','chq'],surgery:['surg','chk','unc','pros'],lab:['new','work','ready']};
 const tIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TI[k]||TI.arch}"/></svg>`;
-renderTiles=function(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
-  const L=tileList(),C=TCOUNT[ROLE]||[];el.dataset.n=L.length;el.hidden=!ROLE||!L.length||TILE_HIDE;
-  el.innerHTML=L.map(t=>{const counted=C.includes(t.k),zero=counted&&!t.n;
-    return `<button type="button" class="htile x tc-${t.c}${zero?' zero':''}${t.k==='q'?' hq':''}" data-tile="${t.k}" aria-current="${TILE===t.k}" title="${esc(t.s||'')}"><span class="hi">${tIco(t.k)}</span><span class="hn">${t.n?fa(t.n):counted?'—':''}</span><span class="hl">${esc(t.l)}</span><span class="hs">${esc(t.s||'')}</span></button>`}).join('');
-  tileHead()};
+
 /* 2. patient path bar */
 function pathBar__0(j){const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=tDay();
   const lg=k=>{const g=log.filter(x=>x.k===k);return g.length?g[g.length-1].at:''};const apDone=ks=>{const a=ap.filter(x=>ks.includes(x.kind)&&x.st==='done').sort((a,b)=>a.day<b.day?1:-1)[0];return a?a.day+'T12:00:00Z':''};
@@ -4179,7 +4299,7 @@ function renderPi() { const L = $('piList'); if (L && ROLE === 'staff') { const 
   L.innerHTML = R.length ? R.map(r => `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(r.name || '')}</div><div class="meta">${r.why}</div></div></div><div class="acts">${r.phone ? tel(r.phone) : ''}${r.act}</div></div>`).join('') : '<div class="empty">موردی نیست.</div>'; }
   /* psess (reception: today's prosthesis sessions) */try{l5RenderStaff()}catch(e){}
   /* fix6a: «سفارش لاب ثبت نشده» on the prosthesis tile */try{f6RenderStaff()}catch(e){} }
-const _pwRT = renderTiles; renderTiles = function () { _pwRT(); try { renderPi(); } catch (e) { } };
+const _pwRT = renderTiles__1; 
 /* «برگرداندن انصراف» on a booking task that was closed by bookLost */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button[data-bkundo]'); if (!t || t.disabled) return; e.preventDefault(); e.stopImmediatePropagation();
   t.disabled = true; try { await api('bookUndo', { id: t.dataset.bkundo }); toast('انصراف برگردانده شد؛ بیمار دوباره در صف نوبت‌دهی است.'); pollQ(true); } catch (err) { toast(err.message); } finally { t.disabled = false; } }, true);
@@ -4815,7 +4935,7 @@ function mrExcel(){const S=MRTB.map(id=>ftSheet('mr'+id)).filter(Boolean);if(!S.
 function mrPrint(){if(MRTB.length)printHTML(ftPrintDoc(MRTB.map(id=>'mr'+id),MRD[MRS.rep].t))}
 async function mrPdf(){if(!MRTB.length)return;const tabs=MRTB.map(id=>FTD['mr'+id]).filter(Boolean).map(d=>({title:d.title,sub:'',cols:d.cols,rows:d.rows,sum:d.sum}));const t=MRD[MRS.rep].t;
   const b=await i2PdfBuild(t,mrInfo(),tabs,MRS.chart);downloadBlob(b,i2Fn(t+' '+toEn(jalali(new Date()).dash))+'.pdf')}
-(function(){const _g=goTile;goTile=function(){const r=_g.apply(this,arguments);try{if(ROLE==='manager')mrApply()}catch(e){}return r}})();
+
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!t.closest('#mrBody'))return;
   if(t.dataset.mrrep){mrFiltRead();mrSetRep(t.dataset.mrrep);return}
   if(t.dataset.mrpre){const k=t.dataset.mrpre;MRS.pk=k;if(k!=='c'){mrFiltRead();MRS.per=i2Range(k);mrRender();mrRun()}else{document.querySelectorAll('[data-mrpre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mrpre==='c'));const f=$('mrFrom');if(f)f.focus()}return}
@@ -4861,7 +4981,7 @@ function p5SplitHTML__1(x) {
 /* p5SplitHTML layer 2 (was js/surgery/057-m9.js) */
 function p5SplitHTML(x) { if (!x || !m9On(x.id)) return p5SplitHTML__1.apply(this, arguments); const U = p5Units(SURG.s[x.id]); if (!U.length) return ''; const w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(p5ULbl(x, k)) });
   return `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}</div>` }
-(function(){const _sh=sectionHTML;sectionHTML=function(x){let h=_sh.apply(this,arguments);try{if(SURG){SURG.st=SURG.st||{};if(SURG.sa2[x.id]===undefined)delete SURG.st[x.id];const sp=p5SplitHTML(x);if(sp){const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+sp+h.slice(i+5)}}}catch(e){}return h}})();
+
 /* the st map that is saved with the session: only units done by the second assistant */
 /* p5St: earlier versions replaced by the layer below (dead at run time), folded away */
 /* p5St layer 1 (was js/plan/008-pl9.js) */
@@ -4907,8 +5027,7 @@ function p8Dup(r){try{const S=r&&r.s,c=S&&S.crw,i=S&&S.imp;if(!c||!i)return [];r
 (function(){const _rt=rowTotals;rowTotals=function(r,x){const o=_rt(r,x);if(x&&x.id==='crw'){const d=p8Dup(r).length;if(d&&x.price==='unit')o.flat=Math.max(0,o.flat-d*num(r.s.crw.price))}return o}})();
 (function(){const _pl=priceLines;priceLines=function(r,x){if(!x||x.id!=='crw')return _pl(r,x);const d=p8Dup(r);if(!d.length)return _pl(r,x);const s=r.s.crw,q=Math.max(0,qty(s,x)-d.length),u=num(s.price),L=[];
   if(q&&u){L.push({t:`${fa(q)} واحد × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}L.push({t:`${fa(d.length)} دندان با ایمپلنت همین طرح (روکش در ایمپلنت حساب شده)`,c:'#777',s:15});return L}})();
-(function(){const _rc=recalc;recalc=function(){const v=_rc.apply(this,arguments);try{if(!SURG){const pv={s:AS()},d=p8Dup(pv),el=document.getElementById('calc_crw');
-  if(el&&d.length){const s=pv.s.crw,q=qty(s,SEC.crw),n=Math.max(0,q-d.length),u=num(s.price);el.innerHTML=(n?`${fa(n)} واحد × ${fa(u)} = <b>${fa(n*u)}</b><br>`:'')+`<span class="note">${esc(toothTxt(d))}: ایمپلنت همین طرح است و روکشش در «پایه ایمپلنت» حساب شده؛ دوباره حساب نشد.</span>`}}}catch(e){}return v}})();
+
 
 /* ---------- pa9: «خرید و بهای انبار» in the storekeeper's cartable ---------- */
 const I9={tab:'buy',from:null,to:null,res:{}};
@@ -5472,7 +5591,7 @@ function l5Render__3(){const r=l5Render__2.apply(this,arguments);try{const b=$('
 /* l5Render layer 4 (was js/prosthesis/109-m47a.js, m47a 2026-11-17) */
 function l5Render(){try{if(L5&&L5.m47)m47Fill()}catch(e){}const r=l5Render__3.apply(this,arguments);try{m47Paint()}catch(e){console.error('m47a',e)}return r}
 
-async function l5Submit(withLab,b){l5Read();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
+async function l5Submit__0(withLab,b){l5Read();const m=$('l5Msg'),s=L5,j=PF.j,err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
   if(!s.work)return err('کار این جلسه را انتخاب کنید.');if((s.work==='rscr'||s.work==='rabt')&&!s.res)return err('نتیجه‌ی امتحان را بزنید.');if((s.work==='other'||s.res==='redo')&&!String(s.note).trim())return err('توضیح را بنویسید.');
   const p={id:PF.id,aid:s.aid,work:s.work,result:s.res,note:s.note,by:USERNAME||ROLE_LBL[ROLE]};
   if(s.work==='impr'&&LO)p.imp={meth:LO.meth,shade:LO.shade,abut:LO.abut,ret:LO.ret};
@@ -5487,6 +5606,25 @@ async function l5Submit(withLab,b){l5Read();const m=$('l5Msg'),s=L5,j=PF.j,err=t
     toast(withLab?`جلسه ثبت شد و سفارش${files.length?' با '+fa(files.length)+' فایل':''} به لابراتوار رفت.`:(r.msg||'جلسه ثبت شد؛ پرونده به کارتابل منشی رفت.'));
     pollQ(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
+/* l5Submit layer 1 (was js/core/001-perf1.js) */
+async function l5Submit__1(withLab,b){if(withLab&&LO&&LO.h9){try{loRead();await h9Map()}catch(e){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=e.message}return}
+  try{const f=await h9Sheet();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}}return l5Submit__0.apply(this,arguments)}
+/* l5Submit layer 2 (was js/core/001-perf1.js) */
+async function l5Submit__2(withLab,b){if(withLab&&LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=H9NEED;m.scrollIntoView({block:'center'})}return}}return l5Submit__1.apply(this,arguments)}
+/* l5Submit layer 3 (was js/core/001-perf1.js) */
+async function l5Submit__3(withLab,b){if(V9&&V9.on){alertMsg('اول ضبط صدا را تمام کنید.');return}if(withLab&&LO&&LO.h9){const V=v9Files();LOF=LOF.filter(f=>!V9EXT.test(f.name)).concat(V)}return l5Submit__2.apply(this,arguments)}
+/* l5Submit layer 4 (was js/core/001-perf1.js) */
+async function l5Submit__4(withLab,b){if(withLab&&LO&&!LFOR[LO.for]){const m=$('l5Msg');if(m){m.className='msg err';m.textContent='در برگه‌ی دستورکار «ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.';m.scrollIntoView({block:'center'})}return}return l5Submit__3.apply(this,arguments)}
+/* l5Submit layer 5 (was js/core/001-perf1.js) */
+async function l5Submit__5(withLab,b){if(withLab&&LO&&LO.h9&&!l8Check('l5Msg'))return;return l5Submit__4.apply(this,arguments)}
+/* l5Submit layer 6 (was js/prosthesis/034-pk4.js) */
+async function l5Submit__6(withLab,b){try{l5Read();const s=L5,m=$('l5Msg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};
+  if(s&&s.work){if(PK4_TEETH[s.work]&&!Object.keys(s.pt||{}).length)return err('دندان‌های پایه / پونتیک این جلسه را روی شکل بزنید.');if(s.work==='cem'&&!s.cem)return err('نوع چسب را انتخاب کنید (Kerr / GC / PC).');
+    if(withLab&&PF&&PF.j&&PF.j.pros&&!l4HasA(PF.j)&&Object.values(s.pt||{}).includes('a'))PF.j.pros.map=Object.assign({},s.pt)}}catch(e){}return l5Submit__5.apply(this,arguments)}
+/* l5Submit layer 7 (was js/prosthesis/109-m47a.js) */
+async function l5Submit__7(withLab,b){if(withLab&&L5&&L5.m47&&LO&&PF&&PF.sess===L5)return m47Submit(b);return l5Submit__6.apply(this,arguments)}
+/* l5Submit layer 8 (was js/lab/126-lb1.js) */
+async function l5Submit(withLab, b) { return l5Submit__7.call(this, false, b) }
 /* entry points: referral card, prosthesis-day cards, patient name */
 
 
@@ -5608,10 +5746,9 @@ async function h9Sheet(){const f=await h9Sheet__1.apply(this,arguments);try{cons
   L.forEach(([k,s],i)=>{x.font=`${k==='b'?800:400} 28px ${F}`;x.fillStyle=k==='b'?'#111':'#0b3b8c';x.fillText(s,W-70,im.height+50+i*44)});
   return await new Promise(res=>c.toBlob(b=>res(new File([b],f.name,{type:'image/png'})),'image/png'))}catch(e){return f}}
 /* send: map → order (existing flow) → the sheet image as an order file */
-(function(){const _s=l5Submit;l5Submit=async function(withLab,b){if(withLab&&LO&&LO.h9){try{loRead();await h9Map()}catch(e){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=e.message}return}
-  try{const f=await h9Sheet();LOF=LOF.filter(x=>!/^برگه-دستورکار-/.test(x.name));LOF.unshift(f)}catch(e){}}return _s.apply(this,arguments)}})();
+
 const H9NEED='روی چارت «پایه» دندان‌های پایه را بزنید.';
-(function(){const _s=l5Submit;l5Submit=async function(withLab,b){if(withLab&&LO&&LO.h9){loRead();if(!LO.h9.base.length){const m=$('l5Msg');if(m){m.className='msg err';m.textContent=H9NEED;m.scrollIntoView({block:'center'})}return}}return _s.apply(this,arguments)}})();
+
 var H9SKIP=0;
 
 /* sheet clicks */
@@ -5678,7 +5815,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e
 /* voice files go with the order (kind «other») (stopping a recording when the sheet closes is folded into renderFile) */
 function v9Files(){return ((LO&&LO.h9&&LO.h9.voice)||[]).map(v=>v.file)}
 
-(function(){const _s=l5Submit;l5Submit=async function(withLab,b){if(V9&&V9.on){alertMsg('اول ضبط صدا را تمام کنید.');return}if(withLab&&LO&&LO.h9){const V=v9Files();LOF=LOF.filter(f=>!V9EXT.test(f.name)).concat(V)}return _s.apply(this,arguments)}})();
+
 
 /* the sheet image says a voice note is attached */
 
@@ -5810,8 +5947,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.l4pick!==undefined){const p=L4N.res[Number(t.dataset.l4pick)];if(p)l4Pick(p);return}
   if(t.hasAttribute('data-l4unpick')){L4N.pid='';L4N.res=[];L4N.pq='';LO.h9.name='';LO.h9.age='';LO.h9.base=[];LO.h9.pon=[];l4nRender(true);return}});});
 /* the prosthesis doctor must pick the stage */
-(function(){
-  const _l=l5Submit;l5Submit=async function(withLab,b){if(withLab&&LO&&!LFOR[LO.for]){const m=$('l5Msg');if(m){m.className='msg err';m.textContent='در برگه‌ی دستورکار «ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.';m.scrollIntoView({block:'center'})}return}return _l.apply(this,arguments)}})();
+
 
 /* ---------- h9b: sheet fields are picked from lists (doctor, brand, assistant, shade); one choice per section;
    the sheet opens for every work of the prosthesis session ---------- */
@@ -6306,7 +6442,7 @@ function bkdRender(){const L=$('bkdList');if(!L)return;const td=tDay(),A=BKD.ite
     return `<div class="bkday${n===0?' today':''}"><div class="bkdh"><b>${esc(wDay(d))} ${esc(jDay(d))}</b>${lbl?` <span class="pill ${n===0?'rev':''}">${lbl}</span>`:''}<small>${fa(R.length)} نوبت</small></div>${Object.keys(K).map(k=>`<div class="bkkind"><div class="bkkh kp-${kGrp(k)}">${esc(BKL[k]||AKL[k]||k)} <b>${fa(K[k].length)}</b></div>${K[k].map(a=>apptCard(Object.assign({},a))).join('')}</div>`).join('')}</div>`}).join('')+(D0.length>D.length?`<button class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="BKD.all=1;bkdRender()">نمایش ${fa(D0.length-D.length)} روز دیگر</button>`:''):`<div class="empty">${BKD.at?'نوبتی برای روزهای آینده ثبت نشده.':'در حال بارگذاری…'}</div>`)}
 (function(){const _t=TILES.staff;TILES.staff=()=>{const L=_t();const i=L.findIndex(t=>t.k==='surg');L.splice(i+1,0,{k:'bkd',c:'chk',l:'نوبت‌های داده‌شده',s:'به تفکیک روز و نوع کار',n:bkdCount(),view:'recep'});return L}})();
 TILE_HD.staff.surg='نوبت‌دهی';TILE_HD.staff.bkd='نوبت‌های داده‌شده (روزهای آینده)';
-(function(){const _g=goTile;goTile=function(k){const r=_g.apply(this,arguments);try{if(ROLE==='staff'&&TILE==='bkd'){bkdLoad(true);bkdRender()}}catch(e){}return r}})();
+
 /* the prosthesis doctor's day view: today only the referred appointments */
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bkm],#bkmX,[data-apref],[data-bkdf],[data-bkdre]');if(!t)return;
@@ -6904,7 +7040,9 @@ function l6BenchHTML(){const all=l6BRows(),R=l6BenchFilter(all),D=(L2.defs&&L2.d
   const pg=`<div class="l6pg"><label>تعداد در صفحه <select id="l6bp">${[10,20,50,80,100,200].map(n=>`<option${n===L6.bp?' selected':''}>${n}</option>`).join('')}</select></label><span class="meta">${fa(R.length)} مورد · صفحه‌ی ${fa(L6.bpage+1)} از ${fa(pages)}</span><button type="button" class="btn sm ghost" data-l6pg="-1"${L6.bpage?'':' disabled'}>قبلی</button><button type="button" class="btn sm ghost" data-l6pg="1"${L6.bpage<pages-1?'':' disabled'}>بعدی</button></div>`;
   return `<div class="l6bench">${alerts}${l6StatsHTML()}${bar}${leg}${tabs}${me.id?'':'<div class="qwarn">با رمز مشترک (سرپرست) وارد شده‌اید؛ «پذیرش» یعنی انتخاب کارمند.</div>'}<div class="l5tw"><table class="tbl l5t l6bt"><thead>${head}</thead><tbody>${body||'<tr><td colspan="17" class="empty">موردی نیست.</td></tr>'}</tbody></table></div>${pg}</div>`}
 
-function l6BenchSeg(){return `<div class="seg l5mine l6bv" role="group" aria-label="نمایش میز کار"><button type="button" data-l6bv="tbl" aria-pressed="${L6.bv==='tbl'}">میز کار</button><button type="button" data-l6bv="cards" aria-pressed="${L6.bv==='cards'}">کارت‌های این مرحله</button><button type="button" data-l6bv="mine" aria-pressed="${L6.bv==='mine'}">نوبت من (دپارتمان‌ها)</button></div>`}
+/* l6BenchSeg: earlier versions replaced by the layer below (dead at run time), folded away */
+/* l6BenchSeg layer 2 (was js/lab/084-m36.js) */
+function l6BenchSeg() { return '' }
 (function(){const _r=renderLab;renderLab=function(){const a=document.activeElement,L0=$('lbList'),aid=a&&a.id&&L0&&L0.contains(a)?a.id:'',pos=aid&&a.selectionStart!=null?a.selectionStart:null;
   const r=_r.apply(this,arguments);try{if(ROLE!=='lab'||L5.sec!=='bench')return r;const L=$('lbList');if(!L)return r;
   if(L6.bv==='tbl'){L.innerHTML=l6BenchSeg()+l6BenchHTML()}else{const s=L.querySelector('.l5mine');if(s)s.outerHTML=l6BenchSeg();else L.insertAdjacentHTML('afterbegin',l6BenchSeg())}
@@ -7063,7 +7201,7 @@ function l7Trim(root){if(!root||l7Rec())return;root.querySelectorAll('[data-l5ed
 
 /* a new work shows in its stage when the cards view is open */
 
-(function(){const _bs=l6BenchSeg;l6BenchSeg=function(){return _bs.apply(this,arguments).replace('کارت‌های این مرحله','کارت‌ها')}})();
+
 
 __onReady(()=>{document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.dataset&&t.dataset.fx2sel&&t.classList.contains('fx2d')){e.preventDefault();t.click()}});
 /* fix6a: prosthesis path in the owner's order; after an approved test the order form opens for the next piece */
@@ -7275,7 +7413,7 @@ const UX2={tc:false,role:''};
 function uxTileSync(){if(UX2.role!==ROLE){UX2.role=ROLE;UX2.tc=false}const el=$('tiles');const on=!!(UX2.tc&&ROLE&&el&&!el.hidden&&TILE);document.body.classList.toggle('ux2tc',on);
   if(el){el.querySelectorAll('.htile').forEach(b=>{const l=(b.querySelector('.hl,.tl')||{}).textContent||'',n=(b.querySelector('.hn,.tn')||{}).textContent||'';b.setAttribute('aria-label',l+(n&&n!=='—'?' ('+n+')':''));if(on)b.title=l+(n&&n!=='—'?' — '+n+' مورد':'')});
     let tt=$('ux2TT');if(!tt){tt=document.createElement('button');tt.type='button';tt.id='ux2TT';tt.textContent='همه‌ی بخش‌ها ▾';tt.setAttribute('aria-expanded','false')}if(tt.parentElement!==el)el.appendChild(tt)}}
-(function(){const _r=renderTiles;renderTiles=function(){const r=_r.apply(this,arguments);try{uxTileSync()}catch(e){}return r}})();
+
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#tiles [data-tile],#ux2TT');if(!t)return;
   if(t.id==='ux2TT'||(document.body.classList.contains('ux2tc')&&t.dataset.tile===TILE)){e.preventDefault();e.stopImmediatePropagation();UX2.tc=false;uxTileSync();return}
   UX2.tc=true;setTimeout(uxTileSync,0)},true);});
@@ -7285,7 +7423,7 @@ const UXCF={all:false};
 function uxFormSync(){const on=false;/* ux7: plan form fully open */document.body.classList.toggle('ux2cf',on);const sec=$('sections');if(!sec)return;
   let bar=$('ux2FormAll');if(!bar){bar=document.createElement('div');bar.id='ux2FormAll';bar.innerHTML='<span>بخش‌های بی‌استفاده جمع شده‌اند؛ روی نام هر بخش بزنید تا باز شود.</span><button type="button" data-ux2fa="1">نمایش همه‌ی بخش‌ها</button>';sec.parentElement.insertBefore(bar,sec)}
   sec.querySelectorAll(':scope>.card[data-sec]>h2').forEach(h=>{if(!h.querySelector('.ux2fold')){const s=document.createElement('span');s.className='ux2fold';s.setAttribute('aria-hidden','true');h.appendChild(s)}const c=h.parentElement,open=c.classList.contains('used')||c.classList.contains('ux2open');if(on){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',open?'true':'false')}else{h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}})}
-(function(){/* renderForm part folded into renderForm__0 */const _c=recalc;recalc=function(){const r=_c.apply(this,arguments);try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}return r}})();
+
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('[data-ux2fa]')){UXCF.all=true;uxFormSync();return}
   if(!document.body.classList.contains('ux2cf'))return;const h=t.closest('#sections>.card[data-sec]>h2');const c=h?h.parentElement:t.closest('#sections>.card[data-sec]:not(.used):not(.ux2open)');if(!c)return;
@@ -7315,17 +7453,23 @@ TILES.oclin=()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],so
   {k:'pay',c:'fin',l:'دریافتی‌ها و چک‌ها',s:soon?`${fa(soon)} چک سررسید تا یک هفته`:'انتقال، واریز، چک، نقد',n:soon,oseg:'pay'},
   {k:'cl',c:'set',l:'کلینیک‌ها و تعرفه‌ها',s:'انتخاب کلینیک‌ها، تعرفه، مانده',n:0,oseg:'cl'}]};
 (function(){const _a=TILES.accountant;TILES.accountant=()=>{const L=_a(),i=L.findIndex(t=>t.k==='arch');L.splice(i<0?L.length:i,0,{k:'oc',c:'surg',l:'سایر کلینیک‌ها',s:'کارکرد و دریافتی پزشک در کلینیک‌های دیگر',n:0,oseg:'rep'});return L}})();
-(function(){const _g=goTile;goTile=function(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k);if(!t||!t.oseg)return _g(k,opt);
-  if(dirty&&!$('viewForm').hidden)return;TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile=TILE;
-  OC.seg=ROLE==='accountant'&&OC.seg&&OC.seg!=='add'?OC.seg:t.oseg;show('oc');renderTiles();if(!opt.keep)window.scrollTo(0,0);ocRender();ocLoadSoft()}})();
-(function(){const _h=home;home=function(){if(ROLE!=='oclin')return _h();show('oc');const k=(TSAVE&&TSAVE.oclin)||'add';goTile(k)}})();
+
+
 function ocSegBar__0(){if(ROLE!=='accountant')return '';return `<div class="seg oc-seg" role="tablist">${[['rep','کارکرد و درآمد'],['pay','دریافتی‌ها و چک‌ها'],['add','ثبت کار'],['cl','کلینیک‌ها و تعرفه‌ها']].map(([k,l])=>`<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg===k}">${l}</button>`).join('')}</div>`}
 /* ocSegBar layer 1 (was js/core/001-perf1.js) */
 function ocSegBar() { if (ROLE !== 'accountant' && ROLE !== 'oclin') return ocSegBar__0.apply(this, arguments); const segs = ROLE === 'accountant' ? [['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['cl', 'کلینیک‌ها و تعرفه‌ها']] : [['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['cl', 'کلینیک‌ها و تعرفه‌ها']]; return `<div class="seg oc-seg" role="tablist">${segs.map(([k, l]) => `<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg === k}">${l}</button>`).join('')}</div>` }
-function ocRender(){const el=$('ocRoot');if(!el||$('viewOc').hidden)return;const d=OC.d;
+function ocRender__0(){const el=$('ocRoot');if(!el||$('viewOc').hidden)return;const d=OC.d;
   if(!d){el.innerHTML=ocSegBar()+'<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
   if(ROLE==='oclin'&&(!d.sel||!d.sel.length)){el.innerHTML=ocPickHTML(true);return}
   const H={add:ocAddHTML,rep:ocRepHTML,pay:ocPayHTML,cl:ocClHTML}[OC.seg]||ocAddHTML;el.innerHTML=ocSegBar()+H();if(OC.seg==='add')ocSum()}
+/* ocRender layer 1 (was js/core/001-perf1.js) */
+function ocRender__1() { const el = $('ocRoot'); if (!el || $('viewOc').hidden) return; const d = OC.d; if (!d || OC.seg !== 'tr' || (ROLE === 'oclin' && (!d.sel || !d.sel.length))) return ocRender__0.apply(this, arguments); el.innerHTML = ocSegBar() + oc2HTML(); oc2Post() }
+/* ocRender layer 2 (was js/core/001-perf1.js) */
+function ocRender__2() { const r = ocRender__1.apply(this, arguments); try { if (OC.seg === 'cl') oc2FixRows() } catch (e) { } return r }
+/* ocRender layer 3 (was js/other-clinics/009-oc3.js) */
+function ocRender__3() { if (OC3.f && (!OC2.pat || OC.seg !== 'tr')) oc3Unmount(); return ocRender__2.apply(this, arguments) }
+/* ocRender layer 4 (was js/other-clinics/009-oc3.js) */
+function ocRender() { const r = ocRender__3.apply(this, arguments); try { if (OC.seg === 'cl') oc3SecSel() } catch (e) { } return r }
 function ocPickHTML(first){const d=OC.d,sel=new Set(d.sel||[]);return `<div class="card oc-pick"><h2>${first?'به بخش «سایر کلینیک‌ها» خوش آمدید':'کلینیک‌های من'}</h2>
   <p class="note">کلینیک‌هایی را که در آن‌ها کار می‌کنید انتخاب کنید. موقع ثبت کار فقط همین‌ها نشان داده می‌شوند و تعرفه‌ی هر کلینیک خودکار حساب می‌شود. بعداً از «کلینیک‌ها و تعرفه‌ها» عوض می‌شود.</p>
   <div class="oc-cards">${d.clinics.filter(c=>c.active).map(c=>`<button type="button" class="oc-cc" data-ocpick="${esc(c.id)}" aria-pressed="${sel.has(c.id)||(first&&!d.sel)}"><b>${esc(c.name)}</b><small>${c.svc.some(s=>s.p)?fa(c.svc.filter(s=>s.p).length)+' خدمت با تعرفه':'تعرفه هنوز ثبت نشده'}</small></button>`).join('')}</div>
@@ -7675,7 +7819,7 @@ function ttlNow(){
   let t=null;try{t=tileList().find(x=>x.k===TILE)}catch(e){}
   return t?t.l:(ROLE_LBL&&ROLE_LBL[ROLE]?'کارتابل '+ROLE_LBL[ROLE]:'ایمپ‌یار')}
 function ttlSet(){const el=document.querySelector('.appbar .brand h1');if(!el)return;const v=ttlNow();if(el.textContent!==v)el.textContent=v}
-{const _rt=renderTiles;renderTiles=function(){const r=_rt.apply(this,arguments);ttlSet();return r}}
+
 {const _sh=show;show=function(){const r=_sh.apply(this,arguments);setTimeout(ttlSet,0);return r}}
 __onReady(()=>{setInterval(ttlSet,1500);
 /* ttl1: a field with a suggestion list (doctor, city, service…) shows the whole list again when tapped: the current value
@@ -7687,7 +7831,7 @@ document.addEventListener('focusout',e=>{const i=e.target;if(!i||i.tagName!=='IN
 /* ttl1: after «خروج» nothing of the last login stays on the sign-in page (tiles, «همه‌ی بخش‌ها», name, attendance) */
 function ttlLoginClean(){['tiles','ux2TT','attBtn','nav'].forEach(id=>{const el=$(id);if(el)el.hidden=true});const w=$('whoami');if(w)w.textContent='';document.querySelectorAll('.tilehd').forEach(x=>x.remove());try{TILE='';UX2.role=''}catch(e){}ttlSet()}
 {const _sh2=show;show=function(v){const r=_sh2.apply(this,arguments);if(v==='login')ttlLoginClean();return r}}
-{const _rt2=renderTiles;renderTiles=function(){if(!ROLE){ttlLoginClean();return}return _rt2.apply(this,arguments)}}
+
 
 /* ---------- arc5: paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
@@ -7881,9 +8025,7 @@ function a6Open() { M51.told = {}; M51.key = ''; M51.res = null; const r = a6Ope
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);const el=$('viewArc6');if(el)el.hidden=v!=='arc6';return r}}
 /* reception: a clear entry in its own tiles */
 {const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
-{const _g=goTile;goTile=function(k,opt){const t=tileList().find(x=>x.k===k);if(t&&t.a6){fxArcOpen(null);return}
-  const v=$('viewArc6');if(A6&&A6.dirty&&v&&!v.hidden){uxAsk({title:'خروج بدون ذخیره',msg:'اطلاعاتی که در پرونده‌ی جا مانده وارد کرده‌اید ذخیره نمی‌شود.',ok:'خروج',danger:true}).then(y=>{if(y){A6=null;_g(k,opt)}});return}
-  return _g.apply(this,arguments)}}
+
 /* ---- render ---- */
 function a6ListBtns__0(side){const out=[],seen={};A6CAT.filter(x=>x.s===side).forEach(x=>{const key=x.g||x.k;if(seen[key])return;seen[key]=1;
   const n=A6.lines.filter(l=>(A6C[l.k].g||l.k)===key).length;out.push(`<button type="button" class="chip a6b${n?' marked':''}" data-a6k="${key}" aria-pressed="${A6.op.has(key)}">${esc(x.g?A6G[x.g]:x.t)}${n?' ✓'+(n>1?fa(n):''):''}</button>`)});return out.join('')}
@@ -8522,7 +8664,7 @@ function l8MissMsg(m){return 'در برگه‌ی دستور کار '+m.map(x=>x.
 function l8Mark(m){document.querySelectorAll('[data-l8g]').forEach(g=>g.classList.toggle('l8miss',m.some(x=>x.g===g.dataset.l8g)));const f=document.querySelector('.l8miss');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
 function l8Check(msgId){try{if(typeof h9Read==='function')h9Read()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=l8Miss(H);if(!m.length)return true;l8Mark(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=l8MissMsg(m)}else alertMsg(l8MissMsg(m));return false}
 
-(function(){const _s=l5Submit;l5Submit=async function(withLab,b){if(withLab&&LO&&LO.h9&&!l8Check('l5Msg'))return;return _s.apply(this,arguments)}})();
+
 (function(){const _a=api;api=function(action,body){try{if(body&&body.order&&typeof body.order==='object'&&(action==='labNew'||action==='lab4New'||action==='prosSess')&&LO&&LO.h9){const H=LO.h9;Object.assign(body.order,{implant:(H.imp||[]).slice(0,1),ctype:(H.itype||[]).slice(),cmat:(H.imat||[]).slice()})}
   if(action==='lab4New'&&body&&typeof L4N!=='undefined'&&L4N&&L4N.box&&body.box===undefined)body.box=L4N.box}catch(e){}return _a.apply(this,arguments)}})();
 /* the fields in the order detail */
@@ -8650,7 +8792,7 @@ async function l8EvView(L,force){if(!force&&L.querySelector('#l8eOut'))return;co
   run()}
 (function(){const _r=renderLab;renderLab=function(){if(ROLE==='lab'&&L5.sec==='ev'){const r=_r.apply(this,arguments);const L=$('lbList');if(L)l8EvView(L);return r}return _r.apply(this,arguments)}})();
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
-(function(){const _g=goTile;goTile=function(k){if(k==='lev'&&ROLE==='manager'){l8EvSheet();return}return _g.apply(this,arguments)}})();
+
 function l8EvSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;l8EvView($('l8EvIn'),true)}
 
 /* ---------- oc2: «سایر کلینیک‌ها» — treatment per patient like the surgery day (tooth chart, implant per tooth, sessions, prosthesis stages), priced by the clinic's own tariff ---------- */
@@ -8660,7 +8802,7 @@ const oc2PSN = s => (oc2PS().find(x => x[0] === s) || [s, s])[1];
 const oc2Pr = (c, k) => { const s = (c.svc || []).find(v => v.k === k); return s ? (Number(s.p) || 0) : 0 };
 /* seg «درمان بیمار» beside the existing ones (same bar, same style) */
 
-{ const _r = ocRender; ocRender = function () { const el = $('ocRoot'); if (!el || $('viewOc').hidden) return; const d = OC.d; if (!d || OC.seg !== 'tr' || (ROLE === 'oclin' && (!d.sel || !d.sel.length))) return _r.apply(this, arguments); el.innerHTML = ocSegBar() + oc2HTML(); oc2Post() } }
+
 /* ===== list of patients of the chosen clinic ===== */
 async function oc2Load__0() { const cl = OC2.cl || (ocMine()[0] || {}).id || ''; OC2.cl = cl; try { const j = await api('oc', { op: 'pats', clinic: cl, q: OC2.q }); OC2.pats = j.pats || [] } catch (e) { OC2.pats = [] } ocRender() }
 /* oc2Load layer 1 (was js/other-clinics/014-oc4.js) */
@@ -8777,7 +8919,7 @@ async function oc2SesSave(bt) {
 /* ===== tariff form: the fixed rows (brand groups + prosthesis stages) are shown but their name is not editable ===== */
 /* fixed tariff rows (brand groups / prosthesis stages): name read-only, no delete; the price stays editable */
 function oc2FixRows(){document.querySelectorAll('.oc-clc').forEach(card=>{const id=card.dataset.ocid,e=OC.edit[id];const svc=e?e.svc:(ocCl(id).svc||[]);card.querySelectorAll('[data-ocsv][data-f="n"]').forEach(i=>{const s=svc[+i.dataset.ocsv];if(!s||!/^(bp_|ps_)/.test(s.k))return;i.readOnly=true;i.title='ردیف ثابت — فقط تعرفه را عوض کنید';const row=i.closest('div');if(row){row.dataset.fixed='1';const del=row.querySelector('[data-ocsvdel]');if(del)del.remove()}})})}
-{ const _r = ocRender; ocRender = function () { const r = _r.apply(this, arguments); try { if (OC.seg === 'cl') oc2FixRows() } catch (e) { } return r } }
+
 
 /* ---------- boot ---------- */
 try{const s=JSON.parse(localStorage.getItem('implantPlanSettings')||'null');if(s)SET={...DEFAULT_SET,...s}}catch(e){}

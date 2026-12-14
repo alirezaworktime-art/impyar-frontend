@@ -4,7 +4,7 @@ const M19_LOGO = {};
 const m19Split = n => { n = String(n || ''); const i = n.lastIndexOf(M19.TAG.trim()); if (i < 0) return { note: n.trim(), sg: null }; let sg = null; try { const g = JSON.parse(n.slice(i + M19.TAG.trim().length)); if (g && Q5_J[g.j]) sg = { j: g.j, t: Array.isArray(g.t) ? g.t.filter(k => /^[UL][RL][1-8]$/.test(k)).slice(0, 28) : [], note: String(g.note || '').slice(0, 60) } } catch (e) { } return { note: n.slice(0, i).trim(), sg } };
 const m19Join = (note, g) => { note = String(note || '').trim().slice(0, 200); if (!g || !Q5_J[g.j]) return note; let tail = M19.TAG + JSON.stringify({ j: g.j, t: (g.t || []).slice(0, 28), note: String(g.note || '').slice(0, 60) }); if (tail.length > 395) tail = M19.TAG + JSON.stringify({ j: g.j, t: [], note: '' }); return note.slice(0, Math.max(0, 398 - tail.length)) + tail };
 const m19Plan = () => typeof OC3 !== 'undefined' && OC3.mode === 'plan' && !!OC3.f && typeof ROLE !== 'undefined' && (ROLE === 'oclin' || ROLE === 'accountant');
-{ const _c = q5Can; q5Can = function () { return m19Plan() || _c.apply(this, arguments) } }
+
 /* form: guide card + notes */
 
 /* the guide card redraws itself in place (q5Mount needs #q5Card); keep what was typed in the note */

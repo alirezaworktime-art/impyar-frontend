@@ -37,4 +37,4 @@ async function m47Submit(b){if(typeof V9!=='undefined'&&V9&&V9.on){alertMsg('ا�
     toast(r.lid?`جلسه ثبت شد و کار${files.length?' با '+fa(files.length)+' فایل':''} به لابراتوار رفت.`:(r.msg||'جلسه ثبت شد.'));
     pollQ(true);try{if(!$('viewPday').hidden)loadPday()}catch(e){}}
   catch(e){err(e.message)}finally{b.disabled=false}}
-{const _s=l5Submit;l5Submit=async function(withLab,b){if(withLab&&L5&&L5.m47&&LO&&PF&&PF.sess===L5)return m47Submit(b);return _s.apply(this,arguments)}}
+

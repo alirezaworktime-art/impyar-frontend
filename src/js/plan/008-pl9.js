@@ -36,10 +36,7 @@ function pl9PL(r, x, L) {
 { const _p = priceLines; priceLines = function (r, x) { const L = _p.apply(this, arguments); try { if (x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) { const v = rowTotals(r, x).flat; return v ? [{ t: it.l, c: '#444', s: 17 }, { t: fa(v), b: 1 }] : L } } return pl9PL(r, x, L) } catch (e) { return L } } }
 /* (9) anesthesia / sedation: the chosen option's own tariff replaces the old single price */
 { const _r = rowTotals; rowTotals = function (r, x) { const o = _r.apply(this, arguments); try { if (x && x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) o.flat = num(s.ip[it.k]) } } catch (e) { } return o } }
-{ const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (x.id === 'anes') { const s = AS()[x.id]; const on = k => !!Object.keys(s.isel || {}).some(z => s.isel[z] && z.startsWith(k + ':'));
-      const ch = `<div class="chips pl9an" role="group" aria-label="نوع">${x.items.map(it => `<button type="button" class="chip" data-pl9an="${it.k}" aria-pressed="${on(it.k)}">${it.l}</button>`).join('')}</div>`;
-      const pr = SURG ? '' : `<div class="fields">${x.items.map(it => `<label class="f">قیمت ${it.l}<input class="price" inputmode="numeric" data-ip="anes" data-ik="${it.k}" value="${esc(s.ip[it.k] || '')}"></label>`).join('')}</div>`;
-      h = h.replace('</h2>', '</h2>' + ch); if (!SURG) { h = h.replace(/<label class="f">قیمت<input id="pr_anes"[^>]*><\/label>/, m0 => (num(s.price) && !x.items.some(it => on(it.k))) ? m0 : ''); const i = h.lastIndexOf('<div class="calc" id="calc_anes">'); if (i >= 0) h = h.slice(0, i) + pr + h.slice(i) } } } catch (e) { } return h } }
+
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
   Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); reSec('anes') }, true);});
 /* (8) surgery day: GBR units per tooth (s.icnt['gn:UR4']; default 1) */
@@ -47,13 +44,12 @@ qty = qty__1; /* qty: final version from here on (layers folded at qty in js/cor
 
 function pl9GbrHTML() { if (!SURG || SURG.arc) return ''; const s = SURG.s.gbr; if (!s) return ''; const T = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k)).sort(); if (!T.length) return '';
   return `<div class="pl9gn"><small>تعداد GBR استفاده‌شده روی هر دندان</small>${T.map(k => { const n = Math.max(1, num(s.icnt['gn:' + k])); return `<span class="pl9g"><b>${esc(toothTxt([k]))}</b><button type="button" data-pl9g="${k}|-1" aria-label="کمتر"${n <= 1 ? ' disabled' : ''}>−</button><b class="n">${fa(n)}</b><button type="button" data-pl9g="${k}|1" aria-label="بیشتر">+</button></span>` }).join('')}</div>` }
-{ const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (x.id === 'gbr' && SURG) { const g = pl9GbrHTML(); if (g) { const i = h.lastIndexOf('<div class="calc" id="calc_gbr">'); h = i >= 0 ? h.slice(0, i) + g + h.slice(i) : h.replace('</section>', g + '</section>') } } } catch (e) { } return h } }
+
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9g]'); if (!t || !SURG) return; e.preventDefault(); e.stopPropagation(); const [k, d] = t.dataset.pl9g.split('|'), s = SURG.s.gbr; s.icnt = s.icnt || {};
   const n = Math.max(1, Math.min(20, Math.max(1, num(s.icnt['gn:' + k])) + Number(d))); if (n > 1) s.icnt['gn:' + k] = String(n); else delete s.icnt['gn:' + k]; SURG.dirty = true; reSec('gbr') }, true);});
 /* (5) surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
 const PL9D = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
-{ const _s = sectionHTML; sectionHTML = function (x) { try { if (SURG) { SURG.pl9st = SURG.pl9st || {}; if (SURG.st && SURG.st[x.id] && !SURG.pl9st[x.id]) SURG.pl9st[x.id] = Object.assign({}, SURG.st[x.id]) } } catch (e) { }
-  const h = _s.apply(this, arguments); try { if (SURG && SURG.pl9st && SURG.pl9st[x.id]) { SURG.st = SURG.st || {}; SURG.st[x.id] = SURG.pl9st[x.id] } } catch (e) { } return h } }
+
 
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !SURG) return;
@@ -92,7 +88,7 @@ function pl9PayUI() {
   document.querySelectorAll('[data-pl9rk]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9rk === p.rk)));
   document.querySelectorAll('[data-pl9mt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9mt === p.mt)));
   const n = $('pl9RcvNote'); if (n) { let t = ''; try { const c = chqFor(F), a = num(p.rcv); if (a && p.rk === 'dep') t = `مانده‌ی نقد (${fa(Math.max(0, c.cash - a))} تومان)${c.chq.length ? ' و چک‌ها' : ''} را منشی روزی که نوبت جراحی می‌دهد در «تعیین تکلیف مالی» می‌گیرد.`; else if (a && p.rk === 'cash' && a < c.cash) t = `${fa(c.cash - a)} تومان کمتر از نقد طرح است؛ مانده را منشی در «تعیین تکلیف مالی» می‌گیرد.` } catch (e) { } n.textContent = t; n.hidden = !t } }
-{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { pl9Calc() } catch (e) { } try { pl9PayUI() } catch (e) { } return r } }
+
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9pm],[data-pl9rk],[data-pl9mt]'); if (!t || !F || !F.pay) return; e.preventDefault(); const p = F.pay;
   if (t.dataset.pl9pm) { const m = t.dataset.pl9pm; p.mode = m; const set = (k, v) => { p[k] = v; const i = $('p_' + k); if (i) i.value = v }; if (m === 'cash') { set('cs', '100'); set('cp', '100'); set('cash', ''); set('n1', ''); set('n3', ''); setTimeout(() => { const d = $('p_disc'); if (d) try { d.focus() } catch (x) { } }, 30) } else { if (String(p.cs) === '100') set('cs', ''); if (String(p.cp) === '100') set('cp', '') } }
   else if (t.dataset.pl9rk) p.rk = p.rk === t.dataset.pl9rk ? '' : t.dataset.pl9rk; else p.mt = p.mt === t.dataset.pl9mt ? '' : t.dataset.pl9mt;

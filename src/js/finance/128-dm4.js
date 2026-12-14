@@ -52,12 +52,9 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e
   if (t.dataset.dm4tg) { $('dm4Nav').classList.toggle('open'); return } dm4Go(t.dataset.dm4) });
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.dm4d) DM4['o' + d.dataset.dm4d] = d.open }, true);});
 /* the old finance tiles stay in the list (so every old path keeps working) but are not drawn; «داشبورد و گزارش‌ها» sits beside «مالی» */
-{ const _t = tileList; tileList = function () { if (dm4On()) { try { M1.more = true } catch (e) { } } let L = _t.apply(this, arguments); if (!dm4On()) return L;
-    const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L } }
-{ const _r = renderTiles; renderTiles = function () { const r = _r.apply(this, arguments); try { const el = $('tiles'); if (el && dm4On()) {
-      DM4_HIDE.forEach(k => { const b = el.querySelector('[data-tile="' + k + '"]'); if (b) b.remove() }); el.dataset.n = el.querySelectorAll('.htile').length;
-      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } return r } }
+
+
 { const _s = show; show = function () { const r = _s.apply(this, arguments); try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) } return r } }
-{ const _f = finRender; finRender = function () { if (FIN.due7) DM4.chq = true; if (FIN.sec !== 'rcv') DM4.chq = false; try { dm4Draw() } catch (e) { } return _f.apply(this, arguments) } }
+
 
 __onReady(()=>{try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { }});

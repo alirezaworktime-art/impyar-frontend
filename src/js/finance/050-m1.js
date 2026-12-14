@@ -12,12 +12,7 @@ for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t)
   const i = L.findIndex(t => H.includes(t.k)); const hid = L.filter(t => H.includes(t.k)); L = L.filter(t => !H.includes(t.k)); L.splice(i < 0 ? 0 : Math.min(i, L.length), 0, T);
   if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
   return L } }
-{ const _g = goTile; goTile = function (k, opt = {}) { const t = tileList().find(x => x.k === k); if (!t) return _g.apply(this, arguments);
-  if (t.m1more) { M1.more = !M1.more; renderTiles(); return }
-  if (!t.m1) return _g.apply(this, arguments);
-  if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return;
-  TILE = 'm1'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) {} document.body.dataset.tile = TILE;
-  show('m1'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); m1Render(); m1Load() } }
+
 function m1Per() { if (!M1.per) { M1.per = i2Range('m'); M1.pk = 'm' } return M1.per }
 /* m1Load: layers folded (was finance/050-m1.js, manager/111-m49a.js replacement, finance/129-dm6.js); the first body here was replaced by m49a, dead at run time */
 let m1LoadSeq = 0;

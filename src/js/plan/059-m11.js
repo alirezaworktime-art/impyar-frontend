@@ -49,6 +49,5 @@ const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox
 const M11_NB = ['ir', 'ko', 'sw'];
 function m11Brands() { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) return; const bt = $('brandTotals'); if (!bt) return; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
-{ const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { m11Brands(); m11Vis(false);
-  if (!SURG && F) M11_UX.forEach(id => { const el = document.getElementById('calc_' + id); if (!el) return; el.querySelectorAll('.m11unc').forEach(z => z.remove()); const t = m11UncTxt({ s: AS(), pay: F.pay }, SEC[id]); if (t) el.insertAdjacentHTML('beforeend', `<div class="m11unc">${esc(t)}</div>`) }) } catch (e) { } return r } }
+
 

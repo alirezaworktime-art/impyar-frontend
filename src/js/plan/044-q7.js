@@ -16,7 +16,7 @@ function q7RefCard(){if(ROLE!=='consultant')return;const bt=$('brandTotals');if(
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#brandTotals [data-brand]');if(!t||!F||!F.pay||ROLE!=='consultant')return;
   if(t.dataset.brand==='ref'){e.preventDefault();e.stopImmediatePropagation();F.brand='ref';F.pay.blater=1;F.pay.plater=(F.alt&&F.alt.mode!=='none')?1:0;touch();recalc();try{pl10BrandBtn()}catch(x){}q7RefCard();return}
   F.pay.plater=0},true);});
-{const _r=recalc;recalc=function(){const r=_r.apply(this,arguments);try{q7RefCard()}catch(e){}return r}}
+
 /* plan-later skips the «which plan?» sheet at the final confirmation */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#confirmBtn');if(!t||ROLE!=='consultant'||!q7PL()||t.dataset.picked)return;t.dataset.picked='1';setTimeout(()=>{try{delete t.dataset.picked}catch(x){}},0)},true);
 /* the «which plan?» sheet also offers «پذیرش روز جراحی انتخاب می‌کند» */

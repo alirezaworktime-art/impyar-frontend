@@ -6,9 +6,7 @@ const lb1Open = () => { const d = LB1.d; if (!d || d.role !== ROLE) { lb1Bg(); r
 Object.keys(LB1_T).forEach(r => { const _f = TILES[r]; if (!_f) return; TILES[r] = () => { const L = _f(), i = L.findIndex(t => t.k === 'arch'), O = ROLE === r ? lb1Open() : [], late = O.filter(x => x.due < tDay()).length;
   L.splice(i < 0 ? L.length : i, 0, { k: 'lb', c: 'lab', l: 'پیگیری لابراتوار', s: O.length ? fa(O.length) + ' کار نزد لابراتوار' + (late ? ' · ' + fa(late) + ' عقب‌افتاده' : '') : 'کارهای نزد لابراتوار و موعدشان', n: late, lb: 1 }); return L } });
 { const _s = show; show = function (v) { const r = _s.apply(this, arguments); try { $('viewLb').hidden = v !== 'lb' } catch (e) { } return r } }
-{ const _g = goTile; goTile = function (k, opt = {}) { const L = tileList(), t = L.find(x => x.k === k); if (!t || !t.lb) return _g(k, opt);
-  if (dirty && !$('viewForm').hidden) return; TILE = t.k; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) { } document.body.dataset.tile = TILE;
-  show('lb'); renderTiles(); try { tileEmpty() } catch (e) { } lb1Render(); lb1Load() } }
+
 async function lb1Load() { if (LB1.busy) return; LB1.busy = true; try { LB1.d = await api('lb', { op: 'list' }); LB1.at = Date.now() } catch (e) { toast(e.message, 1) } finally { LB1.busy = false } lb1Render(); try { renderTiles() } catch (e) { } }
 const LB1_FOR = { tryin: 'رزین برای تست', rabt: 'رزین اباتمنت', deliv: 'کار نهایی', frame: 'فریم', bite: 'موم و بایت', jig: 'جیگ', abut: 'اباتمنت' };
 function lb1Row(x, td) { const n = dDiff(x.due, td), late = x.due < td, ed = LB1.ed === x.id;
@@ -31,4 +29,4 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) lb1Bg() } catch (e) { } }, 60000);});
 /* the work-order sheet is gone: a prosthesis session is saved without an order (the server opens the lab item itself) */
 { const _a = api; api = function (action, body) { try { if (action === 'prosSess' && body && typeof body === 'object') { delete body.order; delete body.lid; delete body.due } } catch (e) { } return _a.apply(this, arguments) } }
-{ const _l = l5Submit; l5Submit = async function (withLab, b) { return _l.call(this, false, b) } }
+

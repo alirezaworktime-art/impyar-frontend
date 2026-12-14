@@ -1,12 +1,12 @@
 
 /* ---------- dm3 (owner, 2026-11-24): demo ---------- */
 /* 5 + 6: tiles */
-{ const _t = tileList; tileList = function () { return _t.apply(this, arguments).filter(t => !(t.k === 'q' && ROLE !== 'manager') && t.k !== 'lfm' && t.k !== 'lfmr' && t.k !== 'oc') } }
+
 const DM3_HOME = { staff: 1, doctor: 1, surgery: 1 };
 function dm3Home() { if (!DM3_HOME[ROLE]) return; TILE = ''; document.body.dataset.tile = ''; document.body.classList.add('dm3home'); try { renderTiles() } catch (e) { } window.scrollTo(0, 0) }
-{ const _g = goTile; goTile = function () { document.body.classList.remove('dm3home'); return _g.apply(this, arguments) } }
+
 { const _s = show; show = function () { if (!window.DM3_IN_HOME) document.body.classList.remove('dm3home'); return _s.apply(this, arguments) } }
-{ const _h = home; home = function () { window.DM3_IN_HOME = 1; let r; try { r = _h.apply(this, arguments) } finally { window.DM3_IN_HOME = 0 } try { dm3Home() } catch (e) { console.error('dm3 home', e) } return r } }
+
 __onReady(()=>{try { if (typeof ROLE !== 'undefined' && ROLE && DM3_HOME[ROLE]) dm3Home() } catch (e) { }
 /* the header logo / name goes back to the tiles */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.appbar .brand'); if (b && DM3_HOME[ROLE] && !(typeof dirty !== 'undefined' && dirty)) dm3Home() });

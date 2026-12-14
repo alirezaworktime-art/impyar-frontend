@@ -4,7 +4,9 @@ const Q5_J={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 const q5Teeth=j=>[7,6,5,4,3,2,1].map(n=>j+'R'+n).concat([1,2,3,4,5,6,7].map(n=>j+'L'+n));
 function q5Get(){if(!F.h.sgd||typeof F.h.sgd!=='object')F.h.sgd={j:'',t:[],note:''};const g=F.h.sgd;if(!Array.isArray(g.t))g.t=[];return g}
 function q5Txt(h){const g=h&&h.sgd;if(!g||!Q5_J[g.j])return '';return Q5_J[g.j]+(g.t&&g.t.length?' · دندان‌ها: '+g.t.join('، '):'')+(g.note?' · '+g.note:'')}
-function q5Can(){return ROLE==='doctor'||ROLE==='consultant'}
+function q5Can__0(){return ROLE==='doctor'||ROLE==='consultant'}
+/* q5Can layer 1 (was js/other-clinics/067-m19.js) */
+function q5Can() { return m19Plan() || q5Can__0.apply(this, arguments) }
 function q5Block(){const g=q5Get(),ro=!q5Can(),on=j=>g.j==='B'||g.j===j,chip=(v,l)=>`<button type="button" class="chip" data-q5j="${v}" aria-pressed="${(g.j||'')===v}"${ro?' disabled':''}>${l}</button>`;
   const row=j=>`<div class="q5row">${[7,6,5,4,3,2,1].map(n=>`<button type="button" class="q5t" data-q5t="${j}R${n}" aria-pressed="${g.t.includes(j+'R'+n)}"${ro||!on(j)?' disabled':''}>${n}</button>`).join('')}<span class="q5mid"></span>${[1,2,3,4,5,6,7].map(n=>`<button type="button" class="q5t" data-q5t="${j}L${n}" aria-pressed="${g.t.includes(j+'L'+n)}"${ro||!on(j)?' disabled':''}>${n}</button>`).join('')}</div>`;
   return `<section class="card" id="q5Card"><h2>سرجیکال گاید <span class="tag">برای روز جراحی</span></h2><p class="note">اگر برای جراحی گاید لازم است، فک را انتخاب کنید و در صورت نیاز دندان‌ها را مشخص کنید؛ مبلغ گاید را مشاور در «شرایط پرداخت» می‌نویسد.</p>

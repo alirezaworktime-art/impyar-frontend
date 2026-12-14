@@ -33,7 +33,7 @@ async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().t
 /* ===== role plumbing (same pattern as «سایر کلینیک‌ها») ===== */
 (function(){const _a=applyRole;applyRole=function(){_a.apply(this,arguments);if(LF_ROLES[ROLE]){try{$('attBtn').hidden=true}catch(e){}}}})();
 showExtra = showExtra__2; /* showExtra: final version from here on (layers folded at showExtra in js/core/001-perf1.js) */
-(function(){const _h=home;home=function(){if(!LF_ROLES[ROLE])return _h.apply(this,arguments);show('lf');goTile((TSAVE&&TSAVE[ROLE])||'')}})();
+
 /* pollQ: from here on the final version with the lf1 layer (it was the last one) */
 pollQ=pollQ__2;
 (function(){const _l=logout;logout=function(){LF.d=null;LF.open='';LF.f=null;LF.img={};const r=_l.apply(this,arguments);try{lfLgUi()}catch(e){}return r}})();
@@ -49,9 +49,7 @@ TILES.lflab=()=>{const C=lfCases(),q=C.filter(c=>c.st==='lab');return [
   {k:'lfdone',c:'fin',l:'خاتمه‌یافته',s:'با نتیجه و رضایت پزشک',n:C.filter(c=>c.st==='closed').length,lseg:'done'},
   {k:'lfall',c:'arch',l:'همه‌ی پرونده‌ها',s:'جستجو، گزارش و خروجی اکسل',n:0,lseg:'all'}]};
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lfm',c:'lab',l:'تعامل لابراتوار و پزشک',s:'مشکل کارهای لابراتوار (فقط دیدن)',n:0,lseg:'all'}])}catch(e){}
-(function(){const _g=goTile;goTile=function(k,opt={}){const L=tileList(),t=L.find(x=>x.k===k)||(LF_ROLES[ROLE]?L[0]:null);if(!t||!t.lseg)return _g.apply(this,arguments);
-  if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden)return;TILE=t.k;TSAVE[ROLE]=TILE;try{localStorage.setItem('implantTile',JSON.stringify(TSAVE))}catch(e){}document.body.dataset.tile=TILE;
-  LF.seg=t.lseg;LF.open='';show('lf');renderTiles();if(!opt.keep)window.scrollTo(0,0);lfRender();lfLoad(!!LF.d)}})();
+
 async function lfLoad(soft){if(LF.busy)return;if(soft&&LF.d&&Date.now()-LF.at<4000)return;LF.busy=true;
   try{const j=await api('lf',{op:'list'},{prio:soft?'poll':''});LF.d=j;LF.at=Date.now()}catch(e){if(!soft)toast(e.message,1)}finally{LF.busy=false}
   try{renderTiles()}catch(e){}lfRender(true)}

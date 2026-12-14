@@ -41,4 +41,4 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (a === 'rdel') { const ok = await uxAsk({ title: 'حذف هزینه‌ی تکراری', msg: x.title + ' حذف شود؟ درخواست‌هایی که قبلاً باز شده‌اند سر جایشان می‌مانند.', ok: 'حذف', danger: 1 }); if (ok) await dm8Do({ op: 'recDel', id }, 'حذف شد.'); return } });});
 /* کاشی «خلاصه‌ی روز و یادآورها» روی صفحه‌ی اول مدیر و حسابدار */
 for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { const L = _t(); L.push({ k: 'dm8', c: 'fin', l: 'خلاصه‌ی روز و یادآورها', s: 'دریافتی، صندوق، نوبت‌ها و موارد پیگیری', n: (DM6.n || {}).rem || 0, dm8: 1 }); return L } }
-{ const _g = goTile; goTile = function (k, opt = {}) { const t = (tileList() || []).find(x => x.k === k); if (!t || !t.dm8) return _g.apply(this, arguments); dm6Open('auto', opt) } }
+

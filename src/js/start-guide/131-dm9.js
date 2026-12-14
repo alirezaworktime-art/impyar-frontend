@@ -31,10 +31,6 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e
   const s = $('dm9Sheet'); if (s) s.hidden = true; if (t.id === 'dm9GClose') return;
   const k = t.dataset.dm9go; try { if (k.slice(0, 3) === 'd4:') dm4Go(k.slice(3)); else goTile(k) } catch (er) { toast(er.message, 1) } });});
 /* the «راهنما» button beside «نمایش», and a one-time line above the tiles until the guide is opened or dismissed */
-{ const _r = renderTiles; renderTiles = function () { const r = _r.apply(this, arguments); try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
-    let h = $('dm9Help'); const th = $('themeBtn'); if (has && !h && th && th.parentNode) { h = document.createElement('button'); h.className = 'tab'; h.id = 'dm9Help'; h.type = 'button'; h.title = 'راهنمای شروع کار'; h.innerHTML = '<span aria-hidden="true" style="font-weight:800">؟</span><span>راهنما</span>'; th.parentNode.insertBefore(h, th) } if (h) h.hidden = !has;
-    let b = $('dm9Ban'); const el = $('tiles'); if (!has || dm9Seen() || !el || !el.parentNode) { if (b) b.remove(); return r }
-    if (!b) { b = document.createElement('div'); b.id = 'dm9Ban'; b.innerHTML = '<b>تازه شروع کرده‌اید؟</b><span>راهنمای کوتاه این کارتابل نشان می‌دهد از کجا شروع کنید.</span><button type="button" class="btn sm" id="dm9BanGo">راهنمای شروع</button><button type="button" class="btn sm ghost" id="dm9BanNo">نمی‌خواهم</button>' }
-    if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } return r } }
+
 /* the page may have drawn its tiles before this block ran (the session is restored while the page is still being parsed): draw once more */
 __onReady(()=>{try { if ($('tiles') && typeof ROLE !== 'undefined' && ROLE) renderTiles() } catch (e) { }});
