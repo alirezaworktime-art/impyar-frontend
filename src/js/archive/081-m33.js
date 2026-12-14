@@ -5,9 +5,6 @@
 
 let M33T = null;
 const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e) { return '' } };
-{ const _r = renderFile; renderFile = function () { const r = _r.apply(this, arguments);
-  try { if (ROLE === 'manager' && PF && PF.id && !(PF.sess)) { const A = $('pfActs'); if (A && !A.querySelector('[data-m33del]')) { const c = A.querySelector('#pfClose'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost danger'; b.dataset.m33del = PF.id; b.textContent = 'حذف کامل پرونده'; A.insertBefore(b, c || null) } } } catch (e) {}
-  return r } }
 async function m33Del(id, btn) {
   if (btn) btn.disabled = true;
   try { const j = await api('m1Rep', { op: 'ptInfo', id }); const I = j.info || {};

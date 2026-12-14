@@ -11,9 +11,7 @@ const MM={edit:null,busy:false};
   return _a.call(this,action,payload,opt)}}
 {const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
 {const _lo=logout;logout=function(){MM.edit=null;return _lo.apply(this,arguments)}}
-/* the button in the patient file */
-{const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if(ROLE==='manager'&&PF&&PF.j){const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');
-    if(S.length&&!(PF.j.surg||{}).arc&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}return out}}
+/* the button in the patient file: folded into renderFile (js/core/001-perf1.js) */
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   let n=S.length;if(S.length>1){const v=await uxAsk({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(S.length),opts:S.map((s,i)=>[String(i+1),'جلسه‌ی '+fa(i+1)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')])}]});if(!v)return;n=Number(v.n)||S.length}

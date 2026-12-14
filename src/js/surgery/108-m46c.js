@@ -2,11 +2,11 @@
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */
 (function(){
-const XK=id=>'implantSurgOthX:'+id,LBL='سایر خدمات';
+const XK=id=>'implantSurgOthX:'+id,LBL=m46cLBL;
 const X=o=>o.x||(o.x={teeth:[],n:'',doc:''});
 const docs=()=>{const L=[];const put=n=>{n=String(n||'').trim();if(n&&!L.includes(n))L.push(n)};try{put($('sg_by').value);put(SURGEON());ASSTS().forEach(put);(SET.docs||[]).forEach(put)}catch(e){}return L};
 const rows=()=>((SURG&&SURG.oth)||[]).filter(o=>String(o.t||'').trim());
-const xTxt=x=>{const P=[];if(x&&x.teeth&&x.teeth.length)P.push('دندان '+toothTxt(x.teeth));if(x&&Number(x.n))P.push(fa(Number(x.n))+' عدد');if(x&&x.doc)P.push(x.doc);return P.join(' · ')};
+const xTxt=m46cXTxt;
 function rename(){try{const c=document.querySelector('#sgPick2 [data-m31oth]');if(c)c.firstChild.nodeValue=c.firstChild.nodeValue.replace('سایر درمان‌ها',LBL);const h=document.querySelector('#m31Oth .h2t');if(h)h.textContent=LBL;const s=document.querySelector('#m31Oth .sgdoc');if(s)s.textContent='کاری که انتظارش نبود یا در فهرست نیست';
     const n=document.querySelector('#m31Oth p.note');if(n&&!n.dataset.m46){n.dataset.m46='1';n.textContent='نام خدمت و مبلغ آن را بنویسید؛ دندان‌ها، تعداد و پزشک انجام‌دهنده را هم می‌توانید ثبت کنید. مبلغ به «هزینه‌ی کارهای انجام‌شده» اضافه می‌شود؛ اگر رایگان است یا مبلغ را نمی‌دانید خالی بگذارید.'}}catch(e){}}
 function extras(){try{if(!SURG||!SURG.oth)return;const D=docs();document.querySelectorAll('#m31Oth .m31or').forEach((r,i)=>{const o=SURG.oth[i];if(!o||(r.nextElementSibling&&r.nextElementSibling.classList.contains('m46x')))return;const x=X(o);
@@ -34,9 +34,6 @@ document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dat
     if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;stash();
       const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=LBL;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=xTxt(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
     else delete SGP.ses.othx}}catch(e){console.error('m46c save',e)}return r}}
-/* patient file: the other services of every session */
-{const _f=renderFile;renderFile=function(){const out=_f.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(ROLE);
-    (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46o">${LBL}: ${O.map((o,i)=>{const tx=xTxt((ss.othx||[])[i]);return esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+fa(o.amt)+' تومان':'')}).join('؛ ')}</p>`)})}}}catch(e){}return out}}
+/* patient file: the other services of every session: folded into renderFile (js/core/001-perf1.js) */
 window.m46c={rows,xTxt};
 })();

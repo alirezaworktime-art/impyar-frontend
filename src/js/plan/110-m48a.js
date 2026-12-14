@@ -44,7 +44,6 @@ renderForm = renderForm__1; /* renderForm: final version from here on (layers fo
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m48GenC'||!F||!F.h||!m48GenCan())return;if(t.checked)F.h.gen=1;else{delete F.h.gen;delete F.h.genN}touch();m48GenMount()});
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='m48GenN'||!F||!F.h||!m48GenCan())return;F.h.genN=t.value.slice(0,200);touch();const s=document.querySelector('#m48GenB .m48gn');if(s)s.textContent=F.h.genN});
 /* file: banner + comments tab (5) */
-{const _f=renderFile;renderFile=function(){const r=_f.apply(this,arguments);try{m48File()}catch(e){console.error('m48a file',e)}return r}}
 function m48File__0(){if(!PF||!PF.j||PF.sess)return;const B=$('pfBody');if(!B)return;const j=PF.j,h=(j.data||{}).h||{};
   if(h.gen&&!B.querySelector('.m48genb')){B.insertAdjacentHTML('afterbegin',`<div class="m48genb">⚠ ${M48_GT}${ROLE==='staff'?'<small>یک نوبت «ویزیت» با دندانپزشک عمومی برای بیمار بگذارید.</small>':''}${h.genN?'<small>'+esc(h.genN)+'</small>':''}</div>`)}
   const L=B.querySelector('.m42bl');if(!L)return;

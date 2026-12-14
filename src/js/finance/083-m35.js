@@ -85,11 +85,6 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'drDo
 renderSd = renderSd__2; /* renderSd: the drug-code layer is on from here on (folded into renderSd__2 at renderSd in js/core/001-perf1.js) */
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });
 { const _a = api; api = function (action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return _a.apply(this, arguments) } }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments);
-  try { const sg = PF && PF.j && PF.j.surg, dis = sg && sg.dis; const A = $('pfActs'); if (!dis || !A || document.getElementById('m35Rx')) return r;
-    const can = ROLE === 'staff' || ROLE === 'manager' || ROLE === 'surgery';
-    const box = document.createElement('div'); box.id = 'm35Rx'; box.className = 'm35rx'; box.innerHTML = `<span>ترخیص ${esc(jDay(String(dis.at || '').slice(0, 10)))}${dis.by ? ' · ' + esc(dis.by) : ''} — کد رهگیری دارو: <b>${dis.rxc ? esc(faD(dis.rxc)) : '—'}</b></span>${can ? '<button type="button" class="btn sm ghost" data-m35rx="1">' + (dis.rxc ? 'ویرایش کد' : 'ثبت کد') + '</button>' : ''}`;
-    A.insertAdjacentElement('beforebegin', box) } catch (e) {} return r } }
 document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
   try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });

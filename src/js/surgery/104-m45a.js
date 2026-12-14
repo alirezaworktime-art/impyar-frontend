@@ -4,7 +4,7 @@
    (3) before a session is saved: a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation;
    (4) before a surgery is finished: a cost far from the plan (more than 30% and more than 5,000,000) asks for a confirmation. ---------- */
 (function(){
-const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT={no:'بخیه ندارد',abs:'بخیه‌ی جذبی',non:'بخیه‌ی غیرجذبی'},GT=M45A_GT;
+const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT=m45aSUT,GT=M45A_GT;
 const SK=id=>'implantSurgSut:'+id;
 /* ---- (1) suture ---- */
 function sutUI(){if(!SURG)return;const c=document.querySelector('#viewSurg [data-fu="suture"]');if(!c)return;const host=c.closest('label')||c;let w=$('m45Sut');
@@ -44,8 +44,6 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
   if(t.id==='m45GdOk'){GD.amt=num($('m45GdA').value);gdSet(false);return}
   if(t.id==='m45GdDel'){gdSet(true);return}
   if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});
-/* the patient file shows the suture kind of each session */
-{const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')];
-    (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{if(!SUT[ss.sut])return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(el&&!el.querySelector('.m45s'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m45s">${SUT[ss.sut]}</p>`)})}}}catch(e){}return out}}
+/* the patient file shows the suture kind of each session: folded into renderFile (js/core/001-perf1.js) */
 window.m45a={dups,gdRow};
 })();

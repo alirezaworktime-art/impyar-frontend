@@ -2,7 +2,7 @@
    missing until the consultant's final approval, e.g. for undecided patients in reception's follow-up); (2) a tab «همه‌ی توضیح‌ها»: every comment
    of the file in one list (who, when, which part), for every role; money comments only for the manager, the consultant and reception. ---------- */
 (function(){
-const FIN=()=>['manager','consultant','staff'].includes(ROLE);
+const FIN=m42bFIN;
 const T=v=>String(v==null?'':v).trim();
 const secT=k=>{try{const x=SECTIONS.find(s=>s.id===k);return x?x.t:k}catch(e){return k}};
 function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=T(text);if(!text)return;out.push({at:at||'',sec,by:T(by),text,fin:!!fin})};
@@ -35,17 +35,8 @@ function cmHTML(j){const L=cmList(j);
     else{if(was==='cm')h=h.replace('data-pft="tl" aria-pressed="true"','data-pft="tl" aria-pressed="false"');const i=h.lastIndexOf('</div>');h=h.slice(0,i)+btn+h.slice(i)}}catch(e){console.error('m42b tabs',e)}
   return h}}
 {const _h=pfTabHTML;pfTabHTML=function(tab,j,r){if(tab==='cm'){try{return cmHTML(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}}return _h.apply(this,arguments)}}
-/* the treatment-plan step in «سیر درمان» before the final approval */
-const hasPlan=m42bHasPlan;
-const planAt=m42bPlanAt;
 /* the path bar on top of the file: «طرح درمان» is done once the plan was given to the patient (it stayed empty until the final approval) */
 
 
-{const _r=renderFile;renderFile=function(){const out=_r.apply(this,arguments);try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const j=PF.j,box=document.querySelector('#pfBody .tl');
-    if(box&&!j.jalali&&!box.querySelector('.m42bp')){const r=fromDoc(PF.id,j.data||{}),h=r.h||{};
-      if(hasPlan(j)){const price=FIN()||ROLE==='accountant';const at=planAt(j);
-        const st=j.queue==='undecided'?'مشاوره شد؛ بیمار هنوز تصمیم نگرفته':j.queue==='lost'?'بیمار انصراف داد':['consult','consulting'].includes(j.queue)?'در انتظار مشاوره':'هنوز تأیید نهایی نشده';
-        const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(jt(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?'جمع '+fa(Number(j.total))+' تومان':'',st].filter(Boolean).join(' · '))}</p></div>`;
-        const first=[...box.querySelectorAll('.tl-i')].find(x=>(x.querySelector('b')||{}).textContent==='پذیرش');if(first)first.after(el);else box.prepend(el)}}}}catch(e){console.error('m42b tl',e)}return out}}
 window.m42b={cmList};
 })();

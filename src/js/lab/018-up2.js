@@ -25,7 +25,6 @@ async function up2Upload(files) { if (!PF || !PF.id) return; const pid = PF.id, 
   for (let i = 0; i < files.length; i++) { const f = files[i]; try { await up2Put(pid, f, p => { UP2.busy = `${f.name} — ${fa(Math.round(p * 100))}٪ (${fa(i + 1)} از ${fa(files.length)})`; const m = $('up2Msg'); if (m) m.textContent = UP2.busy }); ok.push(f.name) } catch (e) { bad.push(f.name + ': ' + e.message) } }
   UP2.busy = ''; try { await up2Load(pid, true) } catch (e) { } if (PF && PF.id === pid && $('up2Box')) $('up2Box').outerHTML = up2HTML(pid);
   if (ok.length) toast(fa(ok.length) + ' فایل اسکن در پرونده ثبت شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')) }
-{ const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { up2Mount() } catch (e) { } return r } }
 /* the photo inputs and the drop box send scans here, pictures/PDF to «تصاویر» as before */
 
 document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'up2In' && t.files && t.files.length && !UP2.busy) { const F = [...t.files]; t.value = ''; up2Upload(F) } });
