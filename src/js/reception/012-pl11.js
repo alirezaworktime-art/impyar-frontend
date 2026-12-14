@@ -8,9 +8,7 @@ __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if
 /* «فقط ایمپلنت»: no prosthesis part in the plan (crowns on implants, crowns, All on X / overdenture prosthesis) */
 const pl11Mark = (S, on) => { if (S && typeof S === 'object') try { Object.defineProperty(S, '_io', { value: !!on, enumerable: false, configurable: true, writable: true }) } catch (e) { } };
 const pl11MarkAll = r => { if (!r || !r.h) return; const on = !!r.h.iOnly; pl11Mark(r.s, on); (r.sx || []).forEach(s => pl11Mark(s, on)); if (r.s2) pl11Mark(r.s2, on) };
-{ const _f = fromDoc; fromDoc = function () { const r = _f.apply(this, arguments); try { pl11MarkAll(r) } catch (e) { } return r } }
 let PL11_IOG = false;
-{ const _r = rowTotals; rowTotals = function (r, x) { const o = _r.apply(this, arguments); try { if ((r && r.s && r.s._io) || PL11_IOG) { o.pros = 0; if (x && x.pros) o.flat = 0 } } catch (e) { } return o } }
 
 /* tag + «فقط اوردنچر» layout in the plan form */
 let PL11_SHOW = false;

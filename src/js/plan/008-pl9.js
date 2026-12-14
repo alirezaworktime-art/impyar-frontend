@@ -12,13 +12,28 @@ toothBtn = toothBtn__1; /* toothBtn: final version from here on (layer folded at
 /* (3) every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;
 const pl9Ltr = h => String(h).replace(PL9_RE, (m, a, b, c) => `<bdi class="pl9m" dir="ltr">${a} × ${b}${c ? ' = ' + c.replace(/^\s*=\s*/, '') : ''}</bdi>`);
-function pl9Calc() {
+/* pl9Calc__0: the base (early return); pl9Calc below adds the layers */
+function pl9Calc__0() {
   if (typeof CUR !== 'undefined' && CUR === 2 && F.alt && F.alt.mode === 'text') return; const pv = { s: AS(), brand: F.brand, pay: F.pay };
   SECTIONS.forEach(x => { const el = document.getElementById('calc_' + x.id), s = pv.s[x.id]; if (!el || !s) return;
     if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x); if (!q) return; const rt = rowTotals(pv, x), bp = x.price === 'implantBrand' ? pv.s.imp.bp : s.bp;
       el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${fa(q)} × ${fa(num(bp[b.k]))} = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${fa(q)} × ${fa(num(pv.s.crw.price))} = <b>${fa(rt.pros)}</b>` : '') }
     if (x.id === 'anes') { const it = (x.items || []).find(i => itemQty(s, i)); el.innerHTML = it ? `${esc(it.l)}: <b>${fa(num(s.ip[it.k]))}</b>` : '' } });
   document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = pl9Ltr(h) }) }
+/* pl9Calc: base + layers folded (was js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
+function pl9Calc() { const out = pl9Calc__0.apply(this, arguments);
+  /* m43a (owner, 2026-11-17): the form — «count × tariff» per brand with the special ones apart */try{const el=document.getElementById('calc_imp');if(el&&typeof AS==='function'){const S=AS(),s=S&&S.imp,M=s?M43A.mix(s):{n:0};
+    if(M.n){const pv={s:S,brand:F.brand,pay:F.pay},x=SEC.imp,q=qty(s,x),rt=rowTotals(pv,x),sp=M43A.parts(s,M).join(' + ');
+      el.innerHTML='<span class="pl9bl">'+BRANDS.map(b=>`<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0,q-M.n))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('')+'</span>'+
+        `<br><span class="m43sp">موارد خاص با تعرفه‌ی برند خودشان: <bdi dir="ltr">${esc(sp)}</bdi> = <b>${fa(M.sum)}</b></span>`+(rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>`:'')}}}catch(e){console.error('m43a calc',e)}
+  /* m43d (owner, 2026-11-17): PMMA / Essix / denture count × tariff */try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(m43dNewm(s)){const c=M43D.tcalc(s),P=M43D.parts(c);
+    el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}
+  /* m55a (owner, 2026-11-18): the form — count × tariff, the special ones apart */try { const el = document.getElementById('calc_imp'); if (el && typeof AS === 'function') { const S = AS(), s = S && S.imp; if (!s) return out;
+  const pv = { s: S, brand: F.brand, pay: F.pay }, x = SEC.imp, rt = rowTotals(pv, x); if (!rt.m55) return out;
+  const q = qty(s, x), N = rt.m55.n + ((rt.m43 || {}).n || 0), sum = rt.m55.sum + ((rt.m43 || {}).sum || 0);
+  el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0, q - N))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' +
+    `<br><span class="m43sp">موارد خاص با تعرفه‌ی خودشان: <bdi dir="ltr">${esc(m55Parts(s, rt).join(' + '))}</bdi> = <b>${fa(sum)}</b></span>` + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>` : '') } } catch (e) { console.error('m55a calc', e) }
+  return out }
 /* PDF: the same left-to-right line, shrunk to fit the price column */
 const PL9_LRM = '‎', pl9N = s => Number(toEn(String(s)).replace(/[^\d]/g, '')) || 0;
 const PL9_UNIT = ['واحد', 'Q', 'فک', 'پایه', 'عدد'];
@@ -33,9 +48,6 @@ function pl9PL(r, x, L) {
   if (mul.length === 1) { const n = mul[0], i = out.indexOf(n), nx = out[i + 1]; if (nx && (pl9N(nx.t) === n.pl9p) && (/^=\s/.test(nx.t) || nx.b) && !/[^\d۰-۹٬,=\s]/.test(nx.t)) { out.splice(i + 1, 1); if (nx.b) { n.b = 1; n.c = nx.c; } } }
   const c = mctx(), W = C.priceW - 28; out.forEach(o => { delete o.pl9p; let z = o.s || 20; while (z > 12 && Wd(c, o.t, { s: z, w: o.b ? 800 : 400 }) > W) z--; o.s = z });
   return out }
-{ const _p = priceLines; priceLines = function (r, x) { const L = _p.apply(this, arguments); try { if (x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) { const v = rowTotals(r, x).flat; return v ? [{ t: it.l, c: '#444', s: 17 }, { t: fa(v), b: 1 }] : L } } return pl9PL(r, x, L) } catch (e) { return L } } }
-/* (9) anesthesia / sedation: the chosen option's own tariff replaces the old single price */
-{ const _r = rowTotals; rowTotals = function (r, x) { const o = _r.apply(this, arguments); try { if (x && x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) o.flat = num(s.ip[it.k]) } } catch (e) { } return o } }
 
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
   Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); reSec('anes') }, true);});

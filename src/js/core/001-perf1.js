@@ -40,10 +40,17 @@ const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JFMT=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),JMEMO=new Map();
 function jalali(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=k===k?JMEMO.get(k):null;if(c)return {dash:c.dash,slash:c.slash};const p={};JFMT.formatToParts(d).forEach(x=>p[x.type]=x.value);const r={dash:`${p.year}-${p.month}-${p.day}`,slash:`${p.year}/${p.month}/${p.day}`};if(k===k){if(JMEMO.size>20000)JMEMO.clear();JMEMO.set(k,r)}return {dash:r.dash,slash:r.slash}}
-function blankSections(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+/* blankSections__0: the perf1-level version (base); the first F, built at load below, still comes from it (blankForm__0) */
+function blankSections__0(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:bz(k=>fmtInput(bp[k]||'')),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   return s}
+/* blankSections: base + layers folded (was js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
+function blankSections(){const S=blankSections__0.apply(this,arguments);
+  /* m43a (owner, 2026-11-17): every new form uses the «موارد خاص» brand rule */try{S.imp.ip.m43='1'}catch(e){}
+  /* m43d (owner, 2026-11-17): every new form uses the temporary-prosthesis tariffs */M43D.mark(S);
+  /* m55a (owner, 2026-11-18): the zygoma / nasal / pterygoid tariffs travel in the plan */try { ['z', 'n', 't'].forEach(k => { S.imp.ip['sp' + k] = m55Def(k) }) } catch (e) { }
+  return S}
 /* medical history (filled at reception; default = No) */
 const MED_Q=[['cur','آیا در حال حاضر مبتلا به بیماری خاصی هستید؟'],['drug','آیا تحت درمان دارویی بوده یا هستید؟'],['dent','آیا در درمان‌های دندانپزشکی دچار مشکل شده‌اید؟'],['alg','آیا به دارو یا غذایی حساسیت داشته‌اید؟'],['hosp','آیا سابقه‌ی بستری در بیمارستان دارید؟']];
 const YR=['کمتر از یک سال','بیشتر از یک سال'];
@@ -65,7 +72,9 @@ let RC_MED=blankMed();
 const medOf=box=>box==='rc'?RC_MED:(F.med=F.med||blankMed());
 function renderMed(box){const el=$(box==='rc'?'rcMed':'fMed');if(el)el.innerHTML=medHTML(medOf(box))}
 function blankForm(){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-let F=blankForm();
+/* blankForm__0: blankForm with the perf1-level sections (blankSections__0) — only for the first F built at load, exactly as before the folds */
+function blankForm__0(){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:blankSections__0(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
+let F=blankForm__0();
 let CUR=1; // which plan is on screen (1 or 2)
 let ARCHIVE=[];
 let dirty=false;
@@ -95,7 +104,29 @@ const regP=(x,it)=>x.id==='surg'&&it.type==='quad';
 const qPrice=(s,it,q)=>{const v=s.ip[it.k+'@'+q];return num(v!==undefined&&v!==''?v:s.ip[it.k])};
 function itemCost(x,s,it){return regP(x,it)?RQD.reduce((a,q)=>a+itemQ(s,it,q)*qPrice(s,it,q),0):itemQty(s,it)*num(s.ip[it.k])}
 function itemQty(s,it){if(it.type==='count')return num(s.icnt[it.k]);const on=Object.keys(s.isel).filter(k=>s.isel[k]&&k.startsWith(it.k+':'));if(it.tn)return on.reduce((a,k)=>a+(tnTeeth(s,it,k.split(':')[1]).length||1),0);return it.qn?on.reduce((a,k)=>a+(num(s.icnt[k])||1),0):on.length}
-function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
+/* m43a (owner, 2026-11-17) helpers: «موارد خاص» of the implant row priced by their own brand group (moved from the js/plan/095-m43a.js IIFE; one instance, also window.m43a) */
+const M43A=(function(){
+const grpOf=b=>{b=String(b||'').trim();if(!b)return '';try{const C=SET.catalog||[];const c=C.find(c=>((c.b||'')+(c.sys?' '+c.sys:'')).trim()===b)||C.find(c=>c.b===b)||C.find(c=>c.b&&b.toLowerCase().startsWith(String(c.b).toLowerCase()+' '));if(c&&c.g)return c.g}catch(e){}
+  return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':''};
+const GN=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
+/* {n, by:{group:count}, sum} for the special rows that change the price */
+function mix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=grpOf(r.b);if(!g||!num(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=num(s.bp[g])})}catch(e){}return o}
+const parts=(s,M)=>Object.keys(M.by).map(g=>`${GN(g)} ${fa(M.by[g])} × ${fa(num(s.bp[g]))}`);
+return {grpOf,GN,mix,parts}})();
+/* m43d (owner, 2026-11-17) helpers: temporary prosthesis — PMMA by tooth, Essix / denture by jaw (moved from the js/plan/098-m43d.js IIFE; one instance, used there too) */
+const M43D=(function(){
+const JO=['بالا','پایین'],LRM='‎';
+const PRT=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
+const T=SEC.tmp;
+const jw=(s,g)=>JO.filter(o=>s.sel[g+':'+o]).length;
+function tcalc(s){const pm=teethQty(s,T),es=jw(s,1),dn=jw(s,2),pp=num(s.price),pe=num(s.ip.es),pd=num(s.ip.dn);return {pm,es,dn,pp,pe,pd,sum:pm*pp+es*pe+dn*pd}}
+function sync(s){const c=tcalc(s);s.sel['0:PMMA']=c.pm>0;s.sel['0:Essix']=c.es>0;s.sel['0:دنچر']=c.dn>0;return c}
+const used=v=>{if(!v||typeof v!=='object')return false;const sel=Array.isArray(v.sel)?v.sel:Object.keys(v.sel||{}).filter(k=>v.sel[k]);return sel.length>0||num((v.jc||{}).U)>0||num((v.jc||{}).L)>0||num(v.cnt)>0};
+const mark=s=>{try{if(s&&s.tmp&&s.tmp.ip){s.tmp.ip.m43d='1';if(!s.tmp.ip.es)s.tmp.ip.es=fmtInput(String(PRT('tmp_es')||''));if(!s.tmp.ip.dn)s.tmp.ip.dn=fmtInput(String(PRT('tmp_dn')||''))}}catch(e){}};
+const parts=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c.pd,'دنچر','فک']].filter(a=>a[0]>0);
+return {JO,LRM,PRT,tcalc,sync,used,mark,parts}})();
+/* rowTotals__0: the base (several return points); rowTotals below adds the layers */
+function rowTotals__0(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   if(x.price==='unit')o.flat=q*num(s.price);
   else if(x.price==='flat')o.flat=(q||(s.text||'').trim())?num(s.price):0;
   else if(x.price==='brandUnit')BRANDS.forEach(b=>o.brand[b.k]=q*num(s.bp[b.k]));
@@ -105,6 +136,18 @@ function rowTotals(r,x){const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
   if(x.prosJaw)o.pros=chipSel(s)*num(s.price);
   else if(x.price==='items')o.flat=x.items.reduce((a,it)=>a+itemCost(x,s,it),0)+(x.base?teethQty(s,x)*num(s.price):0);
   if(x.items&&x.price&&x.price!=='items')o.flat+=x.items.reduce((a,it)=>a+itemQty(s,it)*num(s.ip[it.k]),0);
+  return o}
+/* rowTotals: base + layers folded (was js/core/001-perf1.js pa8, js/plan/008-pl9.js, js/reception/012-pl11.js, js/plan/059-m11.js, js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
+function rowTotals(r,x){const o=rowTotals__0(r,x);
+  /* pa8: «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice */if(x&&x.id==='crw'){const d=p8Dup(r).length;if(d&&x.price==='unit')o.flat=Math.max(0,o.flat-d*num(r.s.crw.price))}
+  /* pl9 (owner, 2026-11-05) (9): anesthesia / sedation — the chosen option's own tariff replaces the old single price */try { if (x && x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) o.flat = num(s.ip[it.k]) } } catch (e) { }
+  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» — no prosthesis part */try { if ((r && r.s && r.s._io) || PL11_IOG) { o.pros = 0; if (x && x.pros) o.flat = 0 } } catch (e) { }
+  /* m11 (owner, 2026-11-11) 5: uncover in the surgery part of every implant row */try { const v = m11Unc(r, x); if (v) { if (x.price === 'brandUnit' || x.price === 'implantBrand') BRANDS.forEach(b => o.brand[b.k] = (o.brand[b.k] || 0) + v); else o.flat = (o.flat || 0) + v } } catch (e) { }
+  /* m43a (owner, 2026-11-17): special implant rows priced by their own brand */try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=M43A.mix(s);
+    if(M.n){BRANDS.forEach(b=>{o.brand[b.k]+=M.sum-M.n*num(s.bp[b.k])});o.m43={n:M.n,by:M.by,sum:M.sum}}}}catch(e){console.error('m43a',e)}
+  /* m43d (owner, 2026-11-17): temporary prosthesis PMMA / Essix / denture */try{if(x&&x.id==='tmp'&&r&&r.s&&m43dNewm(r.s.tmp)){const c=M43D.sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}
+  /* m55a (owner, 2026-11-18): zygoma / nasal / pterygoid special rows */try { if (x && x.id === 'imp' && x.price === 'brandUnit' && r && r.s && r.s.imp) { const s = r.s.imp, M = m55Mix(s);
+  if (M.n) { BRANDS.forEach(b => { o.brand[b.k] += M.sum - M.n * num(s.bp[b.k]) }); o.m55 = M } } } catch (e) { console.error('m55a', e) }
   return o}
 function totals__0(r){const surg=bz();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
@@ -257,12 +300,17 @@ function spHTML__1(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !ro
     (used.length && !SURG ? `<div class="m55p"><span>تعرفه‌ی هر پایه:</span>${used.map(k => `<label class="f">${M55_ZN[k]}<input class="price" inputmode="numeric" data-m55p="${k}" value="${esc(s.ip['sp' + k] || '')}"></label>`).join('')}</div>` : '') + '</div>' }
 /* spHTML: the version that runs during page load (boot renderForm at the end of this file); js/plan/124-m55a.js switches it to spHTML__1 */
 function spHTML(x){return spHTML__0.apply(this,arguments)}
-function priceHTML(x){const s=AS()[x.id];if(SURG)return '';if(x.price==='aox')return '';
+/* priceHTML__0: the base (several return points); priceHTML below adds the m43d layer */
+function priceHTML__0(x){const s=AS()[x.id];if(SURG)return '';if(x.price==='aox')return '';
   if(x.price==='brandUnit')return `<div class="grp"><span>قیمت هر واحد به تفکیک برند</span><div class="brands">${BRANDS.map(b=>`<label class="f">${b.n}<input id="bp_${x.id}_${b.k}" class="price" inputmode="numeric" data-bp="${x.id}" data-b="${b.k}" value="${esc(s.bp[b.k])}"><small class="q2sum" data-q2s="${x.id}" data-q2b="${b.k}"></small></label>`).join('')}</div></div>`;
   if(x.price==='implantBrand')return '<p class="note">هزینه: تعداد پایه‌ی انتخاب‌شده × تعرفه‌ی پایه ایمپلنت هر برند (از بخش «پایه ایمپلنت»).</p>'+
     (x.prosJaw?`<label class="f">پروتز هر فک (به پارت پروتز اضافه می‌شود)<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="pcalc_${x.id}"></div>`:'');
   if(!x.price||x.price==='items')return '';
   return `<label class="f">${x.price==='unit'?'قیمت '+(x.ul||'هر واحد'):'قیمت'}<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label>`}
+/* priceHTML: base + layer folded (was js/plan/098-m43d.js — m43d (owner, 2026-11-17): «روکش موقت» PMMA per unit, Essix / denture per jaw) */
+function priceHTML(x){let h=priceHTML__0.apply(this,arguments);try{if(x&&x.id==='tmp'&&h&&!SURG){const s=AS().tmp;if(m43dNewm(s)){
+    h=h.replace('قیمت هر واحد','قیمت PMMA هر واحد');
+    h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}return h}
 const SURGEON=()=>SET.surgeon||"دکتر آرش نیک‌منش",ASSTS=()=>{const L=(SET.assts&&SET.assts.length?SET.assts:[]);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
 const SOLO=['imp','ovd','aox','sub'];
 function asstSel__0(x){if(!SURG)return '';if(SOLO.includes(x.id))return `<span class="sgdoc">جراح: ${esc(SURG.arc?($('sg_by').value.trim()||'—'):SURGEON())}</span>`;if(!SURG.asst)return '';const v=SURG.sa[x.id]||SURG.asst,v2=SURG.sa2[x.id];
@@ -432,7 +480,14 @@ function toDoc__2(r){const o=toDoc__1(r);if(r&&typeof r._v==='string')o._v=r._v;
 function toDoc(r){const o=toDoc__2.apply(this,arguments);try{if(r&&r.alts&&r.alts.plans)o.alts=Object.assign({},r.alts,{plans:r.alts.plans.map(p=>({no:p.no,s:secDoc(p.s)}))})}catch(e){}return o}
 function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=medNorm(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
   r.s=secFrom(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(secFrom):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
-  ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});return r}
+  ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
+  /* fix3 (2): price quote travels with the record (was further down in this file) */if(d&&d.quote)r.quote=d.quote;
+  /* fix6b A4: the version the form was opened with travels with every save / confirm (was further down in this file) */if(d&&typeof d._v==='string')r._v=d._v;
+  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark (was js/reception/012-pl11.js) */try { pl11MarkAll(r) } catch (e) { }
+  /* q7: the archived plans travel with the record (was js/plan/044-q7.js) */try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:secFrom(p.s)}))})}catch(e){}
+  /* m43a (owner, 2026-11-17): a plan not finally approved uses the new rule (was js/plan/095-m43a.js) */try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}
+  /* m43d (owner, 2026-11-17): a plan not finally approved with nothing in «روکش موقت» moves to the new way (was js/plan/098-m43d.js) */try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!m43dNewm(S.tmp)&&!M43D.used(S.tmp))M43D.mark(S)})}catch(e){}
+  return r}
 /* local safety copy of the open patient (survives reloads, flaky internet, re-opening) */
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2));
 const LD='implantDraft:';
@@ -490,15 +545,38 @@ function drawChipLines__0(draws,lines,mh){lines.forEach((ln,li)=>{const yy=mh+li
 /* drawChipLines layer 1 (was js/other-clinics/067-m19.js) */
 function drawChipLines(draws, lines, mh) { if (!M19.on) return drawChipLines__0.apply(this, arguments);
   const L = []; (lines || []).forEach(ln => { const k = (ln || []).filter(it => it.label || (it.note ? !/:\s*—\s*$/.test(it.note) : it.on)); if (k.some(it => !it.label)) L.push(k) }); return drawChipLines__0.call(this, draws, L, mh) }
-function priceLines(r,x){const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
+/* priceLines__0: the base (several return points) with the pa8 pre-check (was the pa8 wrapper further down in this file) */
+function priceLines__0(r,x){/* pa8: «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice */if(x&&x.id==='crw'){const d=p8Dup(r);if(d.length){const s=r.s.crw,q=Math.max(0,qty(s,x)-d.length),u=num(s.price),L=[];
+  if(q&&u){L.push({t:`${fa(q)} واحد × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}L.push({t:`${fa(d.length)} دندان با ایمپلنت همین طرح (روکش در ایمپلنت حساب شده)`,c:'#777',s:15});return L}}
+  const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   if(x.price==='unit'){const u=num(s.price);if(q&&u){L.push({t:`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}}
   else if(x.price==='flat'){const v=rowTotals(r,x).flat;if(v)L.push({t:fa(v),b:1})}
   else if(x.price==='aox'){const t=rowTotals(r,x),Lg=!!s.isel['t:long'];if(Lg){if(t.flat)L.push({t:`پایه‌ها: ${fa(t.flat)}`,c:'#444',s:17});if(t.pros)L.push({t:`پروتز: ${fa(t.pros)}`,c:'#444',s:17})}else{if(q){const m=['U','L'].map(j=>aoxMix(s,j));const tot=k=>m.reduce((a,x)=>a+x[k],0);if(tot('p'))L.push({t:`${fa(tot('p'))} پلاس × ${fa(num(s.ip.cb))}`,c:'#444',s:17});MXT.forEach(([k,l,pk])=>{if(tot(k))L.push({t:`${fa(tot(k))} ${l} × ${fa(num(s.ip[pk]))}`,c:'#444',s:17})})}if(t.pros)L.push({t:`پروتز: ${fa(qty(s,x))} پایه × ${fa(num(s.price))}`,c:'#444',s:17})}if(t.flat+(t.pros||0))L.push({t:fa(t.flat+(t.pros||0)),b:1})}
   else if(x.price==='items'){let sum=0;if(x.base){const bq=teethQty(s,x),u=num(s.price);if(bq&&u){sum+=bq*u;L.push({t:`جراحی: ${fa(bq)}×${fa(u)}`,c:'#444',s:17})}}x.items.forEach(it=>{if(regP(x,it)){RQD.forEach(q=>{const iq=itemQ(s,it,q),u=qPrice(s,it,q);if(iq&&u){sum+=iq*u;L.push({t:`${it.l} ${q}: ${fa(iq)}×${fa(u)}`,c:'#444',s:17})}});return}const iq=itemQty(s,it),u=num(s.ip[it.k]);if(iq&&u){sum+=iq*u;L.push({t:`${it.l}: ${fa(iq)}×${fa(u)}`,c:'#444',s:17})}});if(sum)L.push({t:fa(sum),b:1})}
   else{const rt0=rowTotals(r,x),t=rt0.brand;if(x.id==='imp'&&rt0.pros){L.push({t:`روکش: ${fa(q)}×${fa(num(r.s.crw.price))}`,c:'#444',s:16});L.push({t:`= ${fa(rt0.pros)}`,c:'#444',s:16})}if(x.prosJaw&&chipSel(s)&&num(s.price))L.push({t:`پروتز: ${fa(chipSel(s))} فک × ${fa(num(s.price))}`,c:'#444',s:17});if(q)L.push({t:`${fa(q)} ${x.price==='implantBrand'?'پایه':'واحد'}`,c:'#444',s:17});BRANDS.forEach(b=>{if(t[b.k])L.push({t:`${b.n}: ${fa(t[b.k])}`,b:b.k===r.brand,s:b.k===r.brand?19:17,c:b.k===r.brand?INK:'#555'})})}
   return L}
+/* priceLines__1: pl9 (owner, 2026-11-05) (3) PDF: the same left-to-right line, anesthesia / sedation by its own tariff (was js/plan/008-pl9.js) */
+function priceLines__1(r, x) { const L = priceLines__0.apply(this, arguments); try { if (x.id === 'anes') { const s = r.s[x.id], it = (x.items || []).find(i => itemQty(s, i)); if (it) { const v = rowTotals(r, x).flat; return v ? [{ t: it.l, c: '#444', s: 17 }, { t: fa(v), b: 1 }] : L } } return pl9PL(r, x, L) } catch (e) { return L } }
+/* priceLines: layers folded (was js/plan/059-m11.js, js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
+function priceLines(r,x){let L=priceLines__1.apply(this,arguments);
+  /* m11 (owner, 2026-11-11) 5: uncover line */try { const t = m11UncTxt(r, x); if (t && Array.isArray(L)) L.unshift({ t, c: '#444', s: 16 }) } catch (e) { }
+  /* m43a (owner, 2026-11-17): the PDF price column of the special rows */try{if(x&&x.id==='imp'&&Array.isArray(L)&&r&&r.s&&r.s.imp){const s=r.s.imp,M=M43A.mix(s);if(M.n){const q=qty(s,x),rt=rowTotals(r,x),LRM='‎';let last=-1;
+    L=L.map((o,i)=>{const b=BRANDS.find(b=>typeof o.t==='string'&&o.t.startsWith(b.n+': '));if(!b)return o;last=i;return Object.assign({},o,{t:`${b.n}: ${LRM}${fa(Math.max(0,q-M.n))} × ${fa(num(s.bp[b.k]))} + خاص = ${fa(rt.brand[b.k])}`})});
+    if(last>=0){const add=M43A.parts(s,M).map(t=>({t:'خاص: '+LRM+t,c:'#444',s:16}));L.splice(last+1,0,...add);
+      try{const c=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&Wd(c,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}}}catch(e){console.error('m43a pdf',e)}
+  /* m43d (owner, 2026-11-17): PMMA / Essix / denture lines */try{if(x&&x.id==='tmp'&&r&&r.s&&m43dNewm(r.s.tmp)){const c=M43D.sync(r.s.tmp),P=M43D.parts(c);L=[];
+    P.forEach(a=>{if(a[1])L.push({t:`${a[2]}: ${M43D.LRM}${fa(a[0])} ${a[3]} × ${fa(a[1])}`,c:'#444',s:17})});if(c.sum)L.push({t:fa(c.sum),b:1});
+    try{const cx=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&Wd(cx,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}}catch(e){console.error('m43d pdf',e)}
+  /* m55a (owner, 2026-11-18): the PDF price column */try { if (x && x.id === 'imp' && Array.isArray(L) && r && r.s && r.s.imp) { const s = r.s.imp, rt = rowTotals(r, x); if (!rt.m55) return L;
+  const q = qty(s, x), N = rt.m55.n + ((rt.m43 || {}).n || 0), LRM = '‎'; let last = -1;
+  L = L.filter(o => !(typeof o.t === 'string' && o.t.startsWith('خاص: '))).map((o, i) => { const b = BRANDS.find(b => typeof o.t === 'string' && o.t.startsWith(b.n + ': ')); if (!b) return o; return Object.assign({}, o, { t: `${b.n}: ${LRM}${fa(Math.max(0, q - N))} × ${fa(num(s.bp[b.k]))} + خاص = ${fa(rt.brand[b.k])}`, _b: 1 }) });
+  L.forEach((o, i) => { if (o._b) last = i });
+  if (last >= 0) { L.splice(last + 1, 0, ...m55Parts(s, rt).map(t => ({ t: 'خاص: ' + LRM + t, c: '#444', s: 16 }))); try { const c = mctx(), W = C.priceW - 28; L.forEach(o => { let z = o.s || 20; while (z > 10 && Wd(c, o.t, { s: z, w: o.b ? 800 : 400 }) > W) z--; o.s = z }) } catch (e) { } }
+  L.forEach(o => delete o._b) } } catch (e) { console.error('m55a pdf', e) }
+  return L}
 
-function sectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
+/* sectionRow__0: base + m19 layer folded (was js/other-clinics/067-m19.js) */
+function sectionRow__0(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
   if(x.n){const n=x.n,jl=60,gap=12;const cw=Math.min(40,Math.floor((C.midW-2*pad-2*jl-gap)/(2*n))),ch=36;
     const gridW=cw*2*n+gap,gx=C.midL+(C.midW-gridW)/2;
     ['U','L'].forEach((j,ri)=>{const yo=ri*(ch+8);draws.push((cx,top)=>{const y=top+pad+yo;
@@ -544,13 +622,19 @@ function sectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];le
   const pl=priceLines(r,x),ph=pl.length*28;
   const lab=wrap(c,x.t,C.labW-2*pad,{s:21,w:800}),lh=lab.length*30+(x.pros?24:0);
   const h=Math.max(52,mh+2*pad,ph+2*pad,lh+2*pad);
-  return {h,table:true,draw(cx,top){
+  const b={h,table:true,draw(cx,top){
     box(cx,C.L,top,C.R-C.L,h,null,RULE,1.2);cx.fillStyle=RULE;cx.fillRect(C.labL,top,1.2,h);cx.fillRect(C.priceR,top,1.2,h);
     const ly=top+h/2-(lh)/2;lab.forEach((ln,i)=>T(cx,ln,C.R-pad,ly+15+i*30,{s:21,w:800}));
     if(x.pros)T(cx,'(پارت پروتز)',C.R-pad,ly+lab.length*30+10,{s:15,c:GREY});
     draws.forEach(d=>d(cx,top));
     const py=top+h/2-ph/2;if(pl.length)pl.forEach((p,i)=>T(cx,p.t,C.priceR-pad,py+14+i*28,{s:p.s||20,w:p.b?800:400,c:p.c||INK}));
-    else T(cx,'—',C.L+C.priceW/2,top+h/2,{s:20,c:'#bbb',a:'center'})}}}
+    else T(cx,'—',C.L+C.priceW/2,top+h/2,{s:20,c:'#bbb',a:'center'})}};
+  /* m19 (owner, 2026-11-12): «سایر کلینیک‌ها» — only the chosen options of a row */if (!M19.on) return b;
+  try { if (x.id === 'anes' || (x.n && !teethSel(r.s[x.id]) && !((r.s[x.id].sp || []).length))) { /* no tooth marked in this row: the chart is left out, the choices are written */ const d = String(secDesc(r.s, x) || '').trim(); if (d && d !== '—') { const c = mctx(), pad = 14, ws = wrap(c, d, C.midW - 2 * pad, { s: 20, w: 700 }), lab = wrap(c, x.t, C.labW - 2 * pad, { s: 21, w: 800 }), h = Math.max(52, ws.length * 30 + 2 * pad, lab.length * 30 + 2 * pad);
+      return { h, table: true, draw(cx, top) { box(cx, C.L, top, C.R - C.L, h, null, RULE, 1.2); cx.fillStyle = RULE; cx.fillRect(C.labL, top, 1.2, h); cx.fillRect(C.priceR, top, 1.2, h); const ly = top + h / 2 - lab.length * 15; lab.forEach((ln, i) => T(cx, ln, C.R - pad, ly + 15 + i * 30, { s: 21, w: 800 })); const wy = top + h / 2 - ws.length * 15; ws.forEach((ln, i) => T(cx, ln, C.midR - pad, wy + 15 + i * 30, { s: 20, w: 700 })) } } } } } catch (e) { }
+  return b}
+/* sectionRow: m43d layer folded (was js/plan/098-m43d.js) — m43d (owner, 2026-11-17) PDF: a plan on the old price shows only the old «نوع» line */
+function sectionRow(r,x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!m43dNewm(r.s.tmp))return sectionRow__0.call(this,r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return sectionRow__0.apply(this,arguments)}
 
 /* perf2: PDF logo = login logo */const LOGO=new Image();LOGO.src=(document.querySelector('img.hero-logo')||{}).src||'';const logoReady=LOGO.decode?LOGO.decode().catch(()=>{}):Promise.resolve();
 function drawLogo(cx,x,y,h){if(!LOGO.naturalWidth)return 0;const w=h*LOGO.naturalWidth/LOGO.naturalHeight;cx.drawImage(LOGO,x,y,w,h);return w}
@@ -5120,9 +5204,6 @@ try{MRR[3][1].push(['asst','کار دستیاران به تفکیک دندان',
 
 /* ---------- pa8: «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice (the implant already carries its crown) ---------- */
 function p8Dup(r){try{const S=r&&r.s,c=S&&S.crw,i=S&&S.imp;if(!c||!i)return [];return Object.keys(c.sel).filter(k=>c.sel[k]&&isTooth(k)&&i.sel[k])}catch(e){return []}}
-(function(){const _rt=rowTotals;rowTotals=function(r,x){const o=_rt(r,x);if(x&&x.id==='crw'){const d=p8Dup(r).length;if(d&&x.price==='unit')o.flat=Math.max(0,o.flat-d*num(r.s.crw.price))}return o}})();
-(function(){const _pl=priceLines;priceLines=function(r,x){if(!x||x.id!=='crw')return _pl(r,x);const d=p8Dup(r);if(!d.length)return _pl(r,x);const s=r.s.crw,q=Math.max(0,qty(s,x)-d.length),u=num(s.price),L=[];
-  if(q&&u){L.push({t:`${fa(q)} واحد × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}L.push({t:`${fa(d.length)} دندان با ایمپلنت همین طرح (روکش در ایمپلنت حساب شده)`,c:'#777',s:15});return L}})();
 
 
 /* ---------- pa9: «خرید و بهای انبار» in the storekeeper's cartable ---------- */
@@ -6913,7 +6994,6 @@ function fx3PayX(p,i){const L=(POSL||[]).filter(x=>Number(x.active));if(!POSL)en
   return `<label class="f">بخش<select data-fip="part" data-i="${i}"><option value="s"${(p.part||'s')==='s'?' selected':''}>جراحی</option><option value="p"${p.part==='p'?' selected':''}>پروتز</option></select></label>${p.kind==='card'&&L.length?`<label class="f">کارتخوان<select data-fip="pos" data-i="${i}"><option value="">انتخاب کنید</option>${L.map(x=>`<option value="${esc(x.id)}"${p.pos===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}`}
 /* ---- 2. price quote: brand later, validity date, prices refreshed when the patient returns ---- */
 const FX3QW='استعلام قیمت؛ برند را بعداً انتخاب می‌کند';UN_WHY.unshift(FX3QW);
-{const _fd=fromDoc;fromDoc=function(id,d){const r=_fd(id,d);if(d&&d.quote)r.quote=d.quote;return r}}
 
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-unw]');if(!t)return;setTimeout(()=>{const q=t.dataset.unw===FX3QW;['fx3QW','fx3QB'].forEach(id=>{const el=$(id);if(el)el.hidden=!q});const i=$('fx3_until');if(q&&i&&!i.value)i.value=jDay(dAdd(tDay(),30))},0)});});
@@ -7343,8 +7423,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 const FX6_STALE='این پرونده در این فاصله تغییر کرده است؛ دوباره باز کنید.',FX6_SK='implantStale:';
 /* A2: parts stored at confirm = what the signed texts ask for */
 function fx6bParts(r,S0,P0,T){try{if(discOn(r)){const S=Math.max(0,S0-discAmt(r,S0));return {S,P:Math.max(0,T-S)}}}catch(e){}return {S:S0+P0>0?Math.round(S0*T/(S0+P0)):0,P:S0+P0>0?T-Math.round(S0*T/(S0+P0)):0}}
-/* A4: the version the form was opened with travels with every save / confirm */
-{const _fd=fromDoc;fromDoc=function(id,d){const r=_fd(id,d);if(d&&typeof d._v==='string')r._v=d._v;return r}}
 
 
 function fx6bKeep(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const d=Object.assign({},rec.data);delete d.sgDiff;

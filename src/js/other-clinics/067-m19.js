@@ -17,12 +17,6 @@ const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.
 
 
 T = T__1; /* T: final version from here on (layer folded at T in js/core/001-perf1.js) */
-/* only the chosen options of a row */
-
-{ const _r = sectionRow; sectionRow = function (r, x) { const b = _r.apply(this, arguments); if (!M19.on) return b;
-  try { if (x.id === 'anes' || (x.n && !teethSel(r.s[x.id]) && !((r.s[x.id].sp || []).length))) { /* no tooth marked in this row: the chart is left out, the choices are written */ const d = String(secDesc(r.s, x) || '').trim(); if (d && d !== '—') { const c = mctx(), pad = 14, ws = wrap(c, d, C.midW - 2 * pad, { s: 20, w: 700 }), lab = wrap(c, x.t, C.labW - 2 * pad, { s: 21, w: 800 }), h = Math.max(52, ws.length * 30 + 2 * pad, lab.length * 30 + 2 * pad);
-      return { h, table: true, draw(cx, top) { box(cx, C.L, top, C.R - C.L, h, null, RULE, 1.2); cx.fillStyle = RULE; cx.fillRect(C.labL, top, 1.2, h); cx.fillRect(C.priceR, top, 1.2, h); const ly = top + h / 2 - lab.length * 15; lab.forEach((ln, i) => T(cx, ln, C.R - pad, ly + 15 + i * 30, { s: 21, w: 800 })); const wy = top + h / 2 - ws.length * 15; ws.forEach((ln, i) => T(cx, ln, C.midR - pad, wy + 15 + i * 30, { s: 20, w: 700 })) } } } } } catch (e) { }
-  return b } }
 /* guide + notes take the place of the price remarks */
 
 async function m19Pdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const d = m19Split(pl.note), r = blankForm(); r.s = secFrom(pl.s); r.brand = 'ko';
