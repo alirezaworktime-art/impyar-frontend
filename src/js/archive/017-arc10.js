@@ -67,6 +67,6 @@ function a10Box(M, keys, cls) { const L = a10Clean(M).filter(m => m.to.some(k =>
 const a10Of = d => (((d || {}).arc || {}).msgs) || [];
 { const _o = openSurg; openSurg = function (x) { const r = _o.apply(this, arguments); try { const o = $('sgA10'); if (o) o.remove(); const put = d => { const b = a10Box(a10Of(d), ['surg', 'unc']); if (b && SURG && SURG.id === x.id) $('sgMed').insertAdjacentHTML('beforebegin', b.replace('class="a10box ', 'id="sgA10" class="a10box ')) };
     const d = x.data || {}; if (d.arc) put(d); else if ((d.h || {}).arc) api('get', { id: x.id }, { prio: 'bg' }).then(j => put(j.data)).catch(() => { }) } catch (e) { } return r } }
-{ const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments); try { const J = L2.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = a10Box(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } return r } }
+/* l2Render layer: folded into l2Render__5 (js/core/001-perf1.js) */
 /* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const A10_TP = [['arc_unc', 'آنکاوری · هر واحد', 0], ['arc_heal', 'بستن هیلینگ · هر واحد', 0], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

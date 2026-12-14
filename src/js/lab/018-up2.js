@@ -34,9 +34,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (d.up2d) { const f = up2F(d.up2d); if (!f) return; t.disabled = true; try { downloadBlob(await l2Fetch(f, p => { t.textContent = fa(Math.round(p * 100)) + '٪' }), f.name) } catch (x) { alertMsg(x.message) } finally { t.disabled = false; t.textContent = 'دانلود' } return }
   if (d.up2x) { const f = up2F(d.up2x); if (!f || !(await uxConfirm('فایل «' + f.name + '» از پرونده حذف شود؟'))) return; try { await api('labFile', { op: 'del', fid: f.id }); await up2Load(PF.id, true); $('up2Box').outerHTML = up2HTML(PF.id); toast('حذف شد.') } catch (x) { alertMsg(x.message) } } }, true);});
 /* (3) the lab work order: tick the file's scans; they go to the order after it is made */
-{ const _f = loForm; loForm = function (j) { let h = _f.apply(this, arguments); try { const pid = PF && PF.id, F = pid && UP2.c[pid] ? UP2.c[pid].files : [];
-    if (pid && !UP2.c[pid]) up2Load(pid).then(f => { if (f.length && PF && PF.id === pid && LO) { try { loRead() } catch (x) { } renderFile() } }).catch(() => { });
-    if (F.length) h = h.replace('<div class="msg" id="loMsg"></div>', `<div class="grp up2pick"><span>اسکن‌های پرونده برای این سفارش (بدون بارگذاری دوباره)</span><div class="chips">${F.map(f => `<button type="button" class="chip" data-up2a="${esc(f.id)}" aria-pressed="${UP2.sel.has(f.id)}" dir="ltr">${esc(f.name)}</button>`).join('')}</div></div><div class="msg" id="loMsg"></div>`) } catch (e) { } return h } }
+/* loForm layer: folded into loForm (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-up2a]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const id = t.dataset.up2a; if (UP2.sel.has(id)) UP2.sel.delete(id); else UP2.sel.add(id); t.setAttribute('aria-pressed', String(UP2.sel.has(id))) }, true);});
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments);
   if ((action === 'labNew' || action === 'prosSess') && payload && payload.order && payload.lid && UP2.sel.size) { const sel = [...UP2.sel], lid = payload.lid;

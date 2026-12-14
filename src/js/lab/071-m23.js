@@ -3,7 +3,7 @@
 function m23Pz(d){const z=d&&d.pz;if(!z)return '';return `<span class="m23pz" title="${esc(z.note||'')}">پروتز بیمار متوقف است${z.stop?' — بیمار ادامه نمی‌دهد':z.until?' · تماس دوباره '+esc(jDay(z.until)):''}</span>`}
 labSpecs=labSpecs__1; /* labSpecs: final version from here on (layer folded at labSpecs in js/core/001-perf1.js) */
 
-{const _h=typeof l6BenchHTML==='function'?l6BenchHTML:null;if(_h)l6BenchHTML=function(){let h=_h.apply(this,arguments);try{(LB.items||[]).forEach(x=>{const z=m23Pz(x&&x.data);if(!z)return;const i=h.indexOf(`<td class="tnum"><b>${l2No(x.no)}</b>`);if(i<0)return;const e=h.indexOf('</tr>',i),j=h.indexOf('<span class="pill ',i);if(j>0&&(e<0||j<e))h=h.slice(0,j)+`<div class="m23pzr">${z}</div>`+h.slice(j)})}catch(e){}return h}}
+/* l6BenchHTML layer (paused-prosthesis warning in the work table): replaced by the m36 workbench (dead at run time), folded away */
 let M23_E0=0;
 {const _a=api;api=async function(action,payload={},opt={}){
   if(action!=='labNew'&&action!=='prosSess'&&action!=='labSet')return _a(action,payload,opt);

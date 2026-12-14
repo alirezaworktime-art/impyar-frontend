@@ -57,21 +57,8 @@ function m36Card(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l
       ${T.length ? l6Cross(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => m36Step(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
 
-l6BenchHTML = function () { const R = m36Rows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
-  const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
-  const n = k => R.filter(M36_F[k]).length;
-  if (!K.includes(M36.tile) && M36.tile !== 'all') M36.tile = '';
-  const tile = M36.tile || (rec ? (['ref', 'new', 'ready', 'hands'].find(k => n(k)) || 'ref') : 'mine_all');
-  const q = toEn(String(M36.q || '').trim()).toLowerCase();
-  const base = rec ? R : R.filter(M36_F.mine);
-  let P = q ? R.filter(r => toEn([l2No(r.x.no), r.x.no, r.x.name, (r.x.data || {}).acctName, (r.x.data || {}).clinic, r.x.doc, (r.x.data || {}).doc, (r.x.data || {}).box].join(' ')).toLowerCase().includes(q)) : (tile === 'mine_all' ? base : R.filter(M36_F[tile] || (() => true)));
-  const ttl = q ? 'نتیجه‌ی جست‌وجو' : tile === 'mine_all' ? 'همه‌ی کارهای من' : (M36_T[tile] || [''])[0];
-  const tiles = K.map(k => { const [l, s, c] = M36_T[k], on = !q && tile === k; return `<button type="button" class="m36tile m36c-${c}${on ? ' on' : ''}" data-m36tile="${k}" aria-pressed="${on}"><span class="m36n">${fa(n(k))}</span><span class="m36l">${l}</span><span class="m36s">${s}</span></button>` }).join('');
-  const head = `<div class="m36top"><div>${rec ? '' : '<h2 class="m36h">کارهای من</h2>'}<div class="meta">${rec ? 'هر سفارش یک کارت؛ دکمه‌ی رنگی کار بعدی را می‌گوید.' : l6Esc(me.name || '') + ' · فقط کارهایی که به شما ارجاع شده'}</div></div>
-    <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q || '')}" placeholder="جست‌وجو: شماره سفارش یا نام بیمار" aria-label="جست‌وجوی سفارش">${rec ? `<button type="button" class="btn" data-l5sec="o/new">+ کار تازه</button>` : ''}</div></div>`;
-  const warn = me.id ? '' : '<div class="qwarn">با رمز مشترک لابراتوار وارد شده‌اید. هر مرحله باید به یک کارمند ارجاع شود؛ با این حساب می‌توانید به نام او شروع و پایان را ثبت کنید.</div>';
-  return `<div class="m36">${head}${warn}<div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(ttl)} <span class="meta">— ${fa(P.length)} سفارش</span>${!q && tile !== 'all' && rec ? ` <button type="button" class="btn sm ghost" data-m36tile="all">نمایش همه</button>` : ''}</h3>${P.slice(0, 200).map(m36Card).join('') || '<div class="empty m36empty">موردی نیست.</div>'}</div>` };
-(function () { const _r = renderLab; renderLab = function () { try { const on = ROLE === 'lab' && L5.sec === 'bench'; if (on) L6.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { } return _r.apply(this, arguments) } })();
+/* l6BenchHTML (m36 version): folded into l6BenchHTML__0 (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab__8 (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLab() } catch (x) { } }, 300) } });});
 
 /* ===== actions ===== */
@@ -137,26 +124,7 @@ async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className =
 
 
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
-(function () { const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments);
-  try { const J = L2.ord, box = $('l2In'); if (!J || !box || ROLE !== 'lab') return r; const o = J.order, d = o.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
-    const tb = box.querySelector('table.l2st'); if (!tb) return r; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return r;
-    S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && l2Av(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = m36Fin(s);
-      const mP = me.id && av && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
-      if (!fin && o.st === 'making') {
-        if (mP) B.push(`<button class="btn sm main" type="button" data-m36="acc" ${a}>شروع کار</button>`);
-        if (mA) B.push(`<button class="btn sm main" type="button" data-m36="done" ${a}>پایان و فرستادن به نفر بعد</button>`);
-        if (mP || mA) B.push(`<button class="btn sm ghost" type="button" data-m36="back" ${a}>برگشت به پذیرش</button>`);
-        if (sup && !mP && av && s.asg) B.push(`<button class="btn sm ghost" type="button" data-m36="accfor" ${a}>شروع به نام ${esc(s.asg_name || '')}</button>`);
-        if (sup && !mA && s.st === 'acc') B.push(`<button class="btn sm ghost" type="button" data-m36="done" ${a}>ثبت پایان</button>`);
-        if (rec && !l2Done(s)) B.push(`<button class="btn sm ${cur && !s.asg ? 'main' : 'ghost'}" type="button" data-m36="ref" ${a}>${s.asg ? 'تغییر انجام‌دهنده' : 'ارجاع'}</button>`);
-        if (mP || mA || sup) B.push(`<button class="btn sm ghost" type="button" data-l2step="note" ${a}>یادداشت</button>`);
-        if (sup && !l2Done(s)) B.push(`<button class="btn sm ghost" type="button" data-l2step="skip" ${a}>رد شدن</button>`);
-        if (sup && s.st !== 'pend') B.push(`<button class="btn sm ghost danger" type="button" data-l2step="reopen" ${a}>باز کردن دوباره از این مرحله</button>`) }
-      const keep = [...acts.querySelectorAll('[data-l8dc]')].map(x => x.outerHTML).join('');
-      acts.innerHTML = B.join('') + keep;
-      const pill = tr.querySelector('td:nth-child(3) .pill'); if (pill && s.st === 'pend') { if (fin) pill.textContent = 'با پذیرش'; else if (av && !s.asg) { pill.textContent = 'منتظر ارجاع'; pill.className = 'pill wait' } else if (av) pill.textContent = 'ارجاع به ' + (s.asg_name || '') } });
-    if (d.back && !box.querySelector('.m36bk')) { const h3 = [...box.querySelectorAll('h3')].find(h => /مراحل ساخت/.test(h.textContent)); if (h3) h3.insertAdjacentHTML('afterend', `<div class="m36bk"><b>برگشت از ${esc(d.back.from || '')} (${esc(d.back.dname || '')}):</b> ${esc(d.back.text || '')}</div>`) }
-  } catch (e) { console.error('m36 sheet', e) } return r } })();
+/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
 
 /* ===== «همه‌ی سفارش‌ها»: our own column names and order ===== */
 try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: 'مشتری', doc: 'پزشک', wt: 'نوع کار', teeth: 'دندان‌ها', dept: 'مرحله‌ی فعلی', st: 'وضعیت', due: 'تحویل', enter: 'ورود', box: 'جعبه', color: 'رنگ', stage: 'مرحله‌ی کار', inv: 'صورت‌حساب', act: 'کارها', code: 'کد مشتری', wo: 'شماره دستورکار', note: 'توضیح', created: 'ثبت در سایت', last: 'آخرین مرحله‌ی انجام‌شده', time: 'مدت', file: 'شماره پرونده', sys: 'سیستم ایمپلنت' },

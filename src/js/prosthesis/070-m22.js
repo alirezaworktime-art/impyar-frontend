@@ -13,8 +13,7 @@ try { if (!A13_TN.deliv2) { const i = A13_TY.findIndex(x => x[0] === 'deliv'); A
 try { if (!A6C.heal2) { const i = A6CAT.findIndex(x => x.k === 'heal'), e = { k: 'heal2', t: 'بستن هیلینگ مجدد', s: i >= 0 ? A6CAT[i].s : 'R', m: 'n', p: () => 0 }; A6CAT.splice(i < 0 ? A6CAT.length : i + 1, 0, e); A6C.heal2 = e } } catch (e) { }
 /* 3: hand the prosthesis over to another doctor */
 const m22Doc = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };
-{ const _p = pfPros; pfPros = function (j, r) { let h = _p.apply(this, arguments); try { const pr = j && j.pros; if (pr && pr.stage) { const d = m22Doc(j), pd = pr.pdoc;
-  h = `<div class="m22doc"><span>پزشک پروتز: <b>${esc(d || '—')}</b>${pd ? ` <small>(واگذار شده از ${esc(pd.from || '—')} · ${esc(jd(pd.at))}${pd.note ? ' · ' + esc(pd.note) : ''})</small>` : ''}</span>${canPros() ? '<button class="btn sm ghost" type="button" data-m22doc="1">واگذاری به پزشک دیگر</button>' : ''}</div>` + h } } catch (e) { } return h } }
+/* pfPros layer: folded into pfPros (js/core/001-perf1.js) */
 function m22DocSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let L = []; try { L = arcDocs() } catch (e) { L = (SET.docs || []).slice() } L = [...new Set(L.filter(x => x && x !== cur && x !== (typeof ARC_DOC !== 'undefined' ? ARC_DOC : '')))];
   fxSheet('m22DocSh', `<h3>واگذاری ادامه‌ی پروتز به پزشک دیگر</h3><p class="note">بیمار: <b>${esc(PF.name || '')}</b> · پزشک فعلی پروتز: <b>${esc(cur || '—')}</b>. جلسه‌ها و مرحله‌های قبلی به نام پزشک قبلی می‌ماند؛ از این به بعد بیمار در فهرست پروتز با نام پزشک تازه دیده می‌شود.</p>
   <label class="f">پزشک تازه *<select id="m22DocSel"><option value="">انتخاب کنید</option>${L.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__o">پزشک دیگر (نام را بنویسید)</option></select></label>
