@@ -31,14 +31,14 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* (c) prosthesis session («جلسه‌ی پروتز») + the «پزشک» login's file: the notes block near the top */
 {const _l=typeof l5Render==='function'?l5Render:null;if(_l)l5Render=function(){const r=_l.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id){const st=PF.j&&PF.j.ntStage||'impr';const ro=b.querySelector('.l5ro');b.insertAdjacentHTML(ro?'afterbegin':'afterbegin',pk3Panel(PF.id,st,{name:$('pfTitle').textContent.replace(/^.*·\s*/,'')}));if(ro)ro.insertAdjacentElement('afterend',b.querySelector('.pk3n'));pk3Fill(b.querySelector('.pk3n'))}}catch(e){}return r}}
 /* (d) reception: editing a queued patient */
-{const _e=rcEdit;rcEdit=function(id){const r=_e.apply(this,arguments);try{const m=$('rcMsg');const old=document.querySelector('#rcSheet .pk3n');if(old)old.remove();if(m&&RC_EDIT===id){m.insertAdjacentHTML('beforebegin',pk3Panel(id,'reg',{name:($('rc_name')||{}).value||''}));pk3Fill(document.querySelector('#rcSheet .pk3n'))}}catch(e){}return r}}
+
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#rcClose,#rcCancel,#rcSend');if(!t)return;setTimeout(()=>{const old=document.querySelector('#rcSheet .pk3n');if(old&&!RC_EDIT)old.remove()},400)});
 /* (e) the lab: notes addressed to the lab ride with the order list (server) → a badge in the work table; the order detail shows the panel; «+ توضیح» = stage «لابراتوار» */
 {const _h=typeof l6BenchHTML==='function'?l6BenchHTML:null;if(_h)l6BenchHTML=function(){let h=_h.apply(this,arguments);try{(LB.items||[]).forEach(x=>{const N=Array.isArray(x.notes)?x.notes:[];if(!N.length)return;const k=`<td class="tnum"><b>${l2No(x.no)}</b></td>`;if(h.includes(k))h=h.split(k).join(`<td class="tnum"><b>${l2No(x.no)}</b><div class="l5bds"><span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span></div></td>`)})}catch(e){}return h}}
 {const _b=typeof l5Badges==='function'?l5Badges:null;if(_b)l5Badges=function(x){let h=_b.apply(this,arguments)||'';try{const N=Array.isArray(x&&x.notes)?x.notes:[];if(N.length)h+=`<span class="pill wait pk3bd" title="${esc(N[0].text||'')}">📝 توضیح برای لاب (${fa(N.length)})</span>`}catch(e){}return h}}
 {const _r=typeof l2Render==='function'?l2Render:null;if(_r)l2Render=function(){const r=_r.apply(this,arguments);try{const o=L2&&L2.ord&&L2.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',pk3Panel(o.plan,'lab',{name:o.name||'',lab:ROLE==='lab'}));pk3Fill(box.querySelector('.pk3n'))}}catch(e){}return r}}
 /* the lab's note sheet: stage fixed, recipients default = doctor of the work */
-{const _n=ntOpen;ntOpen=async function(plan,o){const r=await _n.apply(this,arguments);try{if(ROLE==='lab'){const s=$('fxNtSt');if(s){s.value='lab';s.disabled=true}}}catch(e){}return r}}
+
 /* ---------- (2) image tags ---------- */
 const PK3_Q=[['UR',[8,7,6,5,4,3,2,1]],['UL',[1,2,3,4,5,6,7,8]],['LR',[8,7,6,5,4,3,2,1]],['LL',[1,2,3,4,5,6,7,8]]];
 const pk3Tag=f=>{const m=/\[st=([a-z]*);t=([A-Z0-9,]*)\]/.exec(String(f&&f.note||''));return m?{st:m[1],t:m[2]?m[2].split(','):[]}:{st:'',t:[]}};
@@ -46,15 +46,10 @@ const pk3TagStr=t=>t&&(t.st||(t.t||[]).length)?`[st=${t.st||''};t=${(t.t||[]).jo
 const pk3TagTxt=t=>[t.st?FXST[t.st]||'':'',t.t&&t.t.length?toothTxt(t.t):''].filter(Boolean).join(' · ');
 function pk3TagUI(j){if(!PK3.tag.st)PK3.tag.st=(j&&j.ntStage)||'';const st=PK3.tag.st;
   return `<div class="pk3tag"><div class="fields"><label class="f">مرحله‌ی این تصویر (اختیاری)<select id="pk3St">${Object.keys(FXST).map(k=>`<option value="${k}"${k===st?' selected':''}>${FXST[k]}</option>`).join('')}</select></label><div class="f"><span>دندان (اختیاری)</span><div class="pk3teeth">${PK3_Q.map(([q,L])=>`<div class="pk3q"><small>${QNAME[q]}</small>${L.map(n=>`<button type="button" class="t" data-pk3t="${q}${n}" aria-pressed="${PK3.tag.t.includes(q+n)}">${fa(n)}</button>`).join('')}</div>`).join('')}</div></div></div></div>`}
-{const _i=pfImgs;pfImgs=function(j){let h=_i.apply(this,arguments);try{const F2=j.files||[];
-  if(canImg())h=h.replace('<div class="fx3up">',pk3TagUI(j)+'<div class="fx3up">');
-  const sts=[...new Set(F2.map(f=>pk3Tag(f).st).filter(Boolean))];
-  if(sts.length){const ch=`<div class="chips pk3filt"><button type="button" class="chip" data-pk3f="" aria-pressed="${!PK3.filt}">همه</button>${sts.map(k=>`<button type="button" class="chip" data-pk3f="${k}" aria-pressed="${PK3.filt===k}">${FXST[k]||k}</button>`).join('')}</div>`;const i=h.indexOf('<h3 class="pf-h">');h=i>=0?h.slice(0,i)+ch+h.slice(i):h+ch}
-  F2.forEach(f=>{const t=pk3Tag(f);if(!t.st&&!t.t.length)return;const tx=pk3TagTxt(t);h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" data-pk3st="${t.st}"${PK3.filt&&t.st!==PK3.filt?' hidden':''}><small class="pk3lbl">${esc(tx)}</small>`)});
-  if(PK3.filt)F2.forEach(f=>{const t=pk3Tag(f);if(!t.st&&!PK3.filt)return;if(!t.st)h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" hidden>`)})}catch(e){}return h}}
+
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3t],[data-pk3f]');if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.dataset.pk3t){const k=t.dataset.pk3t,i=PK3.tag.t.indexOf(k);if(i>=0)PK3.tag.t.splice(i,1);else PK3.tag.t.push(k);t.setAttribute('aria-pressed',String(i<0));return}
   PK3.filt=t.dataset.pk3f||'';if(PF&&!$('pfSheet').hidden)renderFile()},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='pk3St')PK3.tag.st=e.target.value},true);
 {const _a=api;api=function(action,payload){try{if(action==='fileAdd'&&payload&&payload.file&&PF&&payload.id===PF.id){const tg=pk3TagStr(PK3.tag);if(tg)payload.file.note=(tg+' '+String(payload.file.note||'')).trim()}}catch(e){}return _a.apply(this,arguments)}}
-{const _o=openFile;openFile=async function(){PK3.tag={st:'',t:[]};PK3.filt='';return _o.apply(this,arguments)}}
+

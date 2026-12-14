@@ -17,7 +17,7 @@ const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));i
   const w=m29Was(l);h=h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/,`<p class="note a6tn">${l.teeth.length?'ایمپلنت شکست‌خورده: '+esc(toothTxt(l.teeth))+(w?'<br><span class="m29was">'+esc(w)+'</span>':''):'دندانِ ایمپلنتی که شکست خورده را بزنید'} · بدون هزینه</p>`)}catch(e){}return h}}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});
 /* the next step: two sub-stages */
-{const _o=a6StOpts;a6StOpts=function(){let o=_o.apply(this,arguments);try{o+=`<optgroup label="مراحل فرعی (مرحله‌ی اصلی درمان عوض نمی‌شود)">${Object.keys(M29_SUB).map(k=>`<option value="${k}"${A6.stage===k?' selected':''}>${M29_SUB[k]}</option>`).join('')}</optgroup>`}catch(e){}return o}}
+
 {const _f=a6From;a6From=function(j){const S=_f.apply(this,arguments);try{const sb=((((j||{}).data||{}).arc)||{}).sub;if(sb&&M29_SUB[sb.k]){S.open=true;S.stage=sb.k;S.dueJ=jDay(sb.due);S.dueTouched=true;S.m29due0=sb.due}}catch(e){}return S}}
 {const _s=a6Save;a6Save=async function(btn,ack){try{const S=A6;if(S){S.m29due=undefined;if(S.open&&M29_SUB[S.stage]){const m=$('a6Msg'),nm=M29_SUB[S.stage],due=parseJ(S.dueJ||''),bad=t=>{m.className='msg err';m.textContent=t;const n=$('a6Due');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}};
   if(!due)return bad('تاریخ '+nm+' را درست بزنید.');if(due<tDay()&&due!==S.m29due0)return bad('تاریخ '+nm+' نمی‌تواند گذشته باشد.');S.m29due=due}}}catch(e){}return _s.apply(this,arguments)}}

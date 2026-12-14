@@ -21,7 +21,7 @@ function oc2PatHTML() {
 /* the plan summary (teeth marked in the plan) shown on top of the work / prosthesis tabs */
 function oc3PlanSum() { const pl = OC2.v && OC2.v.plan; if (!pl || !Object.keys(pl.s || {}).length) return '<p class="note">برای این بیمار طرح درمان ثبت نشده است.</p>'; const S = secFrom(pl.s); return `<div class="oc3-plan-sum"><b>طرح درمان:</b> ${secLines(S).map(l => `<span><i>${esc(l.t)}:</i> ${esc(l.d)}</span>`).join('')}</div>` }
 /* ===== «طرح درمان»: all the plan sections, no price ===== */
-function oc3PlanHTML() {
+function oc3PlanHTML__0() {
   const v = OC2.v, pl = v.plan; if (OC3.mode !== 'plan') { OC3.mode = 'plan'; OC3.f = oc3Mount(pl ? pl.s : {}); OC3.f.note = pl ? pl.note || '' : '' }
   return `<p class="note">طرح پیشنهادی برای تحویل به ${esc(ocCl(v.pat.clinic).name)} — بدون تعرفه. درمان‌ها را مثل فرم طرح درمان علامت بزنید.</p>
   <div class="oc3f oc3-plan" id="oc3Form">${SECTIONS.map(x => sectionHTML(x)).join('')}</div>
@@ -29,6 +29,15 @@ function oc3PlanHTML() {
   <div class="msg" id="oc2Msg" role="alert"></div>
   <div class="btns"><button class="btn main" type="button" id="oc3PlanSave">ذخیره‌ی طرح درمان</button><button class="btn ghost" type="button" id="oc3PlanPdf"${pl ? '' : ' disabled title="اول طرح را ذخیره کنید"'}>PDF برای کلینیک</button></div>`
 }
+/* oc3PlanHTML layer 1 (was js/other-clinics/067-m19.js) */
+function oc3PlanHTML() { const fresh = OC3.mode !== 'plan'; let h = oc3PlanHTML__0.apply(this, arguments);
+  try { if (fresh) { const pl = OC2.v.plan, d = m19Split(pl ? pl.note : ''); OC3.f.note = d.note; OC3.f.h = OC3.f.h || {}; if (d.sg) OC3.f.h.sgd = d.sg; else delete OC3.f.h.sgd }
+    document.querySelectorAll('#q5Card').forEach(x => { if (!x.closest('#viewOc')) x.remove() }); /* one guide card on the page */
+    const g = q5Block().replace(/؛ مبلغ گاید را مشاور در «شرایط پرداخت» می‌نویسد\./, '.').replace('<span class="tag">برای روز جراحی</span>', '');
+    const a = '<div class="fields"><label class="f">توضیح<input id="oc3note"', i = h.indexOf(a), j = i < 0 ? -1 : h.indexOf('</label></div>', i);
+    if (j > 0) h = h.slice(0, i) + g + `<div class="fields"><label class="f">توضیحات پزشک<textarea id="oc3note" rows="3" maxlength="200" placeholder="هر توضیحی که باید به کلینیک و بیمار گفته شود">${esc(OC3.f.note || '')}</textarea></label></div>` + h.slice(j + '</label></div>'.length);
+    h = h.replace('>PDF برای کلینیک<', '>دانلود PDF برای کلینیک<') } catch (e) { }
+  return h }
 /* ===== «انجام کار» / «پروتز»: list of sessions + form on the clinic's services ===== */
 function oc3TabHTML(kind) {
   const v = OC2.v, c = ocCl(v.pat.clinic), L = v.ses.filter(s => (s.kind || 'work') === kind);
@@ -66,16 +75,15 @@ function oc3Paint() { if (!OC3.f || !(OC3.mode === 'work' || OC3.mode === 'pros'
 { const _r = recalc; recalc = function () { const r = _r.apply(this, arguments); try { oc3Paint() } catch (e) { } return r } }
 function oc3Read() { const f = OC3.f; if (!f) return; const dy = $('oc3day'), nt = $('oc3note'), ls = $('oc3last'); if (dy) { const v = parseJ(dy.value.trim()); if (v) f.day = v } if (nt) f.note = nt.value; if (ls) f.last = ls.checked }
 /* ===== PDF of the plan for the clinic: our plan layout, the clinic's name in the header, no prices / payment / consent ===== */
-{ const _t = totalsBlock; totalsBlock = function () { if (OC3.pdf) return { h: 0, draw() { } }; return _t.apply(this, arguments) } }
-{ const _p = payBlock; payBlock = function () { if (OC3.pdf) return { h: 0, draw() { } }; return _p.apply(this, arguments) } }
-{ const _x = textBlock; textBlock = function (t, lines) { if (OC3.pdf && Array.isArray(lines) && lines.some(l => /^\* قیمت/.test(String(l)))) return { h: 0, draw() { } }; return _x.apply(this, arguments) } }
+
+
+
 async function oc3Pdf() {
   const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const r = blankForm(); r.s = secFrom(pl.s); r.brand = 'ko'; r.h = Object.assign(r.h, { name: v.pat.name, date: jalali(new Date()).slash, doc: '' });
   const keep = SET.clinic; OC3.pdf = true; SET.clinic = c.name; try { const o = await buildPDF(r, { title: 'طرح درمان ایمپلنت', quote: true, dateLine: 'تاریخ: ' + jalali(new Date()).slash }); openForPrint(o.blob) } catch (e) { alertMsg(e.message) } finally { SET.clinic = keep; OC3.pdf = false }
 }
 /* «+ جلسه‌ی تازه (بیمار جدید)» now only asks the name and opens the patient page with the three tabs */
-oc2NewSes = function () { const c = ocCl(OC2.cl); const s = mkSheet('oc3NewSh', `<h3>بیمار جدید — ${esc(c.name)}</h3><div class="fields"><label class="f">نام و نام خانوادگی *<input id="oc3nm" list="oc2names"><datalist id="oc2names">${OC2.pats.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist></label></div><div class="msg" id="oc3nmMsg"></div><div class="btns"><button class="btn main" type="button" id="oc3nmOk">ادامه</button><button class="btn ghost" type="button" id="oc3nmX">انصراف</button></div>`); s.hidden = false; setTimeout(() => { try { $('oc3nm').focus() } catch (x) { } }, 50);
-  s.onclick = async ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'oc3nmX') { s.hidden = true; return } if (b.id === 'oc3nmOk') { const nm = $('oc3nm').value.trim(), m = $('oc3nmMsg'); if (!nm) { m.className = 'msg err'; m.textContent = 'نام بیمار را بنویسید.'; return } b.disabled = true; try { const r = await api('oc', { op: 'patNew', clinic: OC2.cl, name: nm }); s.hidden = true; oc3Unmount(); OC3.tab = 'plan'; await oc2Open(r.id) } catch (err) { m.className = 'msg err'; m.textContent = err.message; b.disabled = false } } } };
+
 /* ===== events ===== */
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-oc3tab],[data-oc3new],[data-oc3ed],#oc3Back,#oc3Back2,#oc3Save,#oc3PlanSave,#oc3PlanPdf,[data-oc3q]'); if (!t || !$('viewOc') || $('viewOc').hidden) return;

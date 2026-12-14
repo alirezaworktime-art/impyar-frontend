@@ -40,21 +40,23 @@ function ex1ImpUI() { const st = $('impStock'); if (!st) return; let w = $('ex1L
   const empty = !st.hidden && /موجود نیست/.test(st.textContent || ''); w.hidden = !empty && !EX1_IMP.loan; $('ex1_loan').checked = !!EX1_IMP.loan; if (!empty && !EX1_IMP.loan) $('ex1_loan').checked = false;
   $('ex1RepW').hidden = IMPRS !== 'fail'; ex1Bind(); document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex1rep) === Number(EX1_IMP.rep)))) }
 { const _o = openImp; openImp = function (k, sid) { const r = _o.apply(this, arguments); try { const m = (SURG && SURG.imp[k]) || {}; EX1_IMP.loan = m.src === 'loan'; EX1_IMP.rep = m.rep === undefined ? 1 : Number(m.rep); ex1ImpUI() } catch (e) { } return r } }
-{ const _s = impStock; impStock = function () { const r = _s.apply(this, arguments); try { ex1ImpUI() } catch (e) { } return r } }
-{ const _x = xlRsBtns; xlRsBtns = function () { const r = _x.apply(this, arguments); try { ex1ImpUI() } catch (e) { } return r } }
+
+
 function ex1Bind() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); ex1ImpUI() } }) }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });
 { const _v = impSave; impSave = function () { const r = _v.apply(this, arguments); try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderImps() } } catch (e) { } return r } }
 const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
 { const _r = renderImps; renderImps = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('#sgImps [data-impedit]').forEach(b => { const m = SURG && SURG.imp[b.dataset.impedit]; const t = ex1ImpTag(m); if (t && m && m.b && m.d && m.l) b.insertAdjacentHTML('beforeend', '<small class="ex1tag">' + esc(t) + '</small>') }) } catch (e) { } return r } }
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule) */
-function ex1Adj(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
+function ex1Adj__0(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
   (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
     redo.forEach(k => { const g = im[k].g || b; adj += num(P.imp.bp[g] || P.imp.bp[b]); if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) } });
   return Math.round(adj) }
-{ const _s = surgActual; surgActual = function (rec, sessions) { const t = _s.apply(this, arguments); try { return Math.max(0, t - ex1Adj(rec, sessions)) } catch (e) { return t } } }
+/* ex1Adj layer 1 (was js/surgery/032-pk2.js) */
+function ex1Adj(rec,sessions){let adj=ex1Adj__0.apply(this,arguments);try{(sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}return Math.round(adj)}
+
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
 /* h) who signs the consent: the patient, or a guardian with name and relation */
 function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
@@ -62,6 +64,5 @@ function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgn
   if (!name.trim()) { $('sgnMsg').className = 'msg err'; $('sgnMsg').textContent = 'نام ولی / قیم را بنویسید.'; return false }
   F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
 function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
-{ const _o = openSign; openSign = function () { const r = _o.apply(this, arguments); try { ex1GuardBind(); const g = F && F.h && F.h.guard; document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ex1g === '1') === !!g))); const w = $('ex1GW'); if (w) { w.hidden = !g; $('ex1_gname').value = g ? g.name || '' : ''; $('ex1_grel').value = g ? g.rel || '' : '' } } catch (e) { } return r } }
-{ const _c = consentSign; consentSign = function (r, sig, meta) { const o = _c.apply(this, arguments); const g = r && r.h && r.h.guard; if (!g || !g.name) return o;
-  return { h: o.h + 34, draw(cx, top) { T(cx, 'امضاکننده: ولی / قیم بیمار — ' + g.name + (g.rel ? ' (' + g.rel + ')' : ''), C.R, top + 24, { s: 19, w: 700 }); o.draw(cx, top + 34) } } } }
+
+

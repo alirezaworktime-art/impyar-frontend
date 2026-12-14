@@ -3,33 +3,19 @@ LF_ROLES.lfnazer = 1; Object.assign(ROLE_LBL, { lfnazer: 'ناظر — تعام�
 Object.assign(LF_SEGT, { rep: 'از لابراتوار — منتظر پاسخ شما', rpt: 'گزارش ایرادها', new2: 'ثبت ایراد برای پزشک' });
 const M20U = { doctor: 'lfdoc', lab: 'lflab', nazer: 'lfnazer' };
 try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catch (e) { }
-lfLogin = async function () { const m = $('lgMsg'), u = $('lf_user').value.trim().toLowerCase(), pw = $('lg_pw').value;
-  if (!M20U[u]) { m.className = 'msg err'; m.textContent = 'نام کاربری را درست بنویسید (doctor، lab یا Nazer).'; $('lf_user').focus(); return }
-  if (!pw) { m.className = 'msg err'; m.textContent = 'رمز عبور را بنویسید.'; $('lg_pw').focus(); return }
-  m.className = 'msg'; m.textContent = 'در حال ورود…'; API.pw = 'lf|' + u + '|' + pw;
-  try { const j = await api('ping'); if (j.role !== M20U[u]) { API.pw = ''; saveApi(); m.className = 'msg err'; m.textContent = 'نام کاربری یا رمز عبور اشتباه است.'; return }
-    pwRemember('lf', pw); try { localStorage.setItem('implantLfU', u) } catch (e) { } LF.d = null; LF.open = ''; enter(j) }
-  catch (e) { API.pw = ''; saveApi(); LROLE = 'lf'; lfLgUi(); m.className = 'msg err'; m.textContent = /رمز عبور اشتباه/.test(e.message) ? 'نام کاربری یا رمز عبور اشتباه است.' : e.message } };
+
 /* tiles */
 { const _l = TILES.lflab; TILES.lflab = () => { const L = _l(); L.splice(1, 0, { k: 'lfnew2', c: 'chk', l: 'ثبت ایراد برای پزشک', s: 'قالب، اسکن یا دستور کار مشکل دارد', n: 0, lseg: 'new' }); return L } }
 { const _d = TILES.lfdoc; TILES.lfdoc = () => _d().map(t => t.k === 'lfrep' ? Object.assign({}, t, { l: 'از لابراتوار — منتظر شما', s: 'پاسخ‌ها و ایرادهای لابراتوار' }) : t) }
 TILES.lfnazer = () => { const C = lfCases(); return [{ k: 'lfrpt', c: 'cons', l: 'گزارش ایرادها', s: 'تعداد بیمار هر کلینیک به تفکیک تاریخ و نوع ایراد', n: 0, lseg: 'rpt' }, { k: 'lfall', c: 'arch', l: 'همه‌ی پرونده‌ها', s: 'جستجو و خروجی اکسل (فقط دیدن)', n: C.length, lseg: 'all' }] };
 try { const _t = TILES.manager; TILES.manager = () => _t().concat([{ k: 'lfmr', c: 'cons', l: 'گزارش ایرادهای لابراتوار', s: 'تعداد بیمار هر کلینیک به تفکیک نوع ایراد', n: 0, lseg: 'rpt' }]) } catch (e) { }
 /* lab: the new-case form */
-{ const _f = lfFormHTML; lfFormHTML = function () { if (ROLE !== 'lflab') return _f.apply(this, arguments); const ls = lfL(), keep = ls.issues; let h = ''; try { ls.issues = ls.labIssues || []; h = _f.apply(this, arguments) } finally { ls.issues = keep }
-  return h.replace('<h2>ثبت مشکل تازه</h2>', '<h2>ثبت ایراد برای پزشک</h2>').replace(/<label class="pwshow"><input type="checkbox" id="lfShip"[^>]*>[^<]*<\/label>/, '').replace('>ارسال به لابراتوار</button>', '>ارسال به پزشک</button>').replace('<span>نوع ایراد</span>', '<span>نوع ایراد (از دید لابراتوار)</span>') } }
-{ const _s = lfSendNew; lfSendNew = async function (btn) { if (ROLE !== 'lflab') return _s.apply(this, arguments); const f = LF.f, m = $('lfFMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
-  if (!f.clinic) return bad('کلینیک را انتخاب کنید.'); if (!f.patient.trim()) return bad('نام بیمار را بنویسید.'); if (!f.part) return bad('نوع کار را انتخاب کنید.'); if (!f.issue) return bad('نوع ایراد را انتخاب کنید.');
-  if (!f.teeth.length) return bad('دست‌کم یک دندان را انتخاب کنید.'); if (!f.desc.trim()) return bad('توضیح ایراد را بنویسید.');
-  btn.disabled = true; m.className = 'msg'; m.textContent = f.images.length ? 'در حال ارسال عکس‌ها…' : 'در حال ارسال…';
-  try { const r = await api('lf', Object.assign({ op: 'new' }, f, { ship: false })); LF.f = lfBlank(); toast(`پرونده‌ی ${fa(r.no)} برای پزشک فرستاده شد.`); await lfLoad(); goTile('lfdoc') }
-  catch (err) { bad(err.message) } finally { if (btn.isConnected) btn.disabled = false } } }
+
+
 /* who opened the case: list, case, Excel */
-{ const _r = lfRow; lfRow = function (c) { let h = _r.apply(this, arguments); if (c && c.from === 'lab') h = h.replace('<i class="lft s-', '<i class="lft fl">از لابراتوار</i><i class="lft s-'); return h } }
-{ const _d = lfDetailHTML; lfDetailHTML = function (c) { let h = _d.apply(this, arguments); if (c) h = h.replace('<dl class="lfinfo">', '<dl class="lfinfo"><div><dt>ثبت‌کننده</dt><dd>' + (c.from === 'lab' ? 'لابراتوار (ایراد از کار پزشک)' : 'پزشک (ایراد از کار لابراتوار)') + '</dd></div>'); return h } }
-{ const _x = lfXl; lfXl = function () { const L = lfSegList(); const head = ['شماره', 'ثبت‌کننده', 'تاریخ ثبت', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'پایه', 'پونتیک', 'اولویت', 'وضعیت', 'علت اصلی', 'شرح علت (سایر)', 'نتیجه', 'تأیید پزشک', 'آخرین تغییر', 'توضیح'];
-  const rows = L.map(c => { const pt = c.pt || {}, T = c.teeth || []; return [c.no, c.from === 'lab' ? 'لابراتوار' : 'پزشک', jt(c.at), c.clinic, c.patient, c.part, c.issue, T.filter(t => pt[t] !== 'p').join('، '), T.filter(t => pt[t] === 'p').join('، '), c.pri === 'urgent' ? 'فوری' : 'عادی', LF_ST[c.st] || '', c.cause || '', c.causeTxt || '', c.outcome || '', c.verdict === 'ok' ? 'بله' : '', jt(c.upd), c.desc || ''] });
-  xlsx([{ title: 'تعامل لابراتوار و پزشک', sub: 'تهیه‌شده ' + jt(new Date().toISOString()), head, rows }], 'lab-feedback-' + tDay() + '.xlsx') } }
+
+
+
 /* ===== report ===== */
 LF.r = { from: '', to: '', cl: '', dir: '', p: 'all' };
 const m20Day = iso => { try { return new Date(Date.parse(iso) + 3.5 * 3600e3).toISOString().slice(0, 10) } catch (e) { return '' } };
@@ -57,11 +43,7 @@ function m20ReportHTML() { const r = LF.r, D = m20Data(), T = m20Tables(D), ls =
 function m20Xl() { const D = m20Data(), T = m20Tables(D), r = LF.r, sub = (r.from || r.to ? 'از ' + (r.from ? jDay(r.from) : 'ابتدا') + ' تا ' + (r.to ? jDay(r.to) : 'امروز') : 'همه‌ی تاریخ‌ها') + (r.cl ? ' · ' + r.cl : '') + (r.dir ? ' · ثبت‌کننده: ' + (r.dir === 'lab' ? 'لابراتوار' : 'پزشک') : '');
   xlsx([{ title: 'تعداد بیمار — کلینیک × نوع ایراد', sub, head: T.t1.head, rows: T.t1.rows }, { title: 'تعداد بیمار — ' + (D.byMonth ? 'ماه' : 'تاریخ') + ' × کلینیک', sub, head: T.t2.head, rows: T.t2.rows },
     { title: 'پرونده‌ها', sub, head: ['شماره', 'تاریخ ثبت', 'ثبت‌کننده', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'وضعیت', 'علت اصلی', 'نتیجه'], rows: D.L.map(c => [c.no, jDay(m20Day(c.at)), c.from === 'lab' ? 'لابراتوار' : 'پزشک', c.clinic, c.patient, c.part, c.issue, LF_ST[c.st] || '', c.cause || '', c.outcome || '']) }], 'lab-feedback-report-' + tDay() + '.xlsx') }
-{ const _r = lfRender; lfRender = function (soft) { const el = $('lfRoot');
-  if (el && !$('viewLf').hidden && LF.d && !LF.open) {
-    if (LF.seg === 'new' && ROLE === 'lflab') { if (soft) return; el.innerHTML = lfFormHTML(); lfTeethPaint(); return }
-    if (LF.seg === 'rpt') { if (soft) { const a = document.activeElement; if (a && el.contains(a) && /INPUT|SELECT/.test(a.tagName)) return } el.innerHTML = m20ReportHTML(); return } }
-  return _r.apply(this, arguments) } }
+
 document.addEventListener('click', e => { const root = $('lfRoot'); if (!root || !root.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.m20p) { const r = LF.r, td = tDay(), back = n => new Date(Date.parse(td) - n * 864e5).toISOString().slice(0, 10); r.p = t.dataset.m20p;
     if (r.p === 'all') { r.from = ''; r.to = '' } else if (r.p === 'today') { r.from = r.to = td } else if (r.p === 'month') { r.from = parseJ(jDay(td).slice(0, 8) + '01') || ''; r.to = td } else { r.from = back(Number(r.p) - 1); r.to = td } lfRender(); return }

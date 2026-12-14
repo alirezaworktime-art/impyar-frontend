@@ -3,7 +3,7 @@
 const DM8 = { d: null, busy: false, err: '', at: 0 };
 const DM8_Q = [['doc', 'منتظر طرح درمان پزشک'], ['consult', 'نزد مشاور'], ['surg', 'در صف جراحی'], ['und', 'بلاتکلیف']];
 async function dm8Load(force) { if (DM8.busy) return; if (!force && DM8.d && Date.now() - DM8.at < 20000) return; DM8.busy = true; try { DM8.d = await api('dm6', { op: 'auto' }); DM8.err = ''; DM8.at = Date.now(); DM6.n = Object.assign(DM6.n || {}, { rem: DM8.d.n || 0 }) } catch (e) { DM8.err = e.message } DM8.busy = false; dm6Render(); try { if (typeof dm4Draw === 'function') dm4Draw() } catch (e) { } }
-{ const _l = dm6Load; dm6Load = async function () { const r = await _l.apply(this, arguments); try { if (dm6Fin() && (DM6.sec === 'auto' || DM6.sec === 'rec')) dm8Load(true) } catch (e) { } return r } }
+
 const dm8Li = L => L.length ? '<ul class="dm8l">' + L.map(([a, b, c]) => `<li><span>${a}</span><b class="ltr${c ? ' ' + c : ''}">${b}</b></li>`).join('') + '</ul>' : '';
 const dm8Go = (k, l) => `<button type="button" class="btn sm ghost" data-dm8go="${k}">${esc(l)}</button>`;
 function dm8AutoV() { const d = DM8.d; if (!d) return `<div class="empty">${DM8.err ? esc(DM8.err) : 'در حال بارگذاری…'}</div>`; const g = d.dg || {}, td = d.today;

@@ -14,7 +14,7 @@ function pk1GdAmt(p,gross){const g=pk1GdRaw(p);if(!g||!(gross>0))return 0;return
     const S=T.surg[bk]||0,P=T.pros||0,d=pk1GdAmt(p,S+P),dS=g.m==='p'?Math.min(S,Math.round(S*Math.min(100,g.v)/100)):(S+P?Math.round(d*S/(S+P)):0),dP=Math.min(P,d-dS);
     T.gd={d,dS,dP,w:g.w,why:g.why,brand:bk};BRANDS.forEach(b=>{const s=T.surg[b.k];T.surg[b.k]=Math.max(0,s-(g.m==='p'?Math.min(s,Math.round(s*Math.min(100,g.v)/100)):dS))});T.pros=Math.max(0,P-dP)}}catch(e){}return T}}
 /* the recorded sessions' actual cost: sessions priced without the file-level items, then the guide once and the surgery share of the discount once */
-{const _s=surgActual;surgActual=function(rec,sessions){PK1.off=true;let t;try{t=_s.apply(this,arguments)}finally{PK1.off=false}try{const p=(rec&&rec.pay)||{};const sg=pk1Sgd(p);t+=sg.amt;const T=totals(rec);if(T.gd)t-=T.gd.dS}catch(e){}return Math.max(0,Math.round(t))}}
+
 /* form block (consultant) */
 function pk1Block(){const p=(F&&F.pay)||{},sg=pk1Sgd(p),g=pk1GdRaw(p),chip=(k,v,on,l)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
   return `<div class="pk1" id="pk1Box"><div class="grp"><span>گاید جراحی (اختیاری)</span><div class="chips" id="pk1Jaw">${chip('pk1j','',!PK1_J[p.sgdj],'ندارد')}${Object.keys(PK1_J).map(k=>chip('pk1j',k,p.sgdj===k,PK1_J[k])).join('')}</div></div>
@@ -37,11 +37,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}
   touch();recalc();if(t.dataset.pk1j&&!pk1N(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);
 /* reason required before the final confirmation */
-{const _z=finalize;finalize=async function(t){try{if(F&&F.pay&&pk1GdRaw(F.pay)&&!String(F.pay.gdwhy||'').trim()){alertMsg('برای تخفیف کلی، «دلیل تخفیف» را بنویسید.');const i=$('p_gdwhy');if(i){i.focus();i.scrollIntoView({behavior:'smooth',block:'center'})}return}}catch(e){}return _z.apply(this,arguments)}}
+
 /* PDF: the guide and the discount under «شرایط پرداخت» */
-{const _p=payBlock;payBlock=function(r){const b=_p.apply(this,arguments);try{const T=totals(r),L=[];if(T.sgd)L.push(`گاید جراحی: ${PK1_J[T.sgd.j]} — ${fa(T.sgd.n)} × ${fa(T.sgd.a)} = ${fa(T.sgd.amt)} تومان (در پارت جراحی منظور شده)`);
-  if(T.gd)L.push(`تخفیف کلی: ${fa(T.gd.d)} تومان از ${PK1_W[T.gd.w]}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${T.gd.why?' — دلیل: '+T.gd.why:''} (در مبالغ بالا کسر شده)`);
-  if(!L.length)return b;const e=textBlock('',L);return {h:b.h+e.h,keep:b.keep,draw(cx,top){b.draw(cx,top);e.draw(cx,top+b.h)}}}catch(e){return b}}}
+
 /* patient file summary (consultant / reception): one line */
 {const _s=typeof pSumRender==='function'?pSumRender:null;if(_s)pSumRender=function(){const r=_s.apply(this,arguments);try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}return r}}
 /* thousands separators while typing (toman boxes) */

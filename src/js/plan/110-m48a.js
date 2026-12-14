@@ -16,7 +16,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!m48IsMoney(i))return;
       if(pos!=null&&document.activeElement===i){let c=f.length,d=0;while(c>0&&d<right){c--;if(/\d/.test(f[c]))d++}try{i.setSelectionRange(c,c)}catch(x){}}}}
   m48Hint(i)}catch(x){}});
 document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))m48Hint(i)});
-{const _o=openPostConfirm;openPostConfirm=function(){const r=_o.apply(this,arguments);try{setTimeout(()=>{m48Hint($('pc_cash'));document.querySelectorAll('#pcSheet [data-m12a]').forEach(m48Hint)},60)}catch(e){}return r}}
+
 /* (7) a real press on the button always asks the result again */
 window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);
 /* (3) */
@@ -27,7 +27,7 @@ function m48More(){const b=$('m11More'),bar=document.querySelector('#formBar .bt
   if(!bar)return;if(!x){bar.insertAdjacentHTML('afterbegin','<button class="btn" id="m48BarMore" type="button" data-m11more="1"></button>');x=$('m48BarMore')}
   x.textContent=M11_SHOW?'پنهان کردن انتخاب‌نشده‌ها':'درمان‌های انتخاب‌نشده'}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48BarMore');if(!t)return;setTimeout(()=>{try{if(!M11_SHOW)return;const c=document.querySelector('#viewForm .m11hide.m11show');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},60)});
-{const _l=leaveForm;leaveForm=function(){try{const x=$('m48BarMore');if(x)x.remove()}catch(e){}return _l.apply(this,arguments)}}
+
 /* (2) */
 const M48_GT='بیمار نیاز به مشاوره‌ی دندانپزشک عمومی دارد';
 function m48GenCan(){return ROLE==='doctor'||ROLE==='consultant'}
@@ -40,16 +40,18 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='m48GenC'|
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='m48GenN'||!F||!F.h||!m48GenCan())return;F.h.genN=t.value.slice(0,200);touch();const s=document.querySelector('#m48GenB .m48gn');if(s)s.textContent=F.h.genN});
 /* file: banner + comments tab (5) */
 {const _f=renderFile;renderFile=function(){const r=_f.apply(this,arguments);try{m48File()}catch(e){console.error('m48a file',e)}return r}}
-function m48File(){if(!PF||!PF.j||PF.sess)return;const B=$('pfBody');if(!B)return;const j=PF.j,h=(j.data||{}).h||{};
+function m48File__0(){if(!PF||!PF.j||PF.sess)return;const B=$('pfBody');if(!B)return;const j=PF.j,h=(j.data||{}).h||{};
   if(h.gen&&!B.querySelector('.m48genb')){B.insertAdjacentHTML('afterbegin',`<div class="m48genb">⚠ ${M48_GT}${ROLE==='staff'?'<small>یک نوبت «ویزیت» با دندانپزشک عمومی برای بیمار بگذارید.</small>':''}${h.genN?'<small>'+esc(h.genN)+'</small>':''}</div>`)}
   const L=B.querySelector('.m42bl');if(!L)return;
   const pens=(j.notes||[]).filter(n=>n.kind==='pen'&&n.img),used=new Set();
   L.querySelectorAll('.m42bc').forEach(c=>{const p=c.querySelector('p'),sm=c.querySelector('small');if(!p||!/^\(نوشته‌ی دستی\)/.test(p.textContent||'')||c.querySelector('img'))return;const n=pens.find(n=>!used.has(n.id)&&sm&&(sm.textContent||'').indexOf(jt(n.at))===0);if(!n)return;used.add(n.id);const im=document.createElement('img');im.className='fxn-img';im.alt='نوشته‌ی دستی';im.src=n.img;c.appendChild(im)});
   if(!B.querySelector('#m48CmPrint'))L.insertAdjacentHTML('beforebegin','<div class="btns m48cmp"><button class="btn sm" type="button" id="m48CmPrint">🖨 چاپ همه‌ی توضیح‌ها</button></div>')}
+/* m48File layer 1 (was js/consultant/113-m50b.js) */
+function m48File() { const r = m48File__0.apply(this, arguments); try { if (!PF || !PF.j || PF.sess) return r; const B = $('pfBody'), h = (PF.j.data || {}).h || {}; if (B && h.rdoc && !B.querySelector('.m50rdb')) B.insertAdjacentHTML('afterbegin', `<div class="m48genb m50rdb">↪ ${M50_RT}${h.rdocN ? '<small>' + esc(h.rdocN) + '</small>' : ''}</div>`) } catch (e) { } return r }
 const M48_PCSS='body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:12pt;color:#111;margin:14mm}h1{font-size:15pt;margin:0 0 4mm}.m42bc{border:1px solid #999;border-radius:6px;padding:3mm 4mm;margin:0 0 3mm;break-inside:avoid}.m42bh{display:flex;justify-content:space-between;gap:6mm;font-size:10.5pt}.m42bh small{color:#444}p{margin:2mm 0 0;white-space:pre-wrap}img{max-width:100%;margin-top:2mm;border:1px solid #bbb}';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48CmPrint');if(!t||!PF||!PF.j)return;e.preventDefault();const L=document.querySelector('#pfBody .m42bl');if(!L)return;const h=(PF.j.data||{}).h||{};
   printHTML(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>توضیح‌های پرونده</title><style>${M48_PCSS}</style></head><body><h1>توضیح‌های پرونده‌ی ${esc(h.name||'بیمار')}${h.file?' · شماره پرونده '+esc(faD(String(h.file))):''}</h1>${L.innerHTML}</body></html>`)},true);
 /* (5) PDFs */
 async function m48Notes(id){try{if(PF&&PF.id===id&&PF.j&&Array.isArray(PF.j.notes))return PF.j.notes;return await pk3Notes(id,true)}catch(e){return []}}
 async function m48NoteBlocks(j){try{const nb=await ntPdfBlocks(j||{});return nb.length?[ffGap(16)].concat(nb):[]}catch(e){return []}}
-{const _b=buildPDF;buildPDF=async function(r,meta){let pb=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb;try{return await _b.apply(this,arguments)}finally{window.M48PB=null}}}
+

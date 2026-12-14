@@ -19,17 +19,15 @@ async function a10Expand(files, max, msg, all) { const out = []; let more = 0;
   if (more) alertMsg(`فقط ${fa(A10_MAXP)} صفحه‌ی اول PDF (از ${fa(more)} صفحه) ذخیره شد.`);
   return out }
 /* radiographs in the paper-file form: every PDF becomes images (zoom works); patient-file images: only PDFs too big to keep */
-{ const _a = a9Add; a9Add = async function (files) { const m = $('a9Msg'); let F; try { F = await a10Expand(files, 3000, (i, n) => { if (m) m.textContent = `تبدیل PDF: صفحه‌ی ${fa(i)} از ${fa(n)}…` }, true) } catch (e) { alertMsg(e.message); if (m) m.textContent = ''; return }
-  return _a.call(this, F) } }
-{ const _u = imgUpload; imgUpload = async function (files) { let F; try { F = await a10Expand(files, 2200, (i, n) => { const m = $('imgMsg'); if (m) { m.className = 'note'; m.textContent = `تبدیل PDF: صفحه‌ی ${fa(i)} از ${fa(n)}…` } }, false) } catch (e) { alertMsg(e.message); return } return _u.call(this, F) } }
+
+
 /* (2) cost table: one row per implant brand group, at that group's tariff */
 const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sgd' ? ' (' + A9.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: num(l.n), p: num(l.price), a: a8Base(l) }];
   const G = arbGroups(l), ks = Object.keys(G).sort((a, b) => (ARB_GO.indexOf(a) + 1 || 99) - (ARB_GO.indexOf(b) + 1 || 99));
   if (!ks.length) return [{ lab: a6Lab(l), n: 0, p: 0, a: 0 }];
   return ks.map(g => { const t = G[g], br = [...new Set(t.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? arbPr(l, g) : 0;
     return { lab: a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
-a6TabHTML = function (C) { const rows = A6.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day))).flatMap(l => a10Rows(l).map(r => `<tr><td>${esc(l.dayJ || '')}</td><td>${esc(r.lab)}</td><td>${esc(l.doc || '')}</td><td>${fa(r.n)} × ${fa(r.p)}</td><td>${fa(r.a)}</td></tr>`)).join('');
-  return `<table class="a6ct a9ct"><thead><tr><th>تاریخ</th><th>شرح درمان</th><th>نام پزشک</th><th>تعداد × تعرفه</th><th>مبلغ کل</th></tr></thead><tbody>${rows || '<tr><td colspan="5">هنوز درمانی وارد نشده.</td></tr>'}</tbody><tfoot><tr><td colspan="4">هزینه‌ی کل</td><td>${fa(C.cost)}</td></tr></tfoot></table>` };
+
 /* (3) a doctor change refreshes the table at once */
 ['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));
 /* (4) pontic + uncover: «پزشک کلینیک» only */
@@ -38,14 +36,18 @@ a6TabHTML = function (C) { const rows = A6.lines.slice().sort((a, b) => String(a
   try { h = h.replace(/<select data-a6f="doc"[^>]*>[\s\S]*?<\/select>/, `<select data-a6f="doc" data-l="${l.id}" disabled title="فقط پزشک کلینیک"><option selected>${esc(ARC_DOC)}</option></select>`) } catch (e) { } return h } }
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
 const a10Nm = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
-a6Docs = function (cur) { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); const k = a10Nm(d); if (!d || seen.has(k)) return; seen.add(k); L.push(d) };
-  (A6D || []).forEach(add); arcDocs().forEach(add); add(ARC_DOC); if (cur && !L.includes(cur)) L.push(cur); return L };
-{ const _o = a6Open; a6Open = function () { A6D = null; return _o.apply(this, arguments) } }
+
+
 /* (5) notes for the next departments, at the end of the form */
-function a10Clean(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]) })).filter(m => m.t) }
-function ARC10_MSG() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msgs.length ? A6.msgs : [{ t: '', to: [] }];
-  return `<div class="grp a10m" id="a10Msg"><span>توضیح برای بخش بعدی (جراح، پزشک آنکاوری، پزشک پروتز یا لابراتوار)</span>${M.map((m, i) => `<div class="a10i"><textarea data-a10t="${i}" rows="2" maxlength="1000" placeholder="متن توضیح…">${esc(m.t || '')}</textarea>
-    <div class="chips" role="group" aria-label="برای کدام بخش">${Object.keys(A10T).map(k => `<button type="button" class="chip" data-a10to="${k}" data-a10i="${i}" aria-pressed="${(m.to || []).includes(k)}">${A10T[k]}</button>`).join('')}${M.length > 1 ? `<button type="button" class="chip a10x" data-a10x="${i}">حذف</button>` : ''}</div></div>`).join('')}
+/* a10Clean: earlier versions replaced by the layer below (dead at run time), folded away */
+/* a10Clean layer 1 (was js/archive/021-nt2.js) */
+function a10Clean(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]), day: m.day || '', dayJ: m.dayJ != null ? m.dayJ : nt2Day(m.day), by: String(m.by || '').trim() })).filter(m => m.t) }
+/* ARC10_MSG: earlier versions replaced by the layer below (dead at run time), folded away */
+/* ARC10_MSG layer 1 (was js/archive/021-nt2.js) */
+function ARC10_MSG() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msgs.length ? A6.msgs : [{ t: '', to: [], dayJ: '', by: '' }];
+  return `<div class="grp a10m" id="a10Msg"><span>توضیحات (تاریخ، نویسنده و گیرنده)</span>${nt2DL()}${M.map((m, i) => `<div class="a10i"><div class="nt2r"><label class="f">تاریخ *<input data-a10d="${i}" value="${esc(m.dayJ != null ? m.dayJ : nt2Day(m.day))}" placeholder="مثلاً ${esc(jDay(tDay()))}" autocomplete="off"></label><label class="f">نویسنده *<input data-a10b="${i}" list="nt2Names" value="${esc(m.by || '')}" placeholder="نام نویسنده" maxlength="60" autocomplete="off"></label></div>
+    <textarea data-a10t="${i}" rows="2" maxlength="1000" placeholder="متن توضیح…">${esc(m.t || '')}</textarea>
+    <div class="chips" role="group" aria-label="برای کدام بخش"><small class="nt2l">برای:</small>${Object.keys(A10T).map(k => `<button type="button" class="chip" data-a10to="${k}" data-a10i="${i}" aria-pressed="${(m.to || []).includes(k)}">${A10T[k]}</button>`).join('')}${M.length > 1 ? `<button type="button" class="chip a10x" data-a10x="${i}">حذف</button>` : ''}</div></div>`).join('')}
     <div class="btns"><button type="button" class="btn sm ghost" id="a10Add">+ توضیح دیگر</button></div></div>` }
 function a10Mount() { const ta = document.querySelector('#a6Root [data-a6h="note"]'), sec = ta && ta.closest('section'); if (!sec) return; const o = $('a10Msg'); if (o) o.remove(); sec.insertAdjacentHTML('beforeend', ARC10_MSG()) }
 { const _r = a6Render; a6Render = function () { const r = _r.apply(this, arguments); try { a10Mount() } catch (e) { } return r } }
@@ -61,8 +63,10 @@ document.addEventListener('input', e => { const t = e.target; if (!t || !t.datas
     payload.arc.msgs = a10Clean(A6.msgs); (payload.arc.lines || []).forEach(x => { if (A10_LOCK[x.k]) x.doc = ARC_DOC }) }
   return _a.apply(this, arguments) } }
 /* where the notes show */
+/* a10Box: earlier versions replaced by the layer below (dead at run time), folded away */
+/* a10Box layer 1 (was js/archive/021-nt2.js) */
 function a10Box(M, keys, cls) { const L = a10Clean(M).filter(m => m.to.some(k => keys.includes(k))); if (!L.length) return '';
-  return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
+  return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>${m.day ? esc(jDay(m.day)) + ' · ' : ''}${m.by ? 'نویسنده: ' + esc(m.by) + ' · ' : ''}برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
 const a10Of = d => (((d || {}).arc || {}).msgs) || [];
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments); try { if (!PF || !PF.j) return r; const sh = $('pfSheet'); if (!sh) return r; sh.querySelectorAll('.a10box').forEach(x => x.remove()); const M = a10Of(PF.j.data);
     const l5 = sh.querySelector('.l5work'); if (l5) { const b = a10Box(M, ['pros', 'lab']); if (b) l5.insertAdjacentHTML('beforebegin', b) } else { const hd = sh.querySelector('.pf-head'), b = a10Box(M, Object.keys(A10T)); if (hd && b) hd.insertAdjacentHTML('afterend', b) } } catch (e) { } return r } }

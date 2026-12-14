@@ -10,10 +10,9 @@ const m9Pen = () => SURG.m9pen || SURG.asst || '';
 function m9Set(id, k, who) { const a1 = m9A1(id); SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; SURG.st = SURG.st || {}; SURG.st[id] = m }
 const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
 /* no per-section assistant menu / «+» on the surgery day */
-{ const _a = asstSel; asstSel = function (x) { if (x && m9On(x.id)) return ''; return _a.apply(this, arguments) } }
+
 /* the separate «پزشک هر دندان» row → one short line «کدام پزشک کدام دندان» */
-{ const _p = p5SplitHTML; p5SplitHTML = function (x) { if (!x || !m9On(x.id)) return _p.apply(this, arguments); const U = p5Units(SURG.s[x.id]); if (!U.length) return ''; const w = {}; U.forEach(k => { const n = m9Who(x.id, k) || '—'; (w[n] = w[n] || []).push(p5ULbl(x, k)) });
-  return `<div class="m9who">${Object.keys(w).map(n => `<b style="color:${m9Col(n)}">${esc(n)}</b>: ${esc(w[n].join('، '))}`).join(' — ')}</div>` } }
+
 /* badge on every chosen tooth / area */
 { const _s = sectionHTML; sectionHTML = function (x) { let h = _s.apply(this, arguments); try { if (!x || !m9On(x.id)) return h;
   h = h.replace(/(<button\b[^>]*>)([\s\S]*?)(<\/button>)/g, (m, o, inner, c) => { const sid = /data-(?:sid|isid)="([^"]+)"/.exec(o), k = /data-(?:k|ik)="([^"]+)"/.exec(o); if (!sid || !k || sid[1] !== x.id || !/aria-pressed="true"/.test(o) || / disabled[\s>=]/.test(o)) return m;
@@ -23,7 +22,7 @@ function m9Bar() { const box = $('surgSecs'); if (!box || !SURG) return; const o
   const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id)); if (!any) return; const p = m9Pen();
   box.insertAdjacentHTML('afterbegin', `<div class="m9pen" id="m9Pen"><small>قلم پزشک: پزشک را بزنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار بزنید (پیش‌فرض: ${esc(SURG.asst)})</small><div class="chips">${m9Docs().map(n => `<button type="button" class="chip" data-m9pen="${esc(n)}" style="--c:${m9Col(n)}" aria-pressed="${n === p}"><i></i>${esc(n)}</button>`).join('')}</div></div>`) }
 { const _r = renderSurg; renderSurg = function () { const r = _r.apply(this, arguments); try { m9Bar() } catch (e) { } return r } }
-{ const _r = reSec; reSec = function (id) { const r = _r.apply(this, arguments); try { if (SURG && !$('m9Pen')) m9Bar() } catch (e) { } return r } }
+
 document.addEventListener('click', e => { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (t.dataset.m9pen) { e.preventDefault(); e.stopImmediatePropagation(); SURG.m9pen = t.dataset.m9pen; document.querySelectorAll('[data-m9pen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m9pen === SURG.m9pen))); return }
   if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;

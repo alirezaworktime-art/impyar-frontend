@@ -8,7 +8,7 @@
   A6G.extg = 'کشیدن دندان';
   A6CAT.forEach(x => { if (x.g === 'hard') x.hid = 1 });
 })();
-{ const _b = a6ListBtns; a6ListBtns = function (side) { const keep = A6CAT.slice(); try { const used = new Set((A6 && A6.lines || []).map(l => l.k)); for (let i = A6CAT.length - 1; i >= 0; i--) if (A6CAT[i].hid && !used.has(A6CAT[i].k)) A6CAT.splice(i, 1); return _b.apply(this, arguments) } finally { A6CAT.length = 0; keep.forEach(x => A6CAT.push(x)) } } }
+
 /* (1) discount per treatment line */
 const A8_K = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
 const a8Base = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));
@@ -16,7 +16,9 @@ const a8V = (p, base) => { if (!p || p.v === '' || p.v == null) return 0; const 
 /* total, when given, is the whole discount of the line; the doctor share stays as typed and the clinic takes the rest */
 function a8Line(l) { const base = a8Base(l), ds = l.ds || {}; const d = Math.min(base, a8V(ds.d, base)); let c, t = a8V(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, a8V(ds.c, base)); t = c + d } return { base, c, d, t } }
 const a8Any = () => (A6 && A6.lines || []).some(l => l.ds && ['c', 'd', 't'].some(k => l.ds[k] && String(l.ds[k].v || '') !== '' && Number(toEn(String(l.ds[k].v)).replace(/[^\d.]/g, ''))));
-function a8Sync() { if (!A6 || !a8Any()) return; let c = 0, d = 0; A6.lines.forEach(l => { const r = a8Line(l); c += r.c; d += r.d }); A6.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } } }
+function a8Sync__0() { if (!A6 || !a8Any()) return; let c = 0, d = 0; A6.lines.forEach(l => { const r = a8Line(l); c += r.c; d += r.d }); A6.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } } }
+/* a8Sync layer 1 (was js/archive/016-arc9.js) */
+function a8Sync() { const r = a8Sync__0.apply(this, arguments); try { const g = a9GdAmt(); if (g) { if (!a8Any()) { let d = 0; A6.lines.forEach(l => { d += a8Line(l).d }); A6.disc = { c: { m: 'a', v: String(g) }, d: { m: 'a', v: String(d) } } } else A6.disc.c = { m: 'a', v: String(num(A6.disc.c.v) + g) } } } catch (e) { } return r }
 { const _c = a6Calc; a6Calc = function () { try { a8Sync() } catch (e) { } return _c.apply(this, arguments) } }
 function a8LineHTML(l) {
   if (!a6Money0()) return ''; const ds = l.ds || {}, r = a8Line(l);

@@ -12,7 +12,7 @@ try { const N = { bench: 'میز کار', 'o/new': 'کار تازه', 'o/all': '
   const p = _a.apply(this, arguments);
   if (action === 'labList' && p && p.then) p.then(j => { if (j && j.m36 && j.m36.stwt) M36.stwt = j.m36.stwt }).catch(() => { });
   return p } })();
-(function () { const _u = l2Upload; l2Upload = function (lid, file, kind, onp) { try { if (M36.upk && kind === 'photo') kind = /^برگه-دستورکار-/.test(file.name || '') ? 'ophoto' : M36.upk } catch (e) { } return _u.call(this, lid, file, kind, onp) } })();
+
 
 /* ===== rows of the workbench ===== */
 function m36Rows() { const me = L2.me || {}, out = [];
@@ -111,44 +111,13 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
   catch (x) { t.disabled = false; alertMsg(x.message) } });
 
 /* ===== «دریافت و شروع کار»: work type remembered for the stage, and who gets the first step ===== */
-(function () { const _o = l2StartOpen; l2StartOpen = async function (lid) { const r = await _o.apply(this, arguments);
-  try { const sh = $('l2StSh'); if (!sh || sh.hidden || sh.querySelector('#m36asg') || sh.querySelector('#l2From')) return r;
-    const x = (LB.items || []).find(i => i.id === lid) || (L2.ord && L2.ord.order && L2.ord.order.id === lid ? L2.ord.order : null), d = (x && x.data) || {}, D = await l2Defs(), wt = $('l2wt'), pr = $('l2proc');
-    if (wt && !wt.value && !d.wtid && M36.stwt[d.for] && [...wt.options].some(o => o.value === String(M36.stwt[d.for]))) { wt.value = String(M36.stwt[d.for]); wt.dispatchEvent(new Event('change', { bubbles: true })) }
-    const F = sh.querySelector('.fields:last-of-type') || sh.querySelector('.fields'); if (!F) return r;
-    F.insertAdjacentHTML('beforebegin', '<div class="fields" id="m36asgF"><label class="f full">مرحله‌ی اول به چه کسی ارجاع شود؟<select id="m36asg"></select><small class="note" id="m36asgN"></small></label></div>');
-    const fill = () => { const s = $('m36asg'); if (!s) return; const w = D.wts.find(v => String(v.id) === (wt ? wt.value : '')), p = D.procs.find(v => String(v.id) === ((pr && pr.value) || String((w && w.proc) || ''))), d0 = p && p.steps.length ? D.depts.find(z => z.id === p.steps[0].d) : null, keep = s.value;
-      if (!d0) { s.innerHTML = '<option value="">— اول نوع کار را انتخاب کنید —</option>'; $('m36asgN').textContent = ''; return }
-      const o = m36StaffOpts(D, d0.id); s.innerHTML = (o.A.length === 1 ? '' : '<option value="">— انتخاب کنید —</option>') + o.opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('') + (o.A.length === 1 ? '<option value="">بعداً در میز کار</option>' : '');
-      if (keep && [...s.options].some(q => q.value === keep)) s.value = keep; else if (o.A.length === 1) s.value = o.A[0].id;
-      $('m36asgN').textContent = 'مرحله‌ی اول: «' + d0.name + '»' + (o.A.length === 1 ? ' — تنها کارمند این دپارتمان خودکار انتخاب شد.' : o.opts.length ? '' : ' — هنوز کارمند فعالی تعریف نشده.'); s.dataset.need = o.A.length > 1 ? '1' : '' };
-    fill(); if (wt) wt.addEventListener('change', fill); if (pr) pr.addEventListener('change', fill);
-    const ok = $('l2StOk'), old = ok && ok.onclick; if (ok && old) ok.onclick = function (ev) { const s = $('m36asg'); if (s && s.dataset.need && !s.value && !s.closest('[hidden]')) { const m = $('l2StM'); if (m) { m.className = 'msg err'; m.textContent = 'انجام‌دهنده‌ی مرحله‌ی اول را انتخاب کنید.' } return } return old.call(this, ev) } } catch (e) { console.error('m36 start', e) }
-  return r } })();
+
 
 /* ===== label 90 × 15 mm ===== */
-l2Label = async function (lid) { let J; try { J = await l2PrintData(lid) } catch (e) { alertMsg(e.message); return } const o = J.order, d = o.data || {}, P = (d.parts || []).length ? d.parts : [{ label: '', teeth: d.teeth || [] }];
-  const acct = d.acctName || ((l5Acct(d.acct) || {}).name) || d.clinic || '', doc = d.doc || o.doc || '', ff = getComputedStyle(document.body).fontFamily || 'Tahoma,sans-serif';
-  const one = p => `<div class="lb"><div class="bx"><span>جعبه</span><b>${esc(d.box ? faD(d.box) : '—')}</b></div><div class="c1"><b>${esc(o.name || '—')}</b><span>${esc([doc, acct && acct !== doc ? acct : ''].filter(Boolean).join(' · ') || '—')}</span></div><div class="c2"><b class="t">${esc(l2Teeth(p.teeth) || '—')}</b><span>${esc([p.label, d.shade ? 'رنگ ' + d.shade : ''].filter(Boolean).join(' · ') || ' ')}</span></div><div class="c3"><b>#${l2No(o.no)}</b><span>${esc(jDay(o.due) || '')}</span></div></div>`;
-  const css = `@page{size:90mm 15mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body{font-family:${ff};color:#000}.lb{width:90mm;height:15mm;overflow:hidden;display:flex;align-items:stretch;page-break-after:always;break-after:page}.lb:last-child{page-break-after:auto;break-after:auto}.bx{flex:0 0 13mm;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bx span{font-size:5.5pt}.bx b{font-size:15pt;line-height:1}.c1,.c2,.c3{display:flex;flex-direction:column;justify-content:center;padding:0 1.6mm;min-width:0;border-inline-start:.3mm solid #000}.c1{flex:1 1 0}.c2{flex:0 0 27mm}.c3{flex:0 0 15mm;text-align:center}.lb b{font-size:9.5pt;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb span{font-size:6.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t{direction:ltr;unicode-bidi:isolate}`;
-  const html = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>برچسب ${l2No(o.no)}</title><style>${css}</style></head><body>${P.map(one).join('')}</body></html>`;
-  const sh = mkSheet('l8LbSh', `<h3>پیش‌نمایش برچسب — #${l2No(o.no)} ${esc(o.name)}</h3><p class="note">اندازه‌ی ۹ × ۱٫۵ سانتی‌متر${P.length > 1 ? ' · ' + fa(P.length) + ' برچسب (هر بخش یکی)' : ''}. در پنجره‌ی چاپ، کاغذ برچسب ۹۰×۱۵ میلی‌متر و حاشیه «هیچ» را انتخاب کنید.</p><div class="l8lbw"><iframe class="l8lbf" title="پیش‌نمایش برچسب"></iframe></div><div class="btns"><button class="btn" type="button" id="l8LbP">چاپ برچسب</button><button class="btn ghost" type="button" id="l8LbX">بستن</button></div>`);
-  sh.style.zIndex = 68; sh.hidden = false; const f = sh.querySelector('.l8lbf'), w = sh.querySelector('.l8lbw'), mm = 96 / 25.4, box = Math.max(200, (sh.querySelector('.in').clientWidth || 600) - 40), sc = Math.min(1.8, box / (90 * mm));
-  f.style.width = (90 * mm) + 'px'; f.style.height = (15 * mm * P.length) + 'px'; f.style.transform = `scale(${sc})`; w.style.width = (90 * mm * sc) + 'px'; w.style.height = (15 * mm * P.length * sc) + 'px'; f.srcdoc = html; M36.labelHtml = html;
-  $('l8LbX').onclick = () => sh.hidden = true; $('l8LbP').onclick = () => printHTML(html) };
+
 
 /* ===== «ایجاد کار جدید» ===== */
-(function () { const _r = l4nRender; l4nRender = function () {
-  try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
-  const r = _r.apply(this, arguments);
-  try { const body = $('l4nBody'); if (!body || !L4N || !LO) return r; const ext = L4N.mode === 'ext', form = body.querySelector('.h9form');
-    const st = body.querySelector('.l4stage'), mt = form && [...form.querySelectorAll('span')].find(s => /روش قالب‌گیری/.test(s.textContent));
-    if (st && mt && mt.parentElement && !form.contains(st)) { const lab = st.querySelector('span'); if (lab) lab.innerHTML = 'مرحله‌ی کار:'; st.classList.add('m36stage'); mt.parentElement.insertAdjacentElement('beforebegin', st) }
-    const due = form && form.querySelector('#lo_due'), sch = due && due.closest('.h9sch'); if (sch) sch.hidden = ext;
-    body.querySelectorAll('[data-lometh]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lometh === LO.meth));
-    const fl = body.querySelector('.l3files'); if (fl && !body.querySelector('#m36pk')) { const k = L4N.m36pk || 'ophoto'; fl.insertAdjacentHTML('afterend', `<div class="grp" id="m36pk"><span>عکس‌هایی که بارگذاری می‌کنید چه هستند؟</span><div class="seg"><button type="button" data-m36pk="ophoto" aria-pressed="${k === 'ophoto'}">عکس دستورکار</button><button type="button" data-m36pk="pphoto" aria-pressed="${k === 'pphoto'}">عکس بیمار</button></div></div>`) }
-    if (ext) { const n = body.querySelector('.l4mode ~ small.note, .l4mode ~ .note'); const c = $('l4cl'); if (c && !body.querySelector('#m36free')) c.closest('label').insertAdjacentHTML('afterend', '<small class="note" id="m36free">هیچ خانه‌ای الزامی نیست؛ هر چه دارید پر کنید.</small>') }
-  } catch (e) { console.error('m36 l4n', e) } return r } })();
+
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m36pk]'); if (!t || !L4N) return; L4N.m36pk = t.dataset.m36pk; document.querySelectorAll('[data-m36pk]').forEach(b => b.setAttribute('aria-pressed', b === t)) });
 async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center' }) };
   if (typeof V9 !== 'undefined' && V9 && V9.on) return err('اول ضبط صدا را تمام کنید.');
@@ -165,7 +134,7 @@ async function m36SaveExt(b) { const m = $('l4nMsg'), err = t => { m.className =
     if (bad) alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد (' + bad + '). از «برگه و فایل‌ها» دوباره بگذارید.');
     toast(`کار #${l2No(r.no)} ثبت شد.`); pollLab(true) }
   catch (e) { err(e.message); b.disabled = false } }
-(function () { const _s = l4Save; l4Save = async function (b) { if (L4N && LO && L4N.mode === 'ext') return m36SaveExt(b); M36.upk = (L4N && L4N.m36pk) || 'ophoto'; try { return await _s.apply(this, arguments) } finally { M36.upk = '' } } })();
+
 
 /* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
 (function () { const _r = l2Render; l2Render = function () { const r = _r.apply(this, arguments);
@@ -195,7 +164,4 @@ try { const N = { row: 'ردیف', no: 'شماره', name: 'بیمار', acct: '
   L6C.forEach(c => { if (N[c[0]]) c[1] = N[c[0]] }); L6C.sort((a, b) => { const i = O.indexOf(a[0]), j = O.indexOf(b[0]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) }) } catch (e) { console.error('m36 cols', e) }
 /* ---------- m37 (2026-11-16): corrections after m36 ---------- */
 /* «بیشتر»: our own wording, no duplicate entries */
-(function () { const _b = l6BenchOp; l6BenchOp = async function (b) { const r = await _b.apply(this, arguments);
-  try { if (b && b.dataset.l6b === 'more') { const m = document.querySelector('#l6MenuSh .l6mbtn'); if (m) { const N = { 'نمایش جزییات سفارش': 'برگه، فایل‌ها و گفت‌وگو با پزشک', 'موارد کنترل مشتری (ارسال جهت تست)': 'فرستادن برای تست نزد پزشک', 'تغییر پروسه از این مرحله': 'تغییر مسیر ساخت از این مرحله', 'تکمیل همه مراحل': 'بستن همه‌ی مرحله‌های ارجاع‌شده' }; let seen = 0;
-      [...m.querySelectorAll('button')].forEach(x => { const t = x.textContent.trim(); if (x.hasAttribute('data-l4open')) { if (seen++) { x.remove(); return } } if (t === 'تکمیل این مرحله') { x.remove(); return } if (N[t]) x.textContent = N[t] }) } } } catch (e) { }
-  return r } })();
+

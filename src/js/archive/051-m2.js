@@ -39,14 +39,10 @@ function m2Sync() { if (!A6) return; const S = A6, only = m2Only();
       g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}
   return r } }
 /* the treatment list: rules of the chosen kind */
-{ const _b = a6ListBtns; a6ListBtns = function () { if (!A6 || !A6.lines.some(l => l.ax)) return _b.apply(this, arguments); const keep = A6.lines; A6.lines = keep.filter(l => !l.ax); try { return _b.apply(this, arguments) } finally { A6.lines = keep } } }
-{ const _b = a6ListBtns; a6ListBtns = function () { const o = m2Only(), N = o === 'i' ? M2_NO_I : o === 'p' ? M2_NO_P : null; if (!N) return _b.apply(this, arguments);
-  const was = A6CAT.map(x => x.hid); A6CAT.forEach(x => { if (N[x.k]) x.hid = 1 }); try { return _b.apply(this, arguments) } finally { A6CAT.forEach((x, i) => { x.hid = was[i] }) } } }
+
+
 /* stage choices */
-{ const _o = a6StOpts; a6StOpts = function () { let h = _o.apply(this, arguments); const o = m2Only(); if (!o) return h;
-  const d = document.createElement('select'); d.innerHTML = h; [...d.options].forEach(x => { const ok = o === 'i' ? M2_ST_I.includes(x.value) : !M2_ST_P0.includes(x.value); if (!ok) x.remove() });
-  if (A6 && ![...d.options].some(x => x.value === A6.stage) && d.options[0]) { A6.stage = d.options[0].value; A6.type = (typeof A7_TYPE !== 'undefined' && A7_TYPE[A6.stage]) || 'fix' }
-  [...d.options].forEach(x => { x.selected = A6 && x.value === A6.stage; if (x.selected) x.setAttribute('selected', ''); else x.removeAttribute('selected') }); return d.innerHTML } }
+
 /* the «پایه ایمپلنت» panel never shows the companions */
 { const _p = a6Panel; a6Panel = function (k) { if (k !== 'imp' || !A6) return _p.apply(this, arguments); const keep = A6.lines; const own = keep.filter(l => !l.ax);
   if (!own.some(l => l.k === 'imp' || l.k === 'reimp')) return ''; A6.lines = own; try { return _p.apply(this, arguments) } finally { A6.lines = keep } } }

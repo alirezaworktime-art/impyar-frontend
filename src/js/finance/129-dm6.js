@@ -20,7 +20,9 @@ for (const role of Object.keys(DM6_ROLES)) { const _t = TILES[role]; if (!_t) co
 function dm6Open(sec, opt = {}) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return; if (!dm6Secs().includes(sec)) sec = 'req'; DM6.sec = sec;
   TILE = dm6Fin() ? 'm1' : 'dm6'; TSAVE[ROLE] = TILE; try { localStorage.setItem('implantTile', JSON.stringify(TSAVE)) } catch (e) { } document.body.dataset.tile = TILE; document.body.classList.remove('dm3home');
   show('dm6'); renderTiles(); if (!opt.keep) window.scrollTo(0, 0); dm6Render(); dm6Load() }
-async function dm6Load() { if (DM6.busy) return; DM6.busy = true; try { const j = await api('dm6', { op: 'load' }); DM6.d = j; DM6.n = j.n || {}; DM6.err = '' } catch (e) { DM6.err = e.message } DM6.busy = false; dm6Render(); try { if (typeof dm4Draw === 'function') dm4Draw() } catch (e) { } }
+async function dm6Load__0() { if (DM6.busy) return; DM6.busy = true; try { const j = await api('dm6', { op: 'load' }); DM6.d = j; DM6.n = j.n || {}; DM6.err = '' } catch (e) { DM6.err = e.message } DM6.busy = false; dm6Render(); try { if (typeof dm4Draw === 'function') dm4Draw() } catch (e) { } }
+/* dm6Load layer 1 (was js/tasks/130-dm8.js) */
+async function dm6Load() { const r = await dm6Load__0.apply(this, arguments); try { if (dm6Fin() && (DM6.sec === 'auto' || DM6.sec === 'rec')) dm8Load(true) } catch (e) { } return r }
 const dm6Opt = (L, v) => L.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const dm6When = x => esc(jDay(String(x || '').slice(0, 10)));
 function dm6Req() { const d = DM6.d, R = d.reqs || [], mine = !dm6Fin();

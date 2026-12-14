@@ -26,13 +26,16 @@ function m1Head() { const p = m1Per(), c = M1.pk === 'c';
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="m1From" inputmode="numeric" value="${esc(jDay(p.from))}"></label><label class="f">تا<input id="m1To" inputmode="numeric" value="${esc(jDay(p.to))}"></label><button type="button" class="btn sm" id="m1Go">نمایش</button></div>
     <small class="note">بازه: ${esc(jDay(p.from))} تا ${esc(jDay(p.to))}</small></div>
     <div class="m1links">${ROLE === 'manager' ? '<button type="button" class="btn sm ghost" data-m1go="acc">ثبت هزینه / صندوق</button><button type="button" class="btn sm ghost" data-m1go="dash">داشبورد</button>' : '<button type="button" class="btn sm ghost" data-m1go="xl">دفتر اکسل</button><button type="button" class="btn sm ghost" data-m1go="chq">چک‌های سررسید</button>'}<button type="button" class="btn sm ghost" data-m1go="fin">حسابداری کامل</button></div></div>` }
-function m1Cards() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) : '—';
+function m1Cards__0() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) : '—';
   const C = [['rcv', 'دریافتی از بیماران', ok ? d.rcv.total : 0, ok ? `نقد ${nf(d.rcv.by.cash)} · کارت ${nf(d.rcv.by.card)} · چک ${nf(d.rcv.by.chq)}` : 'در حال بارگذاری…'],
     ['debt', 'بدهی بیماران (تا امروز)', ok ? d.debt.total : 0, ok ? `${fa(d.debt.n)} بیمار` : ''],
     ['docs', 'سهم پزشکان', ok ? d.docs.total : 0, ok ? `${fa(d.docs.by.length)} پزشک / همکار` : ''],
     ['pl', 'سود', ok ? d.profit : 0, ok ? `هزینه‌ها ${nf(d.exp.total)} · مواد ${nf(d.mat.total)}` : '']];
   return `<div class="kpis m1k">${C.map(([k, l, n, s]) => `<button type="button" class="kpi${k === 'pl' && ok && n < 0 ? ' out' : ''}" data-m1sec="${k}" aria-pressed="${M1.sec === k}"><span>${l}</span><b>${v(n)}</b><span>${esc(s)}</span></button>`).join('')}</div>` }
-function m1Sec() { const d = M1.d; if (!d) return '<div class="card"><p class="note">در حال بارگذاری…</p></div>'; if (!d.ok) return `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>`;
+/* m1Cards layer 1 (was js/finance/053-m5.js) */
+function m1Cards() { let h = m1Cards__0.apply(this, arguments); const d = M1.d || {}, ok = d && d.ok && d.imp;
+  return h.replace(/<\/div>$/, `<button type="button" class="kpi" data-m1sec="imp" aria-pressed="${M1.sec === 'imp'}"><span>ایمپلنت‌های مصرفی</span><b>${ok ? fa(d.imp.n) : '—'}</b><span>${ok ? 'به تفکیک سایز و بیمار' : ''}</span></button></div>`) }
+function m1Sec__0() { const d = M1.d; if (!d) return '<div class="card"><p class="note">در حال بارگذاری…</p></div>'; if (!d.ok) return `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>`;
   const sub = `${jDay(d.from)} تا ${jDay(d.to)}`;
   if (M1.sec === 'rcv') return `<div class="card"><h3>دریافتی‌ها</h3><div class="kv"><span>نقد</span><span>${money(d.rcv.by.cash)}</span><span>کارتخوان</span><span>${money(d.rcv.by.card)}</span><span>چک وصول‌شده (به سررسید)</span><span>${money(d.rcv.by.chq)}</span>${d.rcv.by.arc ? `<span>پرداخت‌های پرونده‌ی کاغذی</span><span>${money(d.rcv.by.arc)}</span>` : ''}<span><b>جمع دریافتی</b></span><span><b>${money(d.rcv.total)}</b></span>${d.rcv.wait ? `<span>چک‌های در انتظار وصول (سررسید در بازه)</span><span>${money(d.rcv.wait)}</span>` : ''}${d.rcv.bounce ? `<span>چک برگشتی</span><span>${money(d.rcv.bounce)}</span>` : ''}</div>
     ${FT('m1rcv', 'ریز دریافتی‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'name', l: 'بیمار' }, { k: 'kind', l: 'نوع', v: r => (M1_KIND[r.kind] || r.kind) + (r.kind === 'chq' ? (r.st === 'ok' ? ' (وصول)' : r.st === 'bounce' ? ' (برگشتی)' : ' (در انتظار)') : '') }, { k: 'no', l: 'شماره / بانک', v: r => [r.no, r.bank].filter(Boolean).join(' — ') }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.rcv.rows, { sum: ['amount'], sub, cap: 500 })}</div>`;
@@ -45,7 +48,59 @@ function m1Sec() { const d = M1.d; if (!d) return '<div class="card"><p class="n
     ${FT('m1exp', 'هزینه‌ها به تفکیک', [{ k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'amount', l: 'مبلغ', t: 'm' }], d.exp.by, { sum: ['amount'], sub })}
     ${FT('m1expr', 'ریز هزینه‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'note', l: 'شرح' }, { k: 'pay', l: 'پرداخت', v: r => M1_KIND[r.pay] || r.pay }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.exp.rows, { sum: ['amount'], sub, cap: 500 })}
     ${FT('m1mat', 'ایمپلنت و مواد مصرف‌شده', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'item', l: 'قلم' }, { k: 'pat', l: 'بیمار' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'cost', l: 'بها', t: 'm' }], d.mat.rows, { sum: ['n', 'cost'], sub, cap: 500 })}</div>` }
-function m1Render() { const el = $('m1Root'); if (!el || $('viewM1').hidden) return; el.innerHTML = m1Head() + m1Cards() + m1Sec() }
+/* m1Sec layer 1 (was js/finance/053-m5.js) */
+function m1Sec__1() { const d = M1.d; if (!d || !d.ok || M1.sec !== 'docs') return m1Sec__0.apply(this, arguments);
+  const names = d.docs.by.map(x => x.name); if (M1.doc && !names.includes(M1.doc)) M1.doc = '';
+  const sub = `${jDay(d.from)} تا ${jDay(d.to)}`;
+  const bar = `<div class="m5bar"><label class="f">ریز سهم<select id="m5Doc"><option value="">همه‌ی پزشکان و همکاران</option>${names.map(n => `<option value="${esc(n)}"${n === M1.doc ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <button type="button" class="btn sm ghost" id="m5AllX">⬇ اکسل همه به تفکیک پزشک</button><button type="button" class="btn sm ghost" id="m5AllP">🖨 چاپ همه (هر پزشک یک صفحه)</button></div>`;
+  let h = m1Sec__0.apply(this, arguments);
+  h = h.replace('<h3>سهم پزشکان و همکاران</h3>', '<h3>سهم پزشکان و همکاران</h3>' + bar);
+  if (!M1.doc) return h;
+  const R = m5Rows(d, M1.doc), S = m5Svc(R), tot = R.reduce((a, r) => a + (Number(r.fee) || 0), 0);
+  const one = `<div class="m5one"><div class="kv"><span>پزشک / همکار</span><span><b>${esc(M1.doc)}</b></span><span>بازه</span><span>${esc(sub)}</span><span>تعداد خدمت</span><span>${fa(R.length)}</span><span>جمع سهم</span><span><b>${money(tot)}</b></span></div>
+    ${FT('m5svc', 'سهم ' + M1.doc + ' به تفکیک خدمت', M5_SCOLS, S, { sum: ['qty', 'amt', 'fee'], sub })}
+    ${FT('m5det', 'ریز سهم ' + M1.doc, M5_COLS, R, { sum: ['amt', 'fee'], sub, cap: 1000, land: 1 })}
+    <div class="btns"><button type="button" class="btn sm ghost" data-fx="x:m5svc,m5det">⬇ اکسل این پزشک (دو برگه)</button><button type="button" class="btn sm ghost" data-fx="p:m5svc,m5det">🖨 چاپ صورت‌حساب این پزشک</button></div></div>`;
+  /* the detail of one doctor replaces the all-doctors detail table */
+  return h.replace(/<div class="ftw" data-ft="m1docr">[\s\S]*$/, one + '</div>') }
+/* m1Sec layer 2 (was js/finance/053-m5.js) */
+function m1Sec__2() { const d = M1.d; if (!d || !d.ok || M1.sec !== 'imp') return m1Sec__1.apply(this, arguments);
+  const I = d.imp || { rows: [] }, sub = `${jDay(d.from)} تا ${jDay(d.to)}`, S = {};
+  I.rows.forEach(r => { const k = m5Sz(r) || '—', x = S[k] || (S[k] = { sz: k, b: r.b, d: r.d, l: r.l, n: 0, p: new Set() }); x.n += r.n; x.p.add(r.pat + '|' + r.file) });
+  const sizes = Object.values(S).sort((a, b) => String(a.b).localeCompare(String(b.b), 'fa') || (parseFloat(a.d) || 0) - (parseFloat(b.d) || 0) || (parseFloat(a.l) || 0) - (parseFloat(b.l) || 0)).map(x => ({ sz: x.sz, n: x.n, pc: x.p.size }));
+  if (M1.isz && !S[M1.isz]) M1.isz = ''; const R = M1.isz ? I.rows.filter(r => (m5Sz(r) || '—') === M1.isz) : I.rows;
+  return `<div class="card"><h3>ایمپلنت‌های مصرفی</h3>${I.err ? '<p class="msg err">خواندن مصرف انبار ممکن نشد.</p>' : ''}<p class="note">هر فیکسچری که در این بازه در جراحی یا پرونده‌ی کاغذی از انبار کم شده؛ برگشتی‌ها کم شده‌اند. روی یک سایز بزنید تا بیماران همان سایز بیایند.</p>
+    ${FT('m5isz', 'به تفکیک سایز', [{ k: 'sz', l: 'برند / سیستم / قطر×طول' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'pc', l: 'تعداد بیمار', t: 'n' }], sizes, { sum: ['n'], sub })}
+    <div class="m5bar"><label class="f">سایز<select id="m5Sz"><option value="">همه‌ی سایزها</option>${sizes.map(x => `<option value="${esc(x.sz)}"${x.sz === M1.isz ? ' selected' : ''}>${esc(x.sz)} (${fa(x.n)})</option>`).join('')}</select></label></div>
+    ${FT('m5imp', 'ایمپلنت‌های مصرفی' + (M1.isz ? ' — ' + M1.isz : ''), [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'pat', l: 'بیمار' }, { k: 'file', l: 'شماره پرونده' }, { k: 'tooth', l: 'دندان', v: r => r.tooth ? toothTxt([r.tooth]) : '' }, { k: 'b', l: 'برند' }, { k: 'sys', l: 'سیستم' }, { k: 'd', l: 'قطر', v: r => r.d ? faD(String(r.d)) : '' }, { k: 'l', l: 'طول', v: r => r.l ? faD(String(r.l)) : '' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'paper', l: 'توضیح', v: r => [r.paper ? 'پرونده‌ی کاغذی' : '', r.fail ? 'فیل' : ''].filter(Boolean).join('، ') }], R, { sum: ['n'], sub, cap: 1000, land: 1 })}</div>` }
+/* m1Sec layer 3 (was js/manager/111-m49a.js) */
+function m1Sec() { const d = M1.d; if (!d || !d.ok || M1.sec !== 'imp') return m1Sec__2.apply(this, arguments);
+  const I = d.imp || { rows: [] }, sub = `${jDay(d.from)} تا ${jDay(d.to)}`;
+  const agg = (rows, keyf) => { const S = {}; rows.forEach(r => { const k = keyf(r) || '—', x = S[k] || (S[k] = { k, b: r.b, d: r.d, l: r.l, n: 0, ok: 0, redo: 0, fail: 0, p: new Set() }); x.n += r.n; x[m49K(r)] += r.n; x.p.add(r.id || (r.pat + '|' + r.file)) }); return Object.values(S).map(x => { x.pc = x.p.size; return x }) };
+  const brands = agg(I.rows, r => r.b).sort((a, b) => String(a.k).localeCompare(String(b.k), 'fa'));
+  if (M1.ibr && !brands.some(x => x.k === M1.ibr)) M1.ibr = '';
+  const RB = M1.ibr ? I.rows.filter(r => (r.b || '—') === M1.ibr) : I.rows;
+  const sizes = agg(RB, m5Sz).sort((a, b) => String(a.b).localeCompare(String(b.b), 'fa') || (parseFloat(a.d) || 0) - (parseFloat(b.d) || 0) || (parseFloat(a.l) || 0) - (parseFloat(b.l) || 0));
+  if (M1.isz && !sizes.some(x => x.k === M1.isz)) M1.isz = '';
+  const R = M1.isz ? RB.filter(r => (m5Sz(r) || '—') === M1.isz) : RB;
+  const C3 = [{ k: 'n', l: 'تعداد', t: 'n' }, { k: 'ok', l: 'کاشت موفق', t: 'n' }, { k: 'redo', l: 'کاشت مجدد', t: 'n' }, { k: 'fail', l: 'فیل اولیه', t: 'n' }, { k: 'pc', l: 'تعداد بیمار', t: 'n' }], S3 = ['n', 'ok', 'redo', 'fail'];
+  const flt = [M1.ibr ? 'برند ' + M1.ibr : '', M1.isz ? 'سایز ' + M1.isz : ''].filter(Boolean).join(' · ');
+  return `<div class="card"><h3>ایمپلنت‌های مصرفی</h3>${I.err ? '<p class="msg err">خواندن مصرف انبار ممکن نشد.</p>' : ''}<p class="note">هر فیکسچری که در این بازه در جراحی یا پرونده‌ی کاغذی از انبار کم شده؛ برگشتی‌ها کم شده‌اند. روی یک برند یا یک سایز بزنید تا پرونده‌هایی که همان را گرفته‌اند پایین بیایند.</p>
+    ${FT('m49br', 'به تفکیک برند', [{ k: 'k', l: 'برند' }].concat(C3), brands, { sum: S3, sub })}
+    ${FT('m5isz', 'به تفکیک سایز' + (M1.ibr ? ' — ' + M1.ibr : ''), [{ k: 'k', l: 'برند / سیستم / قطر×طول' }].concat(C3), sizes, { sum: S3, sub })}
+    <div class="m5bar m49bar"><label class="f">برند<select id="m49Br"><option value="">همه‌ی برندها</option>${brands.map(x => `<option value="${esc(x.k)}"${x.k === M1.ibr ? ' selected' : ''}>${esc(x.k)} (${fa(x.n)})</option>`).join('')}</select></label><label class="f">سایز<select id="m5Sz"><option value="">همه‌ی سایزها</option>${sizes.map(x => `<option value="${esc(x.k)}"${x.k === M1.isz ? ' selected' : ''}>${esc(x.k)} (${fa(x.n)})</option>`).join('')}</select></label>${flt ? `<button type="button" class="btn sm ghost" id="m49Clr">نمایش همه</button>` : ''}</div>
+    ${FT('m5imp', 'پرونده‌ها و ایمپلنت‌های مصرفی' + (flt ? ' — ' + flt : ''), [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'pat', l: 'بیمار' }, { k: 'file', l: 'شماره پرونده' }, { k: 'tooth', l: 'دندان', v: r => r.tooth ? toothTxt([r.tooth]) : '' }, { k: 'b', l: 'برند' }, { k: 'sys', l: 'سیستم' }, { k: 'd', l: 'قطر', v: r => r.d ? faD(String(r.d)) : '' }, { k: 'l', l: 'طول', v: r => r.l ? faD(String(r.l)) : '' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'rs', l: 'نوع', v: r => M49_RS[r.rs] || M49_RS.new }, { k: 'paper', l: 'توضیح', v: r => [r.paper ? 'پرونده‌ی کاغذی' : '', r.second ? 'فیکسچر دوم بعد از فیل اولیه' : ''].filter(Boolean).join('، ') }], R, { sum: ['n'], sub, cap: 1000, land: 1, act: r => r.id ? `<button type="button" class="btn sm ghost" data-file="${esc(r.id)}" data-fname="${esc(r.pat || '')}">پرونده</button>` : '' })}</div>` }
+function m1Render__0() { const el = $('m1Root'); if (!el || $('viewM1').hidden) return; el.innerHTML = m1Head() + m1Cards() + m1Sec() }
+/* m1Render layer 1 (was js/finance/053-m5.js) */
+function m1Render__1() { const r = m1Render__0.apply(this, arguments); try { if (M1.sec !== 'docs' || !M1.d || !M1.d.ok) return r; const t = document.querySelector('[data-ft="m1docs"] tbody'); if (!t) return r;
+  [...t.querySelectorAll('tr')].forEach(tr => { const td = tr.querySelector('td'); if (!td) return; const n = td.textContent.trim(); if (!M1.d.docs.by.some(x => x.name === n)) return; tr.classList.add('m5pick'); tr.dataset.m5n = n; tr.title = 'ریز سهم ' + n; tr.setAttribute('tabindex', '0') }) } catch (e) {} return r }
+/* m1Render layer 2 (was js/finance/053-m5.js) */
+function m1Render__2() { const r = m1Render__1.apply(this, arguments); try { if (M1.sec !== 'imp') return r; document.querySelectorAll('[data-ft="m5isz"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m5s = td.textContent.trim(); tr.setAttribute('tabindex', '0') }) } catch (e) {} return r }
+/* m1Render layer 3 (was js/manager/111-m49a.js) */
+function m1Render__3() { const r = m1Render__2.apply(this, arguments); try { if (M1.sec !== 'imp') return r; document.querySelectorAll('[data-ft="m49br"] tbody tr').forEach(tr => { const td = tr.querySelector('td'); if (!td || !td.textContent.trim() || tr.querySelector('.empty')) return; tr.classList.add('m5pick'); tr.dataset.m49b = td.textContent.trim(); tr.setAttribute('tabindex', '0'); if (tr.dataset.m49b === M1.ibr) tr.classList.add('m49on') }); document.querySelectorAll('[data-ft="m5isz"] tbody tr[data-m5s]').forEach(tr => { if (tr.dataset.m5s === M1.isz) tr.classList.add('m49on') }) } catch (e) { } return r }
+/* m1Render layer 4 (was js/finance/128-dm4.js) */
+function m1Render() { const r = m1Render__3.apply(this, arguments); try { dm4Draw() } catch (e) { } return r }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m1pre],[data-m1sec],[data-m1go],#m1Go'); if (!t) return;
   if (t.dataset.m1pre) { const k = t.dataset.m1pre; M1.pk = k; if (k !== 'c') { M1.per = i2Range(k); m1Render(); m1Load() } else m1Render(); return }
   if (t.dataset.m1sec) { M1.sec = t.dataset.m1sec; m1Render(); return }

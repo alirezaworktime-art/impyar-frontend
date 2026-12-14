@@ -23,4 +23,4 @@ async function q6Mount(host,id,where){if(!host||!id)return;const old=document.qu
 /* prosthesis session page */
 {const _l=typeof l5Render==='function'?l5Render:null;if(_l)l5Render=function(){const r=_l.apply(this,arguments);try{const b=$('pfBody');if(b&&PF&&PF.id&&PF.j){const w=b.querySelector('.l5work');(w||b).insertAdjacentHTML(w?'afterend':'afterbegin',q6StripHTML(PF.j.files||[],PF.id))}}catch(e){}return r}}
 /* uncover / visit «ثبت انجام» sheet (surgeon) */
-{const _d=docPick;docPick=function(aid,name){const r=_d.apply(this,arguments);try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){q6Files(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',q6StripHTML(files,pid))})}}catch(e){}return r}}
+

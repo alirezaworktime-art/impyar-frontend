@@ -26,10 +26,7 @@ a6Calc=function(){const S=A6,cost=S.lines.reduce((s,l)=>s+arbAmt(l),0),pa=p=>{co
   const other=(j.pays||[]).filter(p=>p.kind!=='arc'&&p.st!=='del').reduce((a,p)=>a+(p.st==='ok'||(p.kind==='chq'&&p.st==='wait')?num(p.amount):0),0);
   const arcP=S.pays.reduce((a,p)=>a+num(p.amount),0),paid=arcP+other-rf,rem=S.rem===''?null:num(S.rem),imp=S.settled?Math.max(0,net-paid):rem!=null?Math.max(0,net-paid-rem):0;
   return {cost,dc,dd,net,arcP,other,paid,imp,bal:net-imp-paid}};
-{const _t=a6TabHTML;a6TabHTML=function(C){let h=_t.apply(this,arguments);try{const rows=A6.lines.slice().sort((a,b)=>String(a.day).localeCompare(String(b.day))).map(l=>{
-    if(l.k!=='imp')return `<tr><td>${esc(a6Lab(l))}</td><td>${esc(l.dayJ||'')}</td><td>${fa(num(l.n))} × ${fa(num(l.price))}</td><td>${fa(num(l.n)*num(l.price))}</td></tr>`;
-    const G=arbGroups(l);return Object.keys(G).map(g=>`<tr><td>${esc(a6Lab(l))}${g?' — '+ARB_GL[g]:' — بی‌برند'}</td><td>${esc(l.dayJ||'')}</td><td>${fa(G[g].length)} × ${fa(g?arbPr(l,g):0)}</td><td>${fa(G[g].length*(g?arbPr(l,g):0))}</td></tr>`).join('')}).join('');
-  h=h.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+(rows||'<tr><td colspan="4">هنوز درمانی وارد نشده.</td></tr>')+'</tbody>')}catch(e){}return h}}
+
 /* the implant session: per-tooth brand/size chips and one tariff box per brand group */
 {const _l=a6Line;a6Line=function(l){let h=_l.apply(this,arguments);if(l.k!=='imp')return h;try{
   h=h.replace(/<label class="f">برند<input data-a6f="b"[^>]*><\/label>/,'');
