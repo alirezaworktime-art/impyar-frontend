@@ -53,7 +53,6 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
       DM4_HIDE.forEach(k => { const b = el.querySelector('[data-tile="' + k + '"]'); if (b) b.remove() }); el.dataset.n = el.querySelectorAll('.htile').length;
       const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } return r } }
 { const _s = show; show = function () { const r = _s.apply(this, arguments); try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) } return r } }
-{ const _f = finRender; finRender = function () { if (FIN.due7) DM4.chq = true; if (FIN.sec !== 'rcv') DM4.chq = false; try { dm4Draw() } catch (e) { } return _f.apply(this, arguments) } }
 
 { const _t = ttlNow; ttlNow = function () { if (dm4View()) return 'مالی'; return _t.apply(this, arguments) } }
 try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { }

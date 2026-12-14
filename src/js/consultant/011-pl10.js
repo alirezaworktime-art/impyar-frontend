@@ -22,7 +22,7 @@ const pl10Cash = (r, S, P) => Math.round((S + P) * pl10Pct(r) / 100 / 1e5) * 1e5
 let PL10_GET = {};
 { const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (action === 'get' && payload && payload.id) Promise.resolve(p).then(j => { try { if (j && j.data) PL10_GET[payload.id] = j } catch (e) { } }).catch(() => { }); return p } }
 const pl10Done = id => { const j = PL10_GET[id]; return !!(j && j.surg && (j.surg.sessions || []).length) };
-{ const _c = chqFor; chqFor = function (r) { const o = _c.apply(this, arguments); try { if (pl10O3(r)) { const C = pl10Cash(r, o.S, o.P), all = o.S + o.P, cash = pl10Done(r.id) ? all : C, cS = Math.min(o.S, cash); return Object.assign({}, o, { cash, cashS: cS, cashP: cash - cS, disc: 0, chq: [] }) } } catch (e) { } return o } }
+chqFor = chqFor__2; /* chqFor: final version from here on (layers folded at chqFor in js/core/001-perf1.js) */
 cashFor = cashFor__1; /* cashFor: final version from here on (layers folded at cashFor in js/core/001-perf1.js) */
 payText = payText__2; /* payText: final version from here on (layers folded at payText in js/core/001-perf1.js) */
 /* (4)(5)(6)(7)(8) the payment card: opt 3 chip + %, first cheque date hidden (reception), deposit only, POS / account list */

@@ -83,8 +83,7 @@ document.addEventListener('click', async e => { const t = e.target && e.target.c
 document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; drRender() } });
 
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
-{ const _r = renderSd; renderSd = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('#sdList [data-sd]').forEach(it => { if (it.querySelector('[data-sdrxc]')) return; const id = it.dataset.sd, n = it.querySelector('[data-sdnote]'); if (!n) return;
-  const lb = document.createElement('label'); lb.className = 'f full'; lb.innerHTML = `کد رهگیری دارو (اختیاری)<input data-sdrxc="${esc(id)}" inputmode="numeric" maxlength="60" value="${esc((SDC[id] || {}).rxc || '')}" placeholder="کد رهگیری نسخه">`; n.closest('label').insertAdjacentElement('afterend', lb) }) } catch (e) {} return r } }
+renderSd = renderSd__2; /* renderSd: the drug-code layer is on from here on (folded into renderSd__2 at renderSd in js/core/001-perf1.js) */
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });
 { const _a = api; api = function (action, payload) { try { if (action === 'discharge' && payload && payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) {} return _a.apply(this, arguments) } }
 { const _f = renderFile; renderFile = function () { const r = _f.apply(this, arguments);

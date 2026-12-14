@@ -14,7 +14,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* (B) */
 function m50Sd() { if (ROLE !== 'staff') return; document.querySelectorAll('#sdList .item.sdone[data-sd]').forEach(c => { const x = QITEMS.find(v => v.id === c.dataset.sd); if (!x || !(x.owe > 0) || c.querySelector('.m50owe')) return; const sdc = c.querySelector('.sdc'); if (!sdc) return;
   sdc.insertAdjacentHTML('beforeend', `<div class="sdr m50owe"><span class="ck"></span><div class="tx">مانده‌ی حساب بیمار: <b>${fa(x.owe)}</b> تومان<small>اگر بیمار بعد از جراحی پرداخت می‌کند، از همین‌جا نقد و چک‌ها را ثبت کنید.</small></div><button class="btn sm main" type="button" data-p4rest="${esc(x.id)}">تعیین تکلیف مالی</button></div>`) }) }
-{ const _s = renderSd; renderSd = function () { const r = _s.apply(this, arguments); try { m50Sd() } catch (e) { console.error('m50a sd', e) } return r } }
+renderSd = renderSd__3; /* renderSd: final version from here on (layers folded at renderSd in js/core/001-perf1.js) */
 
 /* (C) */
 let M50 = null;

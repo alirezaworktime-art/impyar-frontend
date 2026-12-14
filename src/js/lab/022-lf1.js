@@ -32,7 +32,7 @@ async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().t
   catch (e) { API.pw = ''; saveApi(); LROLE = 'lf'; lfLgUi(); m.className = 'msg err'; m.textContent = /رمز عبور اشتباه/.test(e.message) ? 'نام کاربری یا رمز عبور اشتباه است.' : e.message } }
 /* ===== role plumbing (same pattern as «سایر کلینیک‌ها») ===== */
 (function(){const _a=applyRole;applyRole=function(){_a.apply(this,arguments);if(LF_ROLES[ROLE]){try{$('attBtn').hidden=true}catch(e){}}}})();
-(function(){const _s=showExtra;showExtra=function(v){_s(v);const el=$('viewLf');if(el)el.hidden=v!=='lf'}})();
+showExtra = showExtra__2; /* showExtra: final version from here on (layers folded at showExtra in js/core/001-perf1.js) */
 (function(){const _h=home;home=function(){if(!LF_ROLES[ROLE])return _h.apply(this,arguments);show('lf');goTile((TSAVE&&TSAVE[ROLE])||'')}})();
 /* pollQ: from here on the final version with the lf1 layer (it was the last one) */
 pollQ=pollQ__2;
