@@ -31,12 +31,12 @@ async function lfLogin() { const m = $('lgMsg'), u = $('lf_user').value.trim().t
     pwRemember('lf', pw); try { localStorage.setItem('implantLfU', u) } catch (e) { } LF.d = null; LF.open = ''; enter(j) }
   catch (e) { API.pw = ''; saveApi(); LROLE = 'lf'; lfLgUi(); m.className = 'msg err'; m.textContent = /رمز عبور اشتباه/.test(e.message) ? 'نام کاربری یا رمز عبور اشتباه است.' : e.message } }
 /* ===== role plumbing (same pattern as «سایر کلینیک‌ها») ===== */
-(function(){const _a=applyRole;applyRole=function(){_a.apply(this,arguments);if(LF_ROLES[ROLE]){try{$('attBtn').hidden=true}catch(e){}}}})();
+/* applyRole (lf1): folded into applyRole (js/core/001-perf1.js) */
 showExtra = showExtra__2; /* showExtra: final version from here on (layers folded at showExtra in js/core/001-perf1.js) */
 
 /* pollQ: from here on the final version with the lf1 layer (it was the last one) */
 pollQ=pollQ__2;
-(function(){const _l=logout;logout=function(){LF.d=null;LF.open='';LF.f=null;LF.img={};const r=_l.apply(this,arguments);try{lfLgUi()}catch(e){}return r}})();
+/* logout (lf1): folded into logout (js/core/001-perf1.js) */
 TILES.lfdoc=()=>{const C=lfCases();return [
   {k:'lfnew',c:'surg',l:'ثبت مشکل تازه',s:'کار کدام کلینیک و کدام بیمار مشکل دارد',n:0,lseg:'new'},
   {k:'lfrep',c:'cons',l:'پاسخ‌های لابراتوار',s:'منتظر پاسخ شما',n:C.filter(c=>c.st==='doc').length,lseg:'rep'},

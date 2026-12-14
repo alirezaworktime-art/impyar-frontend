@@ -5,7 +5,7 @@ function lb1Bg() { if (!LB1_T[ROLE] || LB1.busy || (LB1.at && Date.now() - LB1.a
 const lb1Open = () => { const d = LB1.d; if (!d || d.role !== ROLE) { lb1Bg(); return [] } return d.items.filter(x => x.st !== 'ready') };
 Object.keys(LB1_T).forEach(r => { const _f = TILES[r]; if (!_f) return; TILES[r] = () => { const L = _f(), i = L.findIndex(t => t.k === 'arch'), O = ROLE === r ? lb1Open() : [], late = O.filter(x => x.due < tDay()).length;
   L.splice(i < 0 ? L.length : i, 0, { k: 'lb', c: 'lab', l: 'پیگیری لابراتوار', s: O.length ? fa(O.length) + ' کار نزد لابراتوار' + (late ? ' · ' + fa(late) + ' عقب‌افتاده' : '') : 'کارهای نزد لابراتوار و موعدشان', n: late, lb: 1 }); return L } });
-{ const _s = show; show = function (v) { const r = _s.apply(this, arguments); try { $('viewLb').hidden = v !== 'lb' } catch (e) { } return r } }
+/* show (lb1 view): folded into show (js/core/001-perf1.js) */
 
 async function lb1Load() { if (LB1.busy) return; LB1.busy = true; try { LB1.d = await api('lb', { op: 'list' }); LB1.at = Date.now() } catch (e) { toast(e.message, 1) } finally { LB1.busy = false } lb1Render(); try { renderTiles() } catch (e) { } }
 const LB1_FOR = { tryin: 'رزین برای تست', rabt: 'رزین اباتمنت', deliv: 'کار نهایی', frame: 'فریم', bite: 'موم و بایت', jig: 'جیگ', abut: 'اباتمنت' };

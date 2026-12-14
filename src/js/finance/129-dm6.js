@@ -13,7 +13,7 @@ const dm6Fin = () => ROLE === 'manager' || ROLE === 'accountant';
 const dm6Secs = () => dm6Fin() ? ['auto', 'req', 'rec', 'petty', 'hand', 'doc'] : ROLE === 'staff' ? ['req', 'petty', 'doc'] : ['req', 'doc'];
 const dm6Badge = k => { const n = DM6.n || {}; const v = k === 'req' ? (ROLE === 'manager' ? (n.open || 0) + (n.ok || 0) : (n.ok || 0)) : k === 'hand' ? (n.hand || 0) : k === 'rem' ? (n.rem || 0) : 0; return v ? ' (' + fa(v) + ')' : '' };
 (function () { const s = document.createElement('section'); s.id = 'viewDm6'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="dm6Root" class="m1 dm6"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s) })();
-{ const _s = show; show = function (v) { const el = $('viewDm6'); if (el) el.hidden = v !== 'dm6'; return _s.apply(this, arguments) } }
+/* show (dm6 view): folded into show (js/core/001-perf1.js) */
 for (const role of Object.keys(DM6_ROLES)) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { const L = _t(); L.push({ k: 'dm6', c: 'fin', l: DM6_ROLES[role], s: role === 'staff' ? 'خرج از تنخواه، درخواست پرداخت، مدرک' : 'درخواست و پیگیری پرداخت', n: 0, dm6: 1 }); return L } }
 
 function dm6Open(sec, opt = {}) { if (typeof dirty !== 'undefined' && dirty && !$('viewForm').hidden) return; if (!dm6Secs().includes(sec)) sec = 'req'; DM6.sec = sec;

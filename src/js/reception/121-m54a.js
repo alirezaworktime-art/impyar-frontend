@@ -48,7 +48,7 @@ function m54Mounts__0() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') &&
   const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
 /* m54Mounts (m54c 2026-11-18, was js/archive/123-m54c.js): those extra fields are taken away again */
 function m54Mounts() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
-__onReady(()=>{m54Mounts__0();}); { const _a = applyRole; applyRole = function () { const r = _a.apply(this, arguments); m54Mounts(); return r } }
+__onReady(()=>{m54Mounts__0();}); /* applyRole (m54a): folded into applyRole (js/core/001-perf1.js) */
 { const _o = openSurg; openSurg = function () { const r = _o.apply(this, arguments); try { m54Mounts(); const w = $('m54SgW'), b = $('m54SgB'); if (w) { w.hidden = true; w.textContent = '' } if (b) b.textContent = 'ثبت تکمیلی جراحی';
   setTimeout(async () => { try { const id = SURG && SURG.id; if (!id) return; if (M54.sx && M54.sx.id !== id) M54.sx = null; const D = await m54Load(id, true); if (!SURG || SURG.id !== id) return; const A = Object.keys(M54_AL).filter(k => (D.p || {})[k]).map(k => M54_AL[k]); const w2 = $('m54SgW'); if (w2 && A.length) { w2.textContent = '⚠ ' + A.join(' · '); w2.hidden = false } } catch (e) { } }, 900) } catch (e) { } return r } }
 /* api: extras after queueAdd / surgSave; result of a follow-up call */

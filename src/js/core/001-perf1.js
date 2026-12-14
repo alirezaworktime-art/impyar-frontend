@@ -1019,7 +1019,12 @@ function readPriceSettings(){const P={};document.querySelectorAll('#set_prices [
 let ROLE='',LROLE='staff',QV='',QITEMS=[],QSEEN=null,QTIMER=null,QBUSY=false,RC_EDIT=null,RC_REOPEN=null,BACK_TO_Q=false;
 const QPOLL=CF_ON?3000:5000;
 const ROLE_LBL={staff:'منشی',doctor:'پزشک طرح درمان',consultant:'مشاور',surgery:'پزشک',inventory:'انباردار',lab:'لابراتوار',manager:'مدیر',accountant:'حسابدار'};
-function applyRole(){document.body.dataset.role=ROLE||'';try{$('attBtn').hidden=!ROLE||!CF_ON}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(ROLE)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!CF_ON));$('undBtn').hidden=true;$('whoami').textContent=ROLE?(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:''):'';$('qTitle').textContent=ROLE==='consultant'?'کارتابل مشاور':ROLE==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار'}
+function applyRole(){document.body.dataset.role=ROLE||'';try{$('attBtn').hidden=!ROLE||!CF_ON}catch(e){}document.querySelectorAll('#nav [data-role]').forEach(b=>b.hidden=!b.dataset.role.split(' ').includes(ROLE)||(['tabInv','tabCal','tabPros','tabLab','tabDash','tabPday','tabWb','tabAcc','tabRx','tabFin'].includes(b.id)&&!CF_ON));$('undBtn').hidden=true;$('whoami').textContent=ROLE?(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:''):'';$('qTitle').textContent=ROLE==='consultant'?'کارتابل مشاور':ROLE==='surgery'?'بیماران ارجاع‌شده برای جراحی':'بیماران در صف انتظار';
+  /* tiles (was js/core/001-perf1.js) */try{renderTiles()}catch(e){}
+  /* ux6 (2) (owner, 2026-11-04): «⏱ حضور» only for a personal account */ux6Att();
+  /* lf1 (was js/lab/022-lf1.js) */if(LF_ROLES[ROLE]){try{$('attBtn').hidden=true}catch(e){}}
+  /* m42 (owner, 2026-11-17, was js/security/090-m42.js): «تغییر کارتابل» button */try{M42H.swShow()}catch(e){}
+  /* m54a/m54c (was js/reception/121-m54a.js) */m54Mounts()}
 function home__0(){if(ROLE==='lab'){show('lab');return}if(ROLE==='accountant'){show('fin');return}if(ROLE==='manager'){show('dash');return}if(ROLE==='inventory'){show('inv');renderInv();pollInv(true);return}if(ROLE==='staff'){show('recep');rcReset()}else show('queue');renderQ();pollQ(false);if(CF_ON&&(ROLE==='doctor'||ROLE==='consultant'))pollInv(true)}
 /* home layer 1 (was js/core/001-perf1.js) */
 function home__1(){home__0();try{if(!TILE||!tileList().some(t=>t.k===TILE))TILE=TSAVE[ROLE]||'';goTile(TILE||(tileList()[0]||{}).k,{keep:1})}catch(e){console.error(e)}}
@@ -1109,7 +1114,8 @@ function renderSurgQ(){const now=QITEMS.filter(x=>x.queue==='surgery'),wait=QITE
   $('qWaitW').hidden=!wait.length;const q=toEn($('qS').value.trim()).toLowerCase();
   const rows=wait.filter(x=>!q||String(x.name||'').toLowerCase().includes(q)||toEn(x.nid||'').includes(q)||toEn(x.phone||'').includes(q)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
   $('qWait').innerHTML=rows.length?rows.slice(0,q?60:30).map(x=>card(x,null,true)).join('')+(rows.length>(q?60:30)?`<p class="note">${fa(rows.length-(q?60:30))} بیمار دیگر؛ برای پیدا کردن، نام را جستجو کنید.</p>`:''):'<div class="empty">بیماری با این مشخصات پیدا نشد.</div>'}
-function renderQ(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();renderRecepAppts()}catch(e){console.error(e)}
+/* renderQ: the base (several return points), kept as one helper for renderQ below */
+function renderQCore(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();renderRecepAppts()}catch(e){console.error(e)}
   if(ROLE==='surgery'){const b=$('qBadge'),w=QITEMS.filter(x=>x.queue==='surgery').length;b.hidden=!w;b.textContent=fa(w);renderSurgQ();document.title=(w?`(${fa(w)}) `:'')+'کارتابل جراحی · ایمپ‌یار';return}
   $('qWaitW').hidden=true;
   const active=QITEMS.filter(x=>x.queue!=='done'&&!SENDING.has(x.id));
@@ -1130,6 +1136,11 @@ function renderQ(){try{renderKpi()}catch(e){}try{renderConx();renderSurgAppts();
     $('rList').innerHTML=QV.length?QV.map((x,i)=>`<div class="item"><div class="row1"><div><span class="qn">${fa(i+1)}</span><span class="nm">${esc(x.name)}</span>${pdfIco(x.id,x.name)}
       <div class="meta">${qMeta(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${qPill(x)}</div>
       ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button><button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}
+/* renderQ: final version — tiles (2 layers, was js/core/001-perf1.js) and m12 «مغایرت» pills (owner, 2026-11-11, was js/consultant/060-m12.js) */
+function renderQ(){renderQCore();
+  /* tiles stay in sync */try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgAppts2();tileEmpty()}catch(e){console.error(e)}
+  /* home tile + rail */try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}
+  /* m12 */m12Deco()}
 let RQF='all';
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rqf]');if(!t)return;RQF=t.dataset.rqf;renderQ()});});
 const RCF=['name','nid','date','phone','age','asst','city','ref','note'];
@@ -1214,11 +1225,27 @@ async function qOpen(t){if(t.disabled)return;const id=t.dataset.qopen,x=QITEMS.f
 function alert0(t){const el=$('qList');el.insertAdjacentHTML('afterbegin',`<div class="banner">${esc(t)}</div>`)}
 
 /* ---------- views ---------- */
-function show(v){try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catch(e){}$('viewLogin').hidden=v!=='login';$('nav').hidden=v==='login';$('viewList').hidden=v!=='list';$('viewForm').hidden=v!=='form';$('formBar').hidden=v!=='form';$('planSw').hidden=v!=='form';
+function show(v){/* dm6 (was js/finance/129-dm6.js) */{const el=$('viewDm6');if(el)el.hidden=v!=='dm6'}
+  /* dm3 (was js/ui/127-dm3.js) */if(!window.DM3_IN_HOME)document.body.classList.remove('dm3home');
+  /* arc (was js/core/001-perf1.js): leaving the paper-file surgery view undoes it */if(v!=='surg'||(SURG&&!SURG.arc))arcUndo();
+  /* phone / browser Back: page stack (was js/core/001-perf1.js) */BKNAV.track(v);
+  try{if(v!=='surg')sgDraftSave()}catch(e){}try{showExtra(v)}catch(e){}$('viewLogin').hidden=v!=='login';$('nav').hidden=v==='login';$('viewList').hidden=v!=='list';$('viewForm').hidden=v!=='form';$('formBar').hidden=v!=='form';$('planSw').hidden=v!=='form';
   $('viewQueue').hidden=v!=='queue';$('viewRecep').hidden=v!=='recep';$('viewSurg').hidden=v!=='surg';$('viewInv').hidden=v!=='inv';$('invAdd').hidden=v!=='inv'||ROLE!=='inventory';$('tabInv').setAttribute('aria-current',v==='inv');if(v!=='surg'){SURG=null;$('surgSecs').innerHTML=''}
   $('tabQueue').setAttribute('aria-current',v==='queue');$('tabRecep').setAttribute('aria-current',v==='recep');
   $('tabList').setAttribute('aria-current',v==='list');$('tabNew').setAttribute('aria-current',v==='form'&&!F.id);
-  if(v==='queue'||v==='recep')renderQ();window.scrollTo(0,0)}
+  if(v==='queue'||v==='recep')renderQ();window.scrollTo(0,0);
+  /* tiles stay in sync (was js/core/001-perf1.js) */try{TILE_HIDE=v==='login';const el=$('tiles');if(el)el.hidden=TILE_HIDE||!ROLE;if(v==='login'){TILE='';delete document.body.dataset.tile}
+  if(v==='queue'||v==='recep'){const L=tileList(),want=v==='recep'?(x=>x.view==='recep'):(x=>x.tab==='tabQueue'),cur=L.find(x=>x.k===TILE);if(!cur||!want(cur)){const t=L.find(want);if(t){TILE=t.k;document.body.dataset.tile=TILE;renderTiles();tileEmpty()}}}}catch(e){}
+  /* ttl1 (was js/core/001-perf1.js): page title */setTimeout(ttlSet,0);
+  /* ttl1: after «خروج» nothing of the last login stays on the sign-in page */if(v==='login')ttlLoginClean();
+  /* ttl2: the tiles strip stays hidden on the sign-in page */document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');
+  /* arc6 (was js/core/001-perf1.js) */{const el=$('viewArc6');if(el)el.hidden=v!=='arc6'}
+  /* m1 (was js/finance/050-m1.js) */{const el=$('viewM1');if(el)el.hidden=v!=='m1'}
+  /* m35 (was js/finance/083-m35.js) */{const el=$('viewDr');if(el)el.hidden=v!=='dr'}
+  /* m42d (owner, 2026-11-17, was js/surgery/093-m42d.js) */try{const M=M42DH.M;if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>M42DH.load(true),400)}catch(e){}
+  /* m43b (owner, 2026-11-17, was js/surgery/096-m43b.js) */try{const MM=M43BH.MM;if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}
+  /* lb1 (was js/lab/126-lb1.js) */try { $('viewLb').hidden = v !== 'lb' } catch (e) { }
+  /* dm4 (was js/finance/128-dm4.js) */try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
 function openForm__0(r){F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto()}
 /* openForm layer 1 (was js/core/001-perf1.js) */
 function openForm__1(){const x=openForm__0.apply(this,arguments);try{fx6bBar()}catch(e){}return x}
@@ -1236,7 +1263,15 @@ function shrinkPhoto(file){return new Promise((ok,no)=>{const u=URL.createObject
 __onReady(()=>{document.addEventListener('change',async e=>{if(e.target.id!=='photoIn')return;const f=e.target.files[0];e.target.value='';if(!f||!F.id)return;const m=$('photoMsg');m.className='msg';m.textContent='در حال ذخیره‌ی عکس…';
   try{const d=await shrinkPhoto(f);await api('setPhoto',{id:F.id,photo:d},{timeout:20000});$('fPhoto').src=d;$('fPhoto').hidden=false;$('photoDel').hidden=false;m.className='msg ok';m.textContent='عکس ذخیره شد.'}catch(err){m.className='msg err';m.textContent=err.message}});
 document.addEventListener('click',async e=>{if(e.target.id!=='photoDel')return;const m=$('photoMsg');try{await api('setPhoto',{id:F.id,photo:''});$('fPhoto').hidden=true;$('photoDel').hidden=true;m.className='msg ok';m.textContent='عکس حذف شد.'}catch(err){m.className='msg err';m.textContent=err.message}});});
-function logout(){API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;pwPrefill();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||''}
+function logout(){/* m43b (owner, 2026-11-17, was js/surgery/096-m43b.js) */M43BH.MM.edit=null;
+  /* m42d (owner, 2026-11-17, was js/surgery/093-m42d.js) */{const M=M42DH.M;M.edit=null;M.items=[];M.t=0}
+  /* m42 (owner, 2026-11-17, was js/security/090-m42.js) */API.as='';API.roles=null;{const s=$('m42Ch');if(s)s.hidden=true}M42H.M.cb=null;
+  /* lf1 (was js/lab/022-lf1.js) */LF.d=null;LF.open='';LF.f=null;LF.img={};
+  /* tiles (was js/core/001-perf1.js) */TILE='';delete document.body.dataset.tile;{const el=$('tiles');if(el)el.hidden=true}
+  API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;pwPrefill();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||'';
+  /* lf1 */try{lfLgUi()}catch(e){}
+  /* m42 */try{M42H.swShow()}catch(e){}
+  /* m42d */try{M42DH.draw()}catch(e){}}
 function applySettings(s){if(s)SET={...DEFAULT_SET,...s};SET.prices=SET.prices||{};try{fillRecep()}catch(e){}try{$('lgClinic').textContent=SET.clinic||'';if(ROLE)$('whoami').textContent=(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:'')}catch(e){}try{localStorage.setItem('implantPlanSettings',JSON.stringify(SET))}catch(e){}
   if(F.status==='new'&&!dirty){F=blankForm();renderForm()}
   /* ux6 (2) (2026-11-04, was js/core/001-perf1.js): «⏱ حضور» only for a personal account */ux6Att()}
@@ -1249,7 +1284,8 @@ function pwPrefill(){const sv=PWS();$('lg_user').value=LROLE;$('lg_pw').value=sv
 function pwRemember(role,pw){const sv=PWS(),on=$('lgSave').checked;if(on&&pw)sv[role]=pw;else delete sv[role];
   try{localStorage.setItem('implantPw',JSON.stringify(sv));localStorage.setItem('implantPwOn',on?'1':'0')}catch(e){}
   if(on&&pw&&window.PasswordCredential&&navigator.credentials&&!IN_APP){try{navigator.credentials.store(new PasswordCredential({id:role,password:pw,name:ROLE_LBL[role]||role})).catch(()=>{})}catch(e){}}}
-async function login(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
+/* login: the base version (shared password / this device), kept as one helper for login below */
+async function loginCore(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
   if(!API_URL_DEFAULT&&!IN_GAS)API.url=$('lg_url').value.trim();API.pw=$('lg_pw').value;
   // a password that worked on this device before: go straight in with the cached inbox, verify in the background
   const h=await sha(API.pw);
@@ -1261,6 +1297,21 @@ async function login(){const m=$('lgMsg');m.className='msg';m.textContent='در 
     if(h){const c=AUTHC();c[j.role]=h;try{localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}
     pwRemember(j.role,API.pw);enter(j)}
   catch(e){m.className='msg err';m.textContent=e.message}}
+/* login (m42, owner, 2026-11-17, was js/security/090-m42.js): every request says which cartable; a person with several roles picks one after login. loginCore is the earlier login, kept as one helper */
+async function login(){const {MULTI,mark,swShow,setTile,choose}=M42H;const m=$('lgMsg'),pw=$('lg_pw').value;API.as='';API.roles=null;
+  if(LROLE==='lf'||LROLE==='oclin'||!CF_ON||FS_ON||IN_GAS)return loginCore.apply(this,arguments);
+  let h=null;try{h=await sha(pw)}catch(e){}
+  if(h&&AUTHC()[LROLE]===h&&!MULTI()[h]){API.as=LROLE;const r=loginCore.apply(this,arguments);   // known on this device: straight in, roles learnt in the background
+    api('ping').then(j=>{if(Array.isArray(j.roles)){API.roles=j.roles;saveApi();if(j.roles.length>1){mark(h,true);try{const c=AUTHC();delete c[LROLE];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}swShow()}}).catch(()=>{});return r}
+  m.className='msg';m.textContent='در حال ورود…';API.pw=pw;let j;
+  try{j=await api('ping')}catch(e){m.className='msg err';m.textContent=e.message;return}
+  const fin=(k,keep)=>{if(h&&keep){const c=AUTHC();c[k.role]=h;try{localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}pwRemember(k.role,pw);enter(k)};
+  if(!Array.isArray(j.roles)){if(j.role!==LROLE){API.pw='';m.className='msg err';m.textContent=`این رمز مربوط به ورود ${ROLE_LBL[j.role]||'دیگری'} است.`;return}fin(j,true);return}
+  API.roles=j.roles;
+  if(j.roles.length<2){mark(h,false);setTile(j.role);API.as=j.role;fin(j,true);return}
+  mark(h,true);m.textContent='';
+  choose(j.roles,'سلام '+(j.user||'')+'؛ کدام کارتابل؟',async r=>{if(!r){API.pw='';API.roles=null;return}
+    API.as=r;setTile(r);m.className='msg';m.textContent='در حال ورود…';try{const k=await api('ping');API.roles=k.roles||j.roles;fin(k,false)}catch(e){m.className='msg err';m.textContent=e.message}})}
 function beep0(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
@@ -2511,8 +2562,8 @@ function barPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);return `M${x-w} 
 __onReady(()=>{(function(){let tip=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.className='dtip';document.body.appendChild(tip)}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),Z=(window.ZM?ZM():1),tw=tip.offsetWidth*Z;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))/Z+'px';tip.style.top=Math.max(8,r.top-38*Z)/Z+'px'})})();});
 
 /* phone / browser Back: close the open window, or go to the previous page of the site, instead of leaving the site */
-(function(){const VS=[],TAB={queue:'tabQueue',recep:'tabRecep',list:'tabList',cal:'tabCal',pros:'tabPros',pday:'tabPday',users:'tabUsers',wb:'tabWb',acc:'tabAcc',rx:'tabRx',fin:'tabFin',lab:'tabLab',dash:'tabDash',inv:'tabInv'};let cur=null,skip=false,exitAt=0,dirtyAt=0;
-  const _show=show;show=function(v){if(v==='login')VS.length=0;else if(!skip&&cur&&cur!==v&&cur!=='login'){VS.push(cur);if(VS.length>30)VS.shift()}cur=v;return _show.apply(this,arguments)};
+const BKNAV=(function(){const VS=[],TAB={queue:'tabQueue',recep:'tabRecep',list:'tabList',cal:'tabCal',pros:'tabPros',pday:'tabPday',users:'tabUsers',wb:'tabWb',acc:'tabAcc',rx:'tabRx',fin:'tabFin',lab:'tabLab',dash:'tabDash',inv:'tabInv'};let cur=null,skip=false,exitAt=0,dirtyAt=0;
+  /* show: the page stack is kept by BKNAV.track, called from show (js/core/001-perf1.js) */const track=v=>{if(v==='login')VS.length=0;else if(!skip&&cur&&cur!==v&&cur!=='login'){VS.push(cur);if(VS.length>30)VS.shift()}cur=v};
   let armed=false;const arm=()=>{if(armed||!ROLE)return;try{history.pushState({ipk:Date.now()},'');armed=true}catch(e){}};
   __onReady(()=>{['click','pointerup','keydown'].forEach(ev=>addEventListener(ev,arm,true));});
   function closeSheet(sh){if(sh.id==='cSheet'&&typeof busy!=='undefined'&&busy)return;const B=[...sh.querySelectorAll('button')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null),b=B.find(x=>/(Close|Cancel|No)$/.test(x.id))||B.find(x=>/^(بستن|انصراف|بازگشت)/.test((x.textContent||'').trim()));if(b)b.click();if(!sh.hidden)sh.hidden=true}
@@ -2524,7 +2575,7 @@ __onReady(()=>{(function(){let tip=null;document.addEventListener('pointerover',
     if(cur==='form'||cur==='surg'){skip=true;try{home()}finally{skip=false}return true}
     toast('برای خروج از سایت دوباره «برگشت» را بزنید.');return true}
   // a Back entry is re-added on the next tap (browsers skip entries added without a tap), so a 2nd Back at home leaves the site
-  __onReady(()=>{addEventListener('popstate',()=>{armed=false;back()})});})();
+  __onReady(()=>{addEventListener('popstate',()=>{armed=false;back()})});return {track}})();
 /* ux2: doctor/consultant see a short patient summary (filled by reception) and go straight to the treatment sections */
 let POPEN=null;
 function pSumRender__0(){const c=$('pCard');if(!c)return;const h=F.h||{},on=(ROLE==='doctor'||ROLE==='consultant')&&!!String(h.name||'').trim()&&POPEN!==(F.id||'new');c.classList.toggle('pcol',on);if(!on)return;
@@ -2729,14 +2780,25 @@ function uaInfo(r){let s={};try{s=JSON.parse(r.info||'{}')}catch(e){}const o=[];
 async function loadUsers(more){try{if(!more){const u=await api('userList');UA.users=u.items||[];UA.items=[]}
     const f=UA.f,p={limit:200};if(f.from)p.from=parseJ(f.from);if(f.to)p.to=parseJ(f.to);if(f.user)p.user=f.user;if(f.act)p.act=f.act;if(more&&UA.items.length)p.before=UA.items[UA.items.length-1].n;
     const a=await api('auditList',p);UA.items=UA.items.concat(a.items||[]);UA.more=(a.items||[]).length>=200;renderUsers()}catch(e){$('uaList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function renderUsers(){const U=UA.users,e=UA.edit||{};
+function renderUsers(){/* lab staff accounts are listed apart (was js/core/001-perf1.js) */const all=UA.users,lab=all.filter(u=>u.role==='lab');UA.users=all.filter(u=>u.role!=='lab');try{const U=UA.users,e=UA.edit||{};
   $('uaUsers').innerHTML=U.length?U.map(u=>`<div class="item${u.active?'':' off'}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${esc(ROLE_LBL[u.role]||u.role)}${u.active?'':' · <b class="late">غیرفعال</b>'}</div></div>
     <div class="acts"><button class="btn sm ghost" type="button" data-uedit="${esc(u.id)}">ویرایش / رمز تازه</button><button class="btn sm ghost" type="button" data-uact="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button></div></div></div>`).join(''):'<div class="empty">هنوز حساب شخصی ساخته نشده. رمزهای مشترک هر نقش مثل قبل کار می‌کنند.</div>';
   $('uaFormT').textContent=e.id?'ویرایش حساب «'+e.name+'»':'حساب تازه';$('ua_name').value=e.name||'';$('ua_role').value=e.role||'staff';$('ua_pw').value='';$('ua_pw').placeholder=e.id?'خالی بگذارید تا رمز عوض نشود':'دست‌کم ۶ حرف یا رقم';$('uaCancel').hidden=!e.id;
   const us=[...new Set(U.map(u=>u.name))];$('ua_fuser').innerHTML='<option value="">همه</option>'+us.map(n=>`<option${UA.f.user===n?' selected':''}>${esc(n)}</option>`).join('');
   $('ua_fact').innerHTML='<option value="">همه‌ی کارها</option>'+Object.keys(ACT_L).map(k=>`<option value="${k}"${UA.f.act===k?' selected':''}>${esc(ACT_L[k])}</option>`).join('');
   $('uaList').innerHTML=UA.items.length?UA.items.map(r=>`<div class="item ua"><div class="row1"><div><span class="nm">${esc(ACT_L[r.action]||r.action)}</span>${r.pname?` <span class="meta">· ${esc(r.pname)}</span>`:''}<div class="meta">${esc(uaInfo(r))}</div></div>
-    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.user||'رمز مشترک')}</b> · ${esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}
+    <div class="meta" style="text-align:left;white-space:nowrap">${esc(jt(r.at))}<br><b>${esc(r.user||'رمز مشترک')}</b> · ${esc(ROLE_LBL[r.role]||r.role)}</div></div></div>`).join('')+(UA.more?'<button class="btn ghost" type="button" id="uaMore" style="width:100%;margin-top:8px">موارد قدیمی‌تر</button>':''):'<div class="empty">در این بازه کاری ثبت نشده.</div>'}finally{UA.users=all}
+  const box=$('uaUsers');if(box&&lab.length){const row=u=>{let L={};try{L=JSON.parse(u.lab||'{}')||{}}catch(e){}const tags=[L.sup&&'سرپرست',L.recep&&'پذیرش',L.designer&&'طراح',(L.depts||[]).length&&fa(L.depts.length)+' دپارتمان'].filter(Boolean).join(' · ');
+      return `<div class="item${u.active?'':' off'}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${tags||'—'}${u.active?'':u.hp?' · <b class="late">غیرفعال</b>':' · <b class="late">بدون رمز</b>'}</div></div><div class="acts"><button class="btn sm ghost" type="button" data-uedit="${esc(u.id)}">${u.hp?'ویرایش / رمز تازه':'رمز و دپارتمان'}</button>${u.hp?`<button class="btn sm ghost" type="button" data-uact="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button>`:''}</div></div></div>`};
+    const act=lab.filter(u=>u.active),off=lab.filter(u=>!u.active);
+    box.insertAdjacentHTML('beforeend',`<details class="l2ul"${act.length?' open':''}><summary>کارمندان لابراتوار — ${fa(act.length)} فعال${off.length?' · '+fa(off.length)+' بدون رمز یا غیرفعال':''}</summary>${act.map(row).join('')}${off.length?`<p class="note">این نام‌ها از سامانه‌ی لابراتوار آمده‌اند. برای هر نفر «رمز و دپارتمان» را بزنید، رمز بگذارید و ذخیره کنید تا بتواند وارد شود.</p>`+off.map(row).join(''):''}</details>`)}
+  const e=UA.edit;l2UaForm(e&&e.role==='lab'?e:null).catch(()=>{});
+  if(e&&e.role==='lab'&&!e.hp){const m=$('uaMsg');if(m){m.className='msg';m.textContent='برای فعال شدن این کارمند، رمز بگذارید و ذخیره کنید.'}}
+  /* m42 (owner, 2026-11-17, was js/security/090-m42.js): several roles per account; shared passwords */try{const b=M42H.rolesBox();if(b){const e=UA.edit,R=e?(Array.isArray(e.roles)&&e.roles.length?e.roles:[e.role]):['staff'];
+    b.querySelectorAll('[data-m42r]').forEach(x=>{x.checked=R.includes(x.dataset.m42r)});const sel=$('ua_role'),v=R.includes('lab')?'lab':R[0];if(sel&&sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}}
+    (UA.users||[]).forEach(u=>{if(!Array.isArray(u.roles)||u.roles.length<2)return;const bt=document.querySelector('#uaUsers [data-uedit="'+(window.CSS&&CSS.escape?CSS.escape(u.id):u.id)+'"]');const it=bt&&bt.closest('.item'),mt=it&&it.querySelector('.meta');if(!mt||mt.dataset.m42)return;mt.dataset.m42='1';
+      mt.insertAdjacentHTML('afterbegin',`<b>${esc(u.roles.map(r=>ROLE_LBL[r]||r).join('، '))}</b>${u.role==='lab'?' · ':''}`);if(u.role!=='lab'){[...mt.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()===(ROLE_LBL[u.role]||u.role))n.textContent=''})}})}catch(e){console.error('m42 users',e)}
+    try{M42H.sharedLoad()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabUsers'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('users');return}
   if(t.dataset.uedit){UA.edit=UA.users.find(u=>u.id===t.dataset.uedit)||null;renderUsers();$('ua_name').focus();return}
@@ -3678,12 +3740,11 @@ function tileEmpty(){const host=ROLE==='staff'?$('rAll'):null;document.querySele
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t){goTile(t.dataset.tile);return}
   const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppt({kind:n.dataset.tnew,grp:'all'});return}});});
 /* wrap the existing navigation so the tiles stay in sync */
-const _applyRole=applyRole;applyRole=function(){_applyRole();try{renderTiles()}catch(e){}};
+/* applyRole (tiles): folded into applyRole (js/core/001-perf1.js) */
 const _home=home__0;
-const _show=show;show=function(v){_show(v);try{TILE_HIDE=v==='login';const el=$('tiles');if(el)el.hidden=TILE_HIDE||!ROLE;if(v==='login'){TILE='';delete document.body.dataset.tile}
-  if(v==='queue'||v==='recep'){const L=tileList(),want=v==='recep'?(x=>x.view==='recep'):(x=>x.tab==='tabQueue'),cur=L.find(x=>x.k===TILE);if(!cur||!want(cur)){const t=L.find(want);if(t){TILE=t.k;document.body.dataset.tile=TILE;renderTiles();tileEmpty()}}}}catch(e){}};
-const _renderQ=renderQ;renderQ=function(){_renderQ();try{renderTiles();if(ROLE==='staff')renderSd();if(ROLE==='surgery')renderSurgAppts2();tileEmpty()}catch(e){console.error(e)}};
-const _logout=logout;logout=function(){TILE='';delete document.body.dataset.tile;const el=$('tiles');if(el)el.hidden=true;_logout()};
+/* show (tiles): folded into show (js/core/001-perf1.js) */
+/* renderQ (tiles): folded into renderQ (js/core/001-perf1.js) */
+/* logout (tiles): folded into logout (js/core/001-perf1.js) */
 /* staff: flatten the reception panes into one column and tag every section with its tile */
 function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const all=document.createElement('div');all.id='rAll';$('rTabs').insertAdjacentElement('afterend',all);
@@ -3931,7 +3992,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 const _tileList=tileList__0;
 const _goTile=goTile__0;
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
-const _renderQ2=renderQ;renderQ=function(){_renderQ2();try{mqInit();if(document.body.dataset.tile==='q')renderMyQ();renderTiles()}catch(e){console.error(e)}};
+/* renderQ (home tile + rail): folded into renderQ (js/core/001-perf1.js) */
 const _home2=home__1;
 /* the tile head text for the home tile */
 TILE_HD.staff.q='';
@@ -5509,13 +5570,7 @@ async function l2UaForm(e){const b=l2UaBlock();if(!b)return;b.hidden=$('ua_role'
   b.onchange=()=>{$('uaL_n').textContent=fa(b.querySelectorAll('[data-uald]:checked').length)+' انتخاب'};
   $('uaL_defs').onclick=()=>{const s=mkSheet('l2DefSh','<div id="l2DefIn"></div><div class="btns"><button class="btn ghost" type="button" id="l2DefX">بستن</button></div>');s.classList.add('l2sheet');s.hidden=false;$('l2DefX').onclick=()=>s.hidden=true;l2DefsView($('l2DefIn'))}}
 function l2UaRead(){if(!$('ua_role')||$('ua_role').value!=='lab'||!$('uaLab'))return undefined;return {depts:[...document.querySelectorAll('[data-uald]:checked')].map(e=>Number(e.dataset.uald)),sup:$('uaL_sup').checked?1:0,recep:$('uaL_rec').checked?1:0,designer:$('uaL_des').checked?1:0}}
-(function(){const _r=renderUsers;renderUsers=function(){const all=UA.users,lab=all.filter(u=>u.role==='lab');UA.users=all.filter(u=>u.role!=='lab');try{_r.apply(this,arguments)}finally{UA.users=all}
-  const box=$('uaUsers');if(box&&lab.length){const row=u=>{let L={};try{L=JSON.parse(u.lab||'{}')||{}}catch(e){}const tags=[L.sup&&'سرپرست',L.recep&&'پذیرش',L.designer&&'طراح',(L.depts||[]).length&&fa(L.depts.length)+' دپارتمان'].filter(Boolean).join(' · ');
-      return `<div class="item${u.active?'':' off'}"><div class="row1"><div><span class="nm">${esc(u.name)}</span><div class="meta">${tags||'—'}${u.active?'':u.hp?' · <b class="late">غیرفعال</b>':' · <b class="late">بدون رمز</b>'}</div></div><div class="acts"><button class="btn sm ghost" type="button" data-uedit="${esc(u.id)}">${u.hp?'ویرایش / رمز تازه':'رمز و دپارتمان'}</button>${u.hp?`<button class="btn sm ghost" type="button" data-uact="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button>`:''}</div></div></div>`};
-    const act=lab.filter(u=>u.active),off=lab.filter(u=>!u.active);
-    box.insertAdjacentHTML('beforeend',`<details class="l2ul"${act.length?' open':''}><summary>کارمندان لابراتوار — ${fa(act.length)} فعال${off.length?' · '+fa(off.length)+' بدون رمز یا غیرفعال':''}</summary>${act.map(row).join('')}${off.length?`<p class="note">این نام‌ها از سامانه‌ی لابراتوار آمده‌اند. برای هر نفر «رمز و دپارتمان» را بزنید، رمز بگذارید و ذخیره کنید تا بتواند وارد شود.</p>`+off.map(row).join(''):''}</details>`)}
-  const e=UA.edit;l2UaForm(e&&e.role==='lab'?e:null).catch(()=>{});
-  if(e&&e.role==='lab'&&!e.hp){const m=$('uaMsg');if(m){m.className='msg';m.textContent='برای فعال شدن این کارمند، رمز بگذارید و ذخیره کنید.'}}}})();
+/* renderUsers (lab staff accounts listed apart): folded into renderUsers (js/core/001-perf1.js) */
 
 /* ---------- clicks ---------- */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
@@ -7752,7 +7807,7 @@ function arcRender(){const r=arcRender__0.apply(this,arguments);try{const s=$('f
 
 
 
-{const _sh=show;show=function(v){if(v!=='surg'||(SURG&&!SURG.arc))arcUndo();return _sh.apply(this,arguments)}}
+/* show (arc: undo the paper-file view): folded into show (js/core/001-perf1.js) */
 {const _ri=renderImps;renderImps=function(){const r=_ri.apply(this,arguments);if(SURG&&SURG.arc){const c=$('sgImpW').closest('section');if(c)c.hidden=$('sgImpW').hidden}return r}}
 /* fixtures the All on X / overdenture count asks for in jaw j of sections S */
 const arcAsk=o=>typeof uxAsk==='function'?uxAsk(o):Promise.resolve(window.confirm(o.msg||o.title));
@@ -7874,7 +7929,7 @@ function ttlNow(){
   return t?t.l:(ROLE_LBL&&ROLE_LBL[ROLE]?'کارتابل '+ROLE_LBL[ROLE]:'ایمپ‌یار')}
 function ttlSet(){const el=document.querySelector('.appbar .brand h1');if(!el)return;const v=ttlNow();if(el.textContent!==v)el.textContent=v}
 
-{const _sh=show;show=function(){const r=_sh.apply(this,arguments);setTimeout(ttlSet,0);return r}}
+/* show (ttl1 title): folded into show (js/core/001-perf1.js) */
 __onReady(()=>{setInterval(ttlSet,1500);
 /* ttl1: a field with a suggestion list (doctor, city, service…) shows the whole list again when tapped: the current value
    moves to the placeholder while the field is focused and comes back if nothing new is typed or picked */
@@ -7884,7 +7939,7 @@ document.addEventListener('focusout',e=>{const i=e.target;if(!i||i.tagName!=='IN
   if(!i.value.trim())i.value=i.dataset.dlPrev;if(i.dataset.dlPh)i.setAttribute('placeholder',i.dataset.dlPh);else i.removeAttribute('placeholder');delete i.dataset.dlPrev;delete i.dataset.dlPh});});
 /* ttl1: after «خروج» nothing of the last login stays on the sign-in page (tiles, «همه‌ی بخش‌ها», name, attendance) */
 function ttlLoginClean(){['tiles','ux2TT','attBtn','nav'].forEach(id=>{const el=$(id);if(el)el.hidden=true});const w=$('whoami');if(w)w.textContent='';document.querySelectorAll('.tilehd').forEach(x=>x.remove());try{TILE='';UX2.role=''}catch(e){}ttlSet()}
-{const _sh2=show;show=function(v){const r=_sh2.apply(this,arguments);if(v==='login')ttlLoginClean();return r}}
+/* show (ttl1 login clean): folded into show (js/core/001-perf1.js) */
 
 
 /* ---------- arc5: paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
@@ -7934,7 +7989,7 @@ function arcSecCost(id,c){const P=blankSections(),S=blankSections(),src=c.s[id],
 
 
 /* ttl2: the tiles strip has a display rule that beat its «hidden» attribute, so it stayed on the sign-in page after «خروج» */
-{const _sh=show;show=function(v){const r=_sh.apply(this,arguments);document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');return r}}
+/* show (ttl2): folded into show (js/core/001-perf1.js) */
 __onReady(()=>{try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}});
 
 /* ---------- arc6: paper (archive) file editor — every treatment with its own sessions (date, doctor, teeth / count, tariff, suture),
@@ -8076,7 +8131,7 @@ function a6Open__3(j) { const r = a6Open__2.apply(this, arguments); const key = 
 /* a6Open layer 4 (was js/archive/117-m51a.js) */
 function a6Open() { M51.told = {}; M51.key = ''; M51.res = null; const r = a6Open__3.apply(this, arguments); m51Later(1200); return r }
 
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);const el=$('viewArc6');if(el)el.hidden=v!=='arc6';return r}}
+/* show (arc6 view): folded into show (js/core/001-perf1.js) */
 /* reception: a clear entry in its own tiles */
 {const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
@@ -8565,7 +8620,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
 var UX6={pay:{},mr:false};
 /* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function ux6Att(){try{document.body.classList.toggle('ux6nouser',!!ROLE&&!USERNAME&&ROLE!=='manager')}catch(e){}}
-{const _ar=applyRole;applyRole=function(){const r=_ar.apply(this,arguments);ux6Att();return r}}
+/* applyRole (ux6 (2)): folded into applyRole (js/core/001-perf1.js) */
 /* (4) tiles: no «مالی بیماران» (= بایگانی), no reception «بازگشت بیماران»; «نوبت‌های داده‌شده» becomes the calendar tile;
    manager «داشبورد» + «گزارش‌های مدیریتی» in one tile */
 {const _s=TILES.staff;TILES.staff=()=>_s().filter(t=>t.k!=='pay'&&t.k!=='wb').map(t=>t.k==='bkd'?Object.assign({},t,{l:'تقویم نوبت‌ها',s:'فهرست روزها، هفته و ماه'}):t)}

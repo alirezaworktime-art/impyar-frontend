@@ -1,6 +1,6 @@
 /* ---------- m42d (owner, 2026-11-17): surgery-day cartable — the sessions recorded today are listed with «ویرایش جلسه»; the surgery sheet opens
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
-(function(){
+const M42DH=(function(){
 const M={edit:null,items:[],t:0,busy:false};
 {const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&M.edit&&payload&&payload.id===M.edit.id){action='surgEdit';payload=Object.assign({},payload,{n:M.edit.n})}return _a.call(this,action,payload,opt)}}
 function box(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
@@ -10,8 +10,8 @@ function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.le
 async function load(force){if(ROLE!=='surgery'){M.items=[];draw();return}if(!force&&Date.now()-M.t<30000){draw();return}M.t=Date.now();try{const r=await api('surgEditList',{},{prio:'bg'});M.items=r.items||[];draw()}catch(e){}}
 /* applyQueue: from here on the final version (the m42d layer was the last one) */
 applyQueue=applyQueue__2;
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>load(true),400)}catch(e){}return r}}
-{const _lo=logout;logout=function(){M.edit=null;M.items=[];M.t=0;const r=_lo.apply(this,arguments);try{draw()}catch(e){}return r}}
+/* show (m42d): folded into show (js/core/001-perf1.js) */
+/* logout (m42d): folded into logout (js/core/001-perf1.js) */
 async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];
   if(S.length!==n||!S[n-1]){toast('این جلسه دیگر آخرین جلسه‌ی این بیمار نیست؛ ویرایش نمی‌شود.',1);load(true);return}
@@ -31,4 +31,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgEdit:'ویرایش جلسه‌ی جراحی'})}catch(e){}
 __onReady(()=>{try{if(ROLE==='surgery')setTimeout(()=>load(true),1500)}catch(e){}});
 window.m42d={load,startEdit,state:()=>M};
+/* shared with show / logout (js/core/001-perf1.js) */return {M,load,draw};
 })();

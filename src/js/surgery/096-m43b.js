@@ -1,6 +1,6 @@
 /* ---------- m43b (owner, 2026-11-17): the manager opens the surgery sheet of a recorded session from the patient file («اصلاح جلسه‌ی جراحی») on any
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
-(function(){
+const M43BH=(function(){
 const MM={edit:null,busy:false};
 {const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
@@ -9,8 +9,8 @@ const MM={edit:null,busy:false};
     const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,sendId:payload.sendId},opt);
     Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
   return _a.call(this,action,payload,opt)}}
-{const _s=show;show=function(v){const r=_s.apply(this,arguments);try{if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}return r}}
-{const _lo=logout;logout=function(){MM.edit=null;return _lo.apply(this,arguments)}}
+/* show (m43b): folded into show (js/core/001-perf1.js) */
+/* logout (m43b): folded into logout (js/core/001-perf1.js) */
 /* the button in the patient file: folded into renderFile (js/core/001-perf1.js) */
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
@@ -30,4 +30,5 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();pick(t.dataset.m43bfix)});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{surgFix:'اصلاح جلسه‌ی جراحی (مدیر)'})}catch(e){}
 window.m43b={pick,state:()=>MM};
+/* shared with show / logout (js/core/001-perf1.js) */return {MM};
 })();

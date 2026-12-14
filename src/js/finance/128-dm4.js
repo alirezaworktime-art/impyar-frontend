@@ -54,7 +54,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 /* the old finance tiles stay in the list (so every old path keeps working) but are not drawn; «داشبورد و گزارش‌ها» sits beside «مالی» */
 
 
-{ const _s = show; show = function () { const r = _s.apply(this, arguments); try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) } return r } }
+/* show (dm4): folded into show (js/core/001-perf1.js) */
 
 
 __onReady(()=>{try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { }});

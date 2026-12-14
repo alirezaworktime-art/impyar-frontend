@@ -29,5 +29,5 @@ function m12Deco() { clearTimeout(M12_T); M12_T = setTimeout(() => { try { const
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
     if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', m12Pill(M12[id])) }) } catch (e) { } }, 30) }
-['renderQ'].forEach(n => { try { const f = window[n]; if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); m12Deco(); return r } } catch (e) { } });
+/* renderQ (m12 «مغایرت» pills): folded into renderQ (js/core/001-perf1.js) */
 

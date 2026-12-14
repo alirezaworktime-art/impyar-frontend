@@ -5,7 +5,7 @@
 const DM3_HOME = { staff: 1, doctor: 1, surgery: 1 };
 function dm3Home() { if (!DM3_HOME[ROLE]) return; TILE = ''; document.body.dataset.tile = ''; document.body.classList.add('dm3home'); try { renderTiles() } catch (e) { } window.scrollTo(0, 0) }
 
-{ const _s = show; show = function () { if (!window.DM3_IN_HOME) document.body.classList.remove('dm3home'); return _s.apply(this, arguments) } }
+/* show (dm3): folded into show (js/core/001-perf1.js) */
 
 __onReady(()=>{try { if (typeof ROLE !== 'undefined' && ROLE && DM3_HOME[ROLE]) dm3Home() } catch (e) { }
 /* the header logo / name goes back to the tiles */
