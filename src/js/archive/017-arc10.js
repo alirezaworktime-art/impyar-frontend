@@ -54,11 +54,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); a10Mount(); return }
   const m = A6.msgs[Number(t.dataset.a10i)]; if (!m) return; const k = t.dataset.a10to; m.to = (m.to || []).includes(k) ? m.to.filter(x => x !== k) : (m.to || []).concat(k); t.setAttribute('aria-pressed', String(m.to.includes(k))) }, true);
 document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || t.dataset.a10t == null || !A6) return; const m = A6.msgs[Number(t.dataset.a10t)]; if (m) { m.t = t.value; A6.dirty = true } }, true);});
-{ const _a = api; api = function (action, payload) {
-  if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const bad = (A6.msgs || []).find(m => String(m.t || '').trim() && !(m.to || []).length);
-    if (bad) { const n = document.querySelector(`[data-a10t="${A6.msgs.indexOf(bad)}"]`); if (n) n.scrollIntoView({ block: 'center' }); return Promise.reject(new Error('برای هر توضیح بزنید برای کدام بخش است (جراح، پزشک آنکاوری، پزشک پروتز یا لابراتوار).')) }
-    payload.arc.msgs = a10Clean(A6.msgs); (payload.arc.lines || []).forEach(x => { if (A10_LOCK[x.k]) x.doc = ARC_DOC }) }
-  return _a.apply(this, arguments) } }
+/* api layer 24: folded into api__24 (js/core/001-perf1.js) */
 /* where the notes show */
 /* a10Box: earlier versions replaced by the layer below (dead at run time), folded away */
 /* a10Box layer 1 (was js/archive/021-nt2.js) */

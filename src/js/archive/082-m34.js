@@ -18,6 +18,6 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
 /* deleting the shown tab: show another tab of the same session */
 /* a6Render layer: folded into a6Render (js/core/001-perf1.js) */
 /* every line keeps its group on the way to the server */
-{ const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) (payload.arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = A6.lines.find(y => y.id === x.id); if (l && l.grp) x.grp = l.grp }) } catch (e) {} return _a.apply(this, arguments) } }
+/* api layer 48: folded into api__48 (js/core/001-perf1.js) */
 /* the side list counts sessions, not tabs */
 

@@ -3,10 +3,7 @@ const m16Pr = (p, t, ty) => { const s = p && p.tp && p.tp[t]; return s && s.ty =
 const m16Groups = (l, p) => { const o = {}; (l.teeth || []).forEach(t => { const ty = m15Ty(((l.imp || {})[t] || {}).b), pr = m16Pr(p, t, ty), k = ty + '|' + pr; (o[k] = o[k] || { ty, pr, T: [] }).T.push(t) }); return Object.values(o) };
 /* m15Amt: folded into m15Amt (js/plan/063-m15.js) */
 /* save: one line per kind + tariff */
-{ const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const out = [];
-  for (const x of payload.arc.lines || []) { const l = x.k === 'imp' && A6.lines.find(y => y.id === x.id), p = l && l.ax && A6.lines.find(y => y.id === l.ax && y.k === 'aox'); if (!p) { out.push(x); continue }
-    m16Groups(l, p).forEach((g, i) => out.push(Object.assign({}, x, { id: String(x.id).slice(0, 32) + '-k' + (i + 1), teeth: g.T, n: g.T.length, price: m2Only() === 'p' ? 0 : g.pr, imp: Object.fromEntries(g.T.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })) }))) }
-  payload.arc.lines = out } } catch (e) { } return _a.apply(this, arguments) } }
+/* api layer 42: folded into api__42 (js/core/001-perf1.js) */
 /* table + session panel by kind and tariff */
 const m16Rows = l => { const p = m15Par(l); if (l.k === 'imp' && l.ax && p) return m16Groups(l, p).map(g => { const pr = m2Only() === 'p' ? 0 : g.pr, br = [...new Set(g.T.map(t => ((l.imp || {})[t] || {}).b).filter(Boolean))]; return { lab: 'پایه ایمپلنت All on X — ' + M15_TY[g.ty] + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(g.T), n: g.T.length, p: pr, a: g.T.length * pr } }); return m15Rows(l) };
 

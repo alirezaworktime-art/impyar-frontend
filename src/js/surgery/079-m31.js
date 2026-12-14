@@ -39,6 +39,6 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!SURG|
 /* the session, the review and the money: surgSave folded into surgSave (js/core/001-perf1.js) */
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o)=>a+(Number(o&&o.amt)||0),0);
 
-{const _a=api;api=function(action,payload){const p=_a.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(p).then(()=>{try{localStorage.removeItem(M31K(id))}catch(e){}}).catch(()=>{})}}catch(e){}return p}}
+/* api layer 47: folded into api__47 (js/core/001-perf1.js) */
 
 

@@ -22,7 +22,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk3ed){const c=PK3.cache[sec.dataset.pk3plan];const n=c&&c.n.find(x=>x.id===t.dataset.pk3ed);if(n)ntOpen(sec.dataset.pk3plan,{note:n});return}
   ntOpen(t.dataset.pk3add,{stage:sec.dataset.pk3st||PK3_STAGE[ROLE]||'',name:t.dataset.pk3n2||''})},true);});
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
-{const _a=api;api=function(action,payload){const r=_a.apply(this,arguments);try{if(action==='fxNote'&&payload&&['add','edit','del'].includes(payload.op)&&r&&r.then)r.then(()=>{delete PK3.cache[payload.id];document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s=>pk3Fill(s,true))}).catch(()=>{})}catch(e){}return r}}
+/* api layer 31: folded into api__31 (js/core/001-perf1.js) */
 /* (b) surgery day */
 /* openSurg (surgery-day notes panel): folded into openSurg (js/core/001-perf1.js) */
 /* (c) prosthesis session («جلسه‌ی پروتز») + the «پزشک» login's file: the notes block near the top */
@@ -49,5 +49,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk3t){const k=t.dataset.pk3t,i=PK3.tag.t.indexOf(k);if(i>=0)PK3.tag.t.splice(i,1);else PK3.tag.t.push(k);t.setAttribute('aria-pressed',String(i<0));return}
   PK3.filt=t.dataset.pk3f||'';if(PF&&!$('pfSheet').hidden)renderFile()},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='pk3St')PK3.tag.st=e.target.value},true);});
-{const _a=api;api=function(action,payload){try{if(action==='fileAdd'&&payload&&payload.file&&PF&&payload.id===PF.id){const tg=pk3TagStr(PK3.tag);if(tg)payload.file.note=(tg+' '+String(payload.file.note||'')).trim()}}catch(e){}return _a.apply(this,arguments)}}
+/* api layer 32: folded into api__32 (js/core/001-perf1.js) */
 

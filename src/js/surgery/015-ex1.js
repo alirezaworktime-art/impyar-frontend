@@ -5,8 +5,7 @@
 let RC_PREV = null;
 const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
-{ const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (!(action === 'toSurgery' || action === 'sendDoc' || action === 'apptSet')) return p;
-  return Promise.resolve(p).catch(async e => { if (ROLE === 'staff' && /برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e && e.message) || '') && payload && payload.id) { try { const j = await _a('get', { id: payload.id }); if (j && j.data && j.data.pay && j.data.pay.blater) setTimeout(() => pl10BrandSheet(fromDoc(payload.id, j.data)), 350) } catch (x) { } } throw e }) } }
+/* api layer 21: folded into api__21 (js/core/001-perf1.js) */
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function ex1Ask(owe, name) { return new Promise(res => {
   const s = mkSheet('ex1Sh', `<h3>مانده‌ی حساب بیمار${name ? ' · ' + esc(name) : ''}</h3><p class="note">این بیمار درمان را ادامه نمی‌دهد ولی <b>${fa(owe)} تومان</b> از هزینه‌ی کارهای انجام‌شده مانده است. تکلیف این مانده چیست؟</p>
@@ -22,8 +21,7 @@ function ex1Ask(owe, name) { return new Promise(res => {
       if (mode === 'collect') { due = parseJ($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
-{ const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (!(action === 'surgStop' || (action === 'prosAct' && payload && payload.op === 'stop'))) return p;
-  return Promise.resolve(p).catch(async e => { const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e; const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.'); return _a(action, Object.assign({}, payload, { ex1: r })) }) } }
+/* api layer 22: folded into api__22 (js/core/001-perf1.js) */
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }

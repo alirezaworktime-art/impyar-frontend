@@ -2,13 +2,7 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 const M43BH=(function(){
 const MM={edit:null,busy:false};
-{const _a=api;api=function(action,payload,opt){if(action==='surgSave'&&MM.edit&&payload&&payload.id===MM.edit.id){const E=MM.edit;let actual=payload.actual;
-    /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
-    try{const f=L=>{const a0=surgActual(SURG.rec,L);return (typeof discOn==='function'&&discOn(SURG.rec))?a0-discAmt(SURG.rec,a0):a0},nw=f(SURG.prev.concat([payload.session],E.after)),od=f(SURG.prev.concat([E.old],E.after));
-      actual=Number.isFinite(E.recorded)?Math.max(0,E.recorded+nw-od):nw}catch(e){console.error('m43b actual',e)}
-    const p=_a.call(this,'surgFix',{id:payload.id,n:E.n,session:payload.session,actual,sendId:payload.sendId},opt);
-    Promise.resolve(p).then(()=>{setTimeout(()=>{try{home();openFile(E.id,E.name)}catch(e){}},500)}).catch(()=>{});return p}
-  return _a.call(this,action,payload,opt)}}
+/* api layer 54: folded into api__54 (js/core/001-perf1.js) */
 /* show (m43b): folded into show (js/core/001-perf1.js) */
 /* logout (m43b): folded into logout (js/core/001-perf1.js) */
 /* the button in the patient file: folded into renderFile (js/core/001-perf1.js) */

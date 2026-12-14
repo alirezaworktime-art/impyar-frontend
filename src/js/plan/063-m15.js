@@ -14,10 +14,7 @@ const m15Groups = l => { const o = {}; (l.teeth || []).forEach(t => { const k = 
 /* m15Amt: replaced by js/archive/064-m16.js (m16, owner 2026-11-11: every row keeps its own saved tariff, by kind + tariff), folded here */
 function m15Amt(l) { try { const p = m15Par(l); if (!p) return null; if (m2Only() === 'p') return 0; return m16Groups(l, p).reduce((a, g) => a + g.T.length * g.pr, 0) } catch (e) { return null } }
 /* save: the implants of an All on X session go as one line per kind, each at its tariff */
-{ const _a = api; api = function (action, payload) { try { if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const out = [];
-  for (const x of payload.arc.lines || []) { const l = x.k === 'imp' && A6.lines.find(y => y.id === x.id), p = l && l.ax && A6.lines.find(y => y.id === l.ax && y.k === 'aox'); if (!p) { out.push(x); continue }
-    const G = m15Groups(l); Object.keys(G).forEach(k => { const T = G[k]; out.push(Object.assign({}, x, { id: String(x.id).slice(0, 36) + '-' + M15_SUF[k], teeth: T, n: T.length, price: m2Only() === 'p' ? 0 : m15Pr(k), imp: Object.fromEntries(T.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] })) })) }) }
-  payload.arc.lines = out } } catch (e) { } return _a.apply(this, arguments) } }
+/* api layer 41: folded into api__41 (js/core/001-perf1.js) */
 /* cost table */
 const m15Rows = l => { const p = m15Par(l); if (l.k === 'imp' && l.ax && p) { const G = m15Groups(l); return Object.keys(G).map(k => { const T = G[k], pr = m2Only() === 'p' ? 0 : m15Pr(k), br = [...new Set(T.map(t => ((l.imp || {})[t] || {}).b).filter(Boolean))]; return { lab: 'پایه ایمپلنت All on X — ' + M15_TY[k] + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(T), n: T.length, p: pr, a: T.length * pr } }) }
   if (l.k === 'aox') return [{ lab: 'All on X · پروتز — ' + toothTxt(l.teeth || []), n: num(l.n), p: num(l.price), a: a8Base(l) }]; return a10Rows(l) };

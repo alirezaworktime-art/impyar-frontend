@@ -41,4 +41,4 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
       if (M14_WHO) { const rows = []; document.querySelectorAll('#m14Box [data-m14f]').forEach(i => { const v = num(i.value); if (v !== m14Fee(i.dataset.m14f, M14_WHO)) rows.push({ svc: i.dataset.m14f, payee: M14_WHO, amount: v }) }); if (rows.length) { await api('m14Save', { t: 'fees', x: { rows } }); n += rows.length } }
       M14 = await api('m14Cat', {}); m14Render(); m14Msg(n ? `${fa(n)} مورد ذخیره شد؛ حسابداری از همین جدول استفاده می‌کند.` : 'تغییری نبود.', 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } } });
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(m14Load, 80) });});
-{ const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments); if (action === 'settings' && payload && payload.settings && payload.settings.prices && ROLE === 'manager') Promise.resolve(p).then(() => { if ($('m14Box')) setTimeout(m14Load, 300) }).catch(() => { }); return p } }
+/* api layer 40: folded into api__40 (js/core/001-perf1.js) */

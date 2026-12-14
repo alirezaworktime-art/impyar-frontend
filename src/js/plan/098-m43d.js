@@ -38,7 +38,6 @@ __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.cl
   if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}
   if(d.a6defp){const l=a6L(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);});
-{const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6)(payload.arc.lines||[]).forEach(x=>{const l=A6.lines.find(y=>y.id===x.id);if(!l)return;
-  if(isJ(l)){x.scan=l.scan||'U';x.n=jn(l);x.teeth=[]}else if(l.k==='pros'&&l.ty==='essix'&&JW[l.scan])x.scan=l.scan})}catch(e){}return _a.apply(this,arguments)}}
+/* api layer 55: folded into api__55 (js/core/001-perf1.js) */
 window.m43d={tcalc:M43D.tcalc,NEWM,stepDef};
 })();

@@ -28,5 +28,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   } catch (x) { toast(x.message, 1) } });
 setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) lb1Bg() } catch (e) { } }, 60000);});
 /* the work-order sheet is gone: a prosthesis session is saved without an order (the server opens the lab item itself) */
-{ const _a = api; api = function (action, body) { try { if (action === 'prosSess' && body && typeof body === 'object') { delete body.order; delete body.lid; delete body.due } } catch (e) { } return _a.apply(this, arguments) } }
+/* api layer 59: folded into api (js/core/001-perf1.js) */
 

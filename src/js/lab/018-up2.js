@@ -36,8 +36,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 /* (3) the lab work order: tick the file's scans; they go to the order after it is made */
 /* loForm layer: folded into loForm (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-up2a]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const id = t.dataset.up2a; if (UP2.sel.has(id)) UP2.sel.delete(id); else UP2.sel.add(id); t.setAttribute('aria-pressed', String(UP2.sel.has(id))) }, true);});
-{ const _a = api; api = function (action, payload) { const p = _a.apply(this, arguments);
-  if ((action === 'labNew' || action === 'prosSess') && payload && payload.order && payload.lid && UP2.sel.size) { const sel = [...UP2.sel], lid = payload.lid;
-    return Promise.resolve(p).then(async r => { if (r && r.ok !== false) { UP2.sel.clear(); const bad = []; for (const fid of sel) { try { await _a('labFile', { op: 'attach', fid, lid }) } catch (e) { const f = up2F(fid); bad.push((f ? f.name : '') + ': ' + e.message) } } if (bad.length) alertMsg('این اسکن‌ها به سفارش نرفتند:\n' + bad.join('\n')) } return r }) }
-  return p } }
+/* api layer 25: folded into api__25 (js/core/001-perf1.js) */
 

@@ -7,11 +7,7 @@ const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname
 try { Object.assign(L2_FKL, { ophoto: 'عکس دستورکار', pphoto: 'عکس بیمار' }) } catch (e) { }
 try { const N = { bench: 'میز کار', 'o/new': 'کار تازه', 'o/all': 'همه‌ی سفارش‌ها', 'o/renewed': 'دوباره‌کاری‌ها', 'o/active': 'سفارش‌های در جریان', 'o/done': 'سفارش‌های تمام‌شده', 'o/edited': 'سفارش‌های تغییرکرده', 'o/del': 'سفارش‌های حذف‌شده', 'o/outs': 'کارهای بیرون‌سپرده', 'd/wt': 'نوع کار', 'd/col': 'رنگ‌ها', 'd/dept': 'دپارتمان‌ها', 'd/proc': 'مسیرهای ساخت', 'd/staff': 'کارمندان', 'd/acct': 'مشتری‌ها (پزشک و کلینیک)', 'd/box': 'جعبه‌ها', 'd/plist': 'تعرفه‌ها', 'a/ledger': 'صورت‌حساب مشتری‌ها', rep: 'گزارش‌ها', set: 'تنظیمات لابراتوار', files: 'فایل‌ها' }, G = { 'سفارشات': 'سفارش‌ها', 'تعاریف': 'تنظیم‌های پایه', 'حسابداری': 'مالی' };
   L5MENU.forEach(g => { if (G[g.g]) g.g = G[g.g]; g.items.forEach(it => { if (N[it[0]]) it[1] = N[it[0]] }) }); Object.assign(L5T, N) } catch (e) { }
-(function () { const _a = api; api = function (action, body) {
-  try { if (action === 'labStart' && body && body.asg === undefined) { const s = document.getElementById('m36asg'), sh = document.getElementById('l2StSh'); if (s && sh && !sh.hidden && !s.closest('[hidden]')) body.asg = s.value } } catch (e) { }
-  const p = _a.apply(this, arguments);
-  if (action === 'labList' && p && p.then) p.then(j => { if (j && j.m36 && j.m36.stwt) M36.stwt = j.m36.stwt }).catch(() => { });
-  return p } })();
+/* api layer 50: folded into api__50 (js/core/001-perf1.js) */
 
 
 /* ===== rows of the workbench ===== */

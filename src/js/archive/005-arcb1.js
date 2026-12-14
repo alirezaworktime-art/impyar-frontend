@@ -63,11 +63,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
-{const _a=api;api=function(action,payload,opt){try{if(action==='fxArc'&&payload&&payload.arc&&payload.arc.v6&&A6){const out=[];
-  for(const x of payload.arc.lines||[]){const l=x.k==='imp'&&A6.lines.find(y=>y.id===x.id);if(!l){out.push(x);continue}
-    const G=arbGroups(l),gs=Object.keys(G).sort((a,b)=>ARB_GO.indexOf(a)-ARB_GO.indexOf(b));
-    gs.forEach((g,i)=>{const T=G[g];out.push(Object.assign({},x,{id:i===0?x.id:(String(x.id).slice(0,36)+'-'+(g||'xx')),teeth:T,n:T.length,price:g?arbPr(l,g):0,imp:Object.fromEntries(T.map(t=>{const m=(l.imp||{})[t]||{};return [t,Object.assign({b:m.b||'',d:m.d||'',l:m.l||''},m.f?{f:1}:{})]}))}))})}
-  payload.arc.lines=out}}catch(e){}return _a.apply(this,arguments)}}
+/* api layer 13: folded into api__13 (js/core/001-perf1.js) */
 /* file box and PDF: every tooth with its own brand and size */
 function arbBr__0(l,html){const I=l.imp||{},T=(l.teeth||[]).filter(t=>I[t]&&I[t].b);if(!T.length)return '';const s=T.map(t=>toothTxt([t])+' '+I[t].b+(I[t].d&&I[t].l?' '+faD(String(I[t].d))+'×'+faD(String(I[t].l)):'')).join('، ');return html?' ('+esc(s)+')':' ('+s+')'}
 /* arbBr layer (was js/archive/051-m2.js): file box and PDF name the «فیل اولیه» teeth */

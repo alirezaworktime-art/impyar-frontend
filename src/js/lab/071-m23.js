@@ -4,14 +4,4 @@ function m23Pz(d){const z=d&&d.pz;if(!z)return '';return `<span class="m23pz" ti
 
 /* l6BenchHTML layer (paused-prosthesis warning in the work table): replaced by the m36 workbench (dead at run time), folded away */
 let M23_E0=0;
-{const _a=api;api=async function(action,payload={},opt={}){
-  if(action!=='labNew'&&action!=='prosSess'&&action!=='labSet')return _a(action,payload,opt);
-  let p=payload;
-  for(let i=0;i<4;i++){
-    try{const r=await _a(action,p,opt);if(action==='labSet'&&r&&r.edit0)M23_E0=Date.now();return r}
-    catch(e){const m=/^(DUEPAST|SAMEDAY)\|([^|]*)\|([\s\S]*)$/.exec((e&&e.message)||'');if(!m)throw e;
-      const due=m[1]==='DUEPAST';
-      const ok=await uxAsk({title:due?'تاریخ تحویل گذشته است':'قالب‌گیری در روز جراحی',msg:m[3],ok:due?'بله، همین تاریخ ثبت شود':'بله، امروز قالب گرفته شد',cancel:'نه، برمی‌گردم'});
-      if(!ok)throw new Error(due?'ثبت نشد؛ تاریخ تحویل را اصلاح کنید.':'ثبت نشد.');
-      p=Object.assign({},p||{},due?{duePast:1}:{sameDay:1})}}
-  throw new Error('ثبت نشد؛ دوباره تلاش کنید.')}}
+/* api layer 45: folded into api__45 (js/core/001-perf1.js) */

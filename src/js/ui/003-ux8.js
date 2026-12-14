@@ -41,15 +41,7 @@ const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};
 const ux8Fp=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
 const UX8_WR=/Add|Save|Set|New|Move|Close|Recv|Count|Del|Ref|confirm|toConsult|discharge|surg|queue|undecided|settle|refund|fx|lab|pros|appt|pay|file|book|rx|inv|fin|cash|exp|intake|user/;
 const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGet|finGet|finInvList|cashDay|accReport|mgrReport|invReport|refundList|posList|rxGet|fileGet|pdfFull|patLink|arc6Meta|lab5|undecided)$/;
-{const _a=api;api=async function(action,payload,opt){payload=payload||{};
-  if(action==='finMove'&&payload.m){const m=payload.m,id=UX8_RAW[m.t],raw=id?(($(id)||{}).value||'').trim():m.t==='voucher'?String((typeof FIN!=='undefined'&&FIN.vday)||'').trim():'';if(raw&&!m.day)throw ux8Bad('تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۱۵).')}
-  if(action==='finPayrollSave'){const raw=(($('pr_day')||{}).value||'').trim();if(raw&&!payload.day)throw ux8Bad('تاریخ سند حقوق را درست بنویسید.')}
-  if(action==='payAdd'&&payload.pay&&!payload._ux8){const n=Number(payload.pay.amount)||0;if(n>0&&n<100000){const ok=await uxAsk({title:'مبلغ کم است',msg:'مبلغ '+money(n)+' است. مبلغ‌ها به تومان‌اند (نه میلیون). درست است؟',ok:'بله، همین مبلغ',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ مبلغ را اصلاح کنید.')}}
-  if(action==='payAdd'&&payload.pay&&payload.pay.kind==='chq'&&!payload.pid&&/^قسط /.test(String(payload.pay.note||''))&&PF&&payload.id===PF.id)payload.pid=('ic-'+payload.id+'-'+payload.pay.due+'-'+payload.pay.amount).slice(0,60);
-  if(action==='apptSave'&&payload.appt&&!payload.aid&&!payload._ux8){const d=payload.appt.day;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ گذشته',msg:'تاریخ این نوبت ('+jDay(d)+') گذشته است. نوبت با همین تاریخ ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ را اصلاح کنید.')}}
-  if((action==='labNew'||action==='lab4New')&&payload.order&&!payload._ux8){const d=payload.order.due;if(d&&d<tDay()){const ok=await uxAsk({title:'تاریخ تحویل گذشته',msg:'تاریخ تحویل لابراتوار ('+jDay(d)+') گذشته است. همین ثبت شود؟',ok:'بله',cancel:'نه، اصلاح می‌کنم'});if(!ok)throw ux8Bad('ثبت نشد؛ تاریخ تحویل را اصلاح کنید.')}}
-  let fp='';if(['finMove','expAdd','invMove'].includes(action)&&payload.sendId){fp=ux8Fp(action,payload);const old=UX8.sid[fp];if(old&&old.t>Date.now()-15*60000)payload.sendId=old.id;else UX8.sid[fp]={id:payload.sendId,t:Date.now()}}
-  try{const r=await _a.call(this,action,payload,opt);if(fp)delete UX8.sid[fp];if(!UX8_RD.test(action)&&UX8_WR.test(action))UX8.dirty=false;return r}catch(e){throw e}}}
+/* api layer 12: folded into api__12 (js/core/001-perf1.js) */
 /* errors raised above show in the usual place: the callers already catch and show e.message */
 /* (4) typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */
 const UX8_F=/^(rc_|mv_|by_|xf_|py_|ae_|ac_|lo_|vf|pr_|ic_|ap_|st_|rf_|pc_|p2_|inv|ir_|ex_)/;

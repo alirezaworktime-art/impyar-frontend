@@ -8,19 +8,11 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(Q));return true}catch(
 let RUN=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
 const tday=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
-const _a=api;
-api=async function(action,payload,opt){
-  if(action!=='surgSave'||!payload||!payload.id)return _a.apply(this,arguments);
-  if(Q.some(o=>o.id===payload.id))throw new Error('یک جلسه‌ی این بیمار روی همین دستگاه منتظر ارسال است؛ اول باید همان ثبت شود.');
-  try{if(navigator.onLine===false)throw new Error('اتصال به سرور برقرار نشد');return await _a.call(this,action,payload,opt)}
-  catch(e){if(!NET.test((e&&e.message)||''))throw e;
-    const o={id:payload.id,name:'',n:(payload.session||{}).n||0,at:Date.now(),role:role(),p:payload};Q.push(o);
-    if(!save()){Q=Q.filter(x=>x!==o);throw e}
-    JUST=o;throw new Error('اینترنت قطع است؛ جلسه روی این دستگاه نگه داشته شد.')}};
+/* api layer 51: folded into api__51 (js/core/001-perf1.js) */
 /* surgCommit (keep the session on this device) and openSurg (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
 async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
-    try{await _a('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
+    try{await api__50('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
       try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQ(true)}catch(e){}}
     catch(e){const m=(e&&e.message)||'خطا';if(NET.test(m)){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
   finally{RUN=false;bar()}}
@@ -51,5 +43,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));
 setInterval(()=>{if(Q.some(o=>!o.err))run(false);else bar()},20000);
 setTimeout(()=>run(false),4000);});
-window.m38={q:()=>Q,run,bar,save,just:()=>JUST,setJust:v=>{JUST=v}};
+window.m38={q:()=>Q,run,bar,save,just:()=>JUST,setJust:v=>{JUST=v},setQ:v=>{Q=v},net:NET,role}; /* setQ, net, role: for api__51 (js/core/001-perf1.js) */
 })();

@@ -26,10 +26,7 @@ function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().st
 const dups=m45aDups; /* moved next to m45aSUT in js/core/001-perf1.js */
 /* surgSave (the confirmation; the suture goes with the session): folded into surgSave (js/core/001-perf1.js) */
 /* ---- (4) cost far from the plan ---- */
-{const _a=api;api=function(action,payload,opt){try{if(action==='surgSave'&&payload&&payload.finish&&SURG&&SURG.id===payload.id&&!payload.m45ok){const a=Number(payload.actual),p=Number(payload.planned)||0,d=a-p;
-    if(Number.isFinite(a)&&p>0&&Math.abs(d)>Math.max(0.3*p,5e6)){const self=this,args=arguments;
-      return uxAsk({title:'هزینه‌ی جراحی با طرح فرق زیادی دارد',msg:`هزینه‌ی طرح ${fa(p)} تومان و هزینه‌ی کارهای انجام‌شده ${fa(a)} تومان است؛ ${fa(Math.abs(d))} تومان ${d>0?'بیشتر':'کمتر'} از طرح. اگر دندان‌ها و درمان‌های ثبت‌شده درست است ثبت کنید؛ اختلاف برای تسویه به مشاور می‌رود.`,ok:'درست است، ثبت شود',cancel:'برمی‌گردم و نگاه می‌کنم'}).then(y=>{if(!y)throw new Error('ثبت نشد؛ برگه را بازبینی کنید.');payload.m45ok=1;return _a.apply(self,args)})}}}catch(e){console.error('m45a amt',e)}
-  const pr=_a.apply(this,arguments);try{if(action==='surgSave'&&payload&&payload.id){const id=payload.id;Promise.resolve(pr).then(()=>{try{localStorage.removeItem(SK(id))}catch(e){}}).catch(()=>{})}}catch(e){}return pr}}
+/* api layer 56: folded into api__56 (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
   if(d.m45sut){SURG.sut=SURG.sut===d.m45sut?'':d.m45sut;SURG.dirty=true;try{if(SURG.sut)localStorage.setItem(SK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,sut:SURG.sut}));else localStorage.removeItem(SK(SURG.id))}catch(x){}
     const c=document.querySelector('#viewSurg [data-fu="suture"]');if(c&&SURG.sut){const want=SURG.sut==='non';if(c.checked!==want){c.checked=want;c.dispatchEvent(new Event('change',{bubbles:true}))}}sutUI();return}

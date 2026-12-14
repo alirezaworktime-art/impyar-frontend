@@ -20,9 +20,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), L
 const KNOWN = [
   { name: 'toConsult', file: 'src/js/core/001-perf1.js', how: "ternary first argument api(o.kind==='consult'?'toConsult':'confirm', ..) of the outbox sender" },
   { name: 'confirm', file: 'src/js/core/001-perf1.js', how: 'the other branch of the same ternary' },
-  { name: 'm54Surg', file: 'src/js/reception/121-m54a.js', how: "_a('m54Surg', ..) inside an api wrapper" },
-  { name: 'surgFix', file: 'src/js/surgery/096-m43b.js', how: "_a.call(this, 'surgFix', ..) inside an api wrapper" },
-  { name: 'surgEdit', file: 'src/js/surgery/093-m42d.js', how: "api wrapper rewrites surgSave to action='surgEdit' while a session is edited" },
+  { name: 'm54Surg', file: 'src/js/core/001-perf1.js', how: "api__57('m54Surg', ..) inside api__58 (api layer of reception/121-m54a.js)" },
+  { name: 'surgFix', file: 'src/js/core/001-perf1.js', how: "api__53.call(this, 'surgFix', ..) inside api__54 (api layer of surgery/096-m43b.js)" },
+  { name: 'surgEdit', file: 'src/js/core/001-perf1.js', how: "api__53 (api layer of surgery/093-m42d.js) rewrites surgSave to action='surgEdit' while a session is edited" },
   { op: 'drRep', of: 'm1Rep', file: 'src/js/finance/083-m35.js', how: "api('m1Rep', { op: 'drRep', .. })" },
   { op: 'pettyGive', of: 'dm6', file: 'src/js/finance/129-dm6.js', how: 'data-dm6g="pettyGive" -> dm6Do({ op: t.dataset.dm6g }) -> api(\'dm6\', body)' },
   { op: 'pettyBack', of: 'dm6', file: 'src/js/finance/129-dm6.js', how: 'data-dm6g="pettyBack", same path' }];
@@ -55,20 +55,20 @@ const TXT = Object.fromEntries(FILES.map(f => [f, rd(f)]));
 // forwarding helpers (action = 1st parameter) and op helpers (body = 1st parameter of api('x', body))
 const FWD = new Set(), OPH = {};
 const DEF = /(?:function\s+([A-Za-z_$][\w$]*)\s*\(\s*([A-Za-z_$][\w$]*)|\b([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\s*)?\(\s*([A-Za-z_$][\w$]*))[^)]*\)\s*(?:=>)?\s*\{/g;
-for (const [f, t] of Object.entries(TXT)) for (const m of t.matchAll(DEF)) { const name = m[1] || m[3], p = m[2] || m[4]; if (name === 'api' || name === '_a') continue;
+for (const [f, t] of Object.entries(TXT)) for (const m of t.matchAll(DEF)) { const name = m[1] || m[3], p = m[2] || m[4]; if (name === 'api' || name === '_a' || /^api__\d+$/.test(name)) continue;
   const b = t.slice(m.index, m.index + 600), e = p.replace(/\$/g, '\\$');
   if (new RegExp('(?<![\\w.$])(?:api|_a)\\s*\\(\\s*' + e + '\\s*[,)]').test(b)) FWD.add(name);
   const om = new RegExp("(?<![\\w.$])api\\s*\\(\\s*'(\\w+)'\\s*,\\s*" + e + '\\s*[,)]').exec(b); if (om) OPH[name] = om[1]; }
 for (const [f, t] of Object.entries(TXT)) { const hasWrap = /\b_a\s*=\s*api\b/.test(t), L = t.split('\n');
   const dataVals = k => [...t.matchAll(new RegExp('data-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '=\\\\?["\'](\\w+)', 'g'))].map(x => x[1]);
   L.forEach((l, i) => { const at = f + ':' + (i + 1);
-    const heads = [hasWrap ? '(?:api|_a)' : 'api', ...[...FWD].map(n => n.replace(/\$/g, '\\$'))].join('|');
+    const heads = [hasWrap ? '(?:api(?:__\\d+)?|_a)' : 'api(?:__\\d+)?', ...[...FWD].map(n => n.replace(/\$/g, '\\$'))].join('|');
     for (const m of l.matchAll(new RegExp('(?<![\\w.$])(' + heads + ')\\s*(\\.call\\(\\s*this\\s*,|\\()', 'g'))) { const [first, e] = firstArg(l, m.index + m[0].length);
       if (/^\s*(?:action\b|body\b|\{)/.test(first)) continue;
       const names = litNames(first); names.forEach(n => addS(n, at));
       const om = /^\s*,\s*\{[^{}]*?\bop\s*:\s*'(\w+)'/.exec(l.slice(e, e + 300)); if (om) names.forEach(n => addO(n, om[1], at)); }
     for (const m of l.matchAll(/\baction\s*:\s*'(\w+)'/g)) addS(m[1], at);
-    if (/\bapi\s*=\s*(?:async\s+)?function|\b_a\.call\(|\b_a\.apply\(/.test(l) || hasWrap) for (const m of l.matchAll(/\baction\s*=\s*'(\w+)'/g)) addS(m[1], at);
+    if (/\bapi\s*=\s*(?:async\s+)?function|\bfunction\s+api(?:__\d+)?\s*\(|\b_a\.call\(|\b_a\.apply\(/.test(l) || hasWrap) for (const m of l.matchAll(/\baction\s*=\s*'(\w+)'/g)) addS(m[1], at);
     for (const [h, a] of Object.entries(OPH)) for (const m of l.matchAll(new RegExp('(?<![\\w.$])' + h.replace(/\$/g, '\\$') + "\\s*\\(\\s*\\{[^{}]*?\\bop\\s*:\\s*(?:'(\\w+)'|[\\w.]*\\.dataset\\.(\\w+))", 'g')))
       (m[1] ? [m[1]] : dataVals(m[2])).forEach(o => addO(a, o, at)); }); }
 

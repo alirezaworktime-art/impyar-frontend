@@ -6,10 +6,5 @@ function ocLoadSoft(){const [f,t]=OC.seg==='rep'||OC.seg==='pay'?ocRange(OC.per)
   return ocLoad()}
 
 
-{ const _a=api,N={n:0};api=function(action,payload){const p=_a.apply(this,arguments);if(action!=='oc')return p;
-    const r=document.getElementById('ocRoot');if(r){N.n++;r.classList.add('oc-wait')}
-    return Promise.resolve(p).finally(()=>{const r2=document.getElementById('ocRoot');if(--N.n<=0){N.n=0;r2&&r2.classList.remove('oc-wait')}})} }
-{ const _p=api;api=function(action,payload){const p=_p.apply(this,arguments);
-    if(action==='oc'&&payload&&payload.op==='pat'&&OC2.vc)Promise.resolve(p).then(j=>{if(j&&j.ok&&j.pat)OC2.vc[j.pat.id]=j}).catch(()=>{});
-    if(action==='oc'&&payload&&payload.op&&/^(ses3|session|pros|prosDel|sesDel|plan3|patNew)$/.test(payload.op)){OC2.pc={};if(OC2.vc)Promise.resolve(p).then(()=>{OC2.vc={}}).catch(()=>{})}
-    return p} }
+/* api layer 19: folded into api__19 (js/core/001-perf1.js) */
+/* api layer 20: folded into api__20 (js/core/001-perf1.js) */

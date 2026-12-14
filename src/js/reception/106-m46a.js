@@ -7,8 +7,7 @@
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button[data-m46]');if(!t||t.dataset.m46ok||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   uxAsk({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا پرداخت پارت جراحی کامل نیست، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
 /* a patient whose brand the consultant left to reception: the refusal opens «تعیین تکلیف مالی», where the brand is asked */
-{const _a=api;api=function(action,payload){const p=_a.apply(this,arguments);if(action!=='toSurgery'||ROLE!=='staff'||!payload||!payload.id)return p;
-  return Promise.resolve(p).catch(e=>{try{if(/برند ایمپلنت بیمار هنوز انتخاب نشده/.test((e&&e.message)||''))setTimeout(()=>{try{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.p4rest=payload.id;document.body.appendChild(b);b.click();b.remove()}catch(x){}},400)}catch(x){}throw e})}}
+/* api layer 57: folded into api__57 (js/core/001-perf1.js) */
 /* ---- (2) the brand of the patient ---- */
 const brandLine=m46aBrandLine; /* moved next to renderFile in js/core/001-perf1.js */
 /* renderSurg (the brand line on the surgery-day plan): folded into renderSurg (js/core/001-perf1.js) */

@@ -43,12 +43,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (t.dataset.a9px) { A9.pend.splice(Number(t.dataset.a9px), 1); const w = $('a9Xr'); if (w) w.outerHTML = ARC9_XR(); return }
   if (t.dataset.a9v) a9View(t.dataset.a9v) }, true);});
 /* new file: the pending radiographs go up right after the save, before the file opens */
-{ const _a = api; api = function (action, payload) {
-  if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { try { payload.arc.gd = A6.gd ? { m: A6.gd.m, v: A6.gd.v } : null; const by = {}; A6.lines.forEach(l => by[l.id] = l.scan); (payload.arc.lines || []).forEach(x => { if (by[x.id]) x.scan = by[x.id] }) } catch (e) { } }
-  const p = _a.apply(this, arguments);
-  if (action === 'fxArc' && payload && payload.arc && payload.arc.v6 && A6) { const pend = A9.pend.slice(); if (!pend.length) return p;
-    return Promise.resolve(p).then(async r => { if (r && r.ok && r.id) { for (const it of pend) { try { await _a('fileAdd', { id: r.id, sendId: uuid(), file: it }, { timeout: 90000 }) } catch (e) { toast('عکس گرافی ارسال نشد: ' + e.message, 1) } } A9.pend = [] } return r }) }
-  return p } }
+/* api layer 23: folded into api__23 (js/core/001-perf1.js) */
 
 /* zoomable viewer: wheel / pinch to zoom, drag to pan, double-tap to reset; PDF opens in the usual sheet */
 let A9V = null;
