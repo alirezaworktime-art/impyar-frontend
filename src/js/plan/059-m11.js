@@ -42,7 +42,6 @@ function m11Mode() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x 
   w.innerHTML = '<span class="sgh">نوع درمان:</span>' + [['', 'کامل (ایمپلنت + پروتز)'], ['i', 'فقط پایه ایمپلنت'], ['p', 'فقط پروتز']].map(([k, l]) => `<button type="button" class="chip" data-m11m="${k}" aria-pressed="${k === m}">${l}</button>`).join('') }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11m]'); if (!t || !F || !F.h || ROLE !== 'consultant') return; e.preventDefault(); const m = t.dataset.m11m;
   F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { pl11Form() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });
-{ const _r = renderForm; renderForm = function () { const r = _r.apply(this, arguments); try { m11Mode(); m11Vis(true) } catch (e) { } return r } }
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
 const M11_NB = ['ir', 'ko', 'sw'];

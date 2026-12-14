@@ -250,7 +250,9 @@ function sectionHTML(x){const s=AS()[x.id];
   return `<section class="card" data-sec="${x.id}" data-kind="${x.pros?'pros':x.price?'surg':'info'}"${wide?' data-wide':''}><h2><span class="h2t">${x.t}</span>${SURG?asstSel(x):tag}</h2>${lockNote(x)}${x.kind==='teeth'?chartHTML(x)+(x.groups?chipsHTML(x):'')+cntHTML(x)+needHTML(x):x.kind==='chips'?(x.price==='aox'?'<p class="note">فقط برند ایتالیایی.</p>':'')+chipsHTML(x)+(x.price==='aox'?aoxHTML(x):'')+(SURG&&x.sgt?sgChartHTML(x):''):x.kind==='items'?(x.n?chartHTML(x)+cntHTML(x):'')+(x.base&&!SURG?`<label class="f">قیمت جراحی هر واحد<input id="pr_${x.id}" class="price" inputmode="numeric" data-pr="${x.id}" value="${esc(s.price)}"></label><div class="calc" id="bcalc_${x.id}"></div>`:'')+itemsHTML(x):x.kind==='quad'?quadHTML(x)+(x.id==='cbct'?cbctHTML(x):''):''}${x.id==='imp'?spHTML(x):''}
     ${x.text?`<label class="f">${x.text}<input id="tx_${x.id}" data-tx="${x.id}" value="${esc(s.text)}"></label>`:''}
     ${priceHTML(x)}<div class="calc" id="calc_${x.id}"></div></section>`}
-function renderForm(){
+/* renderForm: the version that runs during page load (boot renderForm at the end of this file); js/plan/110-m48a.js switches it to renderForm__1 */
+function renderForm(){return renderForm__0.apply(this,arguments)}
+function renderForm__0(){
   if(CUR>=2&&!(CUR===2&&F.alt.mode==='text')&&!(F.alt.mode==='full'&&F.sx&&F.sx[CUR-2]))CUR=1;
   const textOnly=CUR===2&&F.alt.mode==='text';
   const head=CUR>=2?`<section class="card plan2"><h2>طرح درمان پیشنهادی ${fa(CUR)}<button type="button" class="btn sm ghost" id="altDel">حذف این طرح</button></h2>
@@ -266,7 +268,24 @@ function renderForm(){
   document.getElementById('confirmBtn').textContent=ROLE==='doctor'?'ارسال به مشاور':ROLE==='consultant'&&CF_ON&&!(F.status==='confirmed'||F.status==='modified')?'نتیجه‌ی مشاوره':(F.status==='confirmed'||F.status==='modified')?'تأیید ویرایش و دانلود PDF':'تأیید نهایی و دانلود PDF';
   document.getElementById('payCard').hidden=ROLE==='doctor';
   renderMed('f');const sn=document.getElementById('staffNote');sn.hidden=!F.note;sn.textContent=F.note?'توضیحات پذیرش: '+F.note:'';
-  renderPlanSw();recalc()}
+  renderPlanSw();recalc();
+  /* fx3 (was js/core/001-perf1.js): quote banner */try{fx3QBanner()}catch(e){}
+  /* ux (3) compact plan form (was js/core/001-perf1.js) */try{uxFormSync()}catch(e){}
+  /* R8 fx7a (was js/core/001-perf1.js): consultant «برگشت به پزشک طرح درمان» */try{fx7aBackShow()}catch(e){}}
+/* renderForm layers 1..10 (were js/reception/012-pl11.js … js/plan/110-m48a.js): final version, switched on in js/plan/110-m48a.js */
+function renderForm__1(){const r=renderForm__0.apply(this,arguments);
+  /* pl11 (owner 2026-11-05, was js/reception/012-pl11.js) */try{pl11Form()}catch(e){}
+  /* pk1 (was js/consultant/031-pk1.js) */try{pk1Mount();pk1Refresh();pk1Rows()}catch(e){}
+  /* pk3 (a) plan form: doctor / consultant (was js/tasks/033-pk3.js) */try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))pk3Mount(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
+  if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}catch(e){}
+  /* q4 «فقط ایمپلنت» (was js/plan/041-q4.js) */q4Apply();
+  /* q5 surgical guide (was js/plan/042-q5.js) */q5Mount();
+  /* q6 doctor / consultant form: after the patient card (was js/reception/043-q6.js) */try{const pc=$('pCard');if(pc&&F&&F.id&&['doctor','consultant','manager'].includes(ROLE)){const ex=document.querySelector('#viewForm .q6strip');if(!ex||ex.dataset.q6plan!==F.id){if(ex)ex.remove();const id=F.id;q6Files(id).then(files=>{const pc2=$('pCard');if(pc2&&F&&F.id===id&&!document.querySelector('#viewForm .q6strip')){const n=pc2.nextElementSibling;(n&&n.classList&&n.classList.contains('pk3n')?n:pc2).insertAdjacentHTML('afterend',q6StripHTML(files,id))}})}}}catch(e){}
+  /* q7 (owner 2026-11-10, was js/plan/044-q7.js) */q7Mount();try{q7RefCard()}catch(e){}
+  /* m11 (owner 2026-11-11, was js/plan/059-m11.js) */try{m11Mode();m11Vis(true)}catch(e){}
+  /* m15 (2) (owner 2026-11-11, was js/plan/063-m15.js) */try{if(ROLE==='doctor'){const s=document.querySelector('#viewForm .pk3n'),sec=$('sections');if(s&&sec&&sec.nextElementSibling!==s)sec.insertAdjacentElement('afterend',s)}}catch(e){}
+  /* m48a (owner 2026-11-18, was js/plan/110-m48a.js) */m48GenMount();
+  return r}
 function renderPlanSw(){const m=F.alt.mode;
   const N=m==='full'?(F.sx||[]).length:0;
   document.getElementById('planSw').innerHTML=`<button type="button" class="ps" data-plan="1" aria-pressed="${CUR===1}">طرح ۱</button>`+
@@ -6472,7 +6491,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 async function fx3QuotePdf(btn){btn.disabled=true;try{const u=parseJ(($('fx3_until')||{}).value||'')||dAdd(tDay(),30),r=Object.assign({},F,{quote:{at:tDay(),until:u},brand:'ref'});const p=await buildPDF(r,{jalali:jalali(new Date()).slash,title:'استعلام قیمت ایمپلنت',quote:1});downloadBlob(p.blob,safeName(F.h.name||'بیمار')+' - استعلام قیمت.pdf');toast('PDF استعلام قیمت ساخته شد.')}catch(e){alertMsg('PDF ساخته نشد: '+e.message)}finally{btn.disabled=false}}
 function fx3Refresh(){const B=blankSections(),doS=s=>{if(!s)return;Object.keys(B).forEach(id=>{const b=B[id],x=s[id];if(!x)return;x.price=b.price;x.bp=Object.assign({},b.bp);x.ip=Object.assign({},x.ip||{},b.ip)})};
   doS(F.s);(F.sx||[]).forEach(doS);F.quote=Object.assign({},F.quote||{},{upd:tDay()});dirty=true;renderForm();toast('قیمت‌ها با تعرفه‌ی امروز به‌روز شد؛ برند را انتخاب و ثبت کنید.')}
-{const _rf=renderForm;renderForm=function(){const r=_rf.apply(this,arguments);try{fx3QBanner()}catch(e){}return r}}
 function fx3QBanner(){const v=$('viewForm');if(!v)return;const old=$('fx3Ban');if(old)old.remove();const q=F&&F.quote;if(!q||!q.at||F.status==='confirmed'||!['consultant','doctor'].includes(ROLE))return;
   const exp=q.until&&q.until<tDay(),b=document.createElement('div');b.id='fx3Ban';b.className='qwarn fx3ban'+(exp?' exp':'');
   b.innerHTML=`<b>استعلام قیمت ${esc(jDay(q.at))}</b> · اعتبار تا ${esc(jDay(q.until||''))}${exp?' — <b>اعتبار تمام شده</b>':''}${q.upd?` · قیمت‌ها ${esc(jDay(q.upd))} به‌روز شد`:''}<button class="btn sm" type="button" id="fx3Ref">به‌روزرسانی قیمت‌ها با تعرفه‌ی امروز</button>`;v.insertBefore(b,v.firstChild)}
@@ -7098,7 +7116,7 @@ const UXCF={all:false};
 function uxFormSync(){const on=false;/* ux7: plan form fully open */document.body.classList.toggle('ux2cf',on);const sec=$('sections');if(!sec)return;
   let bar=$('ux2FormAll');if(!bar){bar=document.createElement('div');bar.id='ux2FormAll';bar.innerHTML='<span>بخش‌های بی‌استفاده جمع شده‌اند؛ روی نام هر بخش بزنید تا باز شود.</span><button type="button" data-ux2fa="1">نمایش همه‌ی بخش‌ها</button>';sec.parentElement.insertBefore(bar,sec)}
   sec.querySelectorAll(':scope>.card[data-sec]>h2').forEach(h=>{if(!h.querySelector('.ux2fold')){const s=document.createElement('span');s.className='ux2fold';s.setAttribute('aria-hidden','true');h.appendChild(s)}const c=h.parentElement,open=c.classList.contains('used')||c.classList.contains('ux2open');if(on){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',open?'true':'false')}else{h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}})}
-(function(){const _f=renderForm;renderForm=function(){const r=_f.apply(this,arguments);try{uxFormSync()}catch(e){}return r};const _c=recalc;recalc=function(){const r=_c.apply(this,arguments);try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}return r}})();
+(function(){/* renderForm part folded into renderForm__0 */const _c=recalc;recalc=function(){const r=_c.apply(this,arguments);try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}return r}})();
 
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('[data-ux2fa]')){UXCF.all=true;uxFormSync();return}
   if(!document.body.classList.contains('ux2cf'))return;const h=t.closest('#sections>.card[data-sec]>h2');const c=h?h.parentElement:t.closest('#sections>.card[data-sec]:not(.used):not(.ux2open)');if(!c)return;
@@ -7991,7 +8009,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(!v)return;t.disabled=true;try{await api('fx7aLeft',{id,note:v.note||'',by:USERNAME||ROLE_LBL[ROLE]});toast('ثبت شد؛ بیمار به پیگیری مردد رفت.');await pollQ(true)}catch(err){toast(err.message,true)}finally{t.disabled=false}},true);
 /* R8: consultant «برگشت به پزشک طرح درمان» (required note) */
 function fx7aBackShow(){const b=$('fx7Back');if(!b)return;let on=false;try{const x=ROLE==='consultant'&&F&&F.id?(QITEMS||[]).find(v=>v.id===F.id):null;on=!!x&&['consult','consulting'].includes(x.queue)}catch(e){}b.hidden=!on}
-{const _rf7=renderForm;renderForm=function(){const r=_rf7.apply(this,arguments);try{fx7aBackShow()}catch(e){}return r}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#fx7Back');if(!t)return;e.preventDefault();e.stopPropagation();if(!F||!F.id)return;
   const v=await uxAsk({title:'برگشت به پزشک طرح درمان',who:(F.h&&F.h.name)||'',msg:'طرح به کارتابل پزشک طرح درمان برمی‌گردد و توضیح شما روی کارت بیمار دیده می‌شود.'+(dirty?' تغییرهای ذخیره‌نشده‌ی این فرم ثبت نمی‌شود.':''),fields:[{k:'note',l:'توضیح برای پزشک طرح درمان (الزامی)',type:'textarea',req:true,full:1}],ok:'برگرداندن به پزشک'});
   if(!v||!v.note)return;if(v.note.trim().length<3){toast('توضیح را کامل‌تر بنویسید.',true);return}

@@ -13,7 +13,6 @@ function q5Block(){const g=q5Get(),ro=!q5Can(),on=j=>g.j==='B'||g.j===j,chip=(v,
     <label class="f" style="margin-top:8px">توضیح گاید (اختیاری)<input id="q5Note" maxlength="200" value="${esc(g.note||'')}" placeholder="مثلاً گاید دو فک با اسکن CBCT"${ro?' disabled':''}></label></div>
     <p class="note q5sum">${q5Txt(F.h)?'<b class="q5kv">'+esc(q5Txt(F.h))+'</b>':''}</p></section>`}
 function q5Mount(){try{if(!F||!F.h||(typeof SURG!=='undefined'&&SURG))return;const tc=$('totalsCard');if(!tc)return;const old=$('q5Card');if(old)old.outerHTML=q5Block();else tc.insertAdjacentHTML('beforebegin',q5Block())}catch(e){}}
-{const _r=renderForm;renderForm=function(){const r=_r.apply(this,arguments);q5Mount();return r}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-q5j],[data-q5t]');if(!t||!F||!F.h||t.disabled)return;e.preventDefault();const g=q5Get();
   if(t.dataset.q5j!==undefined){g.j=Q5_J[t.dataset.q5j]?t.dataset.q5j:'';g.t=g.t.filter(k=>g.j==='B'||k[0]===g.j);if(!g.j){g.t=[];g.note=''}
     if(ROLE==='consultant'&&F.pay){F.pay.sgdj=g.j;if(g.j&&!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}if(!g.j)F.pay.sgda=''}}
