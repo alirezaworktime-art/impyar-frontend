@@ -29,9 +29,8 @@ function openPlanChoiceSheet(snap){const id=snap.id,all=[{no:1,s:snap.s}].concat
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='q7PlX'){s.hidden=true;return}const n=Number(b.dataset.q7pick);if(!n)return;const m=$('q7PlMsg');b.disabled=true;m.className='msg';m.textContent='در حال ثبت…';
     try{const p=all.find(x=>x.no===n),r2=Object.assign({},snap,{s:p.s,sx:[],s2:null,alt:{mode:'none',text:''}});let body={id,pick:n};if(snap.brand&&snap.brand!=='ref'){const T2=totals(PV(r2,1));body.total=planTotal(r2);body.parts={S:T2.surg[snap.brand]||0,P:T2.pros||0};if(typeof pl10O3==='function'&&pl10O3(r2))body.cash=pl10Cash(r2,T2.surg[snap.brand]||0,T2.pros||0)}
       await api('q7Plan',body);s.hidden=true;toast('طرح '+fa(n)+' ثبت شد.');const j=await api('get',{id});openCollectionSheet(fromDoc(id,j.data||{}))}catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}
-  /* m46b (owner, 2026-11-17): reception — the sheet shows what every plan contains, under each plan's name (was reception/107-m46b.js) */
+  /* m46b (owner, 2026-11-17): reception — the sheet shows what every plan contains, under each plan's name */
   try{const s=$('q7PlSh');if(s&&snap&&!s.querySelector('.m46bw')){
     const all=[{no:1,s:snap.s}].concat(((snap.sx&&snap.sx.length)?snap.sx:(snap.s2?[snap.s2]:[])).map((x,i)=>({no:i+2,s:x})));
     const h='<div class="m46bw"><p class="note">جزئیات هر طرح (برای انتخاب، دکمه‌ی همان طرح را در بالا بزنید):</p>'+all.map(p=>`<details class="m46bd" open><summary>طرح ${fa(p.no)}</summary><div class="pview">${planViewHTML(p.s)}</div></details>`).join('')+'</div>';
     const m=s.querySelector('#q7PlMsg');if(m)m.insertAdjacentHTML('beforebegin',h);const inn=s.querySelector('.in');if(inn)inn.classList.add('m46bin')}}catch(e){console.error('m46b',e)}}
-/* api layer 34: folded into api (js/core/001-perf1.js) */

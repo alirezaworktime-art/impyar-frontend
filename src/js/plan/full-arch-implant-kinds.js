@@ -8,10 +8,9 @@ const m15Ty = b => { const s = String(b || ''); return /zyg|زایگوما|زی�
 const m15Pr = ty => { const pl = A6P('aox_cb') || arbDef('it'); return ty === 'z' ? (A6P('aox_z') || pl) : ty === 't' ? (A6P('aox_t') || pl) : ty === 'n' ? (A6P('aox_n') || pl) : pl };
 const m15Par = l => { if (typeof A6 === 'undefined' || !A6 || !l || l.k !== 'imp') return null; const id = l.ax || l.id; return A6.lines.find(x => x.id === id && x.k === 'aox') || null };
 const m15Groups = l => { const o = {}; (l.teeth || []).forEach(t => { const k = m15Ty(((l.imp || {})[t] || {}).b); (o[k] = o[k] || []).push(t) }); return o };
-/* fullArchImplantAmount: replaced by js/archive/064-m16.js (m16, owner 2026-11-11: every row keeps its own saved tariff, by kind + tariff), folded here */
+/* fullArchImplantAmount: replaced by js/archive/paper-saved-tariff-rows.js (m16, owner 2026-11-11: every row keeps its own saved tariff, by kind + tariff), folded here */
 function fullArchImplantAmount(l) { try { const p = m15Par(l); if (!p) return null; if (m2Only() === 'p') return 0; return m16Groups(l, p).reduce((a, g) => a + g.T.length * g.pr, 0) } catch (e) { return null } }
 /* save: the implants of an All on X session go as one line per kind, each at its tariff */
-/* api layer 41: folded into api (js/core/001-perf1.js) */
 /* cost table */
 const m15Rows = l => { const p = m15Par(l); if (l.k === 'imp' && l.ax && p) { const G = m15Groups(l); return Object.keys(G).map(k => { const T = G[k], pr = m2Only() === 'p' ? 0 : m15Pr(k), br = [...new Set(T.map(t => ((l.imp || {})[t] || {}).b).filter(Boolean))]; return { lab: 'پایه ایمپلنت All on X — ' + M15_TY[k] + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(T), n: T.length, p: pr, a: T.length * pr } }) }
   if (l.k === 'aox') return [{ lab: 'All on X · پروتز — ' + toothTxt(l.teeth || []), n: num(l.n), p: num(l.price), a: a8Base(l) }]; return a10Rows(l) };

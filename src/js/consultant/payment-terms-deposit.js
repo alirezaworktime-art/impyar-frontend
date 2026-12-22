@@ -17,7 +17,6 @@ const pl10O3 = r => !!(r && r.pay && String(r.pay.opt) === '3');
 const pl10Pct = r => { const v = Number(toEn(String((r && r.pay && r.pay.c3) || '')).replace(/[^\d.]/g, '')); return v > 0 && v <= 100 ? v : 70 };
 const pl10Cash = (r, S, P) => Math.round((S + P) * pl10Pct(r) / 100 / 1e5) * 1e5;
 let PL10_GET = {};
-/* api layer 16: folded into api (js/core/001-perf1.js) */
 const pl10Done = id => { const j = PL10_GET[id]; return !!(j && j.surg && (j.surg.sessions || []).length) };
 /* (4)(5)(6)(7)(8) the payment card: opt 3 chip + %, first cheque date hidden (reception), deposit only, POS / account list */
 (function () { const po = $('payOpt'); if (po && !po.querySelector('[data-opt="3"]')) po.insertAdjacentHTML('beforeend', '<button type="button" class="chip" data-opt="3">۷۰٪ نقد، بقیه روز قالب‌گیری (بدون چک)</button>');

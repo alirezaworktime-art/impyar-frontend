@@ -9,12 +9,11 @@ if(CF_ON)API.url=CF_URL;
 const saveApi=()=>{try{localStorage.setItem('implantApi',JSON.stringify(API))}catch(e){}};
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 function fsErrMsg(e){const c=e&&e.code||'';if(c==='permission-denied')return 'auth';if(c==='unavailable'||c==='deadline-exceeded'||/network|fetch|offline/i.test(String(e&&e.message)))return 'اتصال به سرور برقرار نشد. اینترنت را چک کنید.';return String(e&&e.message||e)}
-/* api layer 19: the shared counter of the «oc» requests (was a block-local N in js/other-clinics/014-oc4.js) */
+/* api layer 19: the shared counter of the «oc» requests */
 const API_OC4N={n:0};
-/* api layer 51 (was js/surgery/085-m38.js, m38 owner 2026-11-17) */
-/* the queue, save, NET and role live in the m38 IIFE (js/surgery/085-m38.js): window.m38 */
+/* the queue, save, NET and role live in the m38 IIFE (js/surgery/offline-surgery-sessions.js): window.m38 */
 /* api(action, payload, opt): the page's one call to the server. The request goes through API_STEPS from top to bottom, then callServer sends it.
-   A setConfirmStep gets next(action, payload, opt) = "go on with the steps below me". It may change the request before next, act on the answer after it,
+   A step gets next(action, payload, opt) = "go on with the steps below me". It may change the request before next, act on the answer after it,
    or call next again (the server asked something, or an extra request is needed). Everything up to the first question runs synchronously, so the
    request holds the payload as it is at the moment of the call. */
 const API_STEPS = [
@@ -47,7 +46,7 @@ function runApiSteps(from, action, payload, opt){
   if (from >= API_STEPS.length) return callServer(action, payload, opt);
   return API_STEPS[from]((a, p, o) => runApiSteps(from + 1, a, p, o), action, payload, opt) }
 
-/* a surgery session kept on this device while offline is sent without the offline setConfirmStep, or it would be kept again */
+/* a surgery session kept on this device while offline is sent without the offline step, or it would be kept again */
 function sendKeptSurgery(action, payload, opt){ return runApiSteps(API_STEPS.indexOf(keepSurgeryOffline) + 1, action, payload, opt) }
 
 /* Send; when the server answers with a question (CODE|...), ask it here and send once more with the answer in the payload. */
@@ -142,7 +141,7 @@ async function askOrderDates(next, action, payload, opt){
       p = Object.assign({}, p || {}, due ? { duePast: 1 } : { sameDay: 1 }) } }
   throw new Error('ثبت نشد؛ دوباره تلاش کنید.') }
 
-/* a second open lab order for the same setConfirmStep asks first */
+/* a second open lab order for the same step asks first */
 function askSecondOrder(next, action, payload, opt){
   if (action !== 'labNew') return next(action, payload, opt);
   return sendOrAsk(p => next(action, p, opt), payload, /^DUP2\|([^|]*)\|([\s\S]*)$/, async m => {
@@ -204,7 +203,7 @@ function prepareArchiveSave(arc){
   arc.msgs = cleanPaperNotes(A6.msgs); (arc.lines || []).forEach(x => { if (A10_LOCK[x.k]) x.doc = ARC_DOC });
   tryEach([keepGuideAndScans, fillLineDiscounts, splitImplantsByBrand], arc) }
 
-/* each setConfirmStep stands alone: a failure in one stops neither the save nor the steps after it */
+/* each step stands alone: a failure in one stops neither the save nor the steps after it */
 function tryEach(steps, arc){ for (const step of steps) try { step(arc) } catch (e) { } }
 
 const formLineOf = x => A6.lines.find(y => y.id === x.id);
@@ -412,7 +411,7 @@ function askRefundBacking(next, action, payload, opt){
     if (!(await uxConfirm(m[2], 'ادامه', true, 'این پرداخت پشتوانه‌ی استرداد است'))) throw new Error('تغییری ثبت نشد.');
     return { rfAck: 1 } }) }
 
-/* reception / consultant record a prosthesis setConfirmStep in a doctor's name; a delivery without lab work is confirmed */
+/* reception / consultant record a prosthesis step in a doctor's name; a delivery without lab work is confirmed */
 async function askProsthesisDoctor(next, action, payload, opt){
   if (action === 'prosAct' && ['staff', 'consultant'].includes(ROLE) && payload && ['ok', 'redo', 'fail'].includes(payload.op) && !payload.doc) {
     let d = decisionDoctorNames().includes(payload.by) ? payload.by : ''; if (!d) d = await askDecisionDoctor(); if (!d) throw new Error('ثبت نشد؛ نام پزشک انتخاب نشد.');
@@ -428,7 +427,7 @@ async function askNameOrForce(next, action, payload, opt){
     if (m) {
       const name = await askMissingPatientName(m[1], m[2]); if (!name) throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');
       const p = Object.assign({}, payload); if (p.appt && typeof p.appt === 'object') p.appt = Object.assign({}, p.appt, { name }); else p.name = name;
-      /* a new request, through every setConfirmStep again */
+      /* a new request, through every step again */
       return await api(action, p, opt) }
     m = /^FORCE\|([\s\S]*)$/.exec(s);
     if (m) {

@@ -17,7 +17,6 @@ function patientImageStripHtml(files,id){const pre=files.filter(f=>Q6_G[0][2].in
 async function mountPatientImageStrip(host,id,where){if(!host||!id)return;const old=document.querySelector(`.q6strip[data-q6plan="${CSS.escape(id)}"]`);if(old&&old.isConnected&&host.contains(old))return;document.querySelectorAll('.q6strip').forEach(x=>{if(x.dataset.q6plan!==id)x.remove()});
   const files=await loadPatientImages(id);if(!host.isConnected)return;const old2=host.querySelector(':scope > .q6strip');if(old2)old2.remove();host.insertAdjacentHTML(where||'beforeend',patientImageStripHtml(files,id))}
 /* surgery day */
-/* openSurgeryDay (the strip on the surgery-day page): folded into openSurgeryDay (js/core/001-perf1.js) */
 /* prosthesis session page */
 
 /* uncover / visit «ثبت انجام» sheet (surgeon) */

@@ -23,10 +23,9 @@ function renderExtraSurgeryChipsBase(){try{if(!SURG)return;const A=$('sgPick'),B
   const nf=m31Fails().length,pf=`<button type="button" class="chip sgc${nf?' marked':''}" data-m31pf="1" aria-pressed="${!!SURG.m31pf}">فیل اولیه${nf?' ✓':''}</button>`,imp=document.querySelector('#sgPick [data-sgsec="imp"],#sgPick2 [data-sgsec="imp"]');
   if(imp)imp.insertAdjacentHTML('afterend',pf);else B.insertAdjacentHTML('beforeend',pf);
   B.insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${m31OthAny()?' marked':''}" data-m31oth="1" aria-pressed="${!!SURG.m31oth}">سایر درمان‌ها${m31OthAny()?' ✓':''}</button>`)}catch(e){}}
-/* renderExtraSurgeryCards, renderExtraSurgeryChips: final versions — m46c (owner, 2026-11-17, was js/surgery/108-m46c.js): the label «سایر خدمات» and the teeth / count / doctor of each row */
+/* renderExtraSurgeryCards, renderExtraSurgeryChips: final versions — m46c (owner, 2026-11-17): the label «سایر خدمات» and the teeth / count / doctor of each row */
 function renderExtraSurgeryCards(){const r=renderExtraSurgeryCardsBase.apply(this,arguments);renameOtherTreatments();renderOtherTreatmentDetails();return r}
 function renderExtraSurgeryChips(){const r=renderExtraSurgeryChipsBase.apply(this,arguments);renameOtherTreatments();return r}
-/* renderSurgeryDay, renderSessionImplants, openSurgeryDay (the cards; today's rows come back): folded into those functions (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m31pf],[data-m31oth],[data-m31t],[data-m31ox],[data-m31oadd]');if(!t||!SURG||t.disabled)return;
   if(t.dataset.m31pf){SURG.m31pf=!SURG.m31pf;renderSurgeryDay();const c=$('m31Pf');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(t.dataset.m31oth){SURG.m31oth=!SURG.m31oth;renderSurgeryDay();const c=$('m31Oth');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const f=c.querySelector('[data-m31on]');if(f&&!f.value)try{f.focus({preventScroll:true})}catch(x){}}return}
@@ -36,9 +35,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!SURG||!SURG.oth)return;
   if(i.dataset.m31on!==undefined){const o=SURG.oth[Number(i.dataset.m31on)];if(o){o.t=i.value;SURG.dirty=true;saveOtherTreatmentsDraft();renderExtraSurgeryChips()}}
   else if(i.dataset.m31oa!==undefined){const o=SURG.oth[Number(i.dataset.m31oa)];if(o){const n=num(i.value);o.amt=n?String(n):'';i.value=n?fmtInput(String(n)):'';SURG.dirty=true;saveOtherTreatmentsDraft();const s=$('m31OSum');if(s)s.textContent=m31OthSum();renderExtraSurgeryChips()}}});});
-/* the session, the review and the money: reviewSurgerySession folded into reviewSurgerySession (js/core/001-perf1.js) */
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o)=>a+(Number(o&&o.amt)||0),0);
 
-/* api layer 47: folded into api (js/core/001-perf1.js) */
 
 

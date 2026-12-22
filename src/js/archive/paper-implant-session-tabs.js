@@ -16,8 +16,6 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
       if (!l.grp) sib.forEach(s => { s.grp = g }) } }
   M34A[g] = v; A6.dirty = true; const sc = window.scrollY; renderPaperFile(); window.scrollTo(0, sc); try { refreshPaperFileMoney() } catch (x2) {} }, true);});
 /* deleting the shown tab: show another tab of the same session */
-/* renderPaperFile layer: folded into renderPaperFile (js/core/001-perf1.js) */
 /* every line keeps its group on the way to the server */
-/* api layer 48: folded into api (js/core/001-perf1.js) */
 /* the side list counts sessions, not tabs */
 

@@ -1,4 +1,4 @@
-/* load-time work queue: every script queues its load-time calls with __onReady(fn); js/core/999-ready.js runs them in order after the last script, so each function runs in its final form */var __ready=[];function __onReady(f){__ready.push(f)}
+/* load-time work queue: every script queues its load-time calls with __onReady(fn); js/core/run-ready-queue.js runs them in order after the last script, so each function runs in its final form */var __ready=[];function __onReady(f){__ready.push(f)}
 
 /* perf1: cached Intl formatters */
 (function(){for(const K of ['DateTimeFormat','NumberFormat']){const D=Intl[K],C=new Map();const W=function(l,o){const k=JSON.stringify([l,o]);let f=C.get(k);if(!f){f=new D(l,o);C.set(k,f)}return f};W.prototype=D.prototype;W.supportedLocalesOf=D.supportedLocalesOf.bind(D);Intl[K]=W}})();

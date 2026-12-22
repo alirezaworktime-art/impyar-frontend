@@ -1,10 +1,6 @@
-/* show (arc: undo the paper-file view): folded into show (js/core/001-perf1.js) */
-/* renderSessionImplants (paper file: the implant card follows the list): folded into renderSessionImplants */
 /* fixtures the All on X / overdenture count asks for in jaw j of sections S */
 const arcAsk=o=>typeof askInDialog==='function'?askInDialog(o):Promise.resolve(window.confirm(o.msg||o.title));
 const arcWant=(S,id,j)=>Object.keys(S[id].sel).filter(k=>S[id].sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
-/* savePaperSurgeryFile: earlier versions replaced by the layer below (dead at run time), folded away */
-/* savePaperSurgeryFile layer 1 (was js/core/001-perf1.js) */
 async function savePaperSurgeryFile(btn){const A=readPaperFileForm(),m=$('fxaMsg'),err=(t,id)=>{m.className='msg err';m.textContent=t;if(id){const s=document.querySelector(`#surgSecs [data-sec="${id}"]`);if(!s&&SURG.openSecs){SURG.openSecs=new Set([id]);renderSurgeryDay()}const s2=document.querySelector(`#surgSecs [data-sec="${id}"]`);if(s2)s2.scrollIntoView({behavior:'smooth',block:'center'})}};
   if(!A.name){err('نام بیمار را بنویسید.');$('fxa_name').focus();return}
   const day=A.dayJ?parseJalaliDate(A.dayJ):'';if(A.dayJ&&!day)return err('تاریخ اولین مراجعه درست نیست.');const due=A.dueJ?parseJalaliDate(A.dueJ):'';if(A.dueJ&&!due)return err('تاریخ پیگیری درست نیست.');

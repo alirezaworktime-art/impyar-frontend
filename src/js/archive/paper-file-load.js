@@ -14,15 +14,15 @@ function convertLegacyPaperLines(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{}
     if(num(x.uncN))L.push({id:a6Id('l'),k:'unc',day,doc:x.by||'',teeth:[],n:num(x.uncN),price:A6C.unc.p()})});
   (a.visits||[]).filter(v=>v&&v.cost).forEach(v=>L.push({id:a6Id('l'),k:'oth',day:v.day,doc:v.doc||ARC_DOC,teeth:[],n:1,price:num(v.cost),txt:v.svc||'مراجعه',note:v.teeth?'دندان '+v.teeth:''}));
   return L}
-/* m43d (owner, 2026-11-17) helpers: jaw names, Essix / denture lines, jaws of a line (shared with js/plan/098-m43d.js) */
+/* m43d (owner, 2026-11-17) helpers: jaw names, Essix / denture lines, jaws of a line (shared with js/plan/temporary-prosthesis-tariffs.js) */
 const M43D_JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 const m43dIsJ=l=>l&&(l.k==='esx'||l.k==='dnt');
 const m43dJn=l=>l.scan==='B'?2:1;
-/* m43d «مراحل پروتز»: default amount of a setConfirmStep; a new setConfirmStep follows the tariff until an amount is typed (shared with js/plan/098-m43d.js and renderPaperFile) */
+/* m43d «مراحل پروتز»: default amount of a step; a new step follows the tariff until an amount is typed (shared with js/plan/temporary-prosthesis-tariffs.js and renderPaperFile) */
 const m43dStepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
 const m43dStepDef=l=>{if(!l||!l.ty||l.redo)return 0;return M43D.PRT('pr_'+l.ty)*m43dStepN(l)};
 function fillPaperProsthesisPrices(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=m43dStepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
-/* paperFileFromRecord before js/archive/051-m2.js wrapped it: base + the arc layers below */
+/* paperFileFromRecord before js/archive/paper-full-arch-implants.js wrapped it: base + the arc layers below */
 function paperFileFromRecordBase(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},

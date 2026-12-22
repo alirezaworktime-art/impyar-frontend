@@ -7,14 +7,10 @@ function paperSurgerySessionCost(c){const P=blankSections(),S=sectionsFromDoc(se
   Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const g=(c.imp[k]&&c.imp[k].g)||b;imp+=num(P.imp.bp[g]||P.imp.bp[b])});
   ['U','L'].forEach(j=>imp+=num(S.imp.jc[j])*num(P.imp.bp[b]));
   const work=T.surg[b]+T.pros-impRow+imp,unc=num(c.uncN)*(ARC_UNC||0);return {work,unc,all:work+unc}}
-/* paperSurgeryCostRows: earlier versions replaced by the layer below (dead at run time), folded away */
-/* paperSurgeryCostRows layer 1 (was js/core/001-perf1.js) */
 function paperSurgeryCostRows(){const A=SURG&&SURG.arc;if(!A)return {rows:[],tot:0};const c=A.ses[0],pv={s:c.s,brand:'ko',pay:{}},rows=[];
   SECTIONS.forEach(x=>{if(!rowUsed(pv,x))return;const m=(A.meta||{})[x.id]||{};rows.push({t:x.t,d:m.dayJ,v:paperTreatmentCost(x.id,c)})});
   const u=A.unc||{};if(num(u.n))rows.push({t:'آنکاوری '+fa(num(u.n))+' عدد'+(ARC_UNC?' × '+fa(ARC_UNC):' (تعرفه‌ی آنکاوری در خدمات حسابداری تعریف نشده)'),d:u.dayJ,v:num(u.n)*(ARC_UNC||0)});
   return {rows,tot:rows.reduce((a,r)=>a+r.v,0)}}
-/* updatePaperSurgeryCost: earlier versions replaced by the layer below (dead at run time), folded away */
-/* updatePaperSurgeryCost layer 1 (was js/core/001-perf1.js) */
 function updatePaperSurgeryCost(){const el=$('arcCost');if(!el||!SURG||!SURG.arc)return;const {rows,tot}=paperSurgeryCostRows();
   el.innerHTML=`<h3>هزینه‌ی کل بیمار (بر اساس تعرفه‌ها و کارهای انتخاب‌شده)</h3>${rows.length?`<table class="arcct"><tbody>${rows.map(r=>`<tr><td>${esc(r.t)}${r.d?' · '+esc(faD(r.d)):''}</td><td>${fa(r.v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>جمع کل</td><td>${fa(tot)} تومان</td></tr></tfoot></table>`:'<p class="note">هنوز کاری علامت نخورده.</p>'}
   <p class="note">${FXA&&FXA.id?'پرداخت‌ها را پایین همین صفحه یا در «مالی بیماران» اصلاح کنید.':'پرداخت‌های بیمار را بعد از ثبت، در «مالی بیماران» یا با «ویرایش» همین پرونده وارد کنید.'}</p>`}

@@ -1,6 +1,4 @@
 /* definitions: accounts */
-/* renderLabAccounts: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderLabAccounts layer 1 (was js/core/001-perf1.js) */
 async function renderLabAccounts(L){await loadLabStartData(true).catch(e=>{L.innerHTML=`<div class="empty">${esc(e.message)}</div>`});const B=L5.boot;if(!B)return;const pl=id=>(B.plists.find(p=>p.id===id)||{}).name||'',sup=l5Sup(),A=l8Acc();
   const C=A.filter(a=>!a.parent&&(L8.showHid||!a.hid)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fa'));
   const row=(a,kid)=>{const n=kid?0:l8KidsOf(a.id,1).filter(k=>L8.showHid||!k.hid).length,st=a.hid?'<small class="meta l8tag">پنهان</small>':a.active?'':'<small class="meta l8tag">غیرفعال</small>';
@@ -13,7 +11,6 @@ async function renderLabAccounts(L){await loadLabStartData(true).catch(e=>{L.inn
     <div class="l5tw"><table class="tbl l5t l8act"><thead><tr><th>نام</th><th>نوع</th><th>پزشک‌ها / مرکز</th><th>تلفن</th><th>لیست قیمت</th><th></th></tr></thead><tbody>${C.map(c=>row(c,0)+l8KidsOf(c.id,1).filter(k=>L8.showHid||!k.hid).map(k=>row(k,1)).join('')).join('')}${orph.map(k=>row(k,1)).join('')}</tbody></table></div>`;
   $('l5aq').oninput=e=>{const q=l8N(e.target.value);const R=[...L.querySelectorAll('[data-l8row]')];const hit=new Set(R.filter(r=>!q||l8N(r.dataset.l5an).includes(q)).map(r=>r.dataset.par));R.forEach(r=>r.hidden=!!q&&!l8N(r.dataset.l5an).includes(q)&&!(r.classList.contains('l8cen')&&hit.has(r.dataset.par)))};
   $('l8hid').onchange=e=>{L8.showHid=e.target.checked?1:0;renderLabAccounts(L)};if($('l8mig'))$('l8mig').onclick=openLabDoctorLinking}
-/* editLabAccount: earlier versions replaced by the layer below (dead at run time), folded away */
 // Edit or add a lab account. While the form is open M26_AC holds its id and errors show as a toast, so the form stays usable.
 async function editLabAccount(id,parent){M26_AC={id:id||''};const showAlert=alertMsg;alertMsg=function(m){toast(m,1)};
   try{await askAndSaveLabAccount(id,parent)}finally{M26_AC=null;alertMsg=showAlert}}

@@ -2,8 +2,6 @@
 let LFILT='all';
 const statusKey=d=>d.queue==='undecided'?'und':d.queue==='lost'?'lost':d.settle==='pending'?'settle':d.queue==='surgery'?'surg':d.queue==='surgdone'?'sdone':(d.status==='queued'||['waiting','reviewing','consult','consulting'].includes(d.queue))?'wait':d.status==='draft'?'draft':'conf';
 const FILTS=[['all','همه'],['wait','در انتظار'],['conf','تأییدشده'],['surg','در جراحی'],['sdone','جراحی‌شده'],['settle','منتظر تسویه'],['und','تصمیم‌نگرفته'],['lost','انصراف'],['draft','پیش‌نویس']];
-/* renderArchiveFilters: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderArchiveFilters layer 1 (was js/core/001-perf1.js) */
 function renderArchiveFilters(){const el=$('lFilt');if(!el)return;const n={};ARCHIVE.forEach(d=>{const k=archiveStageKey(d);n[k]=(n[k]||0)+1});n.all=ARCHIVE.length;if(LFILT!=='all'&&!n[LFILT])LFILT='all';
   el.innerHTML=FX2F.filter(([k])=>k==='all'||n[k]).map(([k,l])=>`<button type="button" class="chip" data-lfilt="${k}" aria-pressed="${LFILT===k}">${l} <span class="cnt">${fa(n[k]||0)}</span></button>`).join('')}
 
@@ -34,7 +32,7 @@ function patientSummary(){const r=F,pv=PV(r,1),T=totals(pv),b=effBrand(r),bn=nee
   L.push(`جمع کل${bn?' (برند '+bn+')':''}: ${fa(T.surg[b]+T.pros)} تومان`+(T.pros?` (جراحی ${fa(T.surg[b])} + پروتز ${fa(T.pros)})`:''));
   if(pt.surg)L.push('پرداخت پارت جراحی: '+pt.surg);if(pt.pros)L.push('پرداخت پارت پروتز: '+pt.pros);
   L.push('قیمت‌ها تقریبی است.');if(SET.phone)L.push('هماهنگی: '+SET.phone);let t=L.join('\n');
-  /* m43g (owner, 2026-11-17, was js/plan/103-m43g.js): implant cost split by brand on its own line before «جمع کل» */try{const G=splitPlanImplantsByBrand(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+m43gTxt(G));t=L.join('\n')}}}catch(e){}return t}
+  /* m43g (owner, 2026-11-17): implant cost split by brand on its own line before «جمع کل» */try{const G=splitPlanImplantsByBrand(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+m43gTxt(G));t=L.join('\n')}}}catch(e){}return t}
 
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id==='themeBtn'){nextTheme();return}

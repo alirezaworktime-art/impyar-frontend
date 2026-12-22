@@ -20,7 +20,6 @@ function stopVoiceRecording(){if(V9&&V9.mr&&V9.mr.state!=='inactive')V9.mr.stop(
 __onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v9Rec,[data-v9x]');if(!b||!LO||!LO.h9)return;e.stopPropagation();readWorkOrderSheet();
   if(b.id==='v9Rec'){if(V9&&V9.on)stopVoiceRecording();else startVoiceRecording();return}
   if(b.dataset.v9x!==undefined){const i=+b.dataset.v9x,v=LO.h9.voice[i];if(v)try{URL.revokeObjectURL(v.url)}catch(e){}LO.h9.voice.splice(i,1);renderPatientFile()}},true);});
-/* voice files go with the order (kind «other») (stopping a recording when the sheet closes is folded into renderPatientFile) */
 function listVoiceFiles(){return ((LO&&LO.h9&&LO.h9.voice)||[]).map(v=>v.file)}
 
 

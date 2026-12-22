@@ -8,7 +8,6 @@ function keepStalePlanCopy(rec,ob){try{if(!rec||!rec.id||!rec.data)return;const 
   localStorage.setItem(FX6_SK+rec.id,JSON.stringify({role:ROLE,at:Date.now(),d}));deleteLocalDraft(rec.id);
   if(ob){try{if(PC&&PC.id===rec.id){const s=$('pcSheet');if(s)s.hidden=true;PC=null}}catch(e){}const n=OUTBOX.length;OUTBOX=OUTBOX.filter(o=>!(o.id===rec.id&&(o.kind==='consult'||o.kind==='confirm')));if(OUTBOX.length!==n){saveOutbox();try{SENDING.delete(rec.id)}catch(e){}try{renderOutboxBar()}catch(e){}}}}catch(e){}}
 function getStalePlanCopy(id){try{const x=JSON.parse(localStorage.getItem(FX6_SK+id)||'null');return x&&x.role===ROLE&&x.d?x:null}catch(e){return null}}
-/* api layer 6: folded into api (js/core/001-perf1.js) */
 
 /* a local draft based on an older version is not restored over the newer file: it is kept aside instead */
 

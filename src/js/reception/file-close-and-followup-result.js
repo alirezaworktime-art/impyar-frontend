@@ -19,7 +19,7 @@ const m54Read = (pre, F) => { const x = {}; F.forEach(f => { if (f[0] === 'h') r
 const m54Hide = id => { const s = $(id); if (s) s.hidden = true };
 /* patient file */
 async function loadPatientExtraDetails(id, force) { if (!force && M54.c[id]) return M54.c[id]; try { const j = await api('m54Pat', { id, op: 'get' }, { prio: 'bg', timeout: 12000 }); M54.c[id] = { p: j.p || {}, s: j.s || {}, c: j.c || null } } catch (e) { M54.c[id] = M54.c[id] || { p: {}, s: {}, c: null } } return M54.c[id] }
-/* renderFileCloseCard (m54c 2026-11-18, was js/archive/123-m54c.js): the card shows only the closed banner and the close / open button */
+/* renderFileCloseCard (m54c 2026-11-18): the card shows only the closed banner and the close / open button */
 function renderFileCloseCard() { const B = $('pfBody'); if (!B || !PF || !PF.j || PF.sess) return; const D = M54.c[PF.id]; const old = $('m54Card'); if (old) old.remove(); if (!D) return;
   const c = D.c; if (!c && !m54Can()) return;
   B.insertAdjacentHTML('afterbegin', `<div class="m54card" id="m54Card">${c ? `<div class="m54cl">پرونده بسته شده است: ${esc(c.why || '')}${c.note ? ' — ' + esc(c.note) : ''}${c.by ? ' · ' + esc(c.by) : ''}</div>` : ''}${m54Can() ? `<div class="btns">${c ? '<button type="button" class="btn sm" id="m54Open">باز کردن دوباره‌ی پرونده</button>' : '<button type="button" class="btn sm ghost" id="m54CloseB">بستن پرونده</button>'}</div>` : ''}</div>`) }
@@ -41,7 +41,7 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
     M54.sx = Object.keys(x).length ? { id: SURG.id, x } : null; m54Hide('m54SgSh'); const b = $('m54SgB'); if (b) b.textContent = M54.sx ? 'ثبت تکمیلی جراحی ✓' : 'ثبت تکمیلی جراحی'; return } }, true);});
 /* reception form + surgery day */
 /* removeExtraDetailButtons: the m54a version (reception «مشخصات تکمیلی…» and surgery-day «ثبت تکمیلی جراحی» buttons); it is what runs at this point of page load */
-/* removeExtraDetailButtons (m54c 2026-11-18, was js/archive/123-m54c.js): those extra fields are taken away again */
+/* removeExtraDetailButtons (m54c 2026-11-18): those extra fields are taken away again */
 /* «مشخصات تکمیلی…» on the reception form and «ثبت تکمیلی جراحی» on the surgery day; only used at page load */
 function mountExtraDetailButtons(){
   try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
@@ -50,11 +50,9 @@ function mountExtraDetailButtons(){
 /* 2026-11-18: those extra fields are taken away again */
 function removeExtraDetailButtons(){
   try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { }}
-__onReady(()=>{mountExtraDetailButtons();}); /* applyRole (m54a): folded into applyRole (js/core/001-perf1.js) */
-/* openSurgeryDay (surgery day: the button and the medical alerts): folded into openSurgeryDay (js/core/001-perf1.js) */
+__onReady(()=>{mountExtraDetailButtons();}); 
 /* api: extras after queueAdd / reviewSurgerySession; result of a follow-up call */
 function askFollowupCallResult(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];
   const s = openHtmlSheet('m54AskSh', `<h3>نتیجه‌ی ${esc((TLBL[tk.kind] || [''])[0])} · ${esc(tk.name || '')}</h3><div class="chips" id="m54AskC">${O.map(o => `<button type="button" class="chip" data-m54r="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><label class="f" style="margin-top:8px">توضیح<input id="m54AskN" maxlength="200"></label><div class="msg" id="m54AskM"></div><div class="btns"><button type="button" class="btn" id="m54AskOk">ثبت</button><button type="button" class="btn ghost" id="m54AskNo">انصراف</button></div>`);
   s.onclick = ev => { const c = ev.target.closest('[data-m54r]'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); return } if (ev.target.closest('#m54AskNo')) { s.hidden = true; res(null); return }
     if (ev.target.closest('#m54AskOk')) { const R = [...s.querySelectorAll('[data-m54r][aria-pressed="true"]')].map(x => x.dataset.m54r), n = $('m54AskN').value.trim(); if (!R.length) { const m = $('m54AskM'); m.className = 'msg err'; m.textContent = 'نتیجه را انتخاب کنید.'; return } s.hidden = true; res('نتیجه: ' + R.join('، ') + (n ? ' — ' + n : '')) } } }) }
-/* api layer 58: folded into api (js/core/001-perf1.js) */

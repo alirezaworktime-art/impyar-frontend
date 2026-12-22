@@ -8,7 +8,6 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(Q));return true}catch(
 let RUN=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
 const tday=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
-/* api layer 51: folded into api (js/core/001-perf1.js) */
 /* commitSurgerySession (keep the session on this device) and openSurgeryDay (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
 async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;

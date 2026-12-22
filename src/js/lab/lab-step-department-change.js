@@ -3,7 +3,6 @@ const L8_OPEN=['new','recv','making','redo'];
 
 
 const L8_STATE={wait:['wait','ثبت‌شده — دریافت‌نشده'],redo:['bad','برگشتی برای اصلاح'],making:['rev','در حال ساخت'],ready:['done','آماده‌ی ارسال']};
-/* labWorkbenchHTML (lab8 version): replaced by the m36 version (dead at run time), folded away */
 
 /* ===== department change after acceptance ===== */
 function addLabStepDeptButtons(){const J=L2.ord,el=$('l2In');if(!J||!el||ROLE!=='lab'||!l8Rec())return;const o=J.order,steps=J.steps||[];if(o.st!=='making')return;const rows=el.querySelectorAll('table.l2st tbody tr');

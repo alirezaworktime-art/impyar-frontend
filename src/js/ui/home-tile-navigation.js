@@ -10,7 +10,7 @@ function tileHeadCore(){const L=tileList(),t=L.find(x=>x.k===TILE);document.quer
   const acts={staff:{surg:'<button class="btn sm" type="button" data-rfab="book">+ اخذ نوبت جراحی</button>',chk:'<button class="btn sm" type="button" data-tnew="chks">+ نوبت چکاپ</button>',unc:'<button class="btn sm" type="button" data-tnew="uncover">+ نوبت انکاوری</button>',pros:'<button class="btn sm" type="button" data-tnew="impr">+ نوبت پروتز</button>'}}[ROLE]||{};
   const h=document.createElement('div');h.className='tilehd tc-'+t.c;h.innerHTML=`<h2><i></i>${esc(H)}${t.n?` <span class="tnow">(${fa(t.n)} مورد)</span>`:''}</h2><div class="acts">${acts[TILE]||''}</div>`;host.insertBefore(h,host.firstChild)}
 /* open a home tile: special tiles first (each has its own page), then the ordinary ones.
-   tileList() is built fresh on every look-up (counts, role, open menu). An unsaved form is never left silently. */
+   tileList is built fresh on every look-up (counts, role, open menu). An unsaved form is never left silently. */
 function goTile(k,opt={}){
   const find=()=>(tileList()||[]).find(x=>x.k===k);let t=find();
   if(t&&t.dm8){openPaymentRequests('auto',opt);return}
@@ -66,11 +66,7 @@ function tileEmpty(){const host=ROLE==='staff'?$('rAll'):null;document.querySele
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t){goTile(t.dataset.tile);return}
   const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppointmentForm({kind:n.dataset.tnew,grp:'all'});return}});});
 /* wrap the existing navigation so the tiles stay in sync */
-/* applyRole (tiles): folded into applyRole (js/core/001-perf1.js) */
 const _home=openRoleView;
-/* show (tiles): folded into show (js/core/001-perf1.js) */
-/* renderQueue (tiles): folded into renderQueue (js/core/001-perf1.js) */
-/* logout (tiles): folded into logout (js/core/001-perf1.js) */
 /* staff: flatten the reception panes into one column and tag every section with its tile */
 function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const all=document.createElement('div');all.id='rAll';$('rTabs').insertAdjacentElement('afterend',all);

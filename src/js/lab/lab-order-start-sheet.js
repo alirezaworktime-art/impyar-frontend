@@ -52,13 +52,13 @@ async function offerMultiPartStart(lid){try{const sh=$('l2StSh');if(!sh||sh.hidd
     try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc})),box:toEn(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;l6Done('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
     catch(e){if(m){m.className='msg err';m.textContent=e.message}ok.disabled=false}}}catch(e){}}
 
-// «from which setConfirmStep again?» of a multi-part order: each setConfirmStep shows the name of its part.
+// «from which step again?» of a multi-part order: each step shows the name of its part.
 function labelRestartStepsByPart(lid){try{const sh=$('l2StSh'),c=sh&&sh.querySelector('#l2From');if(!c)return;const o=(L2.ord&&L2.ord.order&&L2.ord.order.id===lid)?L2.ord:null,x=LB.items.find(i=>i.id===lid),steps=(x&&x.steps)||(o&&o.steps)||[],P=(((x||o&&o.order)||{}).data||{}).parts||[];
   if(!P.length)return;c.querySelectorAll('[data-from]').forEach(b=>{const s=steps.find(v=>String(v.idx)===b.dataset.from),p=s&&P.find(q=>q.p===s.part);if(p)b.insertAdjacentHTML('afterbegin',`<small class="l6pt">${esc(p.label)}</small> `)})}catch(e){}}
 
 async function turnBoxFieldIntoList(){try{const i=$('l2box');if(i&&i.tagName==='INPUT'){await loadLabStartData(true).catch(()=>{});const s=document.createElement('select');s.id='l2box';s.setAttribute('aria-label','شماره جعبه');s.innerHTML=labBoxOptionsHTML(i.value);if(!s.value&&i.value)s.insertAdjacentHTML('beforeend',`<option value="${esc(i.value)}" selected>${esc(fa(i.value))}</option>`);i.replaceWith(s)}}catch(e){}}
 
-// Who gets the first setConfirmStep; must be chosen when its department has more than one person.
+// Who gets the first step; must be chosen when its department has more than one person.
 async function askFirstStepPerson(lid) {
   try { const sh = $('l2StSh'); if (!sh || sh.hidden || sh.querySelector('#m36asg') || sh.querySelector('#l2From')) return;
     const x = (LB.items || []).find(i => i.id === lid) || (L2.ord && L2.ord.order && L2.ord.order.id === lid ? L2.ord.order : null), d = (x && x.data) || {}, D = await loadLabDefinitions(), wt = $('l2wt'), pr = $('l2proc');

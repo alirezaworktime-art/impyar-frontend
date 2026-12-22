@@ -4,7 +4,6 @@
    (۷) جدول هزینه‌ها: تاریخ، شرح درمان، نام پزشک، تعداد × تعرفه، مبلغ کل (فرم و PDF). ---------- */
 const A9 = { pend: [], scan: { U: 'فک بالا', L: 'فک پایین', B: 'هر دو فک' }, xr: ['opg', 'cbct'] };
 const a9Jaws = l => l.scan === 'B' ? 2 : 1;
-/* addPaperFileLine layer ((1) doctor, (3) guide): folded into addPaperFileLine (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9scan]'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); const l = A6.lines.find(x => x.id === t.dataset.l); if (!l) return; l.scan = t.dataset.a9scan; l.n = a9Jaws(l); A6.dirty = true; const sc = window.scrollY; renderPaperFile(); window.scrollTo(0, sc) }, true);});
 /* (5) suture at the end: has / has not, then absorbable / not */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9has],[data-a6sutf]'); if (!t || !A6 || !t.closest('.a6sutf')) return; if (t.dataset.a9has) { e.preventDefault(); e.stopPropagation(); A6.sut = A6.sut === 'non' ? 'non' : 'abs'; A6.lines.forEach(l => { l.sut = A6.sut }); A6.dirty = true } setTimeout(() => { const w = document.querySelector('#a6Root .a6sutf'); if (w && A6) w.outerHTML = UX7_SUT(A6) }, 0) }, true);});
@@ -40,7 +39,6 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   if (t.dataset.a9px) { A9.pend.splice(Number(t.dataset.a9px), 1); const w = $('a9Xr'); if (w) w.outerHTML = paperRadiographsHtml(); return }
   if (t.dataset.a9v) openRadiographViewer(t.dataset.a9v) }, true);});
 /* new file: the pending radiographs go up right after the save, before the file opens */
-/* api layer 23: folded into api (js/core/001-perf1.js) */
 
 /* zoomable viewer: wheel / pinch to zoom, drag to pan, double-tap to reset; PDF opens in the usual sheet */
 let A9V = null;
@@ -66,4 +64,3 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.id === 'a9pX') { $('a9pSh').hidden = true; return }
   if (t.dataset.a9pick) { e.preventDefault(); e.stopPropagation(); const inPf = !!t.closest('#pfSheet'); openRadiographChooser(inPf ? (PF && PF.j && PF.j.files) : (SURG && SURG.files)); return }
   if (t.dataset.imv && PF && PF.j) { const f = (PF.j.files || []).find(x => x.id === t.dataset.imv); if (f && A9.xr.includes(f.kind) && f.mime !== 'application/pdf') { e.preventDefault(); e.stopPropagation(); openRadiographViewer(f.id) } } }, true);});
-/* surgery day: the same button next to the patient's name: folded into openSurgeryDay (js/core/001-perf1.js) */

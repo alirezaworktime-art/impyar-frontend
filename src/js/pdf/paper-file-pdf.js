@@ -1,4 +1,3 @@
-/* api layer 7: folded into api (js/core/001-perf1.js) */
 /* payment kind with the card reader's name in the PDF table */
 const a6PayK=p=>p.kind==='arc'&&p.meth?'پرداخت قبلی · '+(A6M[p.meth]||''):(PAY_K[p.kind]||p.kind||'—');
 /* ---- PDF of a paper file: patient, performed treatments, costs (with discount), payments ---- */

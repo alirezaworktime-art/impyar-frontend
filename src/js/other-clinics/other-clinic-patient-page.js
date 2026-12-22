@@ -28,8 +28,7 @@ function otherClinicPatientsHTML() {
   <div class="btns"><button class="btn main" type="button" id="oc2New">+ جلسه‌ی تازه (بیمار جدید یا قبلی)</button></div>
   <div class="oc-list oc2-pats">${OC2.pats.length ? OC2.pats.map(p => `<button type="button" class="oc2-pat" data-oc2pat="${esc(p.id)}"><b>${esc(p.name)}</b><small>${fa(p.ns)} جلسه${p.stage ? ' · پروتز: ' + esc(oc2PSN(p.stage)) : ''}</small></button>`).join('') : '<div class="empty">بیماری ثبت نشده. با «جلسه‌ی تازه» اولین بیمار را ثبت کنید.</div>'}</div></div>`
 }
-/* otherClinicPatientHTML: the redeclaration in other-clinics/009-oc3.js replaced the earlier body here (teeth so far, sessions, prosthesis), dead at run time, folded away */
-/* ===== patient page: header + tabs (was other-clinics/009-oc3.js) ===== */
+/* ===== patient page: header + tabs ===== */
 function otherClinicPatientHTML() {
   const v = OC2.v, p = v.pat, c = ocCl(p.clinic);
   const T = [['plan', 'طرح درمان'], ['work', 'انجام کار'], ['pros', 'پروتز']];

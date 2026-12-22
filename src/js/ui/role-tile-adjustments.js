@@ -1,5 +1,4 @@
 /* W2: deleting / bouncing a payment that a refund relies on asks first */
-/* api layer 10: folded into api (js/core/001-perf1.js) */
 /* M7: the payments tab checks the amount itself too (the form may be redrawn between typing and the click) */
 
 
@@ -7,7 +6,6 @@
 var UX6={pay:{},mr:false};
 /* (2) «⏱ حضور» only for a personal account; the manager keeps it (clinic internet setup lives in that sheet) */
 function markSharedAccount(){try{document.body.classList.toggle('ux6nouser',!!ROLE&&!USERNAME&&ROLE!=='manager')}catch(e){}}
-/* applyRole (ux6 (2)): folded into applyRole (js/core/001-perf1.js) */
 /* (4) tiles: no «مالی بیماران» (= بایگانی), no reception «بازگشت بیماران»; «نوبت‌های داده‌شده» becomes the calendar tile;
    manager «داشبورد» + «گزارش‌های مدیریتی» in one tile */
 function renderDashboardReportSwitch(){const v=$('viewDash');if(!v||ROLE!=='manager')return;const hd=v.querySelector('.dhead');if(!hd)return;let s=$('ux6DSeg');

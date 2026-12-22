@@ -1,7 +1,6 @@
 /* ---------- dental lab ---------- */
 const LB={ver:'',items:[],seg:'new',t:null,seen:null};
 const LB_SEGS=[['new','جدید',x=>x.st==='new'||x.st==='redo'],['work','در حال ساخت',x=>x.st==='recv'||x.st==='making'],['ready','ارسال‌شده',x=>x.st==='ready'],['done','تحویل‌شده',x=>x.st==='done'||x.st==='cancel']];
-/* pollLabOrders: earlier versions replaced by the layer below (dead at run time), folded away */
 async function refreshLabList(force){if(ROLE!=='lab'||document.hidden&&!force)return;
   try{const j=await api('labList',{ver:force?'':LB.ver},{prio:'poll'});$('lbLive').classList.remove('off');$('lbLive').textContent='زنده';
     if(j.me)L2.me=j.me;if(j.dv&&(!L2.defs||L2.defs.v!==j.dv)){L2.dv=j.dv;await loadLabDefinitions(true).catch(()=>{})}

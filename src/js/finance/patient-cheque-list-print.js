@@ -14,7 +14,6 @@ function renderPatientChequeList(){const R=patientChequeRows(),PN={s:'جراحی
   let h='';['s','p'].forEach(pt=>{if(CQ.gen[pt].length)h+=`<label class="f">سررسید چک اول ${PN[pt]} (${fa(CQ.gen[pt].length)} چک تازه)<input data-cqf="${pt}" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" value="${esc(CQ.first[pt])}"></label>`});
   h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${fa(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${fa(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
   $('cqBody').innerHTML=h;const fi=document.activeElement;}
-/* chequePrintDocument: earlier versions replaced by the layer below (dead at run time), folded away */
 /* the cheques of a patient on one print document, one page each. A payee picked on the cheque sheet
    replaces the saved «در وجه» while the pages are built; the saved national id is used only when it is the same payee */
 function chequePrintDocument(list) { const pe = collectionChequePayee(); if (!pe) return chequePages(list);

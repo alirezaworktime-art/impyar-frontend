@@ -36,13 +36,13 @@ function reviewSurgerySessionBase(t){if(!SURG)return;const m=$('sgMsg');m.classN
 /* reviewSurgerySession: final version, layers folded in run order — m45a's pre-check (stops at m45a: m46c still runs), m31's pre-check (stops at m31: m45a and
    m46c still run), the base (reviewSurgerySessionBase), then the post-steps of m31, m45a, m46c */
 function reviewSurgerySession(t){let r;
-  m45a:{ /* m45a (3) (owner, 2026-11-17, was js/surgery/104-m45a.js): a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation */
+  m45a:{ /* m45a (3) (owner, 2026-11-17): a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation */
   try{if(SURG&&!SURG.arc){const D=repeatedImplantTeeth(),key=D.map(d=>d.k).sort().join();
     if(D.length&&SURG.m45ack!==key){askInDialog({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+fa(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&SURG){SURG.m45ack=key;reviewSurgerySession(t)}});break m45a}}}catch(e){console.error('m45a dup',e)}
-  m31:{ /* m31 (owner, 2026-11-16, was js/surgery/079-m31.js): the session, the review and the money of «سایر درمان‌ها» */const m=$('sgMsg');try{if(SURG){const bad=m31OthList().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurgeryDay();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break m31}}}catch(e){}
+  m31:{ /* m31 (owner, 2026-11-16): the session, the review and the money of «سایر درمان‌ها» */const m=$('sgMsg');try{if(SURG){const bad=m31OthList().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurgeryDay();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break m31}}}catch(e){}
   r=reviewSurgerySessionBase.apply(this,arguments);try{if(SURG&&SGP&&SGP.ses){const L=m31OthList().filter(o=>o.t);if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map(o=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+fa(o.amt)+' تومان':' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){} }
   /* m45a (1): the suture goes with the session and the review */try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){if(m45aSUT[SURG.sut]){SGP.ses.sut=SURG.sut;const b=$('srBody');if(b&&!b.querySelector('.m45r'))b.insertAdjacentHTML('beforeend',`<p class="m45r" style="margin:6px 0 0"><b>بخیه:</b> ${m45aSUT[SURG.sut]}</p>`)}else delete SGP.ses.sut}}catch(e){} }
-  /* m46c (owner, 2026-11-17, was js/surgery/108-m46c.js): teeth, count and doctor of «سایر خدمات» go with the session and the review */
+  /* m46c (owner, 2026-11-17): teeth, count and doctor of «سایر خدمات» go with the session and the review */
   try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=m46cRows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
     if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;m46cStash();
       const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=m46cLBL;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=m46cXTxt(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
@@ -57,7 +57,7 @@ async function commitSurgerySessionBase(t){if(!SURG||!SGP)return;const m=$('srMs
     toast(fin?`جراحی ${rec.h.name} ثبت شد و درمان جراحی به پایان رسید.`:`جلسه‌ی ${fa(all.length)} جراحی ${rec.h.name} ثبت شد.`);
     show('queue');pollQueue(true);if(fin){openSurgeryDoneSheet(rec,sg,false);SD.pid=RXID}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-/* commitSurgerySession: final version — m38 (owner, 2026-11-17, was js/surgery/085-m38.js): a surgery session that cannot reach the server (no internet) is kept
+/* commitSurgerySession: final version — m38 (owner, 2026-11-17): a surgery session that cannot reach the server (no internet) is kept
    on this device and sent by itself when the connection is back (the queue, JUST, save and bar live in the m38 IIFE: window.m38) */
 async function commitSurgerySession(t){m38.setJust(null);const id=SURG&&SURG.id,nm=SURG&&SURG.rec&&SURG.rec.h&&SURG.rec.h.name||'';
   await commitSurgerySessionBase.apply(this,arguments);

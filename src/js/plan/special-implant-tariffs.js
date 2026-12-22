@@ -15,7 +15,6 @@ function specialImplantPriceMix(s) { const o = { n: 0, by: {}, sum: 0 }; try { i
 const m55Parts = (s, rt) => { const L = []; try { const GN = g => { const b = BRANDS.find(x => x.k === g); return b ? b.n : g };
   Object.keys((rt.m43 || {}).by || {}).forEach(g => L.push(`${GN(g)} ${fa(rt.m43.by[g])} × ${fa(num(s.bp[g]))}`));
   Object.keys((rt.m55 || {}).by || {}).forEach(k => L.push(`${M55_ZN[k]} ${fa(rt.m55.by[k])} × ${fa(num(s.ip['sp' + k]))}`)) } catch (e) { } return L };
-/* specialCasesHTML (m55a, the box): folded into specialCasesHTML (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('change', e => { const i = e.target; if (!i || !i.matches || !i.matches('select[data-sp][data-spf="b"],select[data-sp][data-spf="k"]')) return; setTimeout(() => { try { const z = ['z', 'n', 't'], s = AS().imp, had = !!document.querySelector('[data-sec="imp"] .m55p'), need = (s.sp || []).some(r => z.includes(m55Ty(r.b)));
   if (had !== need || need) refreshPlanSection('imp'); else recalc() } catch (x) { } }, 0) });
 document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m55p) return; try { const s = AS().imp; s.ip['sp' + i.dataset.m55p] = i.value; touch(); recalc() } catch (x) { } });});

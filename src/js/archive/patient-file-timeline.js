@@ -43,9 +43,7 @@ function renderPatientFileBase(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.da
   if(CF_ON&&(ROLE==='consultant'||ROLE==='staff')&&(j.status==='confirmed'||j.status==='modified'))A.push(`<button class="btn sm ghost" id="pfLink" type="button">${j.link?'لینک بیمار':'ساخت لینک بیمار'}</button>`);
   if(CF_ON&&['staff','accountant','consultant','surgery'].includes(ROLE))A.unshift(`<button class="btn sm ghost" data-xlwork="${esc(id)}" data-xwn="${esc(h.name||'')}" type="button">کار امروز</button>`);if(CF_ON&&['staff','accountant','consultant'].includes(ROLE))A.unshift(`<button class="btn sm" data-finv="${esc(id)}" type="button">فرم ثبت</button>`);$('pfActs').innerHTML=A.join('')+`<button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
 /* renderPatientFile helpers moved from their layer IIFEs (one shared instance; the IIFEs alias them) */
-/* m42b (was js/reception/091-m42b.js) */
 const m42bFIN=()=>['manager','consultant','staff'].includes(ROLE);
-/* m43g (was js/plan/103-m43g.js) */
 const m43gGN=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 const m43gCanSee=()=>['consultant','staff','manager','accountant'].includes(ROLE);
 const m43gTxt=G=>{const K=Object.keys(G).filter(g=>G[g].n>0).sort((a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b));if(!K.length)return '';const sum=K.reduce((a,g)=>a+G[g].n*G[g].p,0);

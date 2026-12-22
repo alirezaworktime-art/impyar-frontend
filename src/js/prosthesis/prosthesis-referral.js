@@ -3,10 +3,7 @@ var QPREF=[],L3={plan:'',aid:''},LOF=[],L3SEEN=null;
 const l3K=k=>AGRP.pr.includes(k)||AGRP.cp.includes(k)||k==='rpr';
 const l3Of=id=>QPREF.find(p=>p.id===id);
 /* reception: button on today's prosthesis appointments and in the patient file */
-/* prosthesisReferButtonHTML: earlier versions replaced by the layer below (dead at run time), folded away */
-/* prosthesisReferButtonHTML layer 1 (was js/core/001-perf1.js) */
 function prosthesisReferButtonHTML(a,st,n){return appointmentReferButtonHTML(a,st,n)}
-/* fileProsthesisTabHtml layer: folded into fileProsthesisTabHtml (js/core/001-perf1.js) */
 async function referToProsthesisDoctor(id,aid,b){if(b)b.disabled=true;try{await api('prosRef',{id,aid:aid||'',op:'set',by:USERNAME||ROLE_LBL[ROLE]});toast('به پزشک پروتز ارجاع شد.');await pollQueue(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderPatientFile()}catch(e){alertMsg(e.message);toast(e.message,1)}finally{if(b)b.disabled=false}}
 async function clearProsthesisReferral(id,b){if(b)b.disabled=true;try{await api('prosRef',{id,op:'clear'});toast('ارجاع برداشته شد.');await pollQueue(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderPatientFile();if(ROLE==='surgery')renderProsthesisReferrals()}catch(e){alertMsg(e.message)}finally{if(b)b.disabled=false}}
 /* prosthesis doctor: referred patients on top of «پروتز» */
@@ -29,7 +26,6 @@ async function openProsthesisLabOrder(id,name,aid){H9SKIP=Date.now()+3000;
   /* no abutment / pontic map yet: ask for it */
   try{if(PF&&PF.id===id&&LO&&PF.j.pros&&!l4HasA(PF.j))setTimeout(()=>openAbutmentMap(id,(fromDoc(id,PF.j.data||{}).h||{}).name||''),300)}catch(e){}}
 /* the lab order form: scans + one button */
-/* labOrderFormHtml layer: folded into labOrderFormHtml (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==='lo_files'){readLabOrderForm();const F=[...e.target.files];for(const f of F){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}LOF.push(f)}renderPatientFile()}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.l3ref){referToProsthesisDoctor(t.dataset.l3ref,t.dataset.aid,t);return}

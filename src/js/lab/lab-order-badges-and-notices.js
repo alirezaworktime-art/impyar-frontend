@@ -1,4 +1,4 @@
-/* m40 (2026-11-17) shared state and helpers of the folded labWorkbenchHTML / renderLabPanel; the m40 block in js/lab/087-m40.js uses the same M40 object and loadMyDoneLabSteps */
+/* m40 (2026-11-17) shared state and helpers of the folded labWorkbenchHTML / renderLabPanel; the m40 block in js/lab/lab-employee-own-work.js uses the same M40 object and loadMyDoneLabSteps */
 const M40={tile:'',done:null,days:30,busy:false,ver:''};
 const M40T={m_new:['برای من آمده','هنوز شروع نکرده‌اید','lapis'],m_do:['نیمه‌تمام','شروع کرده‌اید و تمام نشده','accent'],m_done:['تمام‌کرده‌ام','','ok']};
 async function loadMyDoneLabSteps(days){if(M40.busy)return;M40.busy=true;try{const j=await api('lab5',{op:'m40mine',days});M40.done=j.items||[];M40.days=days;M40.err=''}catch(e){M40.err=(e&&e.message)||'خطا';if(!M40.done)M40.done=[]}finally{M40.busy=false;try{if(L5.sec==='bench')renderLabPanel()}catch(e){}}}

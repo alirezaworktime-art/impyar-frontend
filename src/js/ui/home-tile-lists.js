@@ -106,7 +106,6 @@ function tileList(){
   const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L}
 
 function roleTiles(){const f=TILES[ROLE];return f?f():[]}
-/* renderTiles: earlier versions replaced by the layer below (dead at run time), folded away */
 function drawTiles(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
   const L=tileList(),C=TCOUNT[ROLE]||[];el.dataset.n=L.length;el.hidden=!ROLE||!L.length||TILE_HIDE;
   el.innerHTML=L.map(t=>{const counted=C.includes(t.k),zero=counted&&!t.n;

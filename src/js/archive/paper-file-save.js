@@ -1,5 +1,5 @@
 /* ---- save ---- */
-/* savePaperFileForm before js/ui/052-m4.js wrapped it: checks of the later layers (m2 … ux7), then the base save */
+/* savePaperFileForm before js/ui/unsaved-changes-dialog.js wrapped it: checks of the later layers (m2 … ux7), then the base save */
 async function savePaperFileFormBase(btn,ack){
   /* m2: save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
   try { syncFullArchImplantLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
@@ -53,7 +53,7 @@ async function savePaperFileFormBase(btn,ack){
     m.className='msg err';m.textContent=s}}
 /* savePaperFileForm: m43d / m34 / m29 checks, then savePaperFileFormBase; m4 drops the device draft after */
 async function savePaperFileForm(btn){
-  /* m43d (owner, 2026-11-17): the Essix setConfirmStep needs its jaw */
+  /* m43d (owner, 2026-11-17): the Essix step needs its jaw */
   {const JW=M43D_JW;try{const m=$('a6Msg');for(const l of (A6&&A6.lines||[])){if(l.k==='pros'&&l.ty==='essix'&&l.m43new&&!JW[l.scan]){m.className='msg err';m.textContent='مراحل پروتز (قالب‌گیری Essix): فک را انتخاب کنید.';const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}}
   /* m34 (owner, 2026-11-16): an empty tab next to a filled one is dropped; the error for an empty tab opens that tab */
   try { if (A6) { const G = {}; A6.lines.filter(x => x.k === 'imp' && !x.ax).forEach(x => (G[m34G(x)] = G[m34G(x)] || []).push(x));

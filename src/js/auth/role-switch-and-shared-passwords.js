@@ -6,7 +6,6 @@ const L=r=>r==='surgery'?'پزشک (جراحی، چکاپ، پروتز)':(ROLE_L
 const M={save:null};
 /* every request says which cartable this person is working in */
 /* load-time requests queued before this point went out without `as` (the wrapper was not installed yet): keep that */let asOn=false;__onReady(()=>{asOn=true});
-/* api layer 52: folded into api (js/core/001-perf1.js) */
 const MULTI=()=>{try{return JSON.parse(localStorage.getItem('implantMulti')||'{}')}catch(e){return {}}};
 const mark=(h,on)=>{if(!h)return;try{const m=MULTI();if(on)m[h]=1;else delete m[h];localStorage.setItem('implantMulti',JSON.stringify(m))}catch(e){}};
 const setTile=r=>{LROLE=r;document.querySelectorAll('[data-lrole]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lrole===r));try{$('lgPwLbl').textContent='رمز ورود '+(ROLE_LBL[r]||'')}catch(e){}};
@@ -15,8 +14,6 @@ function choose(roles,title,cb){const s=mkSheet('m42Ch',`<h3>${esc(title)}</h3><
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42pick]');if(!t)return;const s=$('m42Ch');if(s)s.hidden=true;const cb=M.cb;M.cb=null;if(cb)cb(t.dataset.m42pick||'')});});
 const swBtn=()=>{let b=$('m42Sw');if(!b){const o=$('tabOut');if(!o)return null;b=document.createElement('button');b.type='button';b.className='tab';b.id='m42Sw';b.title='تغییر کارتابل';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>تغییر کارتابل</span>';b.hidden=true;o.parentNode.insertBefore(b,o)}return b};
 const swShow=()=>{const b=swBtn();if(b)b.hidden=!(ROLE&&Array.isArray(API.roles)&&API.roles.length>1)};
-/* applyRole (m42): folded into applyRole (js/core/001-perf1.js) */
-/* logout (m42): folded into logout (js/core/001-perf1.js) */
 /* login (m42): folded into login (js/core/001-perf1.js); the earlier login is loginCore */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m42Sw');if(!t)return;
   if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}
@@ -31,7 +28,6 @@ function rolesBox(){let b=$('m42Roles');if(b)return b;const sel=$('ua_role');if(
   lab.hidden=true;lab.after(w);b.addEventListener('change',sync);return b}
 const picked=()=>[...document.querySelectorAll('#m42Roles [data-m42r]:checked')].map(x=>x.dataset.m42r);
 function sync(){const p=picked(),sel=$('ua_role');if(!sel)return;const v=p.includes('lab')?'lab':(p[0]||sel.value);if(sel.value!==v){sel.value=v}sel.dispatchEvent(new Event('change'))}
-/* renderStaffAccounts (m42 roles + shared passwords): folded into renderStaffAccounts (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#uaSave');if(!t||!$('m42Roles'))return;const p=picked();
   if(!p.length){e.preventDefault();e.stopImmediatePropagation();const m=$('uaMsg');m.className='msg err';m.textContent='دست‌کم یک نقش انتخاب کنید.';return}M.save=p},true);});
 /* ---- manager: shared password of each cartable ---- */

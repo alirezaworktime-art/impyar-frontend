@@ -13,8 +13,6 @@ function prosthesisPatientInfoHTML(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{
     <div class="meta"><b>سابقه‌ی پزشکی:</b> ${ms?`<span class="late">${esc(ms)}</span>`:'مورد خاصی ثبت نشده'}${r.note?' · '+esc(r.note):''}</div>
     ${lines.length?`<div class="meta"><b>طرح تأییدشده:</b> ${lines.map(l=>esc(l.t)+(l.d&&l.d!=='—'?' ('+esc(l.d)+')':'')).join(' · ')}</div>`:''}
     <div class="meta"><b>ایمپلنت‌ها:</b> ${Object.keys(imp).length?Object.keys(imp).map(k=>esc(toothTxt([k]))+' '+esc(impTxt(imp[k]))).join('؛ '):h.pOnly?'در جای دیگر کاشته شده؛ برند و سیستم را در «سیستم ایمپلنت» بنویسید':'در جلسات جراحی ثبت نشده'}</div></section>`}
-/* fileProsthesisTabHtml layer: folded into fileProsthesisTabHtml (js/core/001-perf1.js) */
-/* labOrderFormHtml layer: folded into labOrderFormHtml (js/core/001-perf1.js) */
 
 
 /* ---------- lab3: one-click «انجام شد» uses the existing data-l2step handler ---------- */

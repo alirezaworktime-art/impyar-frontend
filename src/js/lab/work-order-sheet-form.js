@@ -44,7 +44,6 @@ function workOrderSheetBaseHTML(j){const H=initWorkOrderSheet(j);
   h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',toothBrandsHTML(H)+'<div class="h9notes')}}
 /* the whole order form = the sheet + scans (drop zone) + the existing message / buttons */
-/* labOrderFormHtml layer: folded into labOrderFormHtml (js/core/001-perf1.js) */
 /* sheet → order fields the lab system already understands */
 function fillOrderFromSheet(){
   const H=LO&&LO.h9;if(!H)return;const base=H.base.filter(isTooth),pon=H.pon.filter(isTooth),all=[...new Set(base.concat(pon))];

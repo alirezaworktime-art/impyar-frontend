@@ -3,7 +3,6 @@ const LB1 = { d: null, busy: false, ed: '', at: 0 };
 const LB1_T = { staff: 1, manager: 1 };
 function refreshLabFollowups() { if (!LB1_T[ROLE] || LB1.busy || (LB1.at && Date.now() - LB1.at < 20000)) return; LB1.at = Date.now(); const r0 = ROLE; api('lb', { op: 'list' }, { prio: 'bg' }).then(j => { if (ROLE !== r0) return; LB1.d = j; renderTiles(); if (!$('viewLb').hidden) renderLabFollowups() }).catch(() => { }) }
 const lb1Open = () => { const d = LB1.d; if (!d || d.role !== ROLE) { refreshLabFollowups(); return [] } return d.items.filter(x => x.st !== 'ready') };
-/* show (lb1 view): folded into show (js/core/001-perf1.js) */
 
 async function loadLabFollowups() { if (LB1.busy) return; LB1.busy = true; try { LB1.d = await api('lb', { op: 'list' }); LB1.at = Date.now() } catch (e) { toast(e.message, 1) } finally { LB1.busy = false } renderLabFollowups(); try { renderTiles() } catch (e) { } }
 const LB1_FOR = { tryin: 'رزین برای تست', rabt: 'رزین اباتمنت', deliv: 'کار نهایی', frame: 'فریم', bite: 'موم و بایت', jig: 'جیگ', abut: 'اباتمنت' };
@@ -26,7 +25,6 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   } catch (x) { toast(x.message, 1) } });
 setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) refreshLabFollowups() } catch (e) { } }, 60000);});
 /* the work-order sheet is gone: a prosthesis session is saved without an order (the server opens the lab item itself) */
-/* api layer 59: folded into api (js/core/001-perf1.js) */
 /* The home tile of the lab follow-up list (reception and manager). */
 function labFollowupTile() { const open = lb1Open(), late = open.filter(x => x.due < tDay()).length;
   return { k: 'lb', c: 'lab', l: 'پیگیری لابراتوار', s: open.length ? fa(open.length) + ' کار نزد لابراتوار' + (late ? ' · ' + fa(late) + ' عقب‌افتاده' : '') : 'کارهای نزد لابراتوار و موعدشان', n: late, lb: 1 } }

@@ -1,4 +1,4 @@
-/* m43a (owner, 2026-11-17) helpers: «موارد خاص» of the implant row priced by their own brand group (moved from the js/plan/095-m43a.js IIFE; one instance, also window.m43a) */
+/* m43a (owner, 2026-11-17) helpers: «موارد خاص» of the implant row priced by their own brand group (moved from the js/plan/special-implant-split-export.js IIFE; one instance, also window.m43a) */
 const M43A=(function(){
 const grpOf=b=>{b=String(b||'').trim();if(!b)return '';try{const C=SET.catalog||[];const c=C.find(c=>((c.b||'')+(c.sys?' '+c.sys:'')).trim()===b)||C.find(c=>c.b===b)||C.find(c=>c.b&&b.toLowerCase().startsWith(String(c.b).toLowerCase()+' '));if(c&&c.g)return c.g}catch(e){}
   return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':''};
@@ -7,7 +7,7 @@ const GN=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 function mix(s){const o={n:0,by:{},sum:0};try{if(!s||!s.ip||!s.ip.m43)return o;const seen={};(s.sp||[]).forEach(r=>{if(!r||!r.k||!isTooth(r.k)||!s.sel||!s.sel[r.k]||seen[r.k])return;const g=grpOf(r.b);if(!g||!num(s.bp[g]))return;seen[r.k]=1;o.n++;o.by[g]=(o.by[g]||0)+1;o.sum+=num(s.bp[g])})}catch(e){}return o}
 const parts=(s,M)=>Object.keys(M.by).map(g=>`${GN(g)} ${fa(M.by[g])} × ${fa(num(s.bp[g]))}`);
 return {grpOf,GN,mix,parts}})();
-/* m43d (owner, 2026-11-17) helpers: temporary prosthesis — PMMA by tooth, Essix / denture by jaw (moved from the js/plan/098-m43d.js IIFE; one instance, used there too) */
+/* m43d (owner, 2026-11-17) helpers: temporary prosthesis — PMMA by tooth, Essix / denture by jaw (moved from the js/plan/temporary-prosthesis-tariffs.js IIFE; one instance, used there too) */
 const M43D=(function(){
 const JO=SEC.tmp.groups[1].o.slice(),LRM='‎';
 const PRT=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};

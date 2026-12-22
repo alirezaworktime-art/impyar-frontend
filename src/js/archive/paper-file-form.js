@@ -35,8 +35,6 @@ function renderPaperFileForm(){
    <label class="f">تاریخ پیگیری / نوبت (برای آنکاوری یا قالب)<input id="fxa_due" placeholder="امروز" value="${esc(A.dueJ||'')}"></label></div>`}
   <div class="msg" id="fxaMsg"></div>
   <div class="btns"><button class="btn" type="button" id="fxaGo" style="flex:1">${A.id?'ذخیره‌ی تغییرات':'ثبت در بایگانی'}</button><button class="btn ghost" type="button" data-fxclose="fxArcSheet">انصراف</button></div>`)}
-/* openPaperFileForm: earlier versions replaced by the layer below (dead at run time), folded away */
-/* openPaperFileForm layer 2 (was js/core/001-perf1.js) */
 function openPaperFileForm(j){openPaperFile(j)}
 // Save button of the archive sheet: with an open archive surgery the whole archive is saved, otherwise the paper-file form.
 function submitPaperFileEntry(btn){if(SURG&&SURG.arc)return savePaperSurgeryFile(btn);return savePaperFile(btn)}
@@ -50,8 +48,6 @@ async function savePaperFile(btn){const A=readPaperFileForm(),m=$('fxaMsg'),err=
     visits:(A.visits||[]).filter(x=>x.day).map(x=>({day:x.day,svc:x.svc,teeth:x.teeth,doc:x.doc,cost:x.cost,paid:x.paid,method:x.method,no:x.no,note:x.note})),imps:A.imps.filter(x=>x.t).map(x=>{const c=(SET.catalog||[]).find(c=>c.b===x.b);return {t:x.t,b:x.b,sys:c?c.sys||'':'',g:c?c.g||'':'',d:x.d,l:x.l,day:x.day,by:x.by}})};
   btn.disabled=true;try{const r=await api('fxArc',{id:A.id||'',arc,by:fxBy()},{timeout:20000});closeHtmlSheet('fxArcSheet');toast(A.id?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی کاغذی ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
     FXA=null;try{loadList()}catch(e){}pollQueue(true);openPatientFile(r.id,arc.name,A.id?'tl':'img')}catch(e){err(e.message)}finally{btn.disabled=false}}
-/* renderPaperFileBar: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderPaperFileBar layer 1 (was js/core/001-perf1.js) */
 function renderPaperFileBar(){const el=$('fxArcBar');if(!el)return;const n=(ARCHIVE||[]).filter(d=>d.arc).length;
   el.innerHTML=(fxCanFile()?'<button class="btn fx2big" type="button" id="fxArcNew"><b>+ افزودن پرونده‌ی جا مانده</b><small>بیماران قبلی و پرونده‌های کاغذی — همه‌ی اطلاعات، درمان‌ها و پرداخت‌ها به تفکیک تاریخ</small></button>':'')+`<button class="chip" type="button" id="fxArcOnly" aria-pressed="${FXARC}">فقط پرونده‌های جا مانده / کاغذی (${fa(n)})</button>`}
 /* The archived paper file, shown inside the patient's file. */

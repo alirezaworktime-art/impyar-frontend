@@ -1,4 +1,3 @@
-/* show (ttl1 login clean): folded into show (js/core/001-perf1.js) */
 
 
 /* ---------- arc5: paper file — each treatment carries its own date and performer (surgeon for implant / All on X / overdenture /
@@ -16,7 +15,6 @@ function paperTreatmentHeadHTML(x){const m=paperTreatmentMeta(x.id),solo=SOLO.in
 function paperUncoveringCardHTML(){const u=SURG.arc.unc||(SURG.arc.unc={n:'',dayJ:'',by:''});
   return `<section class="card" data-sec="${ARCU}"><h2><span class="h2t">آنکاوری</span><span class="arcsh"><input class="arcsd" data-arcud placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(u.dayJ||'')}" aria-label="تاریخ آنکاوری" autocomplete="off"><input class="arcsb" data-arcub list="dlSgDoc" placeholder="پزشک *" value="${esc(u.by||'')}" aria-label="پزشک آنکاوری"></span></h2>
     <label class="f" style="max-width:220px">تعداد آنکاوری<input data-arcun inputmode="numeric" placeholder="۰" value="${u.n?esc(faD(String(u.n))):''}"></label></section>`}
-/* renderSurgeryDay (the «آنکاوری» card): folded into renderSurgeryDay */
 /* one working set of all treatments; older paper files (several sessions) are merged, each treatment keeps its session's date */
 function mergePaperSurgerySessions(L){const M=blankSections(),meta={};let unc=null;
   L.forEach(c=>{const pv={s:c.s,brand:'ko',pay:{}};SECTIONS.forEach(x=>{if(!rowUsed(pv,x))return;const a=c.s[x.id],t=M[x.id];
@@ -48,6 +46,5 @@ function paperTreatmentCost(id,c){const P=blankSections(),S=blankSections(),src=
 
 
 /* ttl2: the tiles strip has a display rule that beat its «hidden» attribute, so it stayed on the sign-in page after «خروج» */
-/* show (ttl2): folded into show (js/core/001-perf1.js) */
 __onReady(()=>{try{if(!ROLE||!$('viewLogin').hidden)document.body.classList.add('ttlout')}catch(e){}});
 

@@ -75,7 +75,7 @@ function renderQueueBase(){try{renderOverviewStrip()}catch(e){}try{renderDueCheq
     $('rList').innerHTML=QV.length?QV.map((x,i)=>`<div class="item"><div class="row1"><div><span class="qn">${fa(i+1)}</span><span class="nm">${esc(x.name)}</span>${pdfIco(x.id,x.name)}
       <div class="meta">${queueMetaHTML(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${queuePillHTML(x)}</div>
       ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button><button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}
-/* renderQueue: final version — tiles (2 layers, was js/core/001-perf1.js) and m12 «مغایرت» pills (owner, 2026-11-11, was js/consultant/060-m12.js) */
+/* renderQueue: final version — tiles (2 layers) and m12 «مغایرت» pills (owner, 2026-11-11) */
 function renderQueue(){renderQueueBase();
   /* tiles stay in sync */try{renderTiles();if(ROLE==='staff')renderDischargeList();if(ROLE==='surgery')renderSurgeonCheckups();tileEmpty()}catch(e){console.error(e)}
   /* home tile + rail */try{initWorkQueue();if(document.body.dataset.tile==='q')renderWorkQueue();renderTiles()}catch(e){console.error(e)}

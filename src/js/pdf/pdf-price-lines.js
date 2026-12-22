@@ -1,5 +1,5 @@
 /* priceLines: the base (several return points) with the pa8 pre-check (was the pa8 wrapper further down in this file) */
-/* priceLines: pl9 (owner, 2026-11-05) (3) PDF: the same left-to-right line, anesthesia / sedation by its own tariff (was js/plan/008-pl9.js) */
+/* priceLines: pl9 (owner, 2026-11-05) (3) PDF: the same left-to-right line, anesthesia / sedation by its own tariff */
 /* The lines of the PDF price column for one section of the plan. */
 function priceLines(r,x){
   let L=sectionPriceLines(r,x);

@@ -1,6 +1,4 @@
 /* accounting: «دفتر معین فاکتورها» */
-/* renderLabLedger: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderLabLedger layer 1 (was js/core/001-perf1.js) */
 async function renderLabLedger(L){await loadLabStartData().catch(()=>{});const M=L6.mo;
   if(M.v==='moein'&&M.acct)return renderLabDoctorLedger(L);if(M.v==='facs'&&M.acct)return renderLabInvoices(L);if(M.v==='fac'&&M.fac)return renderLabInvoice(L);return renderLabAccountLedgers(L)}
 /* comprehensive reports */

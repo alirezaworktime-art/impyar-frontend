@@ -9,7 +9,6 @@ let M26_AC=null;
 function addLabAccountDetails(){try{if(L5.sec!=='d/acct')return;const A=((L5.boot||{}).accts)||[];document.querySelectorAll('#viewLab tr[data-l5an]').forEach(tr=>{if(tr.dataset.m26)return;const a=A.find(x=>x.id===(tr.dataset.l8row||(tr.querySelector('[data-l8ac],[data-l5ac]')||{dataset:{}}).dataset.l8ac));if(!a)return;tr.dataset.m26='1';const x=m26Ext(a),nums=['tel','m2','m3','m4','t2','t3','t4'].map(k=>x[k]).filter(Boolean),pl=[x.region,x.prov,x.city].filter(Boolean).join('، ');if(!nums.length&&!x.email&&!pl&&!x.addr)return;const td=tr.children[3];if(!td)return;
   tr.dataset.l5an+=' '+nums.concat([x.email,pl,x.addr].filter(Boolean)).join(' ');
   td.insertAdjacentHTML('beforeend',`<div class="meta m26x">${nums.map(n=>`<span dir="ltr">${esc(faD(n))}</span>`).join('')}${x.email?`<span dir="ltr">${esc(x.email)}</span>`:''}${pl?`<span>${esc(pl)}</span>`:''}${x.addr?`<span>${esc(x.addr)}</span>`:''}</div>`)})}catch(e){}}
-/* renderLabPanel layer: folded into renderLabPanel (js/core/001-perf1.js) */
 /* boxes: pick several empty ones and delete them together */
 
 const m26Sel=()=>[...document.querySelectorAll('#viewLab .m26bc:checked')].filter(c=>!c.closest('.l8bx').hidden).map(c=>c.value);

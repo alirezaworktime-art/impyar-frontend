@@ -1,7 +1,6 @@
 /* prosthesis + lab */
 let LO=null;
 function placedImplantsOf(j){const out={};((j.surg||{}).sessions||[]).forEach(s=>Object.keys(s.imp||{}).forEach(k=>out[k]=s.imp[k]));return out}
-/* fileProsthesisTabHtml: an earlier same-script declaration here was dead (the later one won at hoisting), folded away */
 const LO_OPT={type:['روکش تک','بریج','اوردنچر','All-on-X','موقت'],mat:['زیرکونیا','PFM','E.max','PMMA'],abut:['آماده','سفارشی','مولتی‌یونیت','لوکیتور','بار'],ret:['پیچی','سمانی']};
 /* initLabOrderForm: lab order form: impression details and the work types' steps (live version; the earlier declaration here was dead) */
 function initLabOrderForm(j){const imp=placedImplantsOf(j),teeth=Object.keys(imp),sys=[...new Set(teeth.map(k=>[imp[k].b,imp[k].sys].filter(Boolean).join(' ')).filter(Boolean))].join('، ');
@@ -12,7 +11,6 @@ function initLabOrderForm(j){const imp=placedImplantsOf(j),teeth=Object.keys(imp
   /* the prosthesis doctor must pick the stage */try{if(LO)LO.for=''}catch(e){}
   /* fix6a: the order form is pre-filled with the next piece after a test is decided (the first order after an impression is still picked by the doctor) */try{const pr=(j&&j.pros)||{};if(LO&&!LO.for&&pr.stage==='lab'&&pr.after&&LFOR[pr.after])LO.for=pr.after}catch(e){}
   /* fix7c: only the pieces allowed for this work type */try{const al=allowedLabPurposes(j);if(LO&&al.length===1)LO.for=al[0];else if(LO&&LO.for&&!al.includes(LO.for))LO.for=''}catch(e){}}
-/* labOrderFormHtml: an earlier same-script declaration here was dead (the later one won at hoisting), folded away */
 /* the lab-order form's fields go into LO */
 function readLabOrderForm(){
   if(LO){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});

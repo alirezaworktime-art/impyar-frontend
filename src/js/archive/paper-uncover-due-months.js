@@ -3,7 +3,6 @@
    price typed by the clinic, default 0); (3) «جراحی GBR*» beside GBR ۱/۲/۳, with a count, GBR tariff ---------- */
 /* (2) the re-implant lines live in the «پایه ایمپلنت» card */
 
-/* renderPaperFile layer (reimp card, mountUncoverMonthChips): folded into renderPaperFile (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a11re]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();
   A6.op.add('imp');A6.op.add('reimp');const l=addPaperFileLine('reimp');A6.dirty=true;const sc=window.scrollY;renderPaperFile();window.scrollTo(0,sc);
   const el=document.querySelector(`.a6l[data-l="${l.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},true);});

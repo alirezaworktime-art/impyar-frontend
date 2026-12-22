@@ -24,27 +24,27 @@ async function openQueueItem(t){if(t.disabled)return;const id=t.dataset.qopen,x=
 function showQueueError(t){const el=$('qList');el.insertAdjacentHTML('afterbegin',`<div class="banner">${esc(t)}</div>`)}
 
 /* ---------- views ---------- */
-function show(v){/* dm6 (was js/finance/129-dm6.js) */{const el=$('viewDm6');if(el)el.hidden=v!=='dm6'}
-  /* dm3 (was js/ui/127-dm3.js) */if(!window.DM3_IN_HOME)document.body.classList.remove('dm3home');
-  /* arc (was js/core/001-perf1.js): leaving the paper-file surgery view undoes it */if(v!=='surg'||(SURG&&!SURG.arc))resetPaperSurgeryView();
-  /* phone / browser Back: page stack (was js/core/001-perf1.js) */BKNAV.track(v);
+function show(v){{const el=$('viewDm6');if(el)el.hidden=v!=='dm6'}
+  if(!window.DM3_IN_HOME)document.body.classList.remove('dm3home');
+  /* arc: leaving the paper-file surgery view undoes it */if(v!=='surg'||(SURG&&!SURG.arc))resetPaperSurgeryView();
+  /* phone / browser Back: page stack */BKNAV.track(v);
   try{if(v!=='surg')saveSurgeryDraft()}catch(e){}try{showExtra(v)}catch(e){}$('viewLogin').hidden=v!=='login';$('nav').hidden=v==='login';$('viewList').hidden=v!=='list';$('viewForm').hidden=v!=='form';$('formBar').hidden=v!=='form';$('planSw').hidden=v!=='form';
   $('viewQueue').hidden=v!=='queue';$('viewRecep').hidden=v!=='recep';$('viewSurg').hidden=v!=='surg';$('viewInv').hidden=v!=='inv';$('invAdd').hidden=v!=='inv'||ROLE!=='inventory';$('tabInv').setAttribute('aria-current',v==='inv');if(v!=='surg'){SURG=null;$('surgSecs').innerHTML=''}
   $('tabQueue').setAttribute('aria-current',v==='queue');$('tabRecep').setAttribute('aria-current',v==='recep');
   $('tabList').setAttribute('aria-current',v==='list');$('tabNew').setAttribute('aria-current',v==='form'&&!F.id);
   if(v==='queue'||v==='recep')renderQueue();window.scrollTo(0,0);
-  /* tiles stay in sync (was js/core/001-perf1.js) */try{TILE_HIDE=v==='login';const el=$('tiles');if(el)el.hidden=TILE_HIDE||!ROLE;if(v==='login'){TILE='';delete document.body.dataset.tile}
+  /* tiles stay in sync */try{TILE_HIDE=v==='login';const el=$('tiles');if(el)el.hidden=TILE_HIDE||!ROLE;if(v==='login'){TILE='';delete document.body.dataset.tile}
   if(v==='queue'||v==='recep'){const L=tileList(),want=v==='recep'?(x=>x.view==='recep'):(x=>x.tab==='tabQueue'),cur=L.find(x=>x.k===TILE);if(!cur||!want(cur)){const t=L.find(want);if(t){TILE=t.k;document.body.dataset.tile=TILE;renderTiles();tileEmpty()}}}}catch(e){}
-  /* ttl1 (was js/core/001-perf1.js): page title */setTimeout(updateScreenTitle,0);
+  /* ttl1: page title */setTimeout(updateScreenTitle,0);
   /* ttl1: after «خروج» nothing of the last login stays on the sign-in page */if(v==='login')cleanLoginScreen();
   /* ttl2: the tiles strip stays hidden on the sign-in page */document.body.classList.toggle('ttlout',v==='login');if(v==='login')document.body.classList.remove('ux2tc');
-  /* arc6 (was js/core/001-perf1.js) */{const el=$('viewArc6');if(el)el.hidden=v!=='arc6'}
-  /* m1 (was js/finance/050-m1.js) */{const el=$('viewM1');if(el)el.hidden=v!=='m1'}
-  /* m35 (was js/finance/083-m35.js) */{const el=$('viewDr');if(el)el.hidden=v!=='dr'}
-  /* m42d (owner, 2026-11-17, was js/surgery/093-m42d.js) */try{const M=M42DH.M;if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>M42DH.load(true),400)}catch(e){}
-  /* m43b (owner, 2026-11-17, was js/surgery/096-m43b.js) */try{const MM=M43BH.MM;if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}
-  /* lb1 (was js/lab/126-lb1.js) */try { $('viewLb').hidden = v !== 'lb' } catch (e) { }
-  /* dm4 (was js/finance/128-dm4.js) */try { renderFinanceSideMenu(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
+  {const el=$('viewArc6');if(el)el.hidden=v!=='arc6'}
+  {const el=$('viewM1');if(el)el.hidden=v!=='m1'}
+  {const el=$('viewDr');if(el)el.hidden=v!=='dr'}
+  /* m42d (owner, 2026-11-17) */try{const M=M42DH.M;if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>M42DH.load(true),400)}catch(e){}
+  /* m43b (owner, 2026-11-17) */try{const MM=M43BH.MM;if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}
+  try { $('viewLb').hidden = v !== 'lb' } catch (e) { }
+  try { renderFinanceSideMenu(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
 function openForm(r){
   try{fillConsultantPlanDefaults(r)}catch(e){}
   M11_SHOW=false;UXCF.all=false;

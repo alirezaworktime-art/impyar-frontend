@@ -1,7 +1,5 @@
 /* ===== orders list like Hani ===== */
 const L6ST=[['','همه'],['wait','در انتظار پذیرش'],['doing','در حال انجام'],['staffdone','تکمیل شده کارمند'],['done','تکمیل شده کار (ارسال‌شده)'],['deliv','تحویل‌شده'],['redo','برگشت برای اصلاح'],['cancelInv','کنسل شده با فاکتور'],['cancelNo','کنسل شده بدون فاکتور'],['mrj','مرجوعی']];
-/* labMultiSelectHTML: earlier versions replaced by the layer below (dead at run time), folded away */
-/* labMultiSelectHTML layer 1 (was js/core/001-perf1.js) */
 function labMultiSelectHTML(id,label,opts,sel){sel=(sel||[]).map(String);const names=opts.filter(([v])=>sel.includes(String(v))).map(([,l])=>l);
   return `<div class="f l6msf"><span>${l6Esc(label)}</span><details class="l6ms" id="${id}"><summary class="l8mss">${names.length?l6Esc(names.join('، ')):'همه'}</summary><div class="l6msb"><input type="search" class="l6mq" placeholder="جست‌وجو" aria-label="جست‌وجو در ${l6Esc(label)}">${opts.map(([v,l])=>`<label><input type="checkbox" value="${l6Esc(v)}"${sel.includes(String(v))?' checked':''}> ${l6Esc(l)}</label>`).join('')||'<small class="meta">—</small>'}</div></details></div>`}
 const l6MsVal=id=>[...document.querySelectorAll('#'+id+' input[type=checkbox]:checked')].map(i=>i.value);
@@ -54,7 +52,6 @@ function labOrdersFilterHTML(F){const D=L2.defs||{},O=L6.opts||{},A=((L5.boot||{
 function readLabOrdersFilter(F){const v=id=>(($(id)||{}).value||'').trim();F.accts=l6MsVal('l6fa');F.docs=l6MsVal('l6fd');F.wts=l6MsVal('l6fw');F.colors=l6MsVal('l6fc');F.staff=l6MsVal('l6fs');F.dept=v('l6fdep');F.from=parseJalaliDate(v('l6ff'))||'';F.to=parseJalaliDate(v('l6ft'))||'';F.dm=v('l6fdm');
   F.lfrom=parseJalaliDate(v('l6flf'))||'';F.lto=parseJalaliDate(v('l6flt'))||'';F.name=v('l6fn');F.q=v('l6fq');F.no=toEn(v('l6fno'));F.box=toEn(v('l6fbox'));F.file=toEn(v('l6ffile'));F.stat=v('l6fst');
   F.n=['accts','docs','wts','colors','staff'].reduce((s,k)=>s+(F[k].length?1:0),0)+['dept','from','to','lfrom','lto','name','q','no','box','file','stat'].reduce((s,k)=>s+(F[k]?1:0),0)}
-/* renderLabOrdersList (lab6 version): folded into renderLabOrdersList (js/core/001-perf1.js) */
 
 function printLabHtml(title,html,extraCss){const w=window.open('','_blank');if(!w)return alertMsg('پنجره‌ی چاپ باز نشد؛ اجازه‌ی پاپ‌آپ را بدهید.');
   w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${l6Esc(title)}</title><style>body{font-family:Vazirmatn,Tahoma,sans-serif;padding:18px;font-size:12px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:4px;vertical-align:top}button,.acts,input[type=checkbox],details{display:none!important}.l6x{display:inline-flex;gap:4px;align-items:center}.l6xg{display:inline-grid;grid-template-columns:auto auto;border:1px solid #333}.l6xg i{font-style:normal;padding:0 3px;min-width:14px;font-size:10px}.l6xg i:nth-child(1),.l6xg i:nth-child(3){border-left:1px solid #333}.l6xg i:nth-child(1),.l6xg i:nth-child(2){border-bottom:1px solid #333}input{border:0;font:inherit;width:auto}${extraCss||''}</style></head><body><h2>${l6Esc(title)}</h2>${html}</body></html>`);w.document.close();setTimeout(()=>w.print(),350)}

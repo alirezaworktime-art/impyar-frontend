@@ -10,7 +10,7 @@ const dm9Grp = k => DM9_G.find(g => g[2].some(t => t[0] === k && dm9Has(k)));
 const dm9Raw = currentFinanceMenuKeyBase;
 
 
-/* (۱) the first steps of each cartable. Every setConfirmStep names a tile that this cartable really has; a setConfirmStep whose tile is missing is left out. */
+/* (۱) the first steps of each cartable. Every step names a tile that this cartable really has; a step whose tile is missing is left out. */
 const DM9_S = {
   staff: [['plan', 'بیمار تازه را پذیرش کنید و به پزشک طرح درمان ارجاع دهید.'], ['surg', 'به بیمارانی که طرحشان تأیید شده نوبت بدهید؛ نوبت‌های امروز هم همین‌جاست.'], ['sdone', 'بعد از جراحی: دارو و مراقبت‌ها، تسویه‌ی حساب و ترخیص بیمار.'], ['fol', 'هر روز تماس‌های پیگیری را از این‌جا انجام دهید تا بیماری جا نماند.'], ['chk', 'نوبت‌های چکاپ و کشیدن بخیه.'], ['pros', 'نوبت‌های پروتز: قالب‌گیری، تست و تحویل.'], ['dm6', 'خرج‌های کوچک را از تنخواه ثبت کنید و برای بقیه درخواست پرداخت بدهید.']],
   doctor: [['plan', 'بیمارانی که پذیرش ارجاع داده این‌جا هستند؛ پرونده را باز کنید و طرح درمان بنویسید.'], ['new', 'برای بیماری که پذیرش نشده، طرح درمان را مستقیم شروع کنید.'], ['rx', 'قالب نسخه و دستورهای بعد از جراحی را یک بار آماده کنید.'], ['arch', 'همه‌ی طرح‌های قبلی.']],

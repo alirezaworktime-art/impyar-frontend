@@ -21,11 +21,11 @@ function sectionsFromDoc(d){const S=blankSections();SECTIONS.forEach(x=>{let v=(
   if(x.cnt&&!x.both)t.cnt='';
   if(x.cnt)['U','L'].forEach(j=>{if(num(t.jc[j])){if(x.cnt==='jaws'&&!v.lock)t.jc[j]=String(Math.min(x.jmax,num(t.jc[j])+teethSel(t,j)));clrJ(j)}});
   if(x.excl)Object.keys(x.excl).forEach(k=>{if(t.isel[k]&&t.isel[x.excl[k]]&&k[0]==='c')t.isel[k]=false})});
-  /* m43a (owner, 2026-11-17): a stored plan keeps its own m43 mark (was js/plan/095-m43a.js) */
+  /* m43a (owner, 2026-11-17): a stored plan keeps its own m43 mark */
   try{S.imp.ip.m43=(d&&d.imp&&d.imp.ip&&d.imp.ip.m43)?'1':''}catch(e){}
-  /* m43d (owner, 2026-11-17): a stored plan keeps its own mark; a stored plan without the mark stays on the old single price (was js/plan/098-m43d.js) */
+  /* m43d (owner, 2026-11-17): a stored plan keeps its own mark; a stored plan without the mark stays on the old single price */
   try{const v=d&&d.tmp;if(v&&typeof v==='object'&&!(v.ip&&v.ip.m43d)){S.tmp.ip.m43d='';S.tmp.ip.es='';S.tmp.ip.dn=''}}catch(e){}
-  /* m55a (owner, 2026-11-18): the zygoma / nasal / pterygoid tariffs stored in the plan (was js/plan/124-m55a.js) */
+  /* m55a (owner, 2026-11-18): the zygoma / nasal / pterygoid tariffs stored in the plan */
   try { const ip = (d && d.imp && d.imp.ip) || {}; ['z', 'n', 't'].forEach(k => { if (ip['sp' + k] !== undefined && ip['sp' + k] !== '') S.imp.ip['sp' + k] = fmtInput(ip['sp' + k]) }) } catch (e) { }
   return S}
 /* the open form → the record that is saved */
@@ -41,10 +41,10 @@ function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   /* fix3 (2): price quote travels with the record (was further down in this file) */if(d&&d.quote)r.quote=d.quote;
   /* fix6b A4: the version the form was opened with travels with every save / confirm (was further down in this file) */if(d&&typeof d._v==='string')r._v=d._v;
-  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark (was js/reception/012-pl11.js) */try { pl11MarkAll(r) } catch (e) { }
-  /* q7: the archived plans travel with the record (was js/plan/044-q7.js) */try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:sectionsFromDoc(p.s)}))})}catch(e){}
-  /* m43a (owner, 2026-11-17): a plan not finally approved uses the new rule (was js/plan/095-m43a.js) */try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}
-  /* m43d (owner, 2026-11-17): a plan not finally approved with nothing in «روکش موقت» moves to the new way (was js/plan/098-m43d.js) */try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!m43dNewm(S.tmp)&&!M43D.used(S.tmp))M43D.mark(S)})}catch(e){}
+  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark */try { pl11MarkAll(r) } catch (e) { }
+  /* q7: the archived plans travel with the record */try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:sectionsFromDoc(p.s)}))})}catch(e){}
+  /* m43a (owner, 2026-11-17): a plan not finally approved uses the new rule */try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}
+  /* m43d (owner, 2026-11-17): a plan not finally approved with nothing in «روکش موقت» moves to the new way */try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!m43dNewm(S.tmp)&&!M43D.used(S.tmp))M43D.mark(S)})}catch(e){}
   return r}
 /* local safety copy of the open patient (survives reloads, flaky internet, re-opening) */
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2));

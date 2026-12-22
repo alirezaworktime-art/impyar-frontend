@@ -13,7 +13,7 @@ function cashNoteRenderCore(){const el=$('cashNote');if(!el)return;const cp=spli
   const iso=parseJalaliDate(p.chq1||'');if(String(p.chq1||'').trim()&&!iso)L.push('<b>تاریخ اولین چک درست نیست (مثال: ۱۴۰۵/۰۹/۰۱).</b>');
   else if(iso){try{const c=planCashAndCheques(F),n=c.chq.length;if(n){const D=planChequeDates(F,n);L.push(`سررسید ${fa(n)} چک: `+D.map((d,i)=>`${jDay(d)} (${fa(c.chq[i].amount)})`).join('، '))}}catch(e){}}
   el.innerHTML=L.join('<br>');el.hidden=!L.length}
-/* cashNoteRender layer (was js/core/001-perf1.js, fix6b A9): the cash note says what the typed amount means */
+/* cashNoteRender layer (, fix6b A9): the cash note says what the typed amount means */
 function cashNoteRender(){const r=cashNoteRenderCore.apply(this,arguments);try{const el=$('cashNote'),p=F.pay||{},raw=String(p.cash==null?'':p.cash).trim();
   if(el&&raw!==''&&isCashDiscountOn(F)){const C=num(raw),net=planTotal(F),G=partS(F)+partP(F),ex=C-net;el.hidden=false;el.innerHTML='نقد '+fa(C)+' تومان = <b>۱۰۰٪ نقد با '+fa(cashDiscountPercent(F))+'٪ تخفیف</b> (جمع طرح '+fa(G)+' تومان، با تخفیف '+fa(net)+' تومان)'+(ex>0?' · <b>'+fa(ex)+' تومان بیشتر از جمع با تخفیف</b>':'')}}catch(e){}return r}
 function payBlockDates(r){try{const iso=parseJalaliDate(((r&&r.pay)||{}).chq1||'');if(!iso)return '';const n=planCashAndCheques(r).chq.length;if(!n)return '';return 'سررسید چک‌ها: '+planChequeDates(r,n).map(d=>jDay(d)).join('، ')}catch(e){return ''}}

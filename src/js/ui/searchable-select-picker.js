@@ -1,5 +1,4 @@
 /* surgeon's file: «شروع مرحله‌ی پروتز» only after surgery, for a prosthesis-only patient or a paper file */
-/* fileProsthesisTabHtml layer: folded into fileProsthesisTabHtml (js/core/001-perf1.js) */
 /* the reception form lives in the reception view: open it there when «طرح درمان دوباره» is used from the archive */
 
 

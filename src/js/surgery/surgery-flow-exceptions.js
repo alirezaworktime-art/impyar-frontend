@@ -5,7 +5,6 @@
 let RC_PREV = null;
 const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
-/* api layer 21: folded into api (js/core/001-perf1.js) */
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function askStoppedPatientBalance(owe, name) { return new Promise(res => {
   const s = mkSheet('ex1Sh', `<h3>مانده‌ی حساب بیمار${name ? ' · ' + esc(name) : ''}</h3><p class="note">این بیمار درمان را ادامه نمی‌دهد ولی <b>${fa(owe)} تومان</b> از هزینه‌ی کارهای انجام‌شده مانده است. تکلیف این مانده چیست؟</p>
@@ -21,7 +20,6 @@ function askStoppedPatientBalance(owe, name) { return new Promise(res => {
       if (mode === 'collect') { due = parseJalaliDate($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
-/* api layer 22: folded into api (js/core/001-perf1.js) */
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openPatientFile(id); return }
@@ -32,8 +30,7 @@ const EX1_IMP = { loan: false, rep: 1 };
 function renderImplantExceptionFields() { const st = $('impStock'); if (st) { let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
   const empty = !st.hidden && /موجود نیست/.test(st.textContent || ''); w.hidden = !empty && !EX1_IMP.loan; $('ex1_loan').checked = !!EX1_IMP.loan; if (!empty && !EX1_IMP.loan) $('ex1_loan').checked = false;
   $('ex1RepW').hidden = IMPRS !== 'fail'; bindEarlyFailureChoice(); document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex1rep) === Number(EX1_IMP.rep)))) }
-  /* m44a (owner, 2026-11-17, was js/surgery/099-m44a.js): the second fixture */try{renderSecondFixtureForm()}catch(e){} }
-/* openImplantForm, saveSessionImplant, renderSessionImplants (loan fixture, early failure, their tags): folded into those functions (js/core/001-perf1.js) */
+  /* m44a (owner, 2026-11-17): the second fixture */try{renderSecondFixtureForm()}catch(e){} }
 
 
 function bindEarlyFailureChoice() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); renderImplantExceptionFields() } }) }

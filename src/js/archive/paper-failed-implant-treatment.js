@@ -1,16 +1,14 @@
 
 /* ---------- m29 (owner, 2026-11-14): paper files («پرونده‌ی جا مانده») — (1) treatment «فیلد شدن ایمپلنت» beside «پایه ایمپلنت», with «کاشت مجدد N ماه بعد» (a reception task
-   on that date); (2) «معاینه» and «پیگیری» as the patient's next setConfirmStep (sub-stages with a date; the main stage is not changed); (3) reception finds a paper file by name,
+   on that date); (2) «معاینه» and «پیگیری» as the patient's next step (sub-stages with a date; the main stage is not changed); (3) reception finds a paper file by name,
    file number or national id (quick search and archive) and continues it with «ادامه‌ی درمان» ---------- */
 const M29_RM=[1,2,3,4,5,6,7,8,9,10,11,12,18,24],M29_SUB={exam:'معاینه',fup:'پیگیری'};
-/* addPaperFileLine layer: folded into addPaperFileLine (js/core/001-perf1.js) */
 /* what was placed on that tooth before the failure (from the «پایه ایمپلنت» lines of this file) */
 function previousImplantText(l){try{return (l.teeth||[]).map(t=>{const c=A6.lines.filter(x=>(x.k==='imp'||x.k==='sub'||x.k==='reimp')&&x.id!==l.id&&(x.teeth||[]).includes(t)&&x.day&&(!l.day||x.day<=l.day)).sort((p,q)=>String(q.day).localeCompare(String(p.day)))[0];if(!c)return '';const m=(c.imp||{})[t]||{},b=m.b||c.b||'';return toothTxt([t])+': '+(b||'برند نامشخص')+(m.d||m.l?' '+faD(String(m.d||'؟'))+'×'+faD(String(m.l||'؟')):'')+' (کاشت '+jDay(c.day)+')'}).filter(Boolean).join(' · ')}catch(e){return ''}}
 const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));if(d<tDay())d=tDay();return 'در '+jDay(d)+' در کارتابل منشی «کاشت دوباره‌ی ایمپلنت — نوبت جراحی بدهید» می‌آید.'}catch(e){return ''}};
 __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});});
-/* the next setConfirmStep: two sub-stages */
+/* the next step: two sub-stages */
 
-/* api layer 46: folded into api (js/core/001-perf1.js) */
 /* (3) continue a paper file from the quick search and the archive */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
   try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;openPaperFileForm(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});

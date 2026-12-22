@@ -7,7 +7,6 @@ const rows=m46cRows;
 const xTxt=m46cXTxt;
 const stash=m46cStash;
 const keep=()=>{try{if(typeof saveOtherTreatmentsDraft==='function')saveOtherTreatmentsDraft()}catch(e){}stash()};
-/* renderExtraSurgeryCards, renderExtraSurgeryChips (label and extras) and openSurgeryDay (extras typed today come back): folded into those functions */
 /* tooth chart */
 let TI=-1;
 function chart(){const o=SURG.oth[TI];if(!o)return;const x=X(o),tb=(k,n)=>`<button type="button" class="t" data-m46k="${k}" aria-pressed="${x.teeth.includes(k)}">${n}</button>`,half=(q,rev)=>(rev?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8]).map(n=>tb(q+n,n)).join('');
@@ -20,7 +19,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.m46n===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(i.dataset.m46n)];if(!o)return;const n=Math.min(99,num(i.value));X(o).n=n?String(n):'';i.value=n?fa(n):'';SURG.dirty=true;keep()});
 document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.m31on!==undefined&&SURG)setTimeout(stash,0)});
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dataset.m46d===undefined||!SURG||!SURG.oth)return;const o=SURG.oth[Number(s.dataset.m46d)];if(!o)return;X(o).doc=s.value;SURG.dirty=true;keep()});});
-/* the session and the review: folded into reviewSurgerySession (js/core/001-perf1.js) */
-/* patient file: the other services of every session: folded into renderPatientFile (js/core/001-perf1.js) */
 window.m46c={rows,xTxt};
 })();

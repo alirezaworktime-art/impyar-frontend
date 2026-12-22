@@ -46,7 +46,5 @@ const a6Day=at=>at?tDay(new Date(at)):'';/* arc8: a text date */
 const a6Lab=l=>l.k==='pros'||(l.k==='imp'&&+l.ri>0)?paperProsthesisStepLabel(l):l.k==='oth'?(l.txt||'سایر'):(A6C[l.k]||{}).t||l.k;
 const a6Amt=l=>num(l.n)*num(l.price);
 function loadPaperFileDoctors(){if(A6D)return Promise.resolve(A6D);return api('arc6Meta').then(j=>{A6D=(j.docs||[]).filter(Boolean);return A6D}).catch(()=>{A6D=null;return paperFileDoctorNames()})}
-/* paperFileDoctorOptions: earlier versions replaced by the layer below (dead at run time), folded away */
-/* paperFileDoctorOptions layer 1 (was js/archive/017-arc10.js) */
 function paperFileDoctorOptions(cur) { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); const k = a10Nm(d); if (!d || seen.has(k)) return; seen.add(k); L.push(d) };
   (A6D || []).forEach(add); paperFileDoctorNames().forEach(add); add(ARC_DOC); if (cur && !L.includes(cur)) L.push(cur); return L }

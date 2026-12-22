@@ -1,7 +1,6 @@
 /* boot the lab5 data after the list poll (a parallel request would cancel the first poll) */
 
 /* main render */
-/* renderLabPanel layer: folded into renderLabPanel (js/core/001-perf1.js) */
 
 /* order lists */
 function labListFilterHTML(F,view){const B=L5.boot||{},W=((L2.defs||{}).wts||[]);
@@ -9,7 +8,6 @@ function labListFilterHTML(F,view){const B=L5.boot||{},W=((L2.defs||{}).wts||[])
     <label class="f">طرف حساب<select id="l5ac"><option value="">همه</option>${l5AcctOpts(F.acct,1)}</select></label><label class="f">نوع کار<select id="l5wt"><option value="">همه</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(F.wt||'')?' selected':''}>${esc(w.name)}</option>`).join('')}</select></label>
     <button type="button" class="btn sm main" id="l5go">نمایش</button><button type="button" class="btn sm ghost" id="l5xl">اکسل</button></div>`}
 function readLabListFilter(F){F.q=($('l5q')||{}).value||'';F.from=parseJalaliDate(($('l5from')||{}).value||'')||'';F.to=parseJalaliDate(($('l5to')||{}).value||'')||'';F.acct=($('l5ac')||{}).value||'';F.wt=($('l5wt')||{}).value||''}
-/* renderLabOrdersList: the lab5 version here was replaced by the lab6 one (dead at run time), folded away */
 /* orders list with filters */
 async function showLabOrderList(L,view){
   const F=L5.list[view]=L5.list[view]||{page:0};await loadLabStartData().catch(()=>{});try{await loadLabDefinitions()}catch(e){}await loadLabFilterOptions();
@@ -30,7 +28,5 @@ function renderLabOrdersList(L,view){
   if(view==='outs')return renderOutsourcedLabSteps(L); /* «دپارتمان‌های برون‌سپاری‌شده» */
   if(view==='renewed')return renderRenewedLabOrders(L); /* «سفارشات تجدیدشده» */
   return showLabOrderList(L,view)}
-/* labOrdersTableHTML: earlier versions replaced by the layer below (dead at run time), folded away */
-/* labOrdersTableHTML layer 1 (was js/core/001-perf1.js) */
 function labOrdersTableHTML(R,view){if(!R.length)return '<div class="empty">سفارشی پیدا نشد.</div>';const C=l6Cols();
   return `<div class="l5tw"><table class="tbl l5t l6t"><thead><tr>${C.map(c=>`<th>${l6Esc(c[1])}</th>`).join('')}</tr></thead><tbody>${R.map((x,i)=>`<tr class="${(x.data||{}).test?'l6test':''}">${C.map(c=>`<td class="l6c-${c[0]}">${c[3](x,i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}

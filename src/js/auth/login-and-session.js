@@ -1,15 +1,15 @@
-function logout(){/* m43b (owner, 2026-11-17, was js/surgery/096-m43b.js) */M43BH.MM.edit=null;
-  /* m42d (owner, 2026-11-17, was js/surgery/093-m42d.js) */{const M=M42DH.M;M.edit=null;M.items=[];M.t=0}
-  /* m42 (owner, 2026-11-17, was js/security/090-m42.js) */API.as='';API.roles=null;{const s=$('m42Ch');if(s)s.hidden=true}M42H.M.cb=null;
-  /* lf1 (was js/lab/022-lf1.js) */LF.d=null;LF.open='';LF.f=null;LF.img={};
-  /* tiles (was js/core/001-perf1.js) */TILE='';delete document.body.dataset.tile;{const el=$('tiles');if(el)el.hidden=true}
+function logout(){/* m43b (owner, 2026-11-17) */M43BH.MM.edit=null;
+  /* m42d (owner, 2026-11-17) */{const M=M42DH.M;M.edit=null;M.items=[];M.t=0}
+  /* m42 (owner, 2026-11-17) */API.as='';API.roles=null;{const s=$('m42Ch');if(s)s.hidden=true}M42H.M.cb=null;
+  LF.d=null;LF.open='';LF.f=null;LF.img={};
+  TILE='';delete document.body.dataset.tile;{const el=$('tiles');if(el)el.hidden=true}
   API.pw='';API.t='';ROLE='';USERNAME='';RQ.list.forEach(j=>{j.aborted=true;j.no(new Error('aborted'))});RQ.list=[];if(RQ.cur){RQ.cur.aborted=true;RQ.cur.ctrl&&RQ.cur.ctrl.abort()}QV='';QSEEN=null;QITEMS=[];stopPoll();saveApi();show('login');$('lg_pw').type='password';$('lgShow').checked=false;prefillSavedPassword();$('lgUrlWrap').hidden=!!API_URL_DEFAULT||IN_GAS;$('lg_url').value=API.url||'';
   /* lf1 */try{updateLabCaseLoginForm()}catch(e){}
   /* m42 */try{M42H.swShow()}catch(e){}
   /* m42d */try{M42DH.draw()}catch(e){}}
 function applySettings(s){if(s)SET={...DEFAULT_SET,...s};SET.prices=SET.prices||{};try{fillReceptionistSelect()}catch(e){}try{$('lgClinic').textContent=SET.clinic||'';if(ROLE)$('whoami').textContent=(USERNAME?USERNAME+' · ':'')+(ROLE_LBL[ROLE]||'')+(SET.clinic?' · '+SET.clinic:'')}catch(e){}try{localStorage.setItem('implantPlanSettings',JSON.stringify(SET))}catch(e){}
   if(F.status==='new'&&!dirty){F=blankForm();renderForm()}
-  /* ux6 (2) (2026-11-04, was js/core/001-perf1.js): «⏱ حضور» only for a personal account */markSharedAccount()}
+  /* ux6 (2) (2026-11-04): «⏱ حضور» only for a personal account */markSharedAccount()}
 async function hashPassword(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('implant|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 const AUTHC=()=>{try{return JSON.parse(localStorage.getItem('implantAuth')||'{}')}catch(e){return {}}};
 function startUserSession(j){ROLE=j.role;if(j.user!==undefined)USERNAME=j.user||'';API.role=ROLE;saveApi();if(j.settings)applySettings(j.settings);if(j.queue)applyQueue(j.queue);if(j.sender)$('cFrom').textContent=j.sender;$('lgMsg').textContent='';applyRole();home();startPoll();unlockBeepSound();processOutbox()}
@@ -32,7 +32,7 @@ async function loginCore(){const m=$('lgMsg');m.className='msg';m.textContent='�
     if(h){const c=AUTHC();c[j.role]=h;try{localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}
     rememberPassword(j.role,API.pw);startUserSession(j)}
   catch(e){m.className='msg err';m.textContent=e.message}}
-/* login (m42, owner, 2026-11-17, was js/security/090-m42.js): every request says which cartable; a person with several roles picks one after login. loginCore is the earlier login, kept as one helper */
+/* login (m42, owner, 2026-11-17): every request says which cartable; a person with several roles picks one after login. loginCore is the earlier login, kept as one helper */
 async function login(){const {MULTI,mark,swShow,setTile,choose}=M42H;const m=$('lgMsg'),pw=$('lg_pw').value;API.as='';API.roles=null;
   if(LROLE==='lf'||LROLE==='oclin'||!CF_ON||FS_ON||IN_GAS)return loginCore.apply(this,arguments);
   let h=null;try{h=await hashPassword(pw)}catch(e){}

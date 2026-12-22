@@ -21,8 +21,6 @@ function assistantSelectHTML(x){
   if(!SURG||!SOLO.includes(x.id))return '';
   if(SURG.arc)return paperTreatmentHeadHTML(x);
   return `<span class="sgdoc">جراح: ${esc(SURGEON())}</span>`}
-/* renderAssistants: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderAssistants layer 1 (was js/ui/127-dm3.js) */
 function renderAssistants() { const i = $('sg_asst'); if (i && document.activeElement !== i) i.value = (SURG && SURG.asst) || '' }
 /* One section card of the form (plan, surgery day or shared-clinic work). */
 function sectionHTML(x){

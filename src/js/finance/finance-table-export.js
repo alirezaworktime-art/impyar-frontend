@@ -1,4 +1,4 @@
-/* every table on the panel is drawn with financeTableHtml(), which keeps its data for Excel and print */
+/* every table on the panel is drawn with financeTableHtml, which keeps its data for Excel and print */
 const FTD={};
 const FMON=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const nf=v=>{const n=Math.round(Number(v)||0);return n<0?'('+fa(-n)+')':fa(n)};

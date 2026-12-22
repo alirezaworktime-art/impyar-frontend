@@ -12,7 +12,6 @@ const arbPr=(l,g)=>+l.ri>0?(l.gp&&l.gp[g]!=null&&l.gp[g]!==''?num(l.gp[g]):0):l.
 const arbGroups=l=>{const o={};(l.teeth||[]).forEach(t=>{const m=(l.imp||{})[t]||{};const g=m.b?arbG(m.b):'';(o[g]=o[g]||[]).push(t)});return o};
 const arbAmt=l=>{if(typeof fullArchImplantAmount==='function'){const v=fullArchImplantAmount(l);if(v!=null)return v}if(!l||l.k!=='imp')return num(l&&l.n)*num(l&&l.price);let s=0;const G=arbGroups(l),fp=l.fp!=null&&l.fp!==''?num(l.fp):null;for(const g in G)s+=G[g].reduce((a,t)=>a+(fp!==null&&((l.imp||{})[t]||{}).f?fp:(g?arbPr(l,g):0)),0);return s};/* m2: «فیل اولیه» tariff */
 const arbMiss=l=>(l.teeth||[]).filter(t=>{const m=(l.imp||{})[t]||{};return !m.b||!m.d||!m.l});
-/* totals use the per-group tariffs: folded into calcPaperFileTotals (js/core/001-perf1.js) */
 
 /* the small window */
 function openImplantToothPicker(l,t){const m=(l.imp||{})[t]||{},last=ARB.last||{};const b=m.b||last.b||'';const c=arbCat(b);
@@ -67,7 +66,6 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){closeImplantToothPicker()}});});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
-/* api layer 13: folded into api (js/core/001-perf1.js) */
 /* file box and PDF: every tooth with its own brand and size */
 /* file box and PDF: every tooth with its own brand and size, then the «فیل اولیه» teeth */
 function paperImplantBrandText(l,html){

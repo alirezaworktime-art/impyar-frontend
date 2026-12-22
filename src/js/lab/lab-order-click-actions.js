@@ -1,4 +1,3 @@
-/* renderStaffAccounts (lab staff accounts listed apart): folded into renderStaffAccounts (js/core/001-perf1.js) */
 
 /* ---------- clicks ---------- */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;

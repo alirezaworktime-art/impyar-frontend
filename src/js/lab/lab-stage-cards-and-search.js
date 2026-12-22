@@ -17,9 +17,7 @@ function labStageCardHTML(x){const d=x.data||{};let h=labOrderCardHtml(x);
   return l7Rec()?h:h.replace(/<button class="btn sm ghost" type="button" data-l5edit="[^"]*">ویرایش<\/button>/,'')}
 function renderLabQuickButtons(){let f=$('l4Fab');if(!f){f=document.createElement('div');f.id='l4Fab';f.innerHTML='<button type="button" class="btn main" data-l4new>＋ کار جدید</button><button type="button" class="btn" data-l4find>جست‌وجو</button>';document.body.appendChild(f)}
   f.hidden=ROLE!=='lab'||$('viewLab').hidden}
-/* renderLabPanel (lab4 version): folded into renderLabPanel (js/core/001-perf1.js) */
 /* order sheet: Hani steps stay; show the stage and clinic */
-/* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
 /* «دریافت و شروع کار» in the «رزین پیچ‌شونده» tab: the short resin process is preselected */
 const L4RS=990001;
 

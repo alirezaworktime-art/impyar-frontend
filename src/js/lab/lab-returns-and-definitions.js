@@ -1,4 +1,4 @@
-/* ---------- returns (by designer, kind, setConfirmStep) ---------- */
+/* ---------- returns (by designer, kind, step) ---------- */
 async function renderLabReturns(L){const F=L2.retF;L.innerHTML=`<section class="card"><div class="fields"><label class="f">از<input id="l2rf" inputmode="numeric" placeholder="خالی = ۹۰ روز اخیر" value="${esc(F.from)}"></label><label class="f">تا<input id="l2rt" inputmode="numeric" placeholder="خالی = امروز" value="${esc(F.to)}"></label><div class="btns"><button class="btn sm" type="button" id="l2rGo">نمایش</button></div></div><div id="l2rOut"><div class="empty">در حال بارگذاری…</div></div></section>`;
   try{const j=await api('labRet',{from:F.from?parseJalaliDate(F.from):'',to:F.to?parseJalaliDate(F.to):''});const I=j.items||[],O=$('l2rOut');if(!O)return;
     const grp=k=>{const g={};I.forEach(r=>{const v=r[k]||'—';g[v]=(g[v]||0)+1});return Object.entries(g).sort((a,b)=>b[1]-a[1])};

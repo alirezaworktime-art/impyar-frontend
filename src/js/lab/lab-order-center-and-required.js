@@ -28,9 +28,7 @@ function markMissingLabFields(m){document.querySelectorAll('[data-l8g]').forEach
 function checkLabOrderRequired(msgId){try{if(typeof readWorkOrderSheet==='function')readWorkOrderSheet()}catch(e){}const H=LO&&LO.h9;if(!H)return true;const m=missingLabOrderFields(H);if(!m.length)return true;markMissingLabFields(m);const el=$(msgId);if(el){el.className='msg err';el.textContent=missingLabFieldsMessage(m)}else alertMsg(missingLabFieldsMessage(m));return false}
 
 
-/* api layer 11: folded into api (js/core/001-perf1.js) */
 /* the fields in the order detail */
-/* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
 
 /* ===== files in «دستور کار»: clickable drop box, allowed types checked first, per-file progress and retry ===== */
 const L8_OKX=/\.(stl|ply|obj|zip|rar|7z|dcm|3oxz|constructioninfo|jpg|jpeg|jfif|png|webp|heic|heif|gif|bmp|tif|tiff|pdf|mp4|mov|html|htm|txt|webm|ogg|oga|m4a|mp3|wav|aac)$/i;

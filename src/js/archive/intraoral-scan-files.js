@@ -34,7 +34,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
   if (d.up2d) { const f = up2F(d.up2d); if (!f) return; t.disabled = true; try { downloadBlob(await fetchLabFile(f, p => { t.textContent = fa(Math.round(p * 100)) + '٪' }), f.name) } catch (x) { alertMsg(x.message) } finally { t.disabled = false; t.textContent = 'دانلود' } return }
   if (d.up2x) { const f = up2F(d.up2x); if (!f || !(await uxConfirm('فایل «' + f.name + '» از پرونده حذف شود؟'))) return; try { await api('labFile', { op: 'del', fid: f.id }); await loadPatientScans(PF.id, true); $('up2Box').outerHTML = patientScansHTML(PF.id); toast('حذف شد.') } catch (x) { alertMsg(x.message) } } }, true);});
 /* (3) the lab work order: tick the file's scans; they go to the order after it is made */
-/* labOrderFormHtml layer: folded into labOrderFormHtml (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-up2a]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const id = t.dataset.up2a; if (UP2.sel.has(id)) UP2.sel.delete(id); else UP2.sel.add(id); t.setAttribute('aria-pressed', String(UP2.sel.has(id))) }, true);});
-/* api layer 25: folded into api (js/core/001-perf1.js) */
 

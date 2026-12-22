@@ -8,7 +8,6 @@ const m19Plan = () => typeof OC3 !== 'undefined' && OC3.mode === 'plan' && !!OC3
 /* form: guide card + notes */
 
 /* the guide card redraws itself in place (mountSurgicalGuideCard needs #q5Card); keep what was typed in the note */
-/* api layer 43: folded into api (js/core/001-perf1.js) */
 /* PDF */
 const m19Img = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src });
 const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.test(String(n || '').trim()) ? String(n).trim() : 'کلینیک ' + String(n || '').trim();
@@ -16,7 +15,6 @@ const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.
 
 
 
-/* T (m19): folded into T (js/core/001-perf1.js) */
 /* guide + notes take the place of the price remarks */
 
 async function downloadOtherClinicPlanPdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const d = m19Split(pl.note), r = blankForm(); r.s = sectionsFromDoc(pl.s); r.brand = 'ko';

@@ -9,10 +9,10 @@ function prosthesisActionFormHtml(j,pr,t){const f=P2.f,ch=(attr,v,on,l)=>`<butto
       <div class="grp"><span>اباتمنت</span><div class="chips">${PR2.ABUT.map(s=>ch('p2ab',s,P2.abut===s)).join('')}</div></div><div class="grp"><span>نوع اتصال</span><div class="chips">${PR2.RET.map(s=>ch('p2rt',s,P2.ret===s)).join('')}</div></div>
       <div class="msg" id="p2Msg"></div><div class="btns"><button class="btn" type="button" data-p2go="impr">ثبت جزئیات</button><button class="btn ghost" type="button" data-p2f="">بستن</button></div></div>`}
   return ''}
-/* one action of the prosthesis setConfirmStep (op) for the open file or for x.id */
+/* one action of the prosthesis step (op) for the open file or for x.id */
 async function sendProsthesisStepAction(op,x,btn){
   const r=await sendProsthesisAction(op,x,btn);
-  /* the setConfirmStep went to the lab: its order opens right away */
+  /* the step went to the lab: its order opens right away */
   try{const id=(x&&x.id)||(PF&&PF.id);if(r&&r.ok&&(op==='ok'||op==='skip')&&r.pros&&r.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await openMissingLabOrder(id)}catch(e){}
   return r}
 

@@ -1,6 +1,4 @@
 /* definitions: boxes */
-/* renderLabBoxes: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderLabBoxes layer 1 (was js/core/001-perf1.js) */
 async function renderLabBoxes(L){if(!L.querySelector('.l8boxes'))L.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{L8.boxJ=await api('lab5',{op:'boxes'})}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}await loadLabStartData().catch(()=>{});if(L5.boot)L5.boot.boxes=L8.boxJ.boxes;renderLabBoxCards(L)}
 async function editLabBox(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
   const r=await askLabForm('جعبه‌ی '+fa(no)+(b.used?' — سفارش #'+fa(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;

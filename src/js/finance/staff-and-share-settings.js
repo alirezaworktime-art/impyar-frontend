@@ -6,7 +6,7 @@ const M14K = { doc: ['پزشک (نوبت‌دهی، لابراتوار، پرو�
 function ensureShareSettingsBox() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }
 async function loadShareSettings() { const b = ensureShareSettingsBox(); if (!b) return; b.innerHTML = '<p class="note">در حال خواندن جدول حسابداری…</p>'; try { M14 = await api('m14Cat', {}); renderShareSettings() } catch (e) { b.innerHTML = `<p class="msg err">${esc(e.message)}</p>` } }
 const m14Fee = (s, p) => { const f = (M14.fees || []).find(x => x.svc === s && x.payee === p); return f ? Number(f.amount) || 0 : 0 };
-/* m43f (owner, 2026-11-17): the new name is chosen from the personal accounts of the clinic — state and helpers shared by renderShareSettings and js/manager/101-m43f.js (was js/manager/101-m43f.js) */
+/* m43f (owner, 2026-11-17): the new name is chosen from the personal accounts of the clinic — state and helpers shared by renderShareSettings and js/manager/staff-account-name-picker.js */
 const M43F=(function(){
 let USERS=null,asked=false;
 const nrm=s=>{try{return normN(s)}catch(e){return String(s||'').trim()}};
@@ -17,7 +17,7 @@ function fit(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const la
 function after(){fit();if(!USERS&&!asked&&ROLE==='manager'){asked=true;api('userList',{}).then(j=>{USERS=(j&&(j.items||j.users||j.rows))||[];const s=$('m43fSel');if(s){s.remove();fit()}}).catch(()=>{USERS=[];const s=$('m43fSel');if(s){s.remove();fit()}})}}
 return {cand,after,reset:()=>{USERS=null;asked=false}};
 })();
-/* renderShareSettings: base + layer folded (was js/manager/101-m43f.js) */
+/* renderShareSettings: base + layer folded */
 function renderShareSettings() { const r = renderShareSettingsCore.apply(this, arguments); /* m43f: name chooser */try{M43F.after()}catch(e){console.error('m43f',e)}return r }
 function renderShareSettingsCore() { const b = ensureShareSettingsBox(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
   if (M14_WHO && !PY.some(p => p.id === M14_WHO)) M14_WHO = ''; const who = PY.find(p => p.id === M14_WHO), CAT = { s: 'جراحی', p: 'پروتز', o: 'سایر' };
@@ -41,4 +41,3 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
       if (M14_WHO) { const rows = []; document.querySelectorAll('#m14Box [data-m14f]').forEach(i => { const v = num(i.value); if (v !== m14Fee(i.dataset.m14f, M14_WHO)) rows.push({ svc: i.dataset.m14f, payee: M14_WHO, amount: v }) }); if (rows.length) { await api('m14Save', { t: 'fees', x: { rows } }); n += rows.length } }
       M14 = await api('m14Cat', {}); renderShareSettings(); m14Msg(n ? `${fa(n)} مورد ذخیره شد؛ حسابداری از همین جدول استفاده می‌کند.` : 'تغییری نبود.', 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } } });
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(loadShareSettings, 80) });});
-/* api layer 40: folded into api (js/core/001-perf1.js) */

@@ -12,7 +12,6 @@ function openPaperFile(j){
   m51Later(1200);
 }
 
-/* show (arc6 view): folded into show (js/core/001-perf1.js) */
 /* reception: a clear entry in its own tiles */
 
 /* ---- render ---- */

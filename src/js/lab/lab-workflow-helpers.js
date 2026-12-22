@@ -9,7 +9,7 @@ const l2Teeth=t=>(t||[]).map(l2Fdi).sort().map(fa).join(' ');
 const l2Done=s=>s.st==='done'||s.st==='skip';
 const l2All=x=>{const s=x.steps||[];return s.length>0&&s.every(l2Done)};
 function isLabStepAvailable(steps,s){
-  /* a setConfirmStep of one part only waits for steps of the same part */
+  /* a step of one part only waits for steps of the same part */
   if(s&&s.part)steps=(steps||[]).filter(t=>(t.part||'')===s.part);
   if(s.st!=='pend')return false;for(const t of steps){if(t.idx>=s.idx)continue;if(t.grp>0&&t.grp===s.grp)continue;if(!l2Done(t))return false}return true}
 const l2Mine=s=>{const me=L2.me||{};return !!me.id&&(me.sup||(s.asg?s.asg===me.id:((me.depts||[]).map(Number).includes(Number(s.dept))||(me.free||[]).map(Number).includes(Number(s.dept)))))};
@@ -18,8 +18,6 @@ const l2Size=b=>b>=1e6?fa(Math.round(b/1e5)/10)+' مگابایت':fa(Math.max(1,
 const l2Ago=iso=>{if(!iso)return '';const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/6e4));return m<60?fa(m)+' دقیقه':m<1440?fa(Math.round(m/60))+' ساعت':fa(Math.round(m/1440))+' روز'};
 async function loadLabDefinitions(force){if(L2.defs&&!force&&(!L2.dv||L2.defs.v===L2.dv))return L2.defs;const j=await api('labDefs',{op:'get'});L2.defs=j;L2.dv=j.v;return j}
 /* steps late against the department time limits */
-/* isLabStepLate: earlier versions replaced by the layer below (dead at run time), folded away */
-/* isLabStepLate layer 1 (was js/core/001-perf1.js) */
 function isLabStepLate(x,s){const f=l2Dept(s.dept).flags||{},now=Date.now(),pt=s.part||'';
   if(s.st==='pend'){const lim=(+f.acceptMin||0)*6e4+(+f.acceptDay||0)*864e5;if(!lim)return false;const prev=(x.steps||[]).filter(t=>t.idx<s.idx&&(t.part||'')===pt&&t.done_at&&!(t.grp&&t.grp===s.grp)).map(t=>t.done_at).sort().pop()||(x.data||{}).startAt||x.upd;return prev&&now-Date.parse(prev)>lim}
   if(s.st==='acc'){const lim=(+f.doneMin||0)*6e4+(+f.doneDay||0)*864e5;return !!lim&&s.acc_at&&now-Date.parse(s.acc_at)>lim}return false}

@@ -1,5 +1,5 @@
 
-/* ---------- pk4: «جلسه‌ی پروتز» (login «پزشک») = the 12 setConfirmStep types of the paper file («مراحل پروتز», arc13/arc14): type, abutment / pontic teeth on the chart,
+/* ---------- pk4: «جلسه‌ی پروتز» (login «پزشک») = the 12 step types of the paper file («مراحل پروتز», arc13/arc14): type, abutment / pontic teeth on the chart,
    «مجدد» (free), cement brand for «چسب مجدد», an amount for accounting (empty = the accounting catalog tariff), note, optional lab order. Replaces the old 5-chip list. ---------- */
 const PK4_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود'],['deliv2','تحویل مجدد روکش نهایی']];
 const PK4_TN=Object.fromEntries(PK4_TY),PK4_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1},PK4_CEM={kerr:'Kerr',gc:'GC',pc:'PC'};
@@ -34,5 +34,4 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||i.id!=='pk4_amt'||
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5w]');if(!t||!L5||!PF||PF.sess!==L5)return;L5.redo=false;L5.cem='';L5.amt='';setTimeout(()=>{try{if(L5&&PF&&PF.sess===L5)renderPatientFile()}catch(x){}},0)},true);});
 /* checks + the extra fields go with the session */
 
-/* api layer 33: folded into api (js/core/001-perf1.js) */
 /* the lab order after the session no longer needs a separate «تعیین پایه و پونتیک» when the teeth were marked here (the server stores the map from the session) */

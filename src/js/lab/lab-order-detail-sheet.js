@@ -57,7 +57,7 @@ function addOrderArchiveMessages() { try { const J = L2.ord, o = J && J.order, M
 /* plan notes panel */
 function addOrderPlanNotes(){try{const o=L2&&L2.ord&&L2.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',stageNotesPanelHtml(o.plan,'lab',{name:o.name||'',lab:ROLE==='lab'}));fillStageNotesPanel(box.querySelector('.pk3n'))}}catch(e){}}
 
-/* owner 2026-11-16: the buttons and state pills of the setConfirmStep table follow the workbench rules */
+/* owner 2026-11-16: the buttons and state pills of the step table follow the workbench rules */
 function applyWorkbenchStepRules() {
   try { const J = L2.ord, box = $('l2In'); if (!J || !box || ROLE !== 'lab') return; const o = J.order, d = o.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
     const tb = box.querySelector('table.l2st'); if (!tb) return; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return;
@@ -94,8 +94,6 @@ function renderLabOrderDetail(){const J=L2.ord,o=J.order;
   addOrderArchiveMessages();
   addOrderPlanNotes();
   applyWorkbenchStepRules()}
-/* uploadLabOrderFiles: earlier versions replaced by the layer below (dead at run time), folded away */
-/* uploadLabOrderFiles layer 1 (was js/lab/018-up2.js) */
 async function uploadLabOrderFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
   for (const f of files) { try { await uploadLabFile(lid, f, k, p => { if (M) M.textContent = f.name + ' — ' + fa(Math.round(p * 100)) + '٪' }); ok++ } catch (e) { bad.push(f.name + ': ' + e.message) } }
   if (M) M.textContent = ''; if (ok) toast(fa(ok) + ' فایل بارگذاری شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')); loadLabOrderSheet(lid, true); if (ROLE === 'lab') pollLabOrders(true) }

@@ -2,10 +2,6 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 const M43BH=(function(){
 const MM={edit:null,busy:false};
-/* api layer 54: folded into api (js/core/001-perf1.js) */
-/* show (m43b): folded into show (js/core/001-perf1.js) */
-/* logout (m43b): folded into logout (js/core/001-perf1.js) */
-/* the button in the patient file: folded into renderPatientFile (js/core/001-perf1.js) */
 async function pick(id){if(MM.busy)return;MM.busy=true;try{
   const j=await api('get',{id},{timeout:12000}),sg=j.surg||{},S=sg.sessions||[];if(!S.length){toast('برای این بیمار جلسه‌ی جراحی ثبت نشده است.',1);return}
   let n=S.length;if(S.length>1){const v=await askInDialog({title:'اصلاح کدام جلسه؟',msg:'جلسه‌ای را که باید اصلاح شود انتخاب کنید.',ok:'باز کردن برگه',fields:[{k:'n',l:'جلسه',type:'select',v:String(S.length),opts:S.map((s,i)=>[String(i+1),'جلسه‌ی '+fa(i+1)+' · '+(s.jalali||'')+(s.by?' · '+s.by:'')])}]});if(!v)return;n=Number(v.n)||S.length}

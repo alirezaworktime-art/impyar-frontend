@@ -1,7 +1,5 @@
 /* edit order */
 const l5FdiKey=n=>{n=String(n);const q=n[0],t=n[1];return {1:'UR',2:'UL',3:'LL',4:'LR'}[q]&&/[1-8]/.test(t)?{1:'UR',2:'UL',3:'LL',4:'LR'}[q]+t:''};
-/* openLabOrderEdit: earlier versions replaced by the layer below (dead at run time), folded away */
-/* openLabOrderEdit layer 1 (was js/core/001-perf1.js) */
 async function openLabOrderEdit(lid){let o;try{o=(await api('labOrder',{lid})).order}catch(e){alertMsg(e.message);return}await loadLabStartData(true).catch(()=>{});let D;try{D=await loadLabDefinitions()}catch(e){D={wts:[],colors:[]}}const d=o.data||{};
   const boxes=((L5.boot||{}).boxes||[]).filter(b=>b.active||String(b.no)===String(d.box)),acs=l8Acc().filter(a=>(!a.parent&&l8On(a))||a.id===d.acct);
   const r=await askLabForm('ویرایش سفارش #'+l2No(o.no),[{k:'name',l:'نام بیمار',v:o.name,full:1},{k:'acct',l:'مرکز / طرف حساب',type:'select',full:1,v:d.acct||'',opts:[['','— انتخاب —']].concat(acs.map(a=>[a.id,a.name+(a.parent?' — '+((l5Acct(a.parent)||{}).name||''):'')]))},{k:'doc',l:'پزشک (درخواست کننده)',v:d.doc||'',list:'l8EdDocs'},

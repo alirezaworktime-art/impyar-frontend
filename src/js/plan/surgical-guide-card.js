@@ -23,4 +23,3 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
 
 /* patient file head (folded into renderPatientFile, js/core/001-perf1.js) + surgery-day meta */
-/* openSurgeryDay (the surgical guide on the surgery-day page): folded into openSurgeryDay (js/core/001-perf1.js) */

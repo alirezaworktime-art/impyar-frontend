@@ -17,16 +17,13 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 
 /* ---------- lab7 (owner, 2026-11-03): 4 stage tabs removed (cards get a stage filter); fixes from the lab sweep ---------- */
 var L7={stage:'all'};
-/* renderLabPanel layer: folded into renderLabPanel (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==='l7stage'){L7.stage=e.target.value;renderLabPanel()}});});
-/* W4: the lateness of a waiting setConfirmStep counts only its own part */
+/* W4: the lateness of a waiting step counts only its own part */
 
 /* A3: actions plain staff cannot do are not shown */
 const l7Rec=()=>{const me=L2.me||{};return l5Sup()||!!me.recep};
 function hideLabSupervisorActions(root){if(!root||l7Rec())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
-/* openLabOrderMenu layer: folded into openLabOrderMenu (js/core/001-perf1.js) */
 
-/* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
 
 /* W3: «شروع اصلاح» chips name their part */
 

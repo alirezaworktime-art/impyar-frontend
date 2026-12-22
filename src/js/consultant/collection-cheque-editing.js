@@ -17,7 +17,6 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC) return; const st = m12St(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = collectionChequeRows().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${fa(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
   const d = m12Sum().d; PC.m12d = d; if (d) toast('جمع چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
-/* api layer 39: folded into api (js/core/001-perf1.js) */
 /* the patient card */
 
 
@@ -29,5 +28,4 @@ function markChequeMismatchCards() { clearTimeout(M12_T); M12_T = setTimeout(() 
   document.querySelectorAll('.item, .qitem').forEach(it => { if (it.querySelector('.m12p')) return; let id = '';
     for (const el of [it, ...it.querySelectorAll('*')]) { for (const a of el.attributes) { if (a.name.startsWith('data-') && S.has(a.value)) { id = a.value; break } } if (id) break }
     if (!id) return; const r1 = it.querySelector('.row1') || it; r1.insertAdjacentHTML('beforeend', m12Pill(M12[id])) }) } catch (e) { } }, 30) }
-/* renderQueue (m12 «مغایرت» pills): folded into renderQueue (js/core/001-perf1.js) */
 

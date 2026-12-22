@@ -77,7 +77,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 const _tileList=roleTiles;
 const _goTile=openStandardTile;
 function initWorkQueue(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
-/* renderQueue (home tile + rail): folded into renderQueue (js/core/001-perf1.js) */
 const _home2=openRoleViewAndTile;
 /* the tile head text for the home tile */
 __onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderWorkQueue()}catch(e){}},60000);});

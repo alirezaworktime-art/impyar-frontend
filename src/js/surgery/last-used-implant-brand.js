@@ -2,4 +2,3 @@
    plan's group (and for Italian plans it always went back to JD Plus). Now a tooth without a brand opens on the last brand picked in this session
    (after a reload: the brand of the last implant recorded in this session); only then the old defaults. All on X stays Italian. Page only. ---------- */
 function lastUsedImplantBrand() { try { const cat = mergedImplantCatalog(); if (!cat.length || !SURG) return null; let c = cat[SURG.lastCat]; if (!c) { const L = Object.values(SURG.imp || {}).filter(m => m && m.b); const m = L[L.length - 1]; if (m) c = cat.find(x => x.b === m.b && (x.sys || '') === (m.sys || '')) } return c || null } catch (e) { return null } }
-/* openImplantForm (lend the last brand while the window opens): folded into openImplantForm (js/core/001-perf1.js) */

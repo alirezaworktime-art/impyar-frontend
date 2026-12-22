@@ -6,14 +6,12 @@ const M4T = new WeakSet();
 __onReady(()=>{document.addEventListener('input', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);
 document.addEventListener('change', e => { if (!e.isTrusted) return; const sh = e.target && e.target.closest && e.target.closest('#rcSheet,#pfSheet'); if (sh) M4T.add(sh) }, true);});
 function isSheetUnsaved(sh) { try { if (!M4T.has(sh)) return false; const s = BD.snap.get(sh); if (!s) return false; const now = readSheetValues(sh); for (const k in now) if (now[k] !== (s.vals[k] ?? '') && String(now[k]).trim() !== '') return true; return sh.id === 'pfSheet' && typeof LO !== 'undefined' && !!LO && !!(LO.teeth || []).length } catch (e) { return false } }
-/* what is unsaved on screen now: { who, keep (device draft or real save), save(), drop() } */
+/* what is unsaved on screen now: { who, keep (device draft or real save), save, drop } */
 function findUnsavedWork() {
   try { if (typeof dirty !== 'undefined' && dirty && m4Vis('viewForm') && F) return { who: (F.h && F.h.name) || F.name || '', what: 'فرم طرح درمان', save: async () => { if (F.status === 'new') F.status = 'draft'; await saveRecord(F); dirty = false; return true }, drop: () => { try { if (F.id) deleteLocalDraft(F.id) } catch (e) {} dirty = false } } } catch (e) {}
   try { if (A6 && A6.dirty && m4Vis('viewArc6')) return { who: A6.name || '', what: 'پرونده‌ی جا مانده', save: async () => { const b = $('a6Save'); await savePaperFileForm(b); for (let i = 0; i < 40; i++) { if (!A6 || !m4Vis('viewArc6')) return true; if ($('a6Msg') && /err/.test($('a6Msg').className) && $('a6Msg').textContent.trim()) return false; await new Promise(r => setTimeout(r, 200)) } return !A6 }, drop: () => { deletePaperFileDraft(A6); A6.dirty = false } } } catch (e) {}
   try { if (SURG && !SURG.arc && SURG.dirty && m4Vis('viewSurg')) return { who: SURG.name || '', what: 'روز جراحی', keep: 1, save: async () => { SURG.dirty = true; saveSurgeryDraft(); SURG.dirty = false; toast('اطلاعات این جلسه روی همین دستگاه نگه داشته شد و با باز کردن دوباره‌ی بیمار برمی‌گردد.'); return true }, drop: () => { try { localStorage.removeItem(SGDK(SURG.id)) } catch (e) {} SURG.dirty = false } } } catch (e) {}
   return null }
-/* askSaveChanges: earlier versions replaced by the layer below (dead at run time), folded away */
-/* askSaveChanges layer 1 (was js/ui/061-m13.js) */
 function askSaveChanges(d) { return new Promise(res => { let s = $('m4Sh'); if (!s) { s = document.createElement('div'); s.className = 'sheet'; s.id = 'm4Sh'; document.body.appendChild(s) }
   s.innerHTML = `<div class="in m4in m13in" role="dialog" aria-modal="true" aria-labelledby="m4T"><h3 id="m4T">تغییرات ذخیره شوند؟</h3><div class="msg" id="m4Msg" role="alert"></div>
     <div class="btns"><button type="button" class="btn" data-m4a="save">بله</button><button type="button" class="btn ghost" data-m4a="drop">نه</button></div></div>`;
@@ -48,7 +46,7 @@ function saveLiveSheetText(sh) { try { const s = BD.snap.get(sh); if (!s) return
   const now = readSheetValues(sh), v = {}; for (const k in now) if (now[k] !== (s.vals[k] ?? '') && String(now[k]).trim() !== '') v[k] = { from: s.vals[k] ?? '', to: now[k] }; L[s.head] = { v, at: Date.now() }; m4Put('live', L) } catch (e) {} }
 __onReady(()=>{setInterval(() => { try { if (ROLE) ['rcSheet', 'pfSheet'].forEach(id => { const sh = $(id); if (sh && !sh.hidden) saveLiveSheetText(sh) }) } catch (e) {} }, 4000);
 addEventListener('pagehide', () => { try { ['rcSheet', 'pfSheet'].forEach(id => { const sh = $(id); if (sh && !sh.hidden) saveLiveSheetText(sh) }) } catch (e) {} });
-/* opening a window: kept or live text of the last 3 hours comes back (the older setConfirmStep restores it) */
+/* opening a window: kept or live text of the last 3 hours comes back (the older step restores it) */
 
 /* a window closed after its work was sent: no draft stays behind */
 new MutationObserver(M => M.forEach(m => { const sh = m.target; if (!sh || !['rcSheet', 'pfSheet'].includes(sh.id) || !sh.hidden || m.oldValue !== null) return; try { const s = BD.snap.get(sh); if (!s) return; const L = m4Get('live'); if (L[s.head]) { delete L[s.head]; m4Put('live', L) } if (BD.drafts.has(s.head)) persistSheetDrafts() } catch (e) {} })).observe(document.body, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true, subtree: true });});

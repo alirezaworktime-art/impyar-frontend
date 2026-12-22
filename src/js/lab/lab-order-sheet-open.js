@@ -1,8 +1,6 @@
-/* renderLabPanel (lab2 version): replaced by the lab4 version (dead at run time), folded away */
 
 
 /* ---------- a small form dialog ---------- */
-/* askLabForm: earlier versions replaced by the layer below (dead at run time), folded away */
 /* asks for the fields of a lab form; the account form also gets the extra contact fields after the phone */
 function askLabForm(title,fields,okL){try{if(M26_AC&&Array.isArray(fields)&&fields.some(f=>f&&f.k==='phone')&&!fields.some(f=>f&&String(f.k||'').startsWith('e_'))){const a=(((L5.boot||{}).accts)||[]).find(x=>x.id===M26_AC.id),x=m26Ext(a),i=fields.findIndex(f=>f&&f.k==='phone');
   fields=fields.map(f=>f&&f.k==='phone'?Object.assign({},f,{l:'موبایل (اصلی)'}):f);

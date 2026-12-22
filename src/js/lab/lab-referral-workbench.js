@@ -4,7 +4,6 @@
    another clinic without required fields; photo kind of the work order; our own names for the lab menu. ---------- */
 const M36 = { tile: '', q: '', stwt: {}, upk: '' };
 const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname) || ''));
-/* api layer 50: folded into api (js/core/001-perf1.js) */
 
 
 /* ===== rows of the workbench ===== */
@@ -50,8 +49,6 @@ function labWorkbenchCardHTML(r) { const x = r.x, d = x.data || {}, me = L2.me |
       ${T.length ? toothCrossHTML(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => labWorkbenchStepHTML(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
 
-/* labWorkbenchHTML (m36 version): folded into labWorkbenchHTML (js/core/001-perf1.js) */
-/* renderLabPanel layer: folded into renderLabPanel (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLabPanel() } catch (x) { } }, 300) } });});
 
 /* ===== actions ===== */
@@ -90,7 +87,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
     else if (op === 'accfor') { const { s } = findLabOrderStep(lid, sid); if (!s) return; t.disabled = true; await api('lab5', { op: 'acceptFor', lid, sid, uid: s.asg }); l6Done('به نام ' + (s.asg_name || '') + ' شروع شد.') } }
   catch (x) { t.disabled = false; alertMsg(x.message) } });
 
-/* ===== «دریافت و شروع کار»: work type remembered for the stage, and who gets the first setConfirmStep ===== */
+/* ===== «دریافت و شروع کار»: work type remembered for the stage, and who gets the first step ===== */
 
 
 /* ===== label 90 × 15 mm ===== */
@@ -116,8 +113,7 @@ async function saveOutsideLabOrder(b) { const m = $('l4nMsg'), err = t => { m.cl
   catch (e) { err(e.message); b.disabled = false } }
 
 
-/* ===== «برگه و فایل‌ها»: the setConfirmStep table follows the same rules as the workbench ===== */
-/* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
+/* ===== «برگه و فایل‌ها»: the step table follows the same rules as the workbench ===== */
 
 /* ---------- m37 (2026-11-16): corrections after m36 ---------- */
 /* «بیشتر»: our own wording, no duplicate entries */

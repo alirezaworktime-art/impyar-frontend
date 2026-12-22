@@ -4,7 +4,7 @@ const DM4 = { chq: false };
 const DM4_HIDE = ['fin', 'acc', 'xl', 'chq', 'dr', 'm43', 'm1more'];
 const DM4_VIEWS = ['viewM1', 'viewDr', 'viewFin', 'viewAcc', 'viewDm6'];
 const dm4On = () => ROLE === 'manager' || ROLE === 'accountant';
-/* financeMenuGroups: base + layer folded (was finance/128-dm4.js, start-guide/131-dm9.js); dm9Grp exists only once start-guide/131-dm9.js has run */
+/* financeMenuGroups: base + layer folded (, js/start-guide/role-start-guide.js); dm9Grp exists only once js/start-guide/role-start-guide.js has run */
 function financeMenuGroups() { const mg = ROLE === 'manager';
   const M = { main: [
     ['مرور', [['m1:rcv', 'خلاصه و دریافتی‌ها'], ['f:dash', 'داشبورد مالی']]],
@@ -15,10 +15,10 @@ function financeMenuGroups() { const mg = ROLE === 'manager';
     ['گزارش‌ها', [['m1:pl', 'سود و زیان'], ['f:prof', 'سود بیمار و پزشک'], ['f:fs', 'صورت‌های مالی'], ['f:xl', 'گزارش‌های اکسل']]]],
     xl: XLSEC.filter(x => x[0] !== 'xl').map(([k, l]) => ['f:' + k, l]),
     adv: [['f:jrn', 'اسناد حسابداری'], ['f:led', 'دفاتر و تراز'], ['f:bud', 'بودجه'], ['f:tax', 'مالیات و بیمه'], ['f:set', 'تنظیمات مالی']] };
-  /* dm9 (owner, 2026-11-25): each group is ONE menu item (was start-guide/131-dm9.js) */ if (typeof dm9Grp === 'function') { const fix = L => L.filter(([k]) => { const g = dm9Grp(k); return !g || g[0] === k }).map(([k, l]) => { const g = dm9Grp(k); return g ? [k, g[1]] : [k, l] });
+  /* dm9 (owner, 2026-11-25): each group is ONE menu item */ if (typeof dm9Grp === 'function') { const fix = L => L.filter(([k]) => { const g = dm9Grp(k); return !g || g[0] === k }).map(([k, l]) => { const g = dm9Grp(k); return g ? [k, g[1]] : [k, l] });
     M.main = M.main.map(([t, L]) => [t, fix(L)]) } return M }
 function findOpenFinanceView() { if (!dm4On()) return null; for (const id of DM4_VIEWS) { const e = $(id); if (e && !e.hidden) return e } return null }
-/* currentFinanceMenuKey: base + layer folded (was finance/128-dm4.js, start-guide/131-dm9.js); the raw base stays as currentFinanceMenuKeyBase (dm9Raw in start-guide/131-dm9.js is it); dm9Grp exists only once that file has run */
+/* currentFinanceMenuKey: base + layer folded (, js/start-guide/role-start-guide.js); the raw base stays as currentFinanceMenuKeyBase (dm9Raw in js/start-guide/role-start-guide.js is it); dm9Grp exists only once that file has run */
 function currentFinanceMenuKey() { const k = currentFinanceMenuKeyBase.apply(this, arguments), g = k && typeof dm9Grp === 'function' && dm9Grp(k); return g ? g[0] : k }
 function currentFinanceMenuKeyBase() { const v = findOpenFinanceView(); if (!v) return '';
   if (v.id === 'viewM1') return 'm1:' + (M1.sec || 'rcv'); if (v.id === 'viewDr') return 'dr'; if (v.id === 'viewAcc') return 'acc'; if (v.id === 'viewDm6') return 'x:' + DM6.sec;
@@ -57,7 +57,6 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 /* the old finance tiles stay in the list (so every old path keeps working) but are not drawn; «داشبورد و گزارش‌ها» sits beside «مالی» */
 
 
-/* show (dm4): folded into show (js/core/001-perf1.js) */
 
 
 __onReady(()=>{try { renderFinanceSideMenu(); if (dm4On()) renderTiles() } catch (e) { }});

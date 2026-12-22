@@ -1,6 +1,6 @@
 /* ---------- patient file: extra tabs ---------- */
 function refreshPatientFile(){if(!PF)return;const {id}=PF;api('get',{id},{timeout:12000}).then(j=>{if(PF&&PF.id===id){PF.j=j;renderPatientFile()}}).catch(()=>{})}
-/* m42b (owner, 2026-11-17, moved from js/reception/091-m42b.js): the patient file's «همه‌ی توضیح‌ها» list — one shared instance (window.m42b.cmList is the same function) */
+/* m42b (owner, 2026-11-17, moved from js/archive/patient-file-comments-access.js): the patient file's «همه‌ی توضیح‌ها» list — one shared instance (window.m42b.cmList is the same function) */
 const M42B_CM=(function(){
 const FIN=m42bFIN;
 const T=v=>String(v==null?'':v).trim();
@@ -30,11 +30,11 @@ function cmHTML(j){const L=cmList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+
     (L.length?`<div class="m42bl">${L.map(x=>`<div class="m42bc${x.fin?' fin':''}"><div class="m42bh"><b>${esc(x.sec)}</b><small>${esc(x.at?jt(x.at):'')}${x.by?' · '+esc(x.by):''}</small></div><p>${esc(x.text)}</p></div>`).join('')}</div>`:'<div class="empty">برای این بیمار توضیحی نوشته نشده است.</div>')}
 return {cmList,cmHTML}})();
-function fileTabsBarHtml(j){/* m42b (owner, 2026-11-17, was js/reception/091-m42b.js): tab «همه‌ی توضیح‌ها» */const was=PF&&PF.tab;if(was==='cm')PF.tab='tl';
+function fileTabsBarHtml(j){/* m42b (owner, 2026-11-17): tab «همه‌ی توضیح‌ها» */const was=PF&&PF.tab;if(was==='cm')PF.tab='tl';
   const T=[['tl','سیر درمان'],['hist','تاریخچه'+(PF&&PF.ev?' <small id="pfEvN">'+fa(PF.ev.length)+'</small>':' <small id="pfEvN"></small>')]];if(seesMoney()&&CF_ON)T.push(['pay','پرداخت‌ها']);if(CF_ON&&(j.pros||j.status==='confirmed'||j.status==='modified'))T.push(['pros','پروتز و لابراتوار']);if(CF_ON)T.push(['ap','نوبت‌ها']);if(ROLE!=='lab'&&ROLE!=='inventory')T.push(['img','تصاویر'+((j.files||[]).length?' ('+fa(j.files.length)+')':'')]);  if(!T.some(t=>t[0]===PF.tab))PF.tab='tl';let h=T.length>1?`<div class="seg pftabs" role="group" aria-label="بخش پرونده" style="margin:12px 0">${T.map(([k,l])=>`<button type="button" data-pft="${k}" aria-pressed="${PF.tab===k}">${l}</button>`).join('')}</div>`:'';
   if(was==='cm')PF.tab='cm';
   try{let n=0;try{n=M42B_CM.cmList(j).length}catch(e){}const btn=`<button type="button" data-pft="cm" aria-pressed="${was==='cm'}">همه‌ی توضیح‌ها${n?' <small>'+fa(n)+'</small>':''}</button>`;
     if(!h)h=`<div class="seg pftabs" role="group" aria-label="بخش پرونده" style="margin:12px 0"><button type="button" data-pft="tl" aria-pressed="${was!=='cm'}">سیر درمان</button>${btn}</div>`;
     else{if(was==='cm')h=h.replace('data-pft="tl" aria-pressed="true"','data-pft="tl" aria-pressed="false"');const i=h.lastIndexOf('</div>');h=h.slice(0,i)+btn+h.slice(i)}}catch(e){console.error('m42b tabs',e)}
   return h}
-function fileTabContentHtml(tab,j,r){/* m42b (was js/reception/091-m42b.js) */if(tab==='cm'){try{return M42B_CM.cmHTML(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}}try{if(tab==='hist')return fileHistoryTabHtml(j);if(tab==='pay')return filePaymentsTabHtml(j,r);if(tab==='pros')return fileProsthesisTabHtml(j,r);if(tab==='ap')return fileAppointmentsTabHtml(j);if(tab==='img')return fileImagesTabHtml(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}return ''}
+function fileTabContentHtml(tab,j,r){if(tab==='cm'){try{return M42B_CM.cmHTML(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}}try{if(tab==='hist')return fileHistoryTabHtml(j);if(tab==='pay')return filePaymentsTabHtml(j,r);if(tab==='pros')return fileProsthesisTabHtml(j,r);if(tab==='ap')return fileAppointmentsTabHtml(j);if(tab==='img')return fileImagesTabHtml(j)}catch(e){return `<div class="empty">${esc(e.message)}</div>`}return ''}

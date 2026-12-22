@@ -6,7 +6,6 @@ const DR_ORDER = ['GBR 1', 'GBR 2', 'اصلاحیه', 'آلوئولوپلاست�
 const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 (function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
-/* show (m35 view): folded into show (js/core/001-perf1.js) */
 
 function doctorReportPeriod() { if (!DR.per) { DR.per = inventoryDateRange(DR.pk) || inventoryDateRange('t') } return DR.per }
 async function loadDoctorReport() { if (DR.busy) return; DR.busy = true; const p = doctorReportPeriod(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } renderDoctorReport() }
@@ -78,9 +77,7 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; renderDoctorReport() } });});
 
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
-/* renderDischargeList: the drug-code layer is folded into renderDischargeList (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
-/* api layer 49: folded into api (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await askInDialog({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
   try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderPatientFile() } catch (err) { toast(err.message, 1) } });});

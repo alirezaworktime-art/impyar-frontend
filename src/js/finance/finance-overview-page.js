@@ -5,7 +5,6 @@ const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'c
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک', petty: 'تنخواه' };
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 (function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
-/* show (m1 view): folded into show (js/core/001-perf1.js) */
 /* The «مالی» tile stands for the advanced finance tiles of the role (M1_HIDE); «بیشتر» shows them. `beside`: tiles right after it. */
 function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_HIDE[role].includes(t.k);
   if (!M1.more && M1_HIDE[role].includes(TSAVE[role] || '')) M1.more = true;
@@ -15,10 +14,10 @@ function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_
   return L }
 
 function financeOverviewPeriod() { if (!M1.per) { M1.per = inventoryDateRange('m'); M1.pk = 'm' } return M1.per }
-/* loadFinanceOverview: layers folded (was finance/050-m1.js, manager/111-m49a.js replacement, finance/129-dm6.js); the first body here was replaced by m49a, dead at run time */
+/* loadFinanceOverview: layers folded ( replacement, js/finance/payment-requests-petty-cash.js); the first body here was replaced by m49a, dead at run time */
 let m1LoadSeq = 0;
-async function loadFinanceOverview() { /* dm6: the count on the finance menu comes with the first look at the finance section (was finance/129-dm6.js) */ try { if (dm6Fin() && !DM6.d && !DM6.busy) loadPaymentRequests() } catch (e) { }
-  /* m49a (owner, 2026-11-18): a new period chosen while the report was still loading — the last request wins (was manager/111-m49a.js) */ const my = ++m1LoadSeq, p = financeOverviewPeriod(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1LoadSeq) return; M1.d = j } catch (e) { if (my !== m1LoadSeq) return; M1.d = { error: e.message } } finally { if (my === m1LoadSeq) M1.busy = false } renderFinanceOverview() }
+async function loadFinanceOverview() { /* dm6: the count on the finance menu comes with the first look at the finance section */ try { if (dm6Fin() && !DM6.d && !DM6.busy) loadPaymentRequests() } catch (e) { }
+  /* m49a (owner, 2026-11-18): a new period chosen while the report was still loading — the last request wins */ const my = ++m1LoadSeq, p = financeOverviewPeriod(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1LoadSeq) return; M1.d = j } catch (e) { if (my !== m1LoadSeq) return; M1.d = { error: e.message } } finally { if (my === m1LoadSeq) M1.busy = false } renderFinanceOverview() }
 function financeOverviewHeadHtml() { const p = financeOverviewPeriod(), c = M1.pk === 'c';
   return `<div class="card m1top"><div class="m1per"><span class="chips">${M1_PRE.map(([k, l]) => `<button type="button" class="chip" data-m1pre="${k}" aria-pressed="${M1.pk === k}">${l}</button>`).join('')}</span>
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="m1From" inputmode="numeric" value="${esc(jDay(p.from))}"></label><label class="f">تا<input id="m1To" inputmode="numeric" value="${esc(jDay(p.to))}"></label><button type="button" class="btn sm" id="m1Go">نمایش</button></div>

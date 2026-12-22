@@ -10,4 +10,3 @@ function expandDashboardData(j) {
   (j.okd || []).forEach(([c, d, sum]) => pays.push(c ? { plan: '', kind: 'chq', amount: sum, due: d, st: 'ok', at: '' } : { plan: '', kind: 'cash', amount: sum, due: '', st: 'ok', at: d }));
   const labs = (j.labs || []).map(([st, due, name, plan]) => ({ plan, st, due, created: '', upd: '', name }));
   return { ok: true, at: j.at, today: j.today, plans, pays, labs, appts: [], tasks: [] } }
-/* api layer 18: folded into api (js/core/001-perf1.js) */

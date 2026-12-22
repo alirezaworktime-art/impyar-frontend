@@ -2,8 +2,6 @@
    reception: mobile required unless «موبایل ندارد»; a same-name / same-mobile patient asks «همان بیمار قبلی؟» before a new file;
    other clinics: optional phone, same name asks same / new; cheques: number + bank required (consultant sheet, file payment, instalments, settlement) ---------- */
 const ID1_PH = /^09\d{9}$/;
-/* findSameNationalIdPatient: earlier versions replaced by the layer below (dead at run time), folded away */
-/* findSameNationalIdPatient layer 1 (was js/consultant/011-pl10.js) */
 function findSameNationalIdPatient() { try { const nid = toEn(($('rc_nid') || {}).value || '').replace(/\D/g, ''); if (!nid) return null;
   const all = [...ARCHIVE.map(d => ({ id: d.id, name: d.name, nid: d.nid, phone: d.phone, jalali: d.jalali })), ...QITEMS.filter(x => !ARCHIVE.some(a => a.id === x.id)).map(x => ({ id: x.id, name: x.name, nid: x.nid, phone: x.phone }))];
   return all.find(x => x.id !== RC_EDIT && toEn(x.nid || '').replace(/\D/g, '') === nid) || null } catch (e) { return null } }
@@ -17,7 +15,6 @@ __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if 
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC || PC.dep) return; const R = collectionChequeRows(); if (!R.length) return; { const sel = $('pc_bank'); if (sel && sel.value) PC.bank = sel.value } const miss = R.map((x, i) => (PC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); const m = $('pcMsg');
   if (miss.length) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; const i = document.querySelector(`[data-pcno="${miss[0] - 1}"]`); if (i) i.focus(); return }
   if (!PC.bank) { e.stopImmediatePropagation(); e.preventDefault(); m.className = 'msg err'; m.textContent = 'بانک چک‌ها را انتخاب کنید.' } }, true);});
-/* api layer 15: folded into api (js/core/001-perf1.js) */
 /* file › one payment: number and bank before sending */
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pyAdd'); if (!t || !PYF || PYF.kind !== 'chq') return; try { readPaymentForm() } catch (x) { } const m = $('pyMsg') || $('pfMsg'); if (!String(PYF.no || '').trim() || !String(PYF.bank || '').trim()) { e.stopImmediatePropagation(); e.preventDefault(); if (m) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک و بانک را بنویسید.' } const i = $(!String(PYF.no || '').trim() ? 'py_no' : 'py_bank'); if (i) i.focus() } }, true);
 /* instalment calculator: a number per cheque */

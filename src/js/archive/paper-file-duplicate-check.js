@@ -15,4 +15,3 @@ const m51Later = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { checkDu
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });});
 
-/* renderPaperFile layer (announce again after a redraw): folded into renderPaperFile (js/core/001-perf1.js) */

@@ -6,5 +6,3 @@ function loadOtherClinicsIfStale(){const [f,t]=OC.seg==='rep'||OC.seg==='pay'?ot
   return loadOtherClinicData()}
 
 
-/* api layer 19: folded into api (js/core/001-perf1.js) */
-/* api layer 20: folded into api (js/core/001-perf1.js) */
