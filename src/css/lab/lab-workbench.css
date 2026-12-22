@@ -1,0 +1,48 @@
+/* m36: lab workbench (tiles + order cards) */
+body.m36bench #tiles{display:none!important}
+body.m36bench #l4Fab [data-l4new]{display:none!important}
+.m36{display:flex;flex-direction:column;gap:16px}
+.m36top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.m36h{margin:0;font-size:1.35rem;font-weight:800}
+.m36tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.m36tools input{min-height:44px;width:300px;max-width:100%;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.m36tools .btn{min-height:44px;width:auto}
+.m36tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.m36tile{font:inherit;text-align:start;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:96px;cursor:pointer}
+.m36tile .m36n{font-size:2rem;font-weight:800;line-height:1;color:var(--tc)}
+.m36tile .m36l{font-size:1rem;font-weight:700}
+.m36tile .m36s{font-size:.8rem;color:var(--muted)}
+.m36tile.on{border:2px solid var(--tc);background:var(--ts)}
+.m36tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.m36c-lapis{--tc:var(--lapis);--ts:var(--lapis-soft)}.m36c-warn{--tc:var(--warn);--ts:var(--warn-soft)}.m36c-accent{--tc:var(--accent);--ts:var(--accent-soft)}.m36c-bad{--tc:var(--bad);--ts:var(--bad-soft)}.m36c-ok{--tc:var(--ok);--ts:var(--ok-soft)}.m36c-muted{--tc:var(--muted);--ts:var(--sunk)}
+.m36sec{margin:4px 0 0;font-size:1.1rem;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.m36sec .meta{font-weight:500}
+.m36card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.m36card.m36late{border-inline-start:5px solid var(--bad)}
+.m36hd{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.m36id{display:flex;flex-wrap:wrap;gap:16px;align-items:center;min-width:0}
+.m36no{font-size:1.25rem;font-weight:800;color:var(--accent)}
+.m36nm{font-size:1.05rem;font-weight:700}
+.m36wt{font-size:.9rem}
+.m36acts{display:flex;flex-wrap:wrap;gap:8px}
+.m36acts .btn{width:auto;min-height:44px;padding:0 16px;font-weight:700;justify-content:center}
+.m36acts .btn.ghost{font-weight:500}
+.btn.m36b-lapis{background:var(--lapis);border-color:var(--lapis);color:#fff}
+.btn.m36b-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.m36b-warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.ghost.m36b-bad{color:var(--bad);border-color:var(--bad)}
+[data-theme=dark] .btn.m36b-lapis,[data-theme=dark] .btn.m36b-ok,[data-theme=dark] .btn.m36b-warn{color:#0d1318}
+.m36mine{font-size:.9rem;background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+.m36bk{font-size:.9rem;background:var(--bad-soft);color:var(--ink);border-radius:10px;padding:10px 14px;border-inline-start:4px solid var(--bad)}
+.m36track{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.m36st{flex:1 1 130px;border-radius:10px;padding:8px 10px;font-size:.8rem;display:flex;flex-direction:column;gap:2px;background:var(--sunk);color:var(--muted);border:2px solid transparent;min-width:0}
+.m36st b{font-size:.84rem}
+.m36st-d{background:var(--ok-soft);color:var(--ink)}.m36st-d b{color:var(--ok)}
+.m36st-c{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}.m36st-c b{color:var(--accent-2,var(--accent))}
+.m36st-n{background:var(--warn-soft);color:var(--ink);border-color:var(--warn)}.m36st-n b{color:var(--warn)}
+.m36st-b{background:var(--bad-soft);color:var(--ink);border-color:var(--bad)}.m36st-b b{color:var(--bad)}
+.m36empty{padding:28px;text-align:center;background:var(--surface);border:1px dashed var(--line2);border-radius:14px}
+.m36stage{margin:8px 0}
+#m36DoneSh .fields .full{grid-column:1/-1}
+@media (max-width:640px){.m36acts{width:100%}.m36acts .btn{flex:1 1 auto}.m36tools input{width:100%}.m36tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m36pt{font-size:.85rem;font-weight:700;margin-top:2px}

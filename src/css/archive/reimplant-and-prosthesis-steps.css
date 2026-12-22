@@ -1,0 +1,31 @@
+/* ---------- arc11: re-implant box, uncover months ---------- */
+.a11re{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}.a11re h4{margin:0 0 6px;font-size:.95rem}.a11re h4 small{color:var(--muted);font-weight:500;font-size:.8rem}
+.a11m{grid-column:1/-1;margin:4px 0}.a11m>span{display:block;font-size:.86rem;color:var(--muted);font-weight:600;margin-bottom:6px}.a11m .chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- arc13: prosthesis steps + re-implant choice ---------- */
+.a11re{display:none!important}
+.a13ri,.a13top{margin:4px 0 10px}.a13ri>span,.a13g>span{display:block;font-size:.86rem;color:var(--muted);font-weight:600;margin-bottom:6px}.a13ri .chips,.a13g .chips{display:flex;flex-wrap:wrap;gap:6px}.a13ri small{display:block;margin-top:6px;color:var(--warn)}
+.a13top{display:grid;gap:10px}.a13top .f select{width:100%}
+.a13p .a6n,.a13p .a6sut{display:none!important}
+.a13ch{margin:8px 0}.a13ch .note{margin:0 0 6px}.a13ka{color:var(--accent)}.a13kp{color:var(--warn)}
+.a13ch .a6t.a13pa{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.a13ch .a6t.a13pp{background:var(--warn);color:#fff;border-color:var(--warn)}
+.a6l.a13free .arbp label,.a6l.a13free .arbp .lnk{display:none}
+
+/* ---------- arc14 ---------- */
+
+/* ---------- lf2: abutment / pontic teeth ---------- */
+.lfteeth button.lfpa{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.lfteeth button.lfpp{background:var(--warn);color:#fff;border-color:var(--warn);font-weight:700}
+.lf2a{color:var(--accent)}.lf2p{color:var(--warn)}.lf2s{margin:6px 0 0;font-size:.86rem}
+
+/* ---------- lf3: no double-tap zoom on tooth buttons; new-version bar ---------- */
+.lfteeth button,.a6t,.a6tc button,.lf .chip{touch-action:manipulation}
+.lf3bar{position:fixed;inset-inline:12px;bottom:12px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r);background:var(--ink);color:#fff;box-shadow:var(--sh-up);font-size:.9rem}
+.lf3bar span{flex:1;min-width:200px}.lf3bar .btn.ghost{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.6)!important}
+
+/* ---------- arc15 ---------- */
+.a15n{margin-top:8px}.a15n textarea{width:100%;box-sizing:border-box}
+
+/* ---------- arc16 ---------- */
+

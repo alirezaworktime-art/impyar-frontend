@@ -1,0 +1,19 @@
+  <section id="viewAcc" class="wrap" style="padding:0" hidden>
+    <div class="qhead"><h2>حسابداری ساده</h2></div>
+    <div class="acols">
+      <section class="card"><h3>صندوق روزانه</h3>
+        <div class="fields"><label class="f">روز<input id="ac_day" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۱"></label></div><div class="btns"><button class="btn sm" type="button" id="acGo">نمایش</button></div>
+        <div id="acBox"><div class="empty">در حال بارگذاری…</div></div></section>
+      <div>
+      <section class="card"><h3>ثبت هزینه</h3>
+        <div class="fields"><label class="f">تاریخ<input id="ae_day" inputmode="numeric"></label><label class="f">نوع هزینه<select id="ae_cat"></select></label>
+          <label class="f">مبلغ (تومان)<input id="ae_amt" inputmode="numeric"></label><label class="f">پرداخت<select id="ae_pay"><option value="cash">نقد از صندوق</option><option value="card">کارت</option><option value="bank">واریز بانکی</option></select></label>
+          <label class="f full">شرح<input id="ae_note" placeholder="مثلاً: خرید گاز استریل"></label></div>
+        <div class="btns"><button class="btn" type="button" id="aeAdd">ثبت هزینه</button></div><div class="msg" id="aeMsg"></div></section>
+      <section class="card"><h3>گزارش درآمد و هزینه</h3>
+        <div class="fields"><label class="f">از تاریخ<input id="ar_from" inputmode="numeric" placeholder="خالی = ۳۰ روز اخیر"></label><label class="f">تا تاریخ<input id="ar_to" inputmode="numeric" placeholder="خالی = امروز"></label></div>
+        <div class="btns"><button class="btn sm" type="button" id="arGo">نمایش</button></div>
+        <div id="arBox" class="wrapx"><div class="empty">در حال بارگذاری…</div></div></section>
+      </div>
+    </div>
+  </section>

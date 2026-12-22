@@ -1,0 +1,26 @@
+/* ---------- dm4: one finance section, one side menu ---------- */
+.dm4sh:not([hidden]){display:grid!important;grid-template-columns:218px minmax(0,1fr);column-gap:14px;row-gap:0;align-items:start}
+.dm4sh>*{grid-column:2;min-width:0}
+.dm4sh>#dm4Nav{grid-column:1;grid-row:1/span 6;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;display:block;padding:8px}
+.dm4sh>#finNav{display:none!important}
+#dm4Nav .dm4hd{font-weight:800;font-size:1rem;padding:4px 10px 8px;color:var(--ink)}
+#dm4Nav .dm4bd{display:flex;flex-direction:column;gap:2px}
+#dm4Nav .dm4g{font-size:.74rem;font-weight:700;color:var(--muted);padding:10px 10px 3px;letter-spacing:0}
+#dm4Nav .fnb{width:100%;white-space:normal;line-height:1.5}
+#dm4Nav details{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+#dm4Nav summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--muted);padding:8px 10px;border-radius:9px;list-style-position:inside}
+#dm4Nav summary:hover{background:var(--sunk)}
+#dm4Nav details>div{display:flex;flex-direction:column;gap:2px}
+#dm4Nav .dm4tg{display:none}
+body[data-role="manager"] .m1links,body[data-role="accountant"] .m1links{display:none}
+@media(max-width:900px){
+.dm4sh:not([hidden]){grid-template-columns:minmax(0,1fr)}
+.dm4sh>*,.dm4sh>#dm4Nav{grid-column:1}
+.dm4sh>#dm4Nav{grid-row:auto;position:static;max-height:none;margin-bottom:10px;flex-direction:column;white-space:normal;overflow:visible}
+#dm4Nav .dm4hd{display:none}
+#dm4Nav .dm4tg{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;font:inherit;font-weight:700;font-size:.92rem;border:0;background:none;color:var(--ink);padding:8px 10px;cursor:pointer;text-align:right}
+#dm4Nav .dm4tg small{color:var(--muted);font-weight:400}
+#dm4Nav:not(.open) .dm4bd{display:none}
+}
+@media print{#dm4Nav{display:none!important}.dm4sh:not([hidden]){display:block!important}}
+

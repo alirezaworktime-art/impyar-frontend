@@ -1,0 +1,20 @@
+/* appt1: booking modes, booked-appointments tile */
+.bkbig{min-height:48px;padding:10px 22px;font-size:1.05rem;font-weight:700}
+.bkm{display:grid;gap:10px;margin:8px 0 12px}
+.bkmb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;border:1px solid var(--line,#d9e2e0);border-radius:14px;padding:14px 16px;background:var(--surface,#fff);font:inherit;color:inherit;cursor:pointer;min-height:64px}
+.bkmb b{font-size:1.05rem}.bkmb small{opacity:.7;line-height:1.6}
+.bkmb.sg{border-right:6px solid var(--k-sg,#b91c1c)}.bkmb.pr{border-right:6px solid var(--k-pr,#0f766e)}
+.bkmb:hover{background:rgba(15,118,110,.06)}
+.bkk .chips .chip{font-size:.95rem;padding:8px 14px}
+.bkday{border:1px solid var(--line,#d9e2e0);border-radius:12px;padding:8px 10px;margin-bottom:10px;background:var(--surface,#fff)}
+.bkday.today{border-color:#0f766e}
+.bkdh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px 8px}.bkdh small{opacity:.65;margin-inline-start:auto}
+.bkkind{margin-top:6px}.bkkh{font-size:.9rem;font-weight:700;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.04);margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.bkkh b{font-weight:400;opacity:.7}
+body[data-tile="bkd"] #rAll [data-tile~="bkd"]:not([hidden]){display:block}
+/* appt2: «ارسال به پزشک» purpose picker */
+.sdp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0 10px}
+.sdpb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;border:1px solid var(--line,#d9e2e0);border-right-width:5px;border-radius:12px;padding:10px 12px;background:var(--surface,#fff);font:inherit;color:inherit;cursor:pointer;min-height:56px}
+.sdpb small{opacity:.65}.sdpb:hover{background:rgba(15,118,110,.06)}.sdpb:disabled{opacity:.45;cursor:not-allowed}
+.sdpb.kp-plan{border-right-color:#6366f1}.sdpb.kp-sg{border-right-color:var(--k-sg,#b91c1c)}.sdpb.kp-ck{border-right-color:var(--k-ck,#b45309)}.sdpb.kp-pr{border-right-color:var(--k-pr,#0f766e)}
+

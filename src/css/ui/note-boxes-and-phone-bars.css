@@ -1,0 +1,53 @@
+/* ---------- pk1 ---------- */
+.pk1{border:1px dashed var(--line,#cfd6e4);border-radius:12px;padding:10px 12px;margin:10px 0}
+.pk1 .grp{margin-top:6px}.pk1 .pk1f{margin-top:4px}.pk1 .calc{align-self:center;font-size:.9em}
+.pk1row span:last-child{font-weight:700}
+
+/* ---------- pk2 ---------- */
+#pk2W{margin:6px 0 2px;padding:8px 10px;border:1px dashed var(--line,#cfd6e4);border-radius:10px}
+#pk2W .note{margin:4px 0 0}
+
+/* ---------- pk3 ---------- */
+.pk3n{border:1px solid var(--line,#dfe5ef);border-radius:12px;padding:8px 10px;margin:8px 0;background:var(--card,#fff)}
+.pk3n .pk3h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk3n .pk3h b{flex:1}
+.pk3n .pk3l{margin-top:6px}.pk3n .fxn{margin:6px 0}.pk3n .fxn.pk3mine{border-right:4px solid var(--accent,#1d7c73);background:#fffbe6}
+.pk3mh{font-size:.85em;color:#666;margin:6px 0 2px}
+.pk3lab{margin:8px 0 0}
+.pk3tag{margin:8px 0}.pk3teeth{display:flex;flex-direction:column;gap:4px}.pk3q{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.pk3q small{min-width:64px;color:#666}
+.pk3q .t{min-width:30px;padding:2px 4px;border:1px solid var(--line,#cfd6e4);border-radius:6px;background:#fff;touch-action:manipulation}.pk3q .t[aria-pressed="true"]{background:var(--accent,#1d7c73);color:#fff;border-color:var(--accent,#1d7c73)}
+.pk3filt{margin:6px 0}.imth .pk3lbl{display:block;font-size:.72em;color:var(--accent,#1d7c73);white-space:normal}
+
+/* ---------- pk4 ---------- */
+.pk4b{margin:8px 0;padding:8px 10px;border:1px dashed var(--line,#cfd6e4);border-radius:10px}
+.pk4teeth{display:flex;flex-direction:column;gap:4px;margin:4px 0}.pk4q{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.pk4q small{min-width:64px;color:#666}
+.pk4q .t{min-width:30px;padding:2px 4px;border:1px solid var(--line,#cfd6e4);border-radius:6px;background:#fff;touch-action:manipulation}
+.pk4q .t.a13pa{background:var(--accent,#1d7c73);color:#fff;border-color:var(--accent,#1d7c73)}.pk4q .t.a13pp{background:var(--warn,#c77d00);color:#fff;border-color:var(--warn,#c77d00)}
+.pk4x{color:var(--accent,#1d7c73)}
+
+/* ---------- pk5: phone layout ---------- */
+@media (max-width:620px){
+  .bar{flex-direction:column;align-items:stretch;gap:6px;padding-top:8px}
+  .bar .sum{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px}
+  .bar .sum b{font-size:1.05rem}
+  .bar .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:0}
+  .bar .btns .btn{width:100%;margin:0;min-height:44px;padding-inline:8px;font-size:.92rem}
+  #formBar #confirmBtn{grid-column:1/-1;order:9}
+  #formBar #fx7Back{grid-column:1/-1}
+  .pk4q,.pk3q{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .pk4q small,.pk3q small{grid-column:1/-1;min-width:0;margin-top:2px}
+  .pk4q .t,.pk3q .t{min-width:0;width:100%;height:40px;padding:0}
+  .pk1 .seg button{min-height:40px}
+}
+
+/* ---------- pk6 ---------- */
+
+/* ---------- pk7: lf list rows on iPhone Safari stayed wider than the card (flex button + long text) ---------- */
+.lflist{min-width:0;width:100%}
+.lfrow{box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden;-webkit-appearance:none;appearance:none;margin:0}
+.lfrow>*{min-width:0}
+.lfrow .lfno{flex:0 0 auto}
+.lfrow .lfmain{flex:1 1 0%;min-width:0;overflow-wrap:anywhere}
+.lfrow .lfmain b,.lfrow .lfmain small{overflow-wrap:anywhere}
+.lfrow .lftags{flex:0 0 100%;max-width:100%;min-width:0}
+.lf .lfcard{min-width:0;overflow:hidden}
+.lfe,.lfinfo div{min-width:0;overflow-wrap:anywhere}

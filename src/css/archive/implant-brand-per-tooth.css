@@ -1,0 +1,9 @@
+/* arcb1: implant brand / size per tooth */
+.arbl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.arbc{font:inherit;font-size:.85rem;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+.arbc b{margin-inline-end:4px}.arbc.bad{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.arbm{color:var(--bad)}.arbp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;align-items:end;margin:6px 0}
+#arbSh .in{max-width:min(620px,calc(96vw / var(--zm,1)))}#arbSh h3{margin:0 0 8px}.arbg{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.arbg>span{flex:0 0 72px;font-size:.82rem;color:var(--muted);padding-top:9px;font-weight:700}
+.arbg .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}.arbg .chip{min-height:40px}.arbg .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.arbi{width:84px;min-height:40px;font:inherit;padding:4px 8px;border:1px dashed var(--line2);border-radius:10px;background:var(--surface);color:var(--ink)}.arbi.w{width:180px}
+#arbSh .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#arbSh .btns .btn{flex:1 1 120px;min-height:44px}
+

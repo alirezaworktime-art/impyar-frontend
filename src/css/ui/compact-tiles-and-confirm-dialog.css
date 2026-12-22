@@ -1,0 +1,75 @@
+/* ux5: (1) tiles fold into a slim strip once a section is chosen */
+body.ux2tc #tiles.hts{display:flex!important;flex-wrap:nowrap;gap:6px;align-items:stretch;margin:8px 0 12px}
+body.ux2tc #tiles .htile.x{flex:0 1 auto;min-width:0;min-height:44px;height:auto;padding:5px 9px;border-radius:12px;grid-template-columns:auto auto;grid-template-areas:"i n";gap:0 6px;align-content:center}
+body.ux2tc #tiles .htile.x .hi{width:28px;height:28px;border-radius:8px}
+body.ux2tc #tiles .htile.x .hi svg{width:16px;height:16px}
+body.ux2tc #tiles .htile.x .hn{font-size:1rem;justify-self:start}
+body.ux2tc #tiles .htile.x .hn:empty{display:none}
+body.ux2tc #tiles .htile.x.zero .hn{font-size:.85rem}
+body.ux2tc #tiles .htile.x .hl,body.ux2tc #tiles .htile.x .hs{display:none}
+body.ux2tc #tiles .htile.x[aria-current="true"]{flex:0 0 auto;grid-template-columns:auto auto auto;grid-template-areas:"i l n"}
+body.ux2tc #tiles .htile.x[aria-current="true"] .hl{display:block;font-size:.88rem;white-space:nowrap}
+body.ux2tc #tiles .htile.x::after{height:2px}
+#ux2TT{display:none}
+body.ux2tc #ux2TT{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;flex:none;font:inherit;font-size:.82rem;font-weight:700;min-height:44px;padding:4px 12px;border-radius:12px;border:1px dashed var(--line2);background:var(--surface);color:var(--accent);cursor:pointer}
+body.ux2tc #ux2TT:hover{border-color:var(--accent)}
+@media (max-width:900px){
+  body.ux2tc #tiles.hts{gap:3px}
+  body.ux2tc #tiles .htile.x{flex:1 1 0;padding:4px 2px;justify-content:center;grid-template-columns:auto;grid-template-areas:"i";position:relative}
+  body.ux2tc #tiles .htile.x .hi{width:26px;height:26px;margin:auto}
+  body.ux2tc #tiles .htile.x .hn{position:absolute;top:1px;inset-inline-end:1px;font-size:.66rem;min-width:16px;height:16px;line-height:16px;padding:0 3px;border-radius:99px;background:var(--tc);color:#fff;text-align:center}
+  body.ux2tc #tiles .htile.x.zero .hn{display:none}
+  body.ux2tc #tiles .htile.x[aria-current="true"]{flex:1 1 0;grid-template-columns:auto;grid-template-areas:"i"}
+  body.ux2tc #tiles .htile.x[aria-current="true"] .hl{display:none}
+  body.ux2tc #ux2TT{display:none}
+}
+
+/* ux5: (2) one confirmation dialog for every action that cannot be taken back */
+#uxAskSh{z-index:75}
+#uxAskSh .in{max-width:min(460px,calc(94vw / var(--zm,1)))}
+#uxAskSh h3{margin:0 0 6px;font-size:1.05rem}
+#uxAskSh .uxmsg{margin:0 0 10px;color:var(--ink);line-height:1.8;white-space:pre-line}
+#uxAskSh .uxwho{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+#uxAskSh .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#uxAskSh .btns .btn{flex:1 1 140px;min-height:44px}
+.btn.danger,#uxAskOk.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger:hover{filter:brightness(1.06)}
+:root[data-theme="dark"] .btn.danger,:root[data-theme="dark"] #uxAskOk.danger{color:#1a0705}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.danger,:root:not([data-theme="light"]) #uxAskOk.danger{color:#1a0705}}
+
+/* ux5: (3) compact plan form — unused sections fold to one-line headers */
+body.ux2cf #sections>.card[data-sec]:not(.used):not(.ux2open)>:not(h2){display:none!important}
+body.ux2cf #sections>.card[data-sec]:not(.used):not(.ux2open){padding-block:6px;min-height:0;cursor:pointer;background:var(--sunk);box-shadow:none}
+body.ux2cf #sections>.card[data-sec]:not(.used):not(.ux2open)>h2{margin:0;min-height:40px;display:flex;align-items:center;gap:8px;font-size:.98rem}
+body.ux2cf #sections>.card[data-sec]>h2{cursor:pointer}
+body.ux2cf #sections>.card[data-sec]>h2 .ux2fold{margin-inline-start:auto;font-size:.8rem;font-weight:700;color:var(--accent);white-space:nowrap}
+body.ux2cf #sections>.card[data-sec]:not(.used):not(.ux2open)>h2 .ux2fold::before{content:'+ باز کردن'}
+body.ux2cf #sections>.card[data-sec].ux2open:not(.used)>h2 .ux2fold::before{content:'− بستن'}
+body.ux2cf #sections>.card[data-sec].used>h2 .ux2fold{display:none}
+body.ux2cf #sections>.card[data-sec]>h2:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;border-radius:8px}
+#ux2FormAll{display:none}
+body.ux2cf #ux2FormAll{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:.85rem;color:var(--muted)}
+#ux2FormAll button{font:inherit;font-weight:700;color:var(--accent);background:var(--surface);border:1px dashed var(--line2);border-radius:10px;min-height:40px;padding:4px 12px;cursor:pointer}
+@media (max-width:620px){
+  .appbar .brand>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center}
+  .appbar .brand>div>h1,.appbar .brand>div>small,.appbar .brand>div>.netp{grid-column:1;justify-self:start}
+  .appbar .brand>div>.attb{grid-column:2;grid-row:1/span 2;margin:0;align-self:center}
+  .appbar .brand>div>.netp{margin:2px 0 0}
+}
+/* ux5: A13 more readable colours (inactive rows, lab menu headings, kind labels) */
+.item.off,tr.off{opacity:1!important}
+.item.off .row1 b,.item.off .meta,tr.off td,tr.off b{color:var(--muted)!important}
+.item.off,tr.off td{background:var(--sunk)}
+.l5gh{opacity:1!important;color:var(--muted)!important}
+.rsec .btn.ghost,.list>.btn.ghost{opacity:1!important}
+.mql .k[style*="--k-sg)"]{color:color-mix(in srgb,var(--k-sg) 58%,var(--ink))!important}
+.mql .k[style*="--k-pr)"]{color:color-mix(in srgb,var(--k-pr) 58%,var(--ink))!important}
+.mql .k[style*="--k-ck)"]{color:color-mix(in srgb,var(--k-ck) 58%,var(--ink))!important}
+.mql .k[style*="--k-fl)"]{color:color-mix(in srgb,var(--k-fl) 58%,var(--ink))!important}
+.mql .k[style*="--k-cs)"]{color:color-mix(in srgb,var(--k-cs) 58%,var(--ink))!important}
+.mql .k[style*="--k-cp)"]{color:color-mix(in srgb,var(--k-cp) 58%,var(--ink))!important}
+.mql .k[style*="--k-ot)"]{color:color-mix(in srgb,var(--k-ot) 58%,var(--ink))!important}
+.mql .k[style*="--k-un)"]{color:color-mix(in srgb,var(--k-un) 58%,var(--ink))!important}
+
+.ux2w{display:block;color:var(--warn);font-size:.78rem;margin-top:3px;font-weight:700}.ux2w:empty{display:none}
+

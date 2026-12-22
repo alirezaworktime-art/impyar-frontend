@@ -1,0 +1,14 @@
+/* ---------- dm1 (owner, 2026-11-22): impyar brand on the full site (demo) ---------- */
+@font-face{font-family:"Vazirmatn";src:url("/fonts/vazirmatn.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--bg:#eef2f6;--surface:#ffffff;--sunk:#f5f7fa;--ink:#122033;--muted:#566477;--line:#d7dee8;--line2:#c2ccd9;--accent:#16406e;--accent-2:#0a1e3a;--accent-soft:#e1ebf6;--accent-ink:#ffffff;--lapis:#0c8576;--lapis-soft:#daf3ef}
+:root[data-theme="dark"]{--bg:#0a1220;--surface:#111c2e;--sunk:#0d1626;--ink:#e6edf6;--muted:#94a3b8;--line:#22324a;--line2:#2f4363;--accent:#4fd1bd;--accent-2:#86e3d5;--accent-soft:#0f3632;--accent-ink:#04201c;--lapis:#8fb4f0;--lapis-soft:#17294a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a1220;--surface:#111c2e;--sunk:#0d1626;--ink:#e6edf6;--muted:#94a3b8;--line:#22324a;--line2:#2f4363;--accent:#4fd1bd;--accent-2:#86e3d5;--accent-soft:#0f3632;--accent-ink:#04201c;--lapis:#8fb4f0;--lapis-soft:#17294a}}
+.appbar{border-bottom:2px solid #17b3a0}
+.appbar .mark.logo{background:transparent;border:0;padding:0;border-radius:50%;overflow:hidden} /* dm2 (owner, 2026-11-23): round logo */
+.appbar .mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.appbar .dm-sl{display:block;font-size:.7rem;color:var(--muted);line-height:1.2;font-weight:500}
+.login-hero{background-color:#0a1e3a}
+.login-hero .hero-logo{border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.35);filter:none}
+.login-hero .dm-sl{margin:4px 0 0;font-size:.95rem;font-weight:700;color:#17b3a0;opacity:1}
+.login-hero .dm-tg{display:inline-block;margin-top:10px;padding:2px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);font-size:.74rem;color:#fff;opacity:.9}
+#lgUrlWrap{display:none!important}

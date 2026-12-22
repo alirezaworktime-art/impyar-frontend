@@ -1,0 +1,31 @@
+.poschips{margin-top:6px}
+.poschips .chip[aria-pressed="true"]{background:var(--accent,#0F6E6E);color:#fff;border-color:transparent}
+.posbrk{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.92em}
+
+#conxW>[data-tile="und"]{display:none!important}
+.msg.warn{background:#FAEEDA;color:#633806;border-radius:8px;padding:8px 10px}
+
+@media(max-width:700px){.fnav{flex-wrap:wrap;overflow:visible;white-space:normal;gap:4px}.fnav .fnb{flex:0 0 auto;padding:6px 9px;font-size:.82rem}.fin,.fin>*{min-width:0;max-width:100%}.ftsc{max-width:100%}
+#apW .fields{grid-template-columns:minmax(0,1fr)}#apW input{min-width:0;max-width:100%}}
+
+.evchips{margin:4px 0 10px}.evchips .chip[aria-pressed="true"]{background:var(--accent,#0F6E6E);color:#fff;border-color:transparent}
+.evday{font-weight:700;font-size:.85rem;color:var(--muted,#666);margin:12px 0 4px;padding-bottom:3px;border-bottom:1px dashed var(--line)}
+.evrow{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.evrow:last-child{border-bottom:0}
+.evrow.undone .evtitle{text-decoration:line-through;opacity:.6}
+.evt{flex:0 0 46px;font-size:.8rem;color:var(--muted,#666);padding-top:2px;font-variant-numeric:tabular-nums}
+.evb{flex:1;min-width:0}.evtitle{font-weight:600}.evdet{font-size:.86rem;color:var(--ink);opacity:.85;margin-top:2px;white-space:pre-wrap}.evwho{font-size:.78rem;color:var(--muted,#666);margin-top:2px}
+.evlast{font-size:.82rem;color:var(--muted,#666);margin:-6px 0 8px}
+
+/* patch-walk */
+.list>button[data-tdall]{width:100%;margin-top:6px;opacity:.8}
+#piList .item.task .meta{line-height:1.7}
+/* pros2 */
+.p2redo{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:0 6px;font-weight:700;font-size:.82em}
+.spec .p2redo{padding:2px 8px}
+.p2type{margin:4px 0 8px}.p2type .chip[disabled]{opacity:1;cursor:default}
+.p2steps span.opt{border-style:dashed}.p2steps small{font-weight:400;opacity:.8}
+.p2side{margin:8px 0;line-height:1.9}
+.p2more{margin-top:4px;opacity:.95}
+.p2form{margin-top:10px}.p2form input.ltr{margin-top:6px;max-width:220px}
+@media (max-width:560px){.p2type .chips,.p2steps{flex-wrap:wrap}}
+
