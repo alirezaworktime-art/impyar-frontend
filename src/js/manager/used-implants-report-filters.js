@@ -3,7 +3,6 @@
    (2) a table by brand beside the table by size; a tap on a brand or a size lists the files that got it in the chosen period, each with a «پرونده» button;
    (3) the period above the tables: a new period chosen while the report was still loading was dropped (the tables kept the old dates) — now the last request wins,
        and choosing a date in «از / تا» loads without pressing «نمایش». ---------- */
-M1.ibr = '';
 const M49_RS = { new: 'کاشت موفق', redo: 'کاشت مجدد', fail: 'فیل اولیه' };
 const m49K = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || (t.id !== 'm1From' && t.id !== 'm1To')) return; try { const f = parseJalaliDate($('m1From').value), o = parseJalaliDate($('m1To').value); if (!f || !o || f > o) return; const p = M1.per || {}; if (p.from === f && p.to === o) return; M1.per = { from: f, to: o }; M1.pk = 'c'; loadFinanceOverview() } catch (x) { } });});

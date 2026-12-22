@@ -1,9 +1,8 @@
 
 /* ---------- lf1: «تعامل لابراتوار و پزشک» (the lab-feedback.ir project inside the implant site) — doctor (user «doctor») reports which work of which clinic for which
    patient has a problem; the lab (user «lab») answers with the root cause; the manager sees everything (read only) and sets the two passwords ---------- */
-const LF={d:null,at:0,busy:false,seg:'',open:'',f:null,img:{},q:'',fc:'',fp:'',fs:'',bk:'clinic'};
-const LF_ROLES={lfdoc:1,lflab:1};
-Object.assign(ROLE_LBL,{lf:'تعامل لابراتوار و پزشک',lfdoc:'پزشک — تعامل با لابراتوار',lflab:'لابراتوار — تعامل با پزشک'});
+const LF={d:null,at:0,busy:false,seg:'',open:'',f:null,img:{},q:'',fc:'',fp:'',fs:'',bk:'clinic',r:{from:'',to:'',cl:'',dir:'',p:'all'}};
+const LF_ROLES={lfdoc:1,lflab:1,lfnazer:1};
 const LF_ST={lab:'در دست لابراتوار',doc:'منتظر پاسخ پزشک',closed:'خاتمه‌یافته'};
 const LF_SLA={normal:48,urgent:24};
 const lfLate=c=>c.st==='lab'&&(Date.now()-new Date(c.labSince||c.at).getTime())>LF_SLA[c.pri==='urgent'?'urgent':'normal']*3600e3;
@@ -57,7 +56,7 @@ function drawFeedbackCases(soft){const el=$('lfRoot');if(!el||$('viewLf').hidden
   el.innerHTML=LF.seg==='new'&&ROLE==='lfdoc'?labCaseFormHTML():labCaseListHTML();if(LF.seg==='new')updateLabCaseTeeth()}
 /* the history of the open case: the written cause beside its kind */
 function showWrittenCauses(){const c=lfCases().find(x=>x.id===LF.open);const li=document.querySelectorAll('.lfth > li');(c&&c.thread||[]).forEach((e,i)=>{if(e.causeTxt&&li[i]){const b=li[i].querySelector('.lfem b');if(b&&!b.dataset.lf2){b.dataset.lf2='1';b.textContent=e.cause+' — '+e.causeTxt}}})}
-const LF_SEGT={rep:'پاسخ‌های لابراتوار — منتظر پاسخ شما',ver:'منتظر تأیید شما',lab:'در دست لابراتوار',q:'صف لابراتوار',doc:'نزد پزشک',done:'خاتمه‌یافته',all:'همه‌ی پرونده‌ها'};
+const LF_SEGT={rep:'از لابراتوار — منتظر پاسخ شما',ver:'منتظر تأیید شما',lab:'در دست لابراتوار',q:'صف لابراتوار',doc:'نزد پزشک',done:'خاتمه‌یافته',all:'همه‌ی پرونده‌ها',rpt:'گزارش ایرادها',new2:'ثبت ایراد برای پزشک'};
 function listLabCasesInTab(){const C=lfCases(),s=LF.seg;
   if(s==='rep'||s==='doc')return C.filter(c=>c.st==='doc');if(s==='ver')return C.filter(c=>c.st==='closed'&&!c.verdict);
   if(s==='lab'||s==='q')return C.filter(c=>c.st==='lab').sort((a,b)=>(b.pri==='urgent')-(a.pri==='urgent')||String(a.labSince).localeCompare(String(b.labSince)));
@@ -129,7 +128,7 @@ function shrinkLabCasePhoto(file){return new Promise((ok,no)=>{if(!/^image\//.te
   im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1000000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('این عکس باز نشد.'))};im.src=u})}
 /* ===== one case ===== */
-const LF_WHO={lfdoc:'پزشک',lflab:'لابراتوار'};
+const LF_WHO={lfdoc:'پزشک',lflab:'لابراتوار',lfnazer:'ناظر'};
 /* one lab-feedback case: its data, buttons, history and the next setConfirmStep */
 function labCaseDetailHTML(c){const ls=lfL(),me=ROLE,late=lfLate(c);
   const info=[['کلینیک',c.clinic],['بیمار',c.patient],['نوع کار',c.part],['نوع ایراد',c.issue],['دندان‌ها',fa((c.teeth||[]).join('، '))],['پزشک',c.doctor],['تاریخ ثبت',jt(c.at)],['اولویت',c.pri==='urgent'?'فوری':'عادی'],

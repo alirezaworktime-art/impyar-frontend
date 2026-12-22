@@ -1,8 +1,8 @@
 /* ---------- m1: «مالی» — one page for the manager and the accountant: period chips, four cards (receipts · patient debts · doctors' shares · profit), a table per card with Excel / print. The old finance tiles (حسابداری کامل، صندوق و هزینه، داشبورد / گزارش‌های مدیریتی، دفتر اکسل، چک‌ها) fold under «بیشتر ▾». ---------- */
-const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false };
+const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, doc: '', isz: '', ibr: '' };
 const M1_PRE = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
 const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'chq', 'fin'] };
-const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک' };
+const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک', petty: 'تنخواه' };
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 (function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
 /* show (m1 view): folded into show (js/core/001-perf1.js) */

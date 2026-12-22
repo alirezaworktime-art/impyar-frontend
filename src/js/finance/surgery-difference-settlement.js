@@ -4,7 +4,8 @@ const mkSheet=(id,inner)=>{let s=$(id);if(!s){s=document.createElement('div');s.
 
 /* ---------- pros2: surgery difference settlement (consultant + reception) ---------- */
 let ST=null,QSET=[];
-const ST_K=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['later','بعداً (به مانده اضافه شود)']];
+/* waive: a positive difference that is not collected, e.g. a warranty re-implant */
+const ST_K=[['cash','نقد'],['card','کارت / واریز'],['chq','چک'],['waive','رایگان (بخشودن؛ مثلاً کاشت دوباره‌ی گارانتی)'],['later','بعداً (به مانده اضافه شود)']];
 function settlementFormHtml(d){loadCardReaders();return `<div class="payform" id="stForm"><b>نحوه‌ی دریافت ${fa(d)} تومان اضافه</b><div class="chips" id="stKind" style="margin-top:6px">${ST_K.map(([k,l])=>`<button type="button" class="chip" data-stk="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div id="stF" style="margin-top:8px"></div></div>`}
 /* the fields of the chosen way to settle the difference */
 function drawSettleFields(){

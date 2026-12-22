@@ -26,9 +26,6 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   try { await api('m52SurgDisc', { id, op: on ? 'on' : 'off', by: (($('rc_asst') || {}).value || ROLE_LBL[ROLE]) }); toast(on ? 'تخفیف نقدی پارت جراحی ثبت شد.' : 'تخفیف پارت جراحی برداشته شد.');
     try { delete PL10_GET[id] } catch (x) { } const j = await api('get', { id }); openCollectionSheet(fromDoc(id, j.data || {})); if (PF && PF.id === id && !$('pfSheet').hidden) refreshPatientFile(); pollQueue(true) }
   catch (err) { const m = $('pcMsg'); if (m) { m.className = 'msg err'; m.textContent = err.message } else toast(err.message, 1); t.disabled = false } }, true);});
-/* (2) */
-QLBL.reviewing = ['wait', 'منتظر پزشک'];
-
 /* (3) */
 function renderSentPlansCount() { const L = $('list'); let b = $('m52Cnt'); if (!L || ROLE !== 'doctor' || !listLoaded) { if (b) b.remove(); return }
   const day = at => { const t = Date.parse(at); return isNaN(t) ? '' : new Date(t + 3.5 * 36e5).toISOString().slice(0, 10) }, td = tDay(), jm = jDay(td).slice(0, 7);

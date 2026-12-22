@@ -1,6 +1,4 @@
 /* ---------- oc1: «سایر کلینیک‌ها» — the surgeon's work at other clinics (own books in rial; login «oclin», the accountant sees the same view) ---------- */
-ROLE_LBL.oclin='سایر کلینیک‌ها';
-try{Object.assign(TI,{add:TI.new,rep:TI.dash,pay:TI.chq,cl:TI.set,oc:'M3 21h18M5 21V8l7-5 7 5v13M10 21v-5h4v5M9 11h6'})}catch(e){}
 const OC={seg:'add',d:null,busy:false,per:'m0',from:'',to:'',cl:'all',f:null,p:null,edit:{}};
 const ocR=n=>fa(Math.round(Number(n)||0))+' ریال';
 const ocN=v=>{const s=toEn(String(v??'')).replace(/[,\s٬،]/g,'');if(s==='')return 0;const n=Number(s);return Number.isFinite(n)?Math.round(n):NaN};

@@ -1,9 +1,6 @@
 /* ---------- m11: owner requests 2026-11-11 — (1) pontics on the surgery day always under the surgeon · (2) overdenture prosthesis 45,000,000 per jaw (consultant form + paper file) · (3) CBCT not green until chosen · (4) consultant sees only the treatments the doctor chose; «درمان‌های انتخاب نشده در طرح درمان» shows the rest · (5) uncover 500,000 × every implant, charged in the surgery part · (6) consultant: «برند و طرح: ارجاع به پذیرش» chosen by default · (8) All on X → ایرانی/کره‌ای/سوئیسی disabled (consultant, reception) · (9) PDF: «قیمت روکش‌ها به قیمت روز محاسبه خواهند شد.» under the prosthesis table · (10) consultant can set «فقط پایه ایمپلنت» / «فقط پروتز» · (11) paper file «بستن هیلینگ» = 0 for the patient ---------- */
-/* 1 */
-try { if (!SOLO.includes('pon')) SOLO.push('pon') } catch (e) { }
 /* 2 + 5 + 6: fill defaults on plans that are not confirmed yet */
-const M11_OVD = 0, M11_UNC = 0, M11_UX = ['imp', 'aox', 'ovd'];
-try { SEC.ovd.prosJaw = true; SEC.ovd.def = String(M11_OVD) } catch (e) { }
+const M11_UNC = 0, M11_UX = ['imp', 'aox', 'ovd'];
 const m11P = (k, d) => { try { return num(((SET.prices || {})[k] || {}).price) || d } catch (e) { return d } };
 const m11Open = r => !!r && !['confirmed', 'modified'].includes(r.status);
 function fillConsultantPlanDefaults(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
@@ -12,9 +9,6 @@ function fillConsultantPlanDefaults(r) { if (!m11Open(r)) return; r.pay = r.pay 
   if (ROLE === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
 let M11_SHOW = false;
 
-try { const c = A6CAT.find(x => x.k === 'ovd'); if (c) c.p = () => A6P('ovd') || M11_OVD } catch (e) { }
-/* 11 */
-try { const c = A6CAT.find(x => x.k === 'heal'); if (c) c.p = () => 0 } catch (e) { }
 /* 5: uncover in the surgery part of every implant row */
 const m11Unc = (r, x) => { try { if (!r || !r.pay || !M11_UX.includes(x.id)) return 0; const u = num(r.pay.unc); if (!u) return 0; const s = r.s && r.s[x.id]; return s ? qty(s, x) * u : 0 } catch (e) { return 0 } };
 const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری (پارت جراحی): ${fa(qty(r.s[x.id], x))} × ${fa(num(r.pay.unc))} = ${fa(v)}` : '' };
@@ -44,7 +38,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { applySingleTreatmentLayout() } catch (x) { } recalc(); renderTreatmentScopeChips(); try { renderPlanPatientSummary() } catch (x) { } });});
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
-const M11_NB = ['ir', 'ko', 'sw'];
+const M11_NB = ['ir', 'ko', 'sw', 'rt'];
 function lockBrandsForFullArch() { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) return; const bt = $('brandTotals'); if (!bt) return; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
 

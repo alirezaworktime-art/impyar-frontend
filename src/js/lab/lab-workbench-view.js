@@ -5,7 +5,7 @@
 /* order detail: parts, typed notes, brands, test, notes, deleted banner */
 /* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
 /* ===== میز کار like Hani ===== */
-const L6TABS=[['all','همه موارد'],['test','فقط تست‌ها'],['doneLate','سفارشات که زمان تکمیل گذشته'],['accLate','سفارشاتی که زمان پذیرش گذشته']];
+const L6TABS=[['all','همه موارد'],['wait','ثبت‌شده / برگشتی'],['ready','آماده‌ی ارسال'],['test','فقط تست‌ها'],['doneLate','سفارشات که زمان تکمیل گذشته'],['accLate','سفارشاتی که زمان پذیرش گذشته']];
 /* listLabWorkbenchRows: earlier versions replaced by the layer below (dead at run time), folded away */
 /* listLabWorkbenchRows layer 1 (was js/core/001-perf1.js) */
 function listLabWorkbenchRows(){const out=[];LB.items.filter(x=>L8_OPEN.includes(x.st)&&!(x.data||{}).del).forEach(x=>{const S=x.steps||[],d=x.data||{},cur=S.filter(s=>s.st==='acc'||(s.st==='pend'&&isLabStepAvailable(S,s))),all=x.st==='making'&&S.length>0&&S.every(s=>s.st==='done'||s.st==='skip');
@@ -13,7 +13,7 @@ function listLabWorkbenchRows(){const out=[];LB.items.filter(x=>L8_OPEN.includes
     out.push({x,s:cur[0]||null,ss:cur,state,accLate:L.some(o=>o.s.st==='pend'&&o.l),doneLate:L.some(o=>o.s.st==='acc'&&o.l),dueLate:!!x.due&&x.due<tDay(),test:!!d.test,renew:(Number(d.renew)||0)+(Number(d.rets)||0)+(Number(d.redo)||0)>0})});
   const O={redo:0,wait:1,making:2,ready:3};return out.sort((a,b)=>(b.test-a.test)||(b.doneLate-a.doneLate)||(b.accLate-a.accLate)||(O[a.state]-O[b.state])||String(a.x.due||'9').localeCompare(String(b.x.due||'9'))||(a.x.no-b.x.no))}
 const l6Pt=(x,s)=>{const p=((x.data||{}).parts||[]).find(q=>q.p===s.part);return p};
-const l6BF=[['no','ش سفارش',r=>String(r.x.no||'')],['wo','ش دستور',r=>String((r.x.data||{}).file||'')],['cust','نام مشتری',r=>[r.x.data&&r.x.data.acctName,r.x.doc,r.x.data&&r.x.data.clinic].join(' ')],['pat','نام بیمار',r=>r.x.name],['created','تاریخ ساخت',r=>jd(r.x.created)],['due','تاریخ تحویل',r=>jDay(r.x.due)],['wt','نام کار',r=>{const p=l6Pt(r.x,r.s);return p?p.label+' '+p.wt:(r.x.data||{}).wt||''}],['dept','دپارتمان',r=>String(r.s.dept)],['color','رنگ',r=>[(r.x.data||{}).shade,(r.x.data||{}).box].join(' ')]];
+const l6BF=[['no','ش سفارش',r=>String(r.x.no||'')],['wo','ش دستور',r=>String((r.x.data||{}).file||'')],['cust','نام مشتری',r=>[(r.x.data||{}).acctName,r.x.doc,(r.x.data||{}).doc,(r.x.data||{}).clinic].join(' ')],['pat','نام بیمار',r=>r.x.name],['created','تاریخ ساخت',r=>jd(r.x.created)],['due','تاریخ تحویل',r=>jDay(r.x.due)],['wt','نام کار',r=>{const d=r.x.data||{};return (d.parts||[]).length?d.parts.map(p=>p.label+' '+p.wt).join(' '):d.wt||''}],['dept','دپارتمان',r=>String(r.s.dept)],['color','رنگ',r=>[(r.x.data||{}).shade,(r.x.data||{}).box].join(' ')]];
 /* filterLabWorkbenchRows: earlier versions replaced by the layer below (dead at run time), folded away */
 /* filterLabWorkbenchRows layer 1 (was js/core/001-perf1.js) */
 function filterLabWorkbenchRows(R){const F=L6.bf;return R.filter(r=>{if(L6.bt==='test'&&!r.test)return false;if(L6.bt==='doneLate'&&!r.doneLate)return false;if(L6.bt==='accLate'&&!r.accLate)return false;if(L6.bt==='wait'&&!(r.state==='wait'||r.state==='redo'))return false;if(L6.bt==='ready'&&r.state!=='ready')return false;

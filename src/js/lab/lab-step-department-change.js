@@ -1,8 +1,6 @@
 /* ===== «میز کار»: one row per order from registration until «ارسال به کلینیک» ===== */
 const L8_OPEN=['new','recv','making','redo'];
-try{L6TABS.splice(1,0,['wait','ثبت‌شده / برگشتی'],['ready','آماده‌ی ارسال'])}catch(e){}
 
-try{const w=l6BF.find(b=>b[0]==='wt');if(w)w[2]=r=>{const d=r.x.data||{};return (d.parts||[]).length?d.parts.map(p=>p.label+' '+p.wt).join(' '):d.wt||''};const c=l6BF.find(b=>b[0]==='cust');if(c)c[2]=r=>[(r.x.data||{}).acctName,r.x.doc,(r.x.data||{}).doc,(r.x.data||{}).clinic].join(' ')}catch(e){}
 
 const L8_STATE={wait:['wait','ثبت‌شده — دریافت‌نشده'],redo:['bad','برگشتی برای اصلاح'],making:['rev','در حال ساخت'],ready:['done','آماده‌ی ارسال']};
 /* labWorkbenchHTML (lab8 version): replaced by the m36 version (dead at run time), folded away */

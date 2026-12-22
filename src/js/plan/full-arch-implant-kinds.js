@@ -2,9 +2,6 @@
 /* 1 */
 __onReady(()=>{(function () { const mv = (id, after) => { const i = SECTIONS.findIndex(x => x.id === id); if (i < 0) return; const [x] = SECTIONS.splice(i, 1); const j = SECTIONS.findIndex(y => y.id === after); SECTIONS.splice(j < 0 ? SECTIONS.length : j + 1, 0, x) }; try { mv('pon', 'imp'); mv('sub', 'ram') } catch (e) { } })();});
 
-/* 4 */
-try { const i = A6CAT.findIndex(x => x.k === 'heal'); if (i >= 0) { const [h] = A6CAT.splice(i, 1); h.s = 'R'; const j = A6CAT.findIndex(x => x.k === 'unc'); A6CAT.splice(j < 0 ? A6CAT.length : j + 1, 0, h) } } catch (e) { }
-
 /* 5 */
 const M15_TY = { p: 'پلاس', z: 'زایگوما', t: 'تریگوئید', n: 'نازال' }, M15_SUF = { p: 'it', z: 'ir', t: 'ko', n: 'sw' };
 const m15Ty = b => { const s = String(b || ''); return /zyg|زایگوما|زیگوما/i.test(s) ? 'z' : /pter|ptg|تریگو|پتریگو/i.test(s) ? 't' : /nasal|نازال/i.test(s) ? 'n' : 'p' };

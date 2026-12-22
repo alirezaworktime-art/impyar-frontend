@@ -44,7 +44,6 @@ async function sharedLoad(force){if(ROLE!=='manager')return;const now=Date.now()
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m42sh]');if(!t||!SH)return;const r=t.dataset.m42sh,off=!SH.off[r],n=SH.count[r]||0;
   if(off){const y=await askInDialog({title:'خاموش کردن رمز مشترک «'+L(r)+'»',msg:n?'از این به بعد فقط با رمز شخصی می‌شود وارد این کارتابل شد ('+fa(n)+' حساب شخصی فعال). کسانی که با رمز مشترک وارد شده‌اند بیرون می‌افتند.':'هیچ حساب شخصی فعالی با این نقش نیست. اگر خاموش کنید، تا ساختن حساب شخصی هیچ‌کس نمی‌تواند وارد این کارتابل شود. مطمئن هستید؟',ok:'خاموش کن',danger:true});if(!y)return}
   t.disabled=true;try{SH=await api('pwShared',{role:r,off:off?1:0,ack:off&&!n?1:0});SHT=Date.now();sharedDraw()}catch(err){t.disabled=false;const m=$('m42ShM');if(m){m.className='msg err';m.textContent=err.message}}});});
-try{if(typeof ACT_L==='object')Object.assign(ACT_L,{pwShared:'رمز مشترک کارتابل'})}catch(e){}
 window.m42={choose,sharedLoad};
 /* shared with applyRole / logout / login / renderStaffAccounts (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api (js/core/001-perf1.js) */};
 })();

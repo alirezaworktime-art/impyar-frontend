@@ -1,5 +1,5 @@
 /* ---------- queue: «صف من» برای همه، «تابلو» برای مدیر، مربع‌ها به‌صورت نوار شناور ---------- */
-const MQ_HOME={staff:1,doctor:1,consultant:1,surgery:1,manager:1};
+const MQ_HOME={staff:1,doctor:1,surgery:1,manager:1};
 const MQC={plan:'mq-plan',cons:'mq-cons',surg:'mq-surg',chk:'mq-chk',pros:'mq-pros',fin:'mq-fin',arch:'mq-arch'};
 const mqMin=iso=>Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
 const mqWait=iso=>{const m=mqMin(iso);return m<1?'همین الان':m<60?fa(m)+' دقیقه':fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'};
@@ -80,6 +80,5 @@ function initWorkQueue(){if($('myq'))return;const d=document.createElement('div'
 /* renderQueue (home tile + rail): folded into renderQueue (js/core/001-perf1.js) */
 const _home2=openRoleViewAndTile;
 /* the tile head text for the home tile */
-TILE_HD.staff.q='';
 __onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderWorkQueue()}catch(e){}},60000);});
 

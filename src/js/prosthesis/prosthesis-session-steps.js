@@ -1,10 +1,10 @@
 
 /* ---------- pk4: «جلسه‌ی پروتز» (login «پزشک») = the 12 setConfirmStep types of the paper file («مراحل پروتز», arc13/arc14): type, abutment / pontic teeth on the chart,
    «مجدد» (free), cement brand for «چسب مجدد», an amount for accounting (empty = the accounting catalog tariff), note, optional lab order. Replaces the old 5-chip list. ---------- */
-const PK4_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود']];
-const PK4_TN=Object.fromEntries(PK4_TY),PK4_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1},PK4_CEM={kerr:'Kerr',gc:'GC',pc:'PC'};
+const PK4_TY=[['impr','قالب‌گیری ایمپلنت'],['crimpr','قالب‌گیری روکش دندانی'],['rscr','امتحان رزین پیچ‌شونده'],['rabt','امتحان رزین اباتمنت'],['deliv','تحویل روکش'],['cem','چسب مجدد'],['fix','اصلاح روکش'],['ng','قالب‌گیری نایت‌گارد'],['essix','قالب‌گیری Essix'],['pmma','قالب‌گیری PMMA'],['sgd','قالب‌گیری سرجیکال گاید'],['pmmail','قالب‌گیری PMMA ایمدیت لود'],['deliv2','تحویل مجدد روکش نهایی']];
+const PK4_TN=Object.fromEntries(PK4_TY),PK4_TEETH={impr:1,crimpr:1,rscr:1,rabt:1,deliv:1,deliv2:1},PK4_CEM={kerr:'Kerr',gc:'GC',pc:'PC'};
 const PK4_Q=[['UR',[8,7,6,5,4,3,2,1]],['UL',[1,2,3,4,5,6,7,8]],['LR',[8,7,6,5,4,3,2,1]],['LL',[1,2,3,4,5,6,7,8]]];
-Object.keys(L5W).forEach(k=>delete L5W[k]);PK4_TY.forEach(([k,n])=>L5W[k]=n);
+const L5W=Object.fromEntries(PK4_TY);
 const pk4N=v=>{const n=Math.round(Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,'')));return isFinite(n)&&n>0?n:0};
 const pk4Roles=pt=>{const a=Object.keys(pt).filter(t=>pt[t]==='a'),p=Object.keys(pt).filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 function resetProsthesisStep(){if(!L5)return;L5.pt={};L5.redo=false;L5.cem='';L5.amt='';L5.pk4=1;try{const m=l4Map(PF&&PF.j);Object.keys(m||{}).forEach(k=>{if(m[k]==='a'||m[k]==='p')L5.pt[k]=m[k]})}catch(e){}}
