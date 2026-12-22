@@ -9,14 +9,19 @@ const pk4N=v=>{const n=Math.round(Number(toEn(String(v==null?'':v)).replace(/[^\
 const pk4Roles=pt=>{const a=Object.keys(pt).filter(t=>pt[t]==='a'),p=Object.keys(pt).filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
 function pk4Reset(){if(!L5)return;L5.pt={};L5.redo=false;L5.cem='';L5.amt='';L5.pk4=1;try{const m=l4Map(PF&&PF.j);Object.keys(m||{}).forEach(k=>{if(m[k]==='a'||m[k]==='p')L5.pt[k]=m[k]})}catch(e){}}
 
-function pk4Block__0(){const s=L5,w=s.work;if(!w)return '';const tt=!!PK4_TEETH[w],free=tt&&s.redo;
+/* What the doctor registers for the chosen work of a prosthesis session: teeth, redo, cement and the amount. */
+function pk4Block(){
+  /* the second delivery of the final crown is never a free redo */
+  try{if(L5&&L5.work==='deliv2')L5.redo=false}catch(e){}
+  const s=L5,w=s.work;if(!w)return '';const tt=!!PK4_TEETH[w],free=tt&&s.redo;
   let h='<div class="pk4b">';
-  if(tt)h+=`<div class="pk4ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${Object.keys(s.pt).length?' — '+esc(pk4Roles(s.pt)):''}</p><div class="pk4teeth">${PK4_Q.map(([q,L])=>`<div class="pk4q"><small>${QNAME[q]}</small>${L.map(n=>{const k=q+n,r=s.pt[k]||'';return `<button type="button" class="t${r==='a'?' a13pa':r==='p'?' a13pp':''}" data-pk4t="${k}" aria-pressed="${!!r}">${fa(n)}</button>`}).join('')}</div>`).join('')}</div>
-    <div class="grp"><span>مجدد بوده؟</span><div class="chips"><button type="button" class="chip" data-pk4redo="0" aria-pressed="${!s.redo}">نه</button><button type="button" class="chip" data-pk4redo="1" aria-pressed="${!!s.redo}">بله، ${esc(PK4_TN[w])} مجدد (رایگان)</button></div></div></div>`;
+  if(tt)h+=sessionTeethHTML(s,w);
   if(w==='cem')h+=`<div class="grp"><span>نوع چسب *</span><div class="chips">${Object.keys(PK4_CEM).map(k=>`<button type="button" class="chip" data-pk4cem="${k}" aria-pressed="${s.cem===k}">${PK4_CEM[k]}</button>`).join('')}</div></div>`;
-  h+=`<label class="f">مبلغ این جلسه برای حسابداری (تومان) — خالی = تعرفه‌ی فهرست حسابداری<input id="pk4_amt" class="price" inputmode="numeric" value="${free?'۰':esc(s.amt?fmtInput(String(s.amt)):'')}"${free?' disabled':''} placeholder="تومان"></label>${free?'<p class="note">مرحله‌ی مجدد رایگان است؛ مبلغ صفر.</p>':''}</div>`;return h}
-/* pk4Block layer 1 (was js/prosthesis/070-m22.js) */
-function pk4Block() { try { if (L5 && L5.work === 'deliv2') L5.redo = false } catch (e) { } let h = pk4Block__0.apply(this, arguments); try { if (L5 && L5.work === 'deliv2') { h = m22NoRedo(h).replace('<div class="pk4b">', '<div class="pk4b"><p class="note">روکش نهایی برای بار دوم (یا بیشتر) به بیمار تحویل شد. مبلغ اختیاری است؛ اگر خالی بماند چیزی به حساب بیمار اضافه نمی‌شود.</p>') } } catch (e) { } return h }
+  h+=`<label class="f">مبلغ این جلسه برای حسابداری (تومان) — خالی = تعرفه‌ی فهرست حسابداری<input id="pk4_amt" class="price" inputmode="numeric" value="${free?'۰':esc(s.amt?fmtInput(String(s.amt)):'')}"${free?' disabled':''} placeholder="تومان"></label>${free?'<p class="note">مرحله‌ی مجدد رایگان است؛ مبلغ صفر.</p>':''}</div>`;
+  try { if (L5 && L5.work === 'deliv2') { h = m22NoRedo(h).replace('<div class="pk4b">', '<div class="pk4b"><p class="note">روکش نهایی برای بار دوم (یا بیشتر) به بیمار تحویل شد. مبلغ اختیاری است؛ اگر خالی بماند چیزی به حساب بیمار اضافه نمی‌شود.</p>') } } catch (e) { } return h }
+
+function sessionTeethHTML(s,w){return `<div class="pk4ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${Object.keys(s.pt).length?' — '+esc(pk4Roles(s.pt)):''}</p><div class="pk4teeth">${PK4_Q.map(([q,L])=>`<div class="pk4q"><small>${QNAME[q]}</small>${L.map(n=>{const k=q+n,r=s.pt[k]||'';return `<button type="button" class="t${r==='a'?' a13pa':r==='p'?' a13pp':''}" data-pk4t="${k}" aria-pressed="${!!r}">${fa(n)}</button>`}).join('')}</div>`).join('')}</div>
+    <div class="grp"><span>مجدد بوده؟</span><div class="chips"><button type="button" class="chip" data-pk4redo="0" aria-pressed="${!s.redo}">نه</button><button type="button" class="chip" data-pk4redo="1" aria-pressed="${!!s.redo}">بله، ${esc(PK4_TN[w])} مجدد (رایگان)</button></div></div></div>`}
 const pk4Ex=s=>[s.pt&&Object.keys(s.pt).length?pk4Roles(s.pt):'',s.redo?(s.re2?'بار دوم به بعد':'مجدد (رایگان)'):'',s.cem?'چسب '+(PK4_CEM[s.cem]||s.cem):'',s.amt?'مبلغ '+fa(s.amt)+' تومان':''].filter(Boolean).join(' · ');
 function pk4Prev(j){const S=Array.isArray((j.pros||{}).sess)?j.pros.sess:[];if(!S.length)return '';return `<div class="l5sec pk4h"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().slice(0,8).map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.ty&&pk4Ex(s)?`<div class="meta pk4x">${esc(pk4Ex(s))}</div>`:''}${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`}
 
@@ -29,5 +34,5 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||i.id!=='pk4_amt'||
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5w]');if(!t||!L5||!PF||PF.sess!==L5)return;L5.redo=false;L5.cem='';L5.amt='';setTimeout(()=>{try{if(L5&&PF&&PF.sess===L5)renderFile()}catch(x){}},0)},true);});
 /* checks + the extra fields go with the session */
 
-/* api layer 33: folded into api__33 (js/core/001-perf1.js) */
+/* api layer 33: folded into api (js/core/001-perf1.js) */
 /* the lab order after the session no longer needs a separate «تعیین پایه و پونتیک» when the teeth were marked here (the server stores the map from the session) */

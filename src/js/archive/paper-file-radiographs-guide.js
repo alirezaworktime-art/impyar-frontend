@@ -31,19 +31,20 @@ async function a9Prep(file) { if (file.type === 'application/pdf' || !/^image\//
   const draw = (max, q) => { const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s)); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q) };
   let d = draw(3000, 0.88); if (d.length > 1.85e6) d = draw(2400, 0.82); if (d.length > 1.85e6) d = draw(2000, 0.78); if (d.length > 1.85e6) d = draw(1600, 0.72);
   return { mime: 'image/jpeg', data: d.split(',')[1], thumb: draw(260, 0.7) } }
-async function a9Add__0(files) { const m = $('a9Msg'); for (let i = 0; i < files.length; i++) { try { if (m) m.textContent = `در حال آماده‌سازی ${fa(i + 1)} از ${fa(files.length)}…`; const p = await a9Prep(files[i]); const it = { kind: A9.kind || 'opg', name: files[i].name || '', mime: p.mime, data: p.data, thumb: p.thumb };
+async function a9Add(files){
+  // PDF pages become separate pictures first
+  const note = $('a9Msg'); let pics; try { pics = await a10Expand(files, 3000, (i, n) => { if (note) note.textContent = `تبدیل PDF: صفحه‌ی ${fa(i)} از ${fa(n)}…` }, true) } catch (e) { alertMsg(e.message); if (note) note.textContent = ''; return }
+  const m = $('a9Msg'); for (let i = 0; i < pics.length; i++) { try { if (m) m.textContent = `در حال آماده‌سازی ${fa(i + 1)} از ${fa(pics.length)}…`; const p = await a9Prep(pics[i]); const it = { kind: A9.kind || 'opg', name: pics[i].name || '', mime: p.mime, data: p.data, thumb: p.thumb };
       if (A6 && A6.id) { await api('fileAdd', { id: A6.id, sendId: uuid(), file: it }, { timeout: 90000 }); const j = await api('get', { id: A6.id }); if (A6 && A6.j) A6.j.files = j.files || [] } else A9.pend.push(it) } catch (e) { alertMsg(e.message) } }
-  if (A6) { const w = $('a9Xr'); if (w) w.outerHTML = ARC9_XR() } }
-/* a9Add layer 1 (was js/archive/017-arc10.js) */
-async function a9Add(files) { const m = $('a9Msg'); let F; try { F = await a10Expand(files, 3000, (i, n) => { if (m) m.textContent = `تبدیل PDF: صفحه‌ی ${fa(i)} از ${fa(n)}…` }, true) } catch (e) { alertMsg(e.message); if (m) m.textContent = ''; return }
-  return a9Add__0.call(this, F) }
+  if (A6) { const w = $('a9Xr'); if (w) w.outerHTML = ARC9_XR() }
+}
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'a9In' && t.files && t.files.length) { e.stopPropagation(); const F = [...t.files]; t.value = ''; a9Add(F) } }, true);
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a9k],[data-a9px],[data-a9v]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.a9k) { A9.kind = t.dataset.a9k; document.querySelectorAll('[data-a9k]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); return }
   if (t.dataset.a9px) { A9.pend.splice(Number(t.dataset.a9px), 1); const w = $('a9Xr'); if (w) w.outerHTML = ARC9_XR(); return }
   if (t.dataset.a9v) a9View(t.dataset.a9v) }, true);});
 /* new file: the pending radiographs go up right after the save, before the file opens */
-/* api layer 23: folded into api__23 (js/core/001-perf1.js) */
+/* api layer 23: folded into api (js/core/001-perf1.js) */
 
 /* zoomable viewer: wheel / pinch to zoom, drag to pan, double-tap to reset; PDF opens in the usual sheet */
 let A9V = null;

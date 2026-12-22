@@ -1,5 +1,5 @@
 /* surgeon's file: «شروع مرحله‌ی پروتز» only after surgery, for a prosthesis-only patient or a paper file */
-/* pfPros layer: folded into pfPros__3 (js/core/001-perf1.js) */
+/* pfPros layer: folded into pfPros (js/core/001-perf1.js) */
 /* the reception form lives in the reception view: open it there when «طرح درمان دوباره» is used from the archive */
 
 

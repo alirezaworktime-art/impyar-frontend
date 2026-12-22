@@ -1,5 +1,11 @@
 /* the filled sheet as an image (A5) for the lab and the file */
-async function h9Sheet__0(){const H=LO.h9,W=1240,Hh=1754,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),F=getComputedStyle(document.body).fontFamily||'sans-serif';
+/* the filled sheet as an image for the lab and the file: the A5 form, then the voice-note line, then the typed notes under it */
+async function h9Sheet(){
+  const form=await drawLabOrderForm();
+  const sheet=await addVoiceNoteLine(form);
+  return addTypedOrderNotes(sheet)}
+/* the A5 order form itself */
+async function drawLabOrderForm(){const H=LO.h9,W=1240,Hh=1754,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),F=getComputedStyle(document.body).fontFamily||'sans-serif';
   x.fillStyle='#fff';x.fillRect(0,0,W,Hh);x.direction='rtl';x.textBaseline='middle';const G='#1f4d3a',T=(t,X,Y,s,w,col,al)=>{x.font=`${w||400} ${s||28}px ${F}`;x.fillStyle=col||'#111';x.textAlign=al||'right';x.fillText(String(t||''),X,Y)};
   const C=(X,Y,on)=>{x.beginPath();x.arc(X,Y,15,0,7);x.strokeStyle='#a08a3c';x.lineWidth=2.5;x.stroke();if(on){x.beginPath();x.arc(X,Y,9,0,7);x.fillStyle=G;x.fill()}};
   const R=(X,Y,w,h)=>{x.strokeStyle=G;x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,18):x.rect(X,Y,w,h);x.stroke()};
@@ -18,13 +24,13 @@ async function h9Sheet__0(){const H=LO.h9,W=1240,Hh=1754,c=document.createElemen
   y+=150;T('توضیحات :',W-70,y,30,800);if(H.draw){const im=new Image();await new Promise(res=>{im.onload=res;im.onerror=res;im.src=H.draw});const bw=W-140,bh=Hh-y-60,s=Math.min(bw/im.width,bh/im.height);x.drawImage(im,70+(bw-im.width*s)/2,y+20,im.width*s,im.height*s)}
   else for(let i=1;i<7;i++){x.setLineDash([4,10]);x.strokeStyle='#999';x.lineWidth=2;x.beginPath();x.moveTo(70,y+i*70);x.lineTo(W-70,y+i*70);x.stroke();x.setLineDash([])}
   return await new Promise(res=>c.toBlob(b=>res(new File([b],'برگه-دستورکار-'+(H.name||'بیمار').replace(/[\\/:*?"<>|]/g,'')+'.png',{type:'image/png'})),'image/png'))}
-/* h9Sheet layer 1 (was js/core/001-perf1.js) */
-async function h9Sheet__1(){const f=await h9Sheet__0.apply(this,arguments);const n=v9Files().length;if(!n)return f;
+/* number of voice notes at the bottom of the form; the plain form if there is none or drawing fails */
+async function addVoiceNoteLine(f){const n=v9Files().length;if(!n)return f;
   try{const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
     x.font=`700 28px ${getComputedStyle(document.body).fontFamily}`;x.fillStyle='#0b3b8c';x.fillText('🎙 '+fa(n)+' توضیح صوتی همراه این سفارش',im.width-70,im.height-50);
     return await new Promise(res=>c.toBlob(b=>res(new File([b],f.name,{type:'image/png'})),'image/png'))}catch(e){return f}}
-/* h9Sheet layer 2 (was js/core/001-perf1.js) */
-async function h9Sheet(){const f=await h9Sheet__1.apply(this,arguments);try{const H=LO&&LO.h9,X=l6Extra(H),tb=Object.keys(X.tbrand);if(!X.txt&&!tb.length)return f;
+/* brand of each tooth and the typed notes, in extra space below the form; the form as it is if there is none or drawing fails */
+async function addTypedOrderNotes(f){try{const H=LO&&LO.h9,X=l6Extra(H),tb=Object.keys(X.tbrand);if(!X.txt&&!tb.length)return f;
   const im=await createImageBitmap(f),W=im.width,F=getComputedStyle(document.body).fontFamily||'sans-serif',m=document.createElement('canvas').getContext('2d');m.font=`400 28px ${F}`;
   const wrap=t=>{const out=[];String(t).split('\n').forEach(p=>{let ln='';p.split(/\s+/).forEach(w=>{const tt=ln?ln+' '+w:w;if(m.measureText(tt).width>W-140&&ln){out.push(ln);ln=w}else ln=tt});out.push(ln)});return out};
   const L=[];if(tb.length)L.push(['b','برند هر دندان:'],...wrap(tb.map(k=>l6Fdi(k)+': '+X.tbrand[k]).join('   ')).map(s=>['t',s]));if(X.txt)L.push(['b','توضیحات تایپ‌شده:'],...wrap(X.txt).map(s=>['t',s]));

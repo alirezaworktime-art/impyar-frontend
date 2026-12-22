@@ -19,7 +19,8 @@ function arbOpen(l,t){const m=(l.imp||{})[t]||{},last=ARB.last||{};const b=m.b||
   ARB.p={lid:l.id,t,had:l.teeth.includes(t),b,c,d:m.d||'',len:m.l||'',ob:c||!b?'':b};arbDraw();
   /* m2 (owner 2026-11-10): «فیل اولیه» state of the tooth */ try { if (ARB.p) { ARB.p.f = m3F(l, t); ARB.p.orig = (l.imp || {})[t]; ARB.p.m3 = 1; arbDraw() } } catch (e) {}
   /* m44b (owner 2026-11-17): second fixture after «فیل اولیه» */ try{if(ARB.p&&l&&l.k==='imp'){ARB.p.m44=!!(m3F(l,t)&&m44bComp(l,t));ARB.p.m44l=1;arbDraw()}}catch(e){console.error('m44b open',e)}}
-function arbDraw__0(){const P=ARB.p;if(!P)return;const C=catM()||[],c=P.c,chip=(on,attr,txt)=>`<button type="button" class="chip" ${attr} aria-pressed="${!!on}">${esc(txt)}</button>`;
+/* the brand / diameter / length sheet of one tooth */
+function drawImplantSheet(){const P=ARB.p;if(!P)return;const C=catM()||[],c=P.c,chip=(on,attr,txt)=>`<button type="button" class="chip" ${attr} aria-pressed="${!!on}">${esc(txt)}</button>`;
   const br=ARB_GO.concat(['']).map(g=>{const L=C.filter(x=>(ARB_GL[x.g]?x.g:'')===g);if(!L.length)return '';return `<div class="arbg"><span>${g?ARB_GL[g]:'سایر'}</span><div class="chips">${L.map(x=>chip(c===x,`data-arbb="${esc(arbLbl(x))}"`,arbLbl(x))).join('')}</div></div>`}).join('');
   const ds=c?c.d:[],ls=c?(catLens(c,P.d)||[]):[];
   const dRow=`<div class="arbg"><span>قطر</span><div class="chips">${ds.map(d=>chip(P.d===d,`data-arbd="${esc(d)}"`,faD(String(d)))).join('')}<input class="arbi" data-arbdi="1" inputmode="decimal" placeholder="سایر" value="${esc(ds.includes(P.d)?'':P.d)}" aria-label="قطر دیگر"></div></div>`;
@@ -28,13 +29,16 @@ function arbDraw__0(){const P=ARB.p;if(!P)return;const C=catM()||[],c=P.c,chip=(
     ${dRow}${lRow}<p class="note">${P.b?'برند: <b>'+esc(P.b)+'</b> · گروه '+(ARB_GL[arbG(P.b)]||'')+' · تعرفه '+fa(arbDef(arbG(P.b)))+' تومان':'برند را انتخاب کنید.'}</p><div class="msg" id="arbMsg" role="alert"></div>
     <div class="btns"><button type="button" class="btn" id="arbOk">ثبت</button>${P.had?'<button type="button" class="btn ghost danger" id="arbDel">برداشتن این دندان</button>':''}<button type="button" class="btn ghost" id="arbNo">انصراف</button></div>`);
   s.hidden=false;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true')}
-/* arbDraw layers (was js/archive/051-m2.js, js/archive/102-m44b.js) */
-function arbDraw(){const r=arbDraw__0.apply(this,arguments);
-  /* m2 (owner 2026-11-10): «کاشت موفق / فیل اولیه» row */ try { const s = $('arbSh'), P = ARB.p; if (s && P && !s.querySelector('[data-m3f]')) { const m = s.querySelector('#arbMsg');
-    if (m) m.insertAdjacentHTML('beforebegin', `<div class="arbg m3row"><span>وضعیت</span><div class="chips"><button type="button" class="chip" data-m3f="0" aria-pressed="${!P.f}">کاشت موفق</button><button type="button" class="chip" data-m3f="1" aria-pressed="${!!P.f}">فیل اولیه</button></div></div>`) } } catch (e) {}
-  /* m44b (owner 2026-11-17): «فیکسچر دوم» row */ try{const s=$('arbSh'),P=ARB.p;if(s&&P&&P.m44l&&!s.querySelector('#m44bRow')){const m=s.querySelector('#arbMsg');
-    if(m)m.insertAdjacentHTML('beforebegin',`<div class="arbg m44brow" id="m44bRow"${P.f?'':' hidden'}><span>بعد از فیل، روی همین دندان دوباره کاشته شد؟</span><div class="chips"><button type="button" class="chip" data-m44b="0" aria-pressed="${!P.m44}">نه</button><button type="button" class="chip" data-m44b="1" aria-pressed="${!!P.m44}">بله، فیکسچر دوم کاشته شد</button></div><small class="note">با «ثبت»، پنجره‌ی برند و سایز فیکسچر دوم باز می‌شود؛ فیکسچر دوم ردیف جدا با تعرفه‌ی خودش می‌شود.</small></div>`)}}catch(e){}
-  return r}
+
+/* owner 2026-11-10: «کاشت موفق / فیل اولیه» row */
+function addPlacementRow(){try { const s = $('arbSh'), P = ARB.p; if (s && P && !s.querySelector('[data-m3f]')) { const m = s.querySelector('#arbMsg');
+    if (m) m.insertAdjacentHTML('beforebegin', `<div class="arbg m3row"><span>وضعیت</span><div class="chips"><button type="button" class="chip" data-m3f="0" aria-pressed="${!P.f}">کاشت موفق</button><button type="button" class="chip" data-m3f="1" aria-pressed="${!!P.f}">فیل اولیه</button></div></div>`) } } catch (e) {}}
+
+/* owner 2026-11-17: «فیکسچر دوم» row */
+function addSecondFixtureRow(){try{const s=$('arbSh'),P=ARB.p;if(s&&P&&P.m44l&&!s.querySelector('#m44bRow')){const m=s.querySelector('#arbMsg');
+    if(m)m.insertAdjacentHTML('beforebegin',`<div class="arbg m44brow" id="m44bRow"${P.f?'':' hidden'}><span>بعد از فیل، روی همین دندان دوباره کاشته شد؟</span><div class="chips"><button type="button" class="chip" data-m44b="0" aria-pressed="${!P.m44}">نه</button><button type="button" class="chip" data-m44b="1" aria-pressed="${!!P.m44}">بله، فیکسچر دوم کاشته شد</button></div><small class="note">با «ثبت»، پنجره‌ی برند و سایز فیکسچر دوم باز می‌شود؛ فیکسچر دوم ردیف جدا با تعرفه‌ی خودش می‌شود.</small></div>`)}}catch(e){}}
+
+function arbDraw(){drawImplantSheet();addPlacementRow();addSecondFixtureRow()}
 function arbClose(){/* m44b (owner 2026-11-17) */ const P=ARB.p,l=P&&A6?a6L(P.lid):null,before=l&&l.imp?l.imp[P.t]:null,saved=!!(l&&before&&before!==P.orig&&(l.teeth||[]).includes(P.t));
   /* m2 (owner 2026-11-10): keep the «فیل اولیه» flag */ try { const P = ARB.p; if (P && P.m3) { const l = a6L(P.lid), m = l && l.imp && l.imp[P.t]; if (m && m !== P.orig) { if (P.f) m.f = 1; else delete m.f } } } catch (e) {}
   const s=$('arbSh');if(s)s.hidden=true;ARB.p=null;
@@ -63,8 +67,14 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!A6)re
   if(d.arbli){P.len=toEn(i.value.trim());$('arbSh').querySelectorAll('[data-arbl]').forEach(b=>b.setAttribute('aria-pressed','false'));return}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARB.p){arbClose()}});});
 /* save: every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
-/* api layer 13: folded into api__13 (js/core/001-perf1.js) */
+/* api layer 13: folded into api (js/core/001-perf1.js) */
 /* file box and PDF: every tooth with its own brand and size */
-function arbBr__0(l,html){const I=l.imp||{},T=(l.teeth||[]).filter(t=>I[t]&&I[t].b);if(!T.length)return '';const s=T.map(t=>toothTxt([t])+' '+I[t].b+(I[t].d&&I[t].l?' '+faD(String(I[t].d))+'×'+faD(String(I[t].l)):'')).join('، ');return html?' ('+esc(s)+')':' ('+s+')'}
-/* arbBr layer (was js/archive/051-m2.js): file box and PDF name the «فیل اولیه» teeth */
-function arbBr(l, html) { const s = arbBr__0.apply(this, arguments); try { const F = (l.teeth || []).filter(t => m3F(l, t)); if (!F.length || !s) return s; const add = ' — فیل اولیه: ' + toothTxt(F); return html ? s.replace(/\)$/, esc(add) + ')') : s.replace(/\)$/, add + ')') } catch (e) { return s } }
+/* file box and PDF: every tooth with its own brand and size, then the «فیل اولیه» teeth */
+function arbBr(l,html){
+  const I=l.imp||{},T=(l.teeth||[]).filter(t=>I[t]&&I[t].b);let s='';
+  if(T.length){const list=T.map(t=>toothTxt([t])+' '+I[t].b+(I[t].d&&I[t].l?' '+faD(String(I[t].d))+'×'+faD(String(I[t].l)):'')).join('، ');s=html?' ('+esc(list)+')':' ('+list+')'}
+  try { const F = (l.teeth || []).filter(t => m3F(l, t));
+    if (!F.length || !s) return s;
+    const add = ' — فیل اولیه: ' + toothTxt(F);
+    return html ? s.replace(/\)$/, esc(add) + ')') : s.replace(/\)$/, add + ')') } catch (e) { return s }
+}

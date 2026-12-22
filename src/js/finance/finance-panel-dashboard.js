@@ -29,11 +29,17 @@ function finMsg(t,bad){const m=$('finMsg');if(m){m.className='msg '+(bad?'err':'
 /* ---------- panel ---------- */
 async function loadFin(){const N=$('finNav');N.innerHTML=xlNav();
   $('finMain').innerHTML='<div class="empty">در حال بارگذاری…</div>';try{await finCat(true);await finRender()}catch(e){$('finMain').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-async function finRender__0(){document.querySelectorAll('[data-fsec]').forEach(b=>b.setAttribute('aria-current',b.dataset.fsec===FIN.sec));const M=$('finMain'),s=FIN.sec;
+/* the chosen section of the finance page */
+async function drawFinanceSection(){
+  document.querySelectorAll('[data-fsec]').forEach(b=>b.setAttribute('aria-current',b.dataset.fsec===FIN.sec));const M=$('finMain'),s=FIN.sec;
   const head=t=>`<div class="qhead"><h2>${esc(t)}</h2></div><div class="msg" id="finMsg"></div>`;M.innerHTML=head(xlSecName(s))+'<div id="finB"><div class="empty">در حال بارگذاری…</div></div>';
   try{await (FREND[s]||(()=>{}))($('finB'))}catch(e){$('finB').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* finRender layer 1 (was js/finance/128-dm4.js) */
-function finRender() { if (FIN.due7) DM4.chq = true; if (FIN.sec !== 'rcv') DM4.chq = false; try { dm4Draw() } catch (e) { } return finRender__0.apply(this, arguments) }
+
+function finRender(){
+  if(FIN.due7)DM4.chq=true;
+  if(FIN.sec!=='rcv')DM4.chq=false;
+  try{dm4Draw()}catch(e){}
+  return drawFinanceSection()}
 const FREND={};
 /* dashboard */
 FREND.dash=async B=>{const [y,m]=jYM(),months=[];for(let i=5;i>=0;i--){let yy=y,mm=m-i;while(mm<1){mm+=12;yy--}months.push(jmRange(yy,mm))}

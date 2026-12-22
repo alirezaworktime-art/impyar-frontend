@@ -28,14 +28,14 @@ function secFrom(d){const S=blankSections();SECTIONS.forEach(x=>{let v=(d||{})[x
   /* m55a (owner, 2026-11-18): the zygoma / nasal / pterygoid tariffs stored in the plan (was js/plan/124-m55a.js) */
   try { const ip = (d && d.imp && d.imp.ip) || {}; ['z', 'n', 't'].forEach(k => { if (ip['sp' + k] !== undefined && ip['sp' + k] !== '') S.imp.ip['sp' + k] = fmtInput(ip['sp' + k]) }) } catch (e) { }
   return S}
-function toDoc__0(r){const o={h:{...r.h},med:medNorm(r.med),s:secDoc(r.s),s2:r.alt.mode==='full'&&r.sx&&r.sx[0]?secDoc(r.sx[0]):null,sx:r.alt.mode==='full'&&r.sx?r.sx.map(secDoc):[],alt:{...r.alt},brand:r.brand,pay:{...r.pay},status:r.status==='new'?'draft':r.status};
-  ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});return o}
-/* toDoc layer 1 (was js/core/001-perf1.js) */
-function toDoc__1(r){const o=toDoc__0(r);if(r&&r.quote)o.quote=r.quote;return o}
-/* toDoc layer 2 (was js/core/001-perf1.js) */
-function toDoc__2(r){const o=toDoc__1(r);if(r&&typeof r._v==='string')o._v=r._v;if(r&&r._sgd)o.sgDiff=r._sgd;return o}
-/* toDoc layer 3 (was js/plan/044-q7.js) */
-function toDoc(r){const o=toDoc__2.apply(this,arguments);try{if(r&&r.alts&&r.alts.plans)o.alts=Object.assign({},r.alts,{plans:r.alts.plans.map(p=>({no:p.no,s:secDoc(p.s)}))})}catch(e){}return o}
+/* the open form → the record that is saved */
+function toDoc(r){const o={h:{...r.h},med:medNorm(r.med),s:secDoc(r.s),s2:r.alt.mode==='full'&&r.sx&&r.sx[0]?secDoc(r.sx[0]):null,sx:r.alt.mode==='full'&&r.sx?r.sx.map(secDoc):[],alt:{...r.alt},brand:r.brand,pay:{...r.pay},status:r.status==='new'?'draft':r.status};
+  ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(r[k]!==undefined)o[k]=r[k]});
+  if(r.quote)o.quote=r.quote;
+  if(typeof r._v==='string')o._v=r._v;
+  if(r._sgd)o.sgDiff=r._sgd;
+  try{if(r.alts&&r.alts.plans)o.alts=Object.assign({},r.alts,{plans:r.alts.plans.map(p=>({no:p.no,s:secDoc(p.s)}))})}catch(e){}
+  return o}
 function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=medNorm(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
   r.s=secFrom(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(secFrom):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
@@ -56,20 +56,22 @@ __onReady(()=>{setInterval(ldSave,1500);addEventListener('pagehide',ldSave);docu
 function planEmpty(r){const has=S=>S&&Object.values(S).some(v=>Object.values(v.sel||{}).some(Boolean)||num(v.cnt)||(v.text||'').trim()||(v.jc&&(num(v.jc.U)||num(v.jc.L)))||Object.values(v.icnt||{}).some(x=>num(x))||Object.values(v.isel||{}).some(Boolean));
   return !has(r.s)&&!(r.alt.mode==='full'&&(r.sx||[]).some(has))&&!(r.alt.mode==='text'&&(r.alt.text||'').trim())}
 /* prefer the newest of: server copy, unsent outbox copy, local safety copy */
-function newestDoc__0(id,serverDoc){let best=serverDoc,bt=serverDoc&&serverDoc.updatedAt||'';
+function newestDoc(id,serverDoc){
+  /* a local copy made from another server version is kept aside first */
+  try{const l=ldGet(id);if(l&&serverDoc&&typeof l._v==='string'&&typeof serverDoc._v==='string'&&l._v!==serverDoc._v)fx6bKeep({id,data:l},false)}catch(e){}
+  let best=serverDoc,bt=serverDoc&&serverDoc.updatedAt||'';
   OUTBOX.filter(o=>o.id===id&&o.payload&&o.payload.record).forEach(o=>{const d=o.payload.record.data;if(d&&(d.updatedAt||'')>bt){best=d;bt=d.updatedAt}});
   const l=ldGet(id);if(l&&(l.updatedAt||'')>bt){best=l;bt=l.updatedAt}
   return best===serverDoc?null:best}
-/* newestDoc layer 1 (was js/core/001-perf1.js) */
-function newestDoc(id,serverDoc){try{const l=ldGet(id);if(l&&serverDoc&&typeof l._v==='string'&&typeof serverDoc._v==='string'&&l._v!==serverDoc._v)fx6bKeep({id,data:l},false)}catch(e){}return newestDoc__0(id,serverDoc)}
 const BRAND_SEC=['imp','ovd'];
 const needBrand=r=>[PV(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>PV(r,i+2)):[]).some(p=>BRAND_SEC.some(id=>rowUsed(p,SEC[id])));
 const dm1Br=r=>{try{const bp=((r.s||{}).imp||{}).bp||{},L=BRANDS.map(b=>b.k).filter(k=>num(bp[k])>0);return L.length?L:BRANDS.map(b=>b.k)}catch(e){return BRANDS.map(b=>b.k)}};
 const effBrand=r=>r.brand&&r.brand!=='ref'?r.brand:(()=>{const T0=totals(r),L=dm1Br(r);return L.reduce((a,k)=>T0.surg[k]<T0.surg[a]?k:a,L[0])})();
 const planTotal=r=>{const T0=totals(PV(r,1)),g=(r.brand==='ref'?Math.min(...dm1Br(r).map(k=>T0.surg[k])):T0.surg[r.brand])+T0.pros;let d=0;try{d=discAmt(r,g)}catch(e){}return g-d};
-async function saveRecord__0(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
+async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
   const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});
-  r.id=j.id;dirty=false;ldDel(r.id);const q=QITEMS.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}return j}
-/* saveRecord layer 1 (was js/core/001-perf1.js) */
-async function saveRecord(r){const j=await saveRecord__0(r);try{if(j&&typeof j.ver==='string'){r._v=j.ver;const q=QITEMS.find(v=>v.id===r.id);if(q&&q.data)q.data._v=j.ver}}catch(e){}return j}
+  r.id=j.id;dirty=false;ldDel(r.id);const q=QITEMS.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}
+  /* the version the server gave: the next save is checked against it */
+  try{if(j&&typeof j.ver==='string'){r._v=j.ver;const q=QITEMS.find(v=>v.id===r.id);if(q&&q.data)q.data._v=j.ver}}catch(e){}
+  return j}
 

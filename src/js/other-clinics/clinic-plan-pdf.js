@@ -8,7 +8,7 @@ const m19Plan = () => typeof OC3 !== 'undefined' && OC3.mode === 'plan' && !!OC3
 /* form: guide card + notes */
 
 /* the guide card redraws itself in place (q5Mount needs #q5Card); keep what was typed in the note */
-/* api layer 43: folded into api__43 (js/core/001-perf1.js) */
+/* api layer 43: folded into api (js/core/001-perf1.js) */
 /* PDF */
 const m19Img = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src });
 const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.test(String(n || '').trim()) ? String(n).trim() : 'کلینیک ' + String(n || '').trim();

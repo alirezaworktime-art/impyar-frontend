@@ -34,10 +34,10 @@ function a6Input(e){const R=$('a6Root'),i=e.target;if(!A6||!R||!R.contains(i))re
   if(i.id==='a6Stage'){A6.stage=i.value;A6.dirty=true;if(e.type==='change')a6Render();return}
   if(i.id==='a6Due'){A6.dueJ=i.value.trim();A6.dueTouched=true;A6.dirty=true;return}}
 /* light refresh of the money summary while typing (keeps the focused field) */
-function a6MoneyLite__0(){const m=$('a6Money');if(!m)return;const C=a6Calc();m.querySelectorAll('.a6sum b,.a6dr b').forEach(()=>{});
+function a6MoneyLite(){const m=$('a6Money');
+  if(m){const C=a6Calc();m.querySelectorAll('.a6sum b,.a6dr b').forEach(()=>{});
   const tb=$('a6Tab');if(tb)tb.innerHTML=a6TabHTML(C);
   const dr=m.querySelectorAll('.a6disc .a6dr b');if(dr[0])dr[0].textContent=fa(C.dc);if(dr[1])dr[1].textContent=fa(C.dd);if(dr[2])dr[2].textContent=fa(C.dc+C.dd);
   const sm=m.querySelectorAll('.a6sum b');if(sm[0])sm[0].textContent=fa(C.net)+' تومان';if(sm[1])sm[1].textContent=fa(C.paid);const im=m.querySelector('.a6sum.imp b');if(im){im.textContent=fa(C.imp);im.parentNode.hidden=!C.imp}const big=m.querySelector('.a6sum.big b');if(big)big.textContent=fa(Math.max(0,C.bal))+' تومان'+(C.bal<0?' · بستانکار '+fa(-C.bal):'')}
-/* a6MoneyLite layer 1 (was js/archive/020-gd2.js) */
-function a6MoneyLite() { const r = a6MoneyLite__0.apply(this, arguments); try { const o = $('a9gdo'); if (o) o.textContent = fa(a9GdAmt()) } catch (e) { } return r }
+  /* guide amount */try { const o = $('a9gdo'); if (o) o.textContent = fa(a9GdAmt()) } catch (e) { }}
 __onReady(()=>{document.addEventListener('input',a6Input);document.addEventListener('change',a6Input);});

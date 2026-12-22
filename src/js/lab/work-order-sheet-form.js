@@ -4,20 +4,22 @@ const H9={crown:['post','PFM','Zirconia'],imp:['بیس و وکس','رزین پت
   itype:['Implant (zirconia)','Implant (PFM)','سمان شونده','پیچ شونده','اسکروسمنت'],imat:['مونولیتیک','پرسلن']};
 const H9N=[8,7,6,5,4,3,2,1];
 function h9Brands(j){const imp=implantsOf(j);return [...new Set(Object.keys(imp).map(k=>imp[k].b).filter(Boolean))]}
-function h9Init__0(j){if(!LO)return;if(LO.h9)return LO.h9;const r=fromDoc(PF.id,j.data||{}),h=r.h||{},M=(j.pros||{}).map||{},imp=implantsOf(j);
+/* The lab-order sheet starts filled from the patient's file. */
+function h9Init(j){if(!LO)return;if(LO.h9)return LO.h9;const r=fromDoc(PF.id,j.data||{}),h=r.h||{},M=(j.pros||{}).map||{},imp=implantsOf(j);
   const base=Object.keys(M).length?Object.keys(M).filter(k=>M[k]==='a'):Object.keys(imp),pon=Object.keys(M).filter(k=>M[k]==='p');
   const ses=((j.surg||{}).sessions||[]),asst=(ses.length&&ses[ses.length-1].asst)||'';
   LO.h9={doc:PROSDOC()||USERNAME||LO.doc||'',brand:h9Brands(j).join('، ')||LO.sys||'',asst,name:h.name||'',file:'',day:jDay(tDay()),shade:LO.shade||'',age:h.age||'',
-    photo:'',crown:[],imp:[],itype:[],imat:[],base:base.filter(k=>isTooth(k)),pon:pon.filter(k=>isTooth(k)),draw:'',drawN:0};return LO.h9}
-/* h9Init layer 1 (was js/surgery/058-m10.js) */
-function h9Init(j) { const fresh = !(LO && LO.h9); const r = h9Init__0.apply(this, arguments); try { if (fresh && r && !r.file && PF) { const h = (fromDoc(PF.id, (j && j.data) || {}).h) || {}; r.file = String(h.file || h.pfile || '') } } catch (e) { } return r }
+    photo:'',crown:[],imp:[],itype:[],imat:[],base:base.filter(k=>isTooth(k)),pon:pon.filter(k=>isTooth(k)),draw:'',drawN:0};
+  /* file number: the patient's own, else the paper file */
+  const f=LO.h9;try{if(f&&PF){const p=fromDoc(PF.id,(j&&j.data)||{}).h||{};f.file=String(p.file||p.pfile||'')}}catch(e){}
+  return f}
 function h9Chart(g,sel){const row=j=>`<div class="h9row" dir="ltr">${H9N.map(n=>h9T(g,j+'R'+n,n,sel)).join('')}<b class="h9mid"></b>${H9N.slice().reverse().map(n=>h9T(g,j+'L'+n,n,sel)).join('')}</div>`;
   return `<div class="h9chart"><div class="h9ct">${g==='base'?'پایه':'پونتیک'}</div>${row('U')}<div class="h9line"></div>${row('L')}</div>`}
 function h9T(g,k,n,sel){return `<button type="button" class="h9t" data-h9t="${g}" data-k="${k}" aria-pressed="${sel.includes(k)}">${n}</button>`}
 function h9Opt(g,v){const on=(LO.h9[g]||[]).includes(v);return `<button type="button" class="h9o" data-h9o="${g}" data-v="${esc(v)}" aria-pressed="${on}"><i></i><span dir="auto">${esc(v)}</span></button>`}
-function h9Field__0(k,l,o){return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(LO.h9[k]||'')}"${o||''}></label>`}
-/* h9Field layer 1 (was js/core/001-perf1.js) */
-function h9Field(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||ROLE==='lab')return h9Field__0.apply(this,arguments);const v=LO.h9[k]||'',L=h9Opts(k);if(v&&!L.includes(v))L.unshift(v);
+// One field of the lab order header: doctor, brand, assistant and shade are lists (not for the lab itself), the rest is free text.
+function h9Field(k,l,o){if(!['doc','brand','asst','shade'].includes(k)||ROLE==='lab')return `<label class="h9f"><span>${l}</span><input data-h9f="${k}" value="${esc(LO.h9[k]||'')}"${o||''}></label>`;
+  const v=LO.h9[k]||'',L=h9Opts(k);if(v&&!L.includes(v))L.unshift(v);
   return `<label class="h9f"><span>${l}</span><select data-h9f="${k}"${k==='shade'?' class="ltr"':''}><option value="">—</option>${L.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
 /* h9HTML: fix7c «ساخت برای» limited to the allowed pieces (f7cLF) around the sheet; then «ایمپلنت» / «روکش ایمپلنت» required marks (work-order sheet, l8) */
 function h9HTML(){let h=f7cLF(h9HTMLCore).apply(this,arguments);const st='<b class="l8req" aria-hidden="true">*</b>';
@@ -42,20 +44,30 @@ function h9HTMLCore(j){const H=h9Init(j);
   h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',l6TbHTML(H)+'<div class="h9notes')}}
 /* the whole order form = the sheet + scans (drop zone) + the existing message / buttons */
-/* loForm layer: folded into loForm__3 (js/core/001-perf1.js) */
+/* loForm layer: folded into loForm (js/core/001-perf1.js) */
 /* sheet → order fields the lab system already understands */
-function h9Apply__0(){const H=LO&&LO.h9;if(!H)return;const base=H.base.filter(isTooth),pon=H.pon.filter(isTooth),all=[...new Set(base.concat(pon))];
+function fillOrderFromSheet(){
+  const H=LO&&LO.h9;if(!H)return;const base=H.base.filter(isTooth),pon=H.pon.filter(isTooth),all=[...new Set(base.concat(pon))];
   LO.teeth=all;LO.all=[...new Set((LO.all||[]).concat(all))];LO.pon=pon;LO.shade=H.shade;LO.sys=H.brand;LO.doc=H.doc;
   const has=(g,v)=>(H[g]||[]).includes(v);LO.mat=has('itype','Implant (zirconia)')||has('crown','Zirconia')?'زیرکونیا':has('itype','Implant (PFM)')||has('crown','PFM')?'PFM':LO.mat;
   LO.ret=has('itype','پیچ شونده')||has('itype','اسکروسمنت')?'پیچی':has('itype','سمان شونده')?'سمانی':LO.ret;LO.type=pon.length?'بریج':all.length===1?'روکش تک':LO.type;
   const L=[['عکس دهانی',H.photo==='yes'?'دارد':H.photo==='no'?'ندارد':''],['روکش دندانی',H.crown.join('، ')],['ایمپلنت',H.imp.join('، ')],['روکش ایمپلنت',H.itype.concat(H.imat).join('، ')],['نام دستیار',H.asst],['شماره پرونده',H.file],['سن بیمار',H.age]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]);
   LO.note=('برگه‌ی دستورکار — '+L.join(' · ')+(H.draw?' · توضیحات دست‌نویس در تصویر برگه':'')).slice(0,990)}
-/* h9Apply layer 1 (was js/core/001-perf1.js) */
-function h9Apply__1(){const r=h9Apply__0.apply(this,arguments);try{const n=v9Files().length;if(n&&LO&&!/توضیح صوتی/.test(LO.note))LO.note=(LO.note+' · '+fa(n)+' توضیح صوتی پیوست است').slice(0,1000)}catch(e){}return r}
-/* h9Apply layer 2 (was js/core/001-perf1.js) */
-function h9Apply(){const r=h9Apply__1.apply(this,arguments);try{const H=LO&&LO.h9;if(!H)return r;const X=l6Extra(H),k=Object.keys(X.tbrand),ex=[];LO.tbrand=X.tbrand;LO.txt=X.txt;
+
+function addVoiceNoteCount(){
+  const n=v9Files().length;
+  if(n&&LO&&!/توضیح صوتی/.test(LO.note))LO.note=(LO.note+' · '+fa(n)+' توضیح صوتی پیوست است').slice(0,1000)}
+
+/* brand of every tooth and the free text of the sheet */
+function addToothBrandsAndText(){
+  const H=LO&&LO.h9;if(!H)return;const X=l6Extra(H),k=Object.keys(X.tbrand),ex=[];LO.tbrand=X.tbrand;LO.txt=X.txt;
     if(k.length){LO.sys=[...new Set(Object.values(X.tbrand))].join('، ');ex.push('برند هر دندان: '+k.map(t=>l6Fdi(t)+' '+X.tbrand[t]).join('، '))}
-    if(X.txt)ex.push('توضیحات: '+X.txt);if(ex.length)LO.note=(String(LO.note||'')+' · '+ex.join(' · ')).slice(0,1000)}catch(e){}return r}
+    if(X.txt)ex.push('توضیحات: '+X.txt);if(ex.length)LO.note=(String(LO.note||'')+' · '+ex.join(' · ')).slice(0,1000)}
+
+function h9Apply(){
+  fillOrderFromSheet();
+  try{addVoiceNoteCount()}catch(e){}
+  try{addToothBrandsAndText()}catch(e){}}
 function h9Read(){if(!LO||!LO.h9)return;document.querySelectorAll('[data-h9f]').forEach(i=>{LO.h9[i.dataset.h9f]=i.value});const d=$('lo_due');if(d){const iso=parseJ(d.value);LO.dueTxt=d.value;LO.due=iso||''}}
 
 /* the base / pontic chart is the prosthesis map: save it before the order (the server refuses an order without it) */

@@ -10,28 +10,35 @@
 /* (3) every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;
 const pl9Ltr = h => String(h).replace(PL9_RE, (m, a, b, c) => `<bdi class="pl9m" dir="ltr">${a} × ${b}${c ? ' = ' + c.replace(/^\s*=\s*/, '') : ''}</bdi>`);
-/* pl9Calc__0: the base (early return); pl9Calc below adds the layers */
-function pl9Calc__0() {
-  if (typeof CUR !== 'undefined' && CUR === 2 && F.alt && F.alt.mode === 'text') return; const pv = { s: AS(), brand: F.brand, pay: F.pay };
+/* the «count × tariff» lines under the rows of the plan form; an alternative written as text has no row lines */
+function pl9Calc() {
+  if (!(typeof CUR !== 'undefined' && CUR === 2 && F.alt && F.alt.mode === 'text')) showRowCalcs();
+  try{showSpecialBrandCalc()}catch(e){console.error('m43a calc',e)}
+  try{showTempCalc()}catch(e){console.error('m43d calc',e)}
+  try { showSpecialTariffCalc() } catch (e) { console.error('m55a calc', e) } }
+function showRowCalcs() {
+  const pv = { s: AS(), brand: F.brand, pay: F.pay };
   SECTIONS.forEach(x => { const el = document.getElementById('calc_' + x.id), s = pv.s[x.id]; if (!el || !s) return;
     if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x); if (!q) return; const rt = rowTotals(pv, x), bp = x.price === 'implantBrand' ? pv.s.imp.bp : s.bp;
       el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${fa(q)} × ${fa(num(bp[b.k]))} = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${fa(q)} × ${fa(num(pv.s.crw.price))} = <b>${fa(rt.pros)}</b>` : '') }
     if (x.id === 'anes') { const it = (x.items || []).find(i => itemQty(s, i)); el.innerHTML = it ? `${esc(it.l)}: <b>${fa(num(s.ip[it.k]))}</b>` : '' } });
   document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = pl9Ltr(h) }) }
-/* pl9Calc: base + layers folded (was js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
-function pl9Calc() { const out = pl9Calc__0.apply(this, arguments);
-  /* m43a (owner, 2026-11-17): the form — «count × tariff» per brand with the special ones apart */try{const el=document.getElementById('calc_imp');if(el&&typeof AS==='function'){const S=AS(),s=S&&S.imp,M=s?M43A.mix(s):{n:0};
-    if(M.n){const pv={s:S,brand:F.brand,pay:F.pay},x=SEC.imp,q=qty(s,x),rt=rowTotals(pv,x),sp=M43A.parts(s,M).join(' + ');
-      el.innerHTML='<span class="pl9bl">'+BRANDS.map(b=>`<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0,q-M.n))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('')+'</span>'+
-        `<br><span class="m43sp">موارد خاص با تعرفه‌ی برند خودشان: <bdi dir="ltr">${esc(sp)}</bdi> = <b>${fa(M.sum)}</b></span>`+(rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>`:'')}}}catch(e){console.error('m43a calc',e)}
-  /* m43d (owner, 2026-11-17): PMMA / Essix / denture count × tariff */try{const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(m43dNewm(s)){const c=M43D.tcalc(s),P=M43D.parts(c);
-    el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}catch(e){console.error('m43d calc',e)}
-  /* m55a (owner, 2026-11-18): the form — count × tariff, the special ones apart */try { const el = document.getElementById('calc_imp'); if (el && typeof AS === 'function') { const S = AS(), s = S && S.imp; if (!s) return out;
-  const pv = { s: S, brand: F.brand, pay: F.pay }, x = SEC.imp, rt = rowTotals(pv, x); if (!rt.m55) return out;
+/* owner, 2026-11-17: implants of a special brand are written apart from the plan's «count × tariff» per brand */
+function showSpecialBrandCalc(){const el=document.getElementById('calc_imp');if(!el||typeof AS!=='function')return;
+  const S=AS(),s=S&&S.imp,M=s?M43A.mix(s):{n:0};if(!M.n)return;
+  const pv={s:S,brand:F.brand,pay:F.pay},x=SEC.imp,q=qty(s,x),rt=rowTotals(pv,x),sp=M43A.parts(s,M).join(' + ');
+  el.innerHTML=implantBrandLines(q,M.n,s,rt)+`<br><span class="m43sp">موارد خاص با تعرفه‌ی برند خودشان: <bdi dir="ltr">${esc(sp)}</bdi> = <b>${fa(M.sum)}</b></span>`+implantCrownLine(q,S,rt)}
+/* owner, 2026-11-17: PMMA / Essix / denture count × tariff */
+function showTempCalc(){const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(m43dNewm(s)){const c=M43D.tcalc(s),P=M43D.parts(c);
+    el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}
+/* owner, 2026-11-18: special implants with a tariff of their own (written last, over the lines above) */
+function showSpecialTariffCalc() { const el = document.getElementById('calc_imp'); if (!el || typeof AS !== 'function') return; const S = AS(), s = S && S.imp; if (!s) return;
+  const pv = { s: S, brand: F.brand, pay: F.pay }, x = SEC.imp, rt = rowTotals(pv, x); if (!rt.m55) return;
   const q = qty(s, x), N = rt.m55.n + ((rt.m43 || {}).n || 0), sum = rt.m55.sum + ((rt.m43 || {}).sum || 0);
-  el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0, q - N))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' +
-    `<br><span class="m43sp">موارد خاص با تعرفه‌ی خودشان: <bdi dir="ltr">${esc(m55Parts(s, rt).join(' + '))}</bdi> = <b>${fa(sum)}</b></span>` + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>` : '') } } catch (e) { console.error('m55a calc', e) }
-  return out }
+  el.innerHTML = implantBrandLines(q, N, s, rt) + `<br><span class="m43sp">موارد خاص با تعرفه‌ی خودشان: <bdi dir="ltr">${esc(m55Parts(s, rt).join(' + '))}</bdi> = <b>${fa(sum)}</b></span>` + implantCrownLine(q, S, rt) }
+/* ordinary implants × tariff + the special ones, per brand */
+function implantBrandLines(q,special,s,rt){return '<span class="pl9bl">'+BRANDS.map(b=>`<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0,q-special))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('')+'</span>'}
+function implantCrownLine(q,S,rt){return rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>`:''}
 /* PDF: the same left-to-right line, shrunk to fit the price column */
 const PL9_LRM = '‎', pl9N = s => Number(toEn(String(s)).replace(/[^\d]/g, '')) || 0;
 const PL9_UNIT = ['واحد', 'Q', 'فک', 'پایه', 'عدد'];

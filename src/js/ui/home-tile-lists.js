@@ -66,36 +66,42 @@ const TILES={
 const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان',fol:'پیگیری‌ها و تماس‌ها',surg:'نوبت جراحی',sdone:'جراحی‌شده‌ی امروز',chk:'چکاپ و بخیه',unc:'انکاوری',pros:'نوبت پروتز'},
   consultant:{cons:'بیماران منتظر مشاور',chq:'چک‌های سررسید (تا یک هفته‌ی آینده)',und:'بیماران مردد (طرح تأییدنشده)'},
   surgery:{surg:'جراحی امروز',chk:'ویزیت و کشیدن بخیه — امروز',unc:'انکاوری — امروز'},doctor:{plan:'بیماران امروز برای طرح درمان'}};
-function tileList__0(){const f=TILES[ROLE];return f?f():[]}
-/* tileList layer 1 (was js/core/001-perf1.js) */
-function tileList__1(){const L=tileList__0();if(!MQ_HOME[ROLE])return L;const n=ROLE==='manager'?0:mqItems().length;return [{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
-/* tileList layer 2 (was js/ui/127-dm3.js) */
-function tileList__2() { return tileList__1.apply(this, arguments).filter(t => !(t.k === 'q' && ROLE !== 'manager') && t.k !== 'lfm' && t.k !== 'lfmr' && t.k !== 'oc') }
-/* tileList layer 3 (was js/finance/128-dm4.js) */
-function tileList() { if (dm4On()) { try { M1.more = true } catch (e) { } } let L = tileList__2.apply(this, arguments); if (!dm4On()) return L;
-    const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L }
+// The home tiles of the current role.
+function tileList(){
+  if(dm4On()){try{M1.more=true}catch(e){}}
+  let L=roleTiles();
+  if(MQ_HOME[ROLE]){const n=ROLE==='manager'?0:mqItems().length;L=[{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
+  L=L.filter(t => !(t.k === 'q' && ROLE !== 'manager') && t.k !== 'lfm' && t.k !== 'lfmr' && t.k !== 'oc');
+  if(!dm4On())return L;
+  // the dashboard tile comes right after the finance tile («مالی»)
+  const d = L.findIndex(t => t.k === 'dash'), m = L.findIndex(t => t.k === 'm1'); if (d >= 0 && m >= 0 && d !== m + 1) { const [x] = L.splice(d, 1); L.splice(L.findIndex(t => t.k === 'm1') + 1, 0, x) } return L}
+
+function roleTiles(){const f=TILES[ROLE];return f?f():[]}
 /* renderTiles: earlier versions replaced by the layer below (dead at run time), folded away */
-/* renderTiles layer 1 (was js/core/001-perf1.js) */
-function renderTiles__1(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
+function drawTiles(){let el=$('tiles');if(!el){el=document.createElement('div');el.id='tiles';el.className='hts';const w=document.querySelector('.wrap');if(!w)return;w.insertBefore(el,w.firstChild)}
   const L=tileList(),C=TCOUNT[ROLE]||[];el.dataset.n=L.length;el.hidden=!ROLE||!L.length||TILE_HIDE;
   el.innerHTML=L.map(t=>{const counted=C.includes(t.k),zero=counted&&!t.n;
     return `<button type="button" class="htile x tc-${t.c}${zero?' zero':''}${t.k==='q'?' hq':''}" data-tile="${t.k}" aria-current="${TILE===t.k}" title="${esc(t.s||'')}"><span class="hi">${tIco(t.k)}</span><span class="hn">${t.n?fa(t.n):counted?'—':''}</span><span class="hl">${esc(t.l)}</span><span class="hs">${esc(t.s||'')}</span></button>`}).join('');
   tileHead()}
-/* renderTiles layer 2 (was js/core/001-perf1.js) */
-function renderTiles__2() { renderTiles__1(); try { renderPi(); } catch (e) { } }
-/* renderTiles layer 3 (was js/core/001-perf1.js) */
-function renderTiles__3(){const r=renderTiles__2.apply(this,arguments);try{uxTileSync()}catch(e){}return r}
-/* renderTiles layer 4 (was js/core/001-perf1.js) */
-function renderTiles__4(){const r=renderTiles__3.apply(this,arguments);ttlSet();return r}
-/* renderTiles layer 5 (was js/core/001-perf1.js) */
-function renderTiles__5(){if(!ROLE){ttlLoginClean();return}return renderTiles__4.apply(this,arguments)}
-/* renderTiles layer 6 (was js/finance/128-dm4.js) */
-function renderTiles__6() { const r = renderTiles__5.apply(this, arguments); try { const el = $('tiles'); if (el && dm4On()) {
+
+/* the finance tiles that live inside the one money tile are taken off the home screen */
+function mergeFinanceTiles() { try { const el = $('tiles'); if (el && dm4On()) {
       DM4_HIDE.forEach(k => { const b = el.querySelector('[data-tile="' + k + '"]'); if (b) b.remove() }); el.dataset.n = el.querySelectorAll('.htile').length;
-      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } return r }
-/* renderTiles layer 7 (was js/start-guide/131-dm9.js) */
-function renderTiles() { const r = renderTiles__6.apply(this, arguments); try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
+      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } }
+
+/* help button in the bar and the «new here?» banner above the tiles */
+function showStartGuide() { try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
     let h = $('dm9Help'); const th = $('themeBtn'); if (has && !h && th && th.parentNode) { h = document.createElement('button'); h.className = 'tab'; h.id = 'dm9Help'; h.type = 'button'; h.title = 'راهنمای شروع کار'; h.innerHTML = '<span aria-hidden="true" style="font-weight:800">؟</span><span>راهنما</span>'; th.parentNode.insertBefore(h, th) } if (h) h.hidden = !has;
-    let b = $('dm9Ban'); const el = $('tiles'); if (!has || dm9Seen() || !el || !el.parentNode) { if (b) b.remove(); return r }
+    let b = $('dm9Ban'); const el = $('tiles'); if (!has || dm9Seen() || !el || !el.parentNode) { if (b) b.remove(); return }
     if (!b) { b = document.createElement('div'); b.id = 'dm9Ban'; b.innerHTML = '<b>تازه شروع کرده‌اید؟</b><span>راهنمای کوتاه این کارتابل نشان می‌دهد از کجا شروع کنید.</span><button type="button" class="btn sm" id="dm9BanGo">راهنمای شروع</button><button type="button" class="btn sm ghost" id="dm9BanNo">نمی‌خواهم</button>' }
-    if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } return r }
+    if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } }
+
+function renderTiles(){
+  if(!ROLE)ttlLoginClean();
+  else{
+    drawTiles();
+    try{renderPi()}catch(e){}
+    try{uxTileSync()}catch(e){}
+    ttlSet()}
+  mergeFinanceTiles();
+  showStartGuide()}

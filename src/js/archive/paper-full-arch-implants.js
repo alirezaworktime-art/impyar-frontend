@@ -37,7 +37,7 @@ window.addEventListener('click', e => { const t = e.target && e.target.closest &
   if (d.m2only !== undefined) { e.preventDefault(); A6.only = d.m2only; A6.dirty = true; m2Sync(); const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); return }
   if (d.a6t || d.arbt) { const l = a6L(d.l); if (!l || !M2_AX[l.k]) return; if (m2Only() === 'p') { if (d.arbt) { e.preventDefault(); e.stopImmediatePropagation() } return } e.preventDefault(); e.stopImmediatePropagation(); arbOpen(l, d.a6t || d.arbt) } }, true);});
 /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
-/* api layer 36: folded into api__36 (js/core/001-perf1.js) */
+/* api layer 36: folded into api (js/core/001-perf1.js) */
 /* ---- «فیل اولیه» (owner 2026-11-10): per tooth, in the brand / size window of «پایه ایمپلنت», All on X and overdenture; its tariff is a box of the session (default = the brand tariff) ---- */
 const m3F = (l, t) => !!(((l && l.imp) || {})[t] || {}).f;
 const m3Nf = l => (l.teeth || []).filter(t => m3F(l, t)).length;
@@ -46,4 +46,4 @@ document.addEventListener('keydown', e => { const b = e.target && e.target.close
 document.addEventListener('input', e => { const i = e.target; if (!i || !i.dataset || !i.dataset.m3fp || !A6) return; const l = a6L(i.dataset.m3fp); if (!l) return; const raw = toEn(i.value).replace(/[^\d]/g, ''); l.fp = raw === '' ? '' : Number(raw); i.value = raw === '' ? '' : +raw === 0 ? '0' : fmtInput(i.value); A6.dirty = true;
   try { m2Sync() } catch (x) {} const a = document.querySelector(`[data-arbamt="${l.id}"]`); if (a) a.textContent = fa(arbAmt(l)); try { m2Tot() } catch (x) {} try { a6MoneyLite() } catch (x) {} });});
 /* file box and PDF */
-/* api layer 37: folded into api__37 (js/core/001-perf1.js) */
+/* api layer 37: folded into api (js/core/001-perf1.js) */

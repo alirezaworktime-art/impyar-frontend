@@ -18,6 +18,6 @@ function f6RenderSurg(){if(ROLE!=='surgery')return;const pd=$('pdList');if(!pd)r
 /* fix6a: «تحویل شد» while the lab is still making an order asks first */
 function f6Confirm(msg){return new Promise(res=>{const s=fxSheet('f6LabSheet',`<h3>⚠ کار لابراتوار هنوز تمام نشده</h3><p>${esc(msg)}</p><p class="note">اگر کار نهایی واقعاً تحویل بیمار شده، «بله، تحویل شد» را بزنید. در غیر این صورت «انصراف» را بزنید تا لابراتوار کار را تمام کند.</p><div class="btns"><button class="btn" type="button" id="f6LabGo" style="flex:1">بله، تحویل شد</button><button class="btn ghost" type="button" id="f6LabNo">انصراف</button></div>`);
   const done=v=>{s.hidden=true;res(v)};$('f6LabGo').onclick=()=>done(true);$('f6LabNo').onclick=()=>done(false)})}
-/* api layer 5: folded into api__5 (js/core/001-perf1.js) */
+/* api layer 5: folded into api (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5r]');if(!t||typeof L5==='undefined'||!L5||!LO||!PF||!PF.j)return;setTimeout(()=>{try{const pr=PF.j.pros||{};let f='';if(t.dataset.l5r==='ok'){const n=pr2Next(pr2T(pr),pr.stage);f=n&&n.st==='lab'&&LFOR[n.for]?n.for:''}else if(t.dataset.l5r==='redo'&&LFOR[pr.stage])f=pr.stage;if(f&&LO.for!==f){LO.for=f;renderFile()}}catch(x){}},0)});});
 

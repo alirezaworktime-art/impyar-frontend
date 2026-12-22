@@ -22,7 +22,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk3ed){const c=PK3.cache[sec.dataset.pk3plan];const n=c&&c.n.find(x=>x.id===t.dataset.pk3ed);if(n)ntOpen(sec.dataset.pk3plan,{note:n});return}
   ntOpen(t.dataset.pk3add,{stage:sec.dataset.pk3st||PK3_STAGE[ROLE]||'',name:t.dataset.pk3n2||''})},true);});
 /* after a note is saved / edited / deleted: refresh every panel of that plan */
-/* api layer 31: folded into api__31 (js/core/001-perf1.js) */
+/* api layer 31: folded into api (js/core/001-perf1.js) */
 /* (b) surgery day */
 /* openSurg (surgery-day notes panel): folded into openSurg (js/core/001-perf1.js) */
 /* (c) prosthesis session («جلسه‌ی پروتز») + the «پزشک» login's file: the notes block near the top */
@@ -33,7 +33,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
 /* (e) the lab: notes addressed to the lab ride with the order list (server) → a badge in the work table; the order detail shows the panel; «+ توضیح» = stage «لابراتوار» */
 /* l6BenchHTML layer (note badge in the work table): its version was replaced by the m36 workbench (dead at run time), folded away */
 
-/* l2Render layer: folded into l2Render__6 (js/core/001-perf1.js) */
+/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
 /* the lab's note sheet: stage fixed, recipients default = doctor of the work */
 
 /* ---------- (2) image tags ---------- */
@@ -49,5 +49,5 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.pk3t){const k=t.dataset.pk3t,i=PK3.tag.t.indexOf(k);if(i>=0)PK3.tag.t.splice(i,1);else PK3.tag.t.push(k);t.setAttribute('aria-pressed',String(i<0));return}
   PK3.filt=t.dataset.pk3f||'';if(PF&&!$('pfSheet').hidden)renderFile()},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='pk3St')PK3.tag.st=e.target.value},true);});
-/* api layer 32: folded into api__32 (js/core/001-perf1.js) */
+/* api layer 32: folded into api (js/core/001-perf1.js) */
 

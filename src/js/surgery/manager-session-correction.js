@@ -2,7 +2,7 @@
    later day. What was recorded is replaced; the store and the surgery amount follow. Follow-ups, appointments and the «last session» mark stay. ---------- */
 const M43BH=(function(){
 const MM={edit:null,busy:false};
-/* api layer 54: folded into api__54 (js/core/001-perf1.js) */
+/* api layer 54: folded into api (js/core/001-perf1.js) */
 /* show (m43b): folded into show (js/core/001-perf1.js) */
 /* logout (m43b): folded into logout (js/core/001-perf1.js) */
 /* the button in the patient file: folded into renderFile (js/core/001-perf1.js) */

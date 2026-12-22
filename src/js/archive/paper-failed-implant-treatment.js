@@ -12,7 +12,7 @@ const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));i
 __onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});});
 /* the next step: two sub-stages */
 
-/* api layer 46: folded into api__46 (js/core/001-perf1.js) */
+/* api layer 46: folded into api (js/core/001-perf1.js) */
 /* (3) continue a paper file from the quick search and the archive */
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m29arc]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();t.disabled=true;
   try{const j=await api('get',{id:t.dataset.m29arc},{timeout:12000});if(j&&j.data&&j.data.arc){if(!j.id)j.id=t.dataset.m29arc;fxArcOpen(j)}else toast('این پرونده از پرونده‌های جا مانده نیست.',1)}catch(err){toast('باز نشد: '+err.message,1)}finally{t.disabled=false}},true);});

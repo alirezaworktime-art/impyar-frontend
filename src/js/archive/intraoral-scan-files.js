@@ -36,5 +36,5 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 /* (3) the lab work order: tick the file's scans; they go to the order after it is made */
 /* loForm layer: folded into loForm (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-up2a]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const id = t.dataset.up2a; if (UP2.sel.has(id)) UP2.sel.delete(id); else UP2.sel.add(id); t.setAttribute('aria-pressed', String(UP2.sel.has(id))) }, true);});
-/* api layer 25: folded into api__25 (js/core/001-perf1.js) */
+/* api layer 25: folded into api (js/core/001-perf1.js) */
 

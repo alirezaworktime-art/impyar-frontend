@@ -1,10 +1,14 @@
 /* ---------- ux5: usability round (owner, 2026-11-04) ---------- */
 /* (2) one in-app confirmation dialog: uxAsk / uxConfirm / uxPrompt; l2Ask and every «دوباره بزنید» button use it */
 var UXA=null;
-function uxAsk__0(o){o=o||{};return new Promise(res=>{if(UXA){try{UXA.done(null)}catch(e){}}
+/* the common question sheet. Resolves to null (cancel), true (OK, no fields) or the field values {k:value} */
+function uxAsk(o){
+  try{if(o&&o.title==='بیمار مشابه'&&typeof o.msg==='string')o=similarPatientQuestion(o)}catch(e){}
+  if(o&&o.title==='خروج بدون ذخیره')return askUnsavedExit();
+  o=o||{};
+  return new Promise(res=>{if(UXA){try{UXA.done(null)}catch(e){}}
   const F=o.fields||[];
-  const fld=(f,i)=>f.type==='html'?f.html:`<label class="f${f.full?' full':''}">${esc(f.l||'')}${f.type==='textarea'?`<textarea data-ak="${i}" rows="3">${esc(f.v||'')}</textarea>`:f.type==='select'?`<select data-ak="${i}">${(f.opts||[]).map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(f.v??'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ak="${i}" value="${esc(f.v??'')}"${f.type==='num'?' inputmode="numeric" dir="ltr" class="ltr"':''}${f.type==='date'?' data-jd="1" placeholder="مثلاً '+esc(jDay(tDay()))+'"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.list?` list="${f.list}"`:''}>`}</label>`;
-  const s=mkSheet('uxAskSh',`<h3 id="uxAskT">${esc(o.title||'تأیید')}</h3>${o.who?`<p class="uxwho">${esc(o.who)}</p>`:''}${o.msg?`<p class="uxmsg">${esc(o.msg)}</p>`:''}${F.length?`<div class="fields">${F.map(fld).join('')}</div>`:''}<div class="msg" id="uxAskM" role="alert"></div><div class="btns"><button class="btn${o.danger?' danger':''}" type="button" id="uxAskOk">${esc(o.ok||'تأیید')}</button><button class="btn ghost" type="button" id="uxAskNo">${esc(o.cancel||'انصراف')}</button></div>`);
+  const s=mkSheet('uxAskSh',`<h3 id="uxAskT">${esc(o.title||'تأیید')}</h3>${o.who?`<p class="uxwho">${esc(o.who)}</p>`:''}${o.msg?`<p class="uxmsg">${esc(o.msg)}</p>`:''}${F.length?`<div class="fields">${F.map(askFieldHTML).join('')}</div>`:''}<div class="msg" id="uxAskM" role="alert"></div><div class="btns"><button class="btn${o.danger?' danger':''}" type="button" id="uxAskOk">${esc(o.ok||'تأیید')}</button><button class="btn ghost" type="button" id="uxAskNo">${esc(o.cancel||'انصراف')}</button></div>`);
   s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-labelledby','uxAskT');
   const prev=document.activeElement;s.hidden=false;
   const done=v=>{if(!UXA||UXA.s!==s)return;UXA=null;s.hidden=true;try{if(prev&&prev.isConnected&&prev.focus)prev.focus({preventScroll:true})}catch(e){}res(v)};
@@ -16,18 +20,17 @@ function uxAsk__0(o){o=o||{};return new Promise(res=>{if(UXA){try{UXA.done(null)
   $('uxAskOk').onclick=ok;$('uxAskNo').onclick=()=>done(null);
   s.querySelectorAll('input[data-ak]').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ok()}}));
   setTimeout(()=>{const f=s.querySelector('[data-ak]');try{(f||$('uxAskOk')).focus({preventScroll:true})}catch(e){}},30)})}
-/* uxAsk layer 1 (was js/ui/061-m13.js) */
-function uxAsk__1(o) { if (!(o && o.title === 'خروج بدون ذخیره')) return uxAsk__0.apply(this, arguments);
-  const save = async () => { if (SURG && SURG.arc) { await arcSave($('fxaGo') || document.createElement('button')); return false } if (A6 && $('a6Save')) { await a6Save($('a6Save')); return false } return false };
-  return m4Ask({ save: async () => { await save(); return true } }).then(a => a === 'drop') }
-/* uxAsk layer 2 (was js/archive/081-m33.js) */
-function uxAsk(o) {
-  try { if (o && o.title === 'بیمار مشابه' && typeof o.msg === 'string') { const m = o.msg.match(/ثبت شده است: ([\s\S]*?)\. اگر همان بیمار/); const who = m ? m[1] : '';
+function askFieldHTML(f,i){return f.type==='html'?f.html:`<label class="f${f.full?' full':''}">${esc(f.l||'')}${f.type==='textarea'?`<textarea data-ak="${i}" rows="3">${esc(f.v||'')}</textarea>`:f.type==='select'?`<select data-ak="${i}">${(f.opts||[]).map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(f.v??'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ak="${i}" value="${esc(f.v??'')}"${f.type==='num'?' inputmode="numeric" dir="ltr" class="ltr"':''}${f.type==='date'?' data-jd="1" placeholder="مثلاً '+esc(jDay(tDay()))+'"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.list?` list="${f.list}"`:''}>`}</label>`}
+/* leaving a file with unsaved changes: save / drop / stay; true = go on without saving */
+function askUnsavedExit() {
+  const save = async () => { if (SURG && SURG.arc) await arcSave($('fxaGo') || document.createElement('button')); else if (A6 && $('a6Save')) await a6Save($('a6Save')); return true };
+  return m4Ask({ save }).then(a => a === 'drop') }
+/* the archive already has a patient like this one: list them with readable dates */
+function similarPatientQuestion(o) { const m = o.msg.match(/ثبت شده است: ([\s\S]*?)\. اگر همان بیمار/); const who = m ? m[1] : '';
     const L = who.split(' ؛ ').map(x => x.trim()).filter(Boolean);
-    o = Object.assign({}, o, { title: 'بیمار با مشخصات مشابه پیدا شد', msg: '',
+    return Object.assign({}, o, { title: 'بیمار با مشخصات مشابه پیدا شد', msg: '',
       fields: [{ type: 'html', html: `<div class="m33dup"><p>${L.length > 1 ? 'این بیماران' : 'این بیمار'} قبلاً در بایگانی هست${L.length > 1 ? 'ند' : ''}:</p><ul>${L.map(x => `<li>${esc(faD(x.replace(/ثبت (\d{4}-\d\d-\d\d)/, (m, d) => 'ثبت ' + m33Day(d))))}</li>`).join('')}</ul><p class="note">اگر بیمار شما <b>شخص دیگری</b> است (فقط هم‌نام یا شبیه)، «بیمار دیگری است، ثبت شود» را بزنید.<br>اگر <b>همان بیمار</b> است، «نه» را بزنید و پرونده‌ی قبلی را از بایگانی باز کنید.</p></div>` }],
-      ok: 'بیمار دیگری است، ثبت شود', cancel: 'نه، همان بیمار است' }) } } catch (e) {}
-  return uxAsk__1.call(this, o) }
+      ok: 'بیمار دیگری است، ثبت شود', cancel: 'نه، همان بیمار است' }) }
 const uxConfirm=(msg,ok,danger,title)=>uxAsk({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
 const uxPrompt=(label,def,type,ok,title)=>uxAsk({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
 /* Esc and a click on the dark backdrop cancel the dialog */

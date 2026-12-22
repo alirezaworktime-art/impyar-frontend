@@ -6,11 +6,11 @@ function renderSurgAppts2(){const el=$('qAppt');if(!el||ROLE!=='surgery')return;
   const blk=(tile,ttl,L,sg,emp)=>`<div data-tile="${tile}"><div class="qhead"><h2>${ttl}</h2></div><div class="list">${L.length?L.map(a=>card(a,sg)).join(''):`<div class="empty">${emp}</div>`}</div></div>`;
   el.innerHTML=blk('surg','نوبت‌های جراحی امروز',A.filter(a=>SG_K.includes(a.kind)),true,'امروز نوبت جراحی ثبت نشده.')+blk('chk','ویزیت و کشیدن بخیه',A.filter(a=>CK_K.includes(a.kind)),false,'امروز بیماری برای چکاپ یا بخیه ارجاع نشده.')+blk('unc','انکاوری',A.filter(a=>a.kind==='uncover'),false,'امروز بیماری برای انکاوری ارجاع نشده.')}
 let ADOC=null;
-function docPick__0(aid,name){ADOC={aid};const docs=[SURGEON(),...ASSTS()].filter((v,i,a)=>v&&a.indexOf(v)===i);
+// Asks which doctor did the work; the patient's pictures are added to the sheet when they arrive.
+function docPick(aid,name){ADOC={aid};const docs=[SURGEON(),...ASSTS()].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const s=mkSheet('dpkSheet',`<div class="dpk"><h3>ثبت انجام · ${esc(name||'')}</h3><p class="note">کدام پزشک این کار را انجام داد؟</p><div class="chips">${docs.map(d=>`<button type="button" class="chip" data-dpk="${esc(d)}">${esc(d)}</button>`).join('')}</div><label class="f">پزشک دیگر<input id="dpk_other" placeholder="نام پزشک"></label><div class="msg" id="dpkMsg"></div>
-    <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false}
-/* docPick layer 1 (was js/reception/043-q6.js) */
-function docPick(aid,name){const r=docPick__0.apply(this,arguments);try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){q6Files(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',q6StripHTML(files,pid))})}}catch(e){}return r}
+    <div class="btns"><button class="btn" type="button" id="dpkGo">ثبت</button><button class="btn ghost" type="button" id="dpkClose">بستن</button></div></div>`);s.hidden=false
+  try{const a=(typeof QAPPT!=='undefined'?QAPPT:[]).find(v=>v.id===aid);const pid=a&&a.plan;const s=$('dpkSheet');if(pid&&s){q6Files(pid).then(files=>{const m=$('dpkMsg');if(m&&!s.hidden&&!s.querySelector('.q6strip'))m.insertAdjacentHTML('beforebegin',q6StripHTML(files,pid))})}}catch(e){}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.adoc){docPick(t.dataset.adoc,t.dataset.adn);p5DocFail(t.dataset.adp,t.dataset.adk);return}
   if(t.dataset.dpk){document.querySelectorAll('[data-dpk]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('dpk_other').value='';return}

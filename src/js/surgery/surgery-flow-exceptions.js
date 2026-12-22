@@ -5,7 +5,7 @@
 let RC_PREV = null;
 const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
-/* api layer 21: folded into api__21 (js/core/001-perf1.js) */
+/* api layer 21: folded into api (js/core/001-perf1.js) */
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function ex1Ask(owe, name) { return new Promise(res => {
   const s = mkSheet('ex1Sh', `<h3>مانده‌ی حساب بیمار${name ? ' · ' + esc(name) : ''}</h3><p class="note">این بیمار درمان را ادامه نمی‌دهد ولی <b>${fa(owe)} تومان</b> از هزینه‌ی کارهای انجام‌شده مانده است. تکلیف این مانده چیست؟</p>
@@ -21,7 +21,7 @@ function ex1Ask(owe, name) { return new Promise(res => {
       if (mode === 'collect') { due = parseJ($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
-/* api layer 22: folded into api__22 (js/core/001-perf1.js) */
+/* api layer 22: folded into api (js/core/001-perf1.js) */
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }
@@ -40,14 +40,20 @@ function ex1Bind() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach
 __onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });});
 const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule) */
-function ex1Adj__0(rec, sessions) { const b = effBrand(rec), P = rec.s; let adj = 0;
+/* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule);
+   what the patient pays for the re-implant (rp) is taken off the adjustment */
+function ex1Adj(rec,sessions){
+  const b = effBrand(rec), P = rec.s; let adj = 0;
   (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
     redo.forEach(k => { const g = im[k].g || b; adj += num(P.imp.bp[g] || P.imp.bp[b]); if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) } });
-  return Math.round(adj) }
-/* ex1Adj layer 1 (was js/surgery/032-pk2.js) */
-function ex1Adj(rec,sessions){let adj=ex1Adj__0.apply(this,arguments);try{(sessions||[]).forEach(ss=>{const S=secFrom(ss.s||{}),im=ss.imp||{};Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}return Math.round(adj)}
+  adj=Math.round(adj);
+  try{
+    (sessions||[]).forEach(ss=>{
+      const S=secFrom(ss.s||{}),im=ss.imp||{};
+      Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}
+  return Math.round(adj)}
 
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
 /* h) who signs the consent: the patient, or a guardian with name and relation */

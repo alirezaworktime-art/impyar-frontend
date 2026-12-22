@@ -16,10 +16,24 @@ function jpegPDF(pages,land){const enc=new TextEncoder(),parts=[],offs=[];let le
   push(xr+`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
 
-async function buildPDF__0(r,meta){
+// The plan PDF: header, tables, totals, payment, notes, signature, consent and surgery report, drawn on canvas pages.
+async function buildPDF(r,meta){
+  // the file's notes are printed for every saved plan, not for a new one and not for a quote
+  let pb=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb=await m48NoteBlocks({notes:N})}}catch(e){}
+  window.M48PB=pb;
+  try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   const SIGIMG=r.sign?await loadImg(r.sign):null;
+  const pages=drawPdfPages(r,meta,planPdfBlocks(r,meta,SIGIMG));
+  const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
+  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
+  const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesB64(bytes);
+  return {blob,b64,previews:urls}
+  }finally{window.M48PB=null}}
+
+// Everything after the header and the medical box, in print order.
+function planPdfBlocks(r,meta,SIGIMG){
   const p1=PV(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
@@ -34,16 +48,15 @@ async function buildPDF__0(r,meta){
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
   if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
+  return blocks}
+
+// Lays the blocks out on A4 canvases, repeating the table head on a new page, then numbers the pages.
+function drawPdfPages(r,meta,blocks){
   const pages=[];let pg,y;const bottom=PH-M-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
   start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
   blocks.forEach(b=>{if(b.pageBreak){start(false);return}if(y+b.h>bottom){start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}b.draw(pg.cx,y);y+=b.h});
   pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
-  const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
-  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
-  const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesB64(bytes);
-  return {blob,b64,previews:urls}}
-/* buildPDF layer 1 (was js/plan/110-m48a.js) */
-async function buildPDF(r,meta){let pb=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb=await m48NoteBlocks({notes:N})}}catch(e){}window.M48PB=pb;try{return await buildPDF__0.apply(this,arguments)}finally{window.M48PB=null}}
+  return pages}
 

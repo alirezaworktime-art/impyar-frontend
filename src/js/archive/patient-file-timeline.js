@@ -1,20 +1,20 @@
 /* ---------- patient file (timeline) ---------- */
 let PF=null;
-async function openFile__0(id,name,tab,lab){EVF='all';setTimeout(()=>{if(PF&&PF.id===id){PF.ev=null;pfHistLoad()}},50);if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';sh.hidden=false;
+/* open the patient file sheet; the reception card of the file is added when its data arrives */
+function openFile(id,name,tab,lab){
+  const opened=openFileWithSavedOrder(id,name,tab,lab);
+  try{if(id)m54Load(id,true).then(()=>{if(PF&&PF.id===id)m54Card()})}catch(e){}
+  return opened}
+/* fresh file sheet (tags, selection and lab view reset); a half-done lab order of the last 3 hours comes back */
+async function openFileWithSavedOrder(id,name,tab,lab){
+  PK3.tag={st:'',t:[]};PK3.filt='';UP2.sel.clear();
+  if(tab==='pay'&&id)UX6.pay[id]=Object.assign({},UX6.pay[id],{open:true});
+  L5=null;
+  await loadPatientFile(id,name,tab,lab);
+  const d=BD.lo.get(id);
+  if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}}
+async function loadPatientFile(id,name,tab,lab){EVF='all';setTimeout(()=>{if(PF&&PF.id===id){PF.ev=null;pfHistLoad()}},50);if(['consultant','staff','manager','accountant'].includes(ROLE))ensurePos();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';sh.hidden=false;
   try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')loInit(j);renderFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* openFile layer 1 (was js/core/001-perf1.js) */
-async function openFile__1(id){const r=await openFile__0.apply(this,arguments);const d=BD.lo.get(id);
-  if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}return r}
-/* openFile layer 2 (was js/core/001-perf1.js) */
-async function openFile__2(){L5=null;return openFile__1.apply(this,arguments)}
-/* openFile layer 3 (was js/core/001-perf1.js) */
-function openFile__3(id,name,tab){if(tab==='pay'&&id)UX6.pay[id]=Object.assign({},UX6.pay[id],{open:true});return openFile__2.apply(this,arguments)}
-/* openFile layer 4 (was js/lab/018-up2.js) */
-function openFile__4() { UP2.sel.clear(); return openFile__3.apply(this, arguments) }
-/* openFile layer 5 (was js/tasks/033-pk3.js) */
-async function openFile__5(){PK3.tag={st:'',t:[]};PK3.filt='';return openFile__4.apply(this,arguments)}
-/* openFile layer 6 (was js/reception/121-m54a.js) */
-function openFile(id) { const r = openFile__5.apply(this, arguments); try { if (id) m54Load(id, true).then(() => { if (PF && PF.id === id) m54Card() }) } catch (e) { } return r }
 /* renderFile layer 0: the base (called only from renderFile below) */
 function renderFileCore(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');

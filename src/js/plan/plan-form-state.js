@@ -1,7 +1,12 @@
-function blankForm(){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:blankSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-/* blankForm__0: blankForm with the perf1-level sections (blankSections__0) — only for the first F built at load, exactly as before the folds */
-function blankForm__0(){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:blankSections__0(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-let F=blankForm__0();
+/* an empty form */
+function blankForm(){return emptyFormWith(blankSections)}
+
+/* the first form, built while the page loads: only the prices of the settings, because the special tariffs are not ready yet */
+function firstBlankForm(){return emptyFormWith(blankSectionsFromPrices)}
+
+function emptyFormWith(makeSections){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:makeSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
+/* blankForm: blankForm with the perf1-level sections (blankSections) — only for the first F built at load, exactly as before the folds */
+let F=firstBlankForm();
 let CUR=1; // which plan is on screen (1 or 2)
 let ARCHIVE=[];
 let dirty=false;
@@ -14,14 +19,18 @@ const isTooth=k=>/^[UL][RL]\d$/.test(k);
 const teethSel=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&isTooth(k)&&(!j||k[0]===j)).length;
 const chipSel=s=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)).length;
 const teethQty=(s,x)=>x.cnt?['U','L'].reduce((a,j)=>a+(num(s.jc[j])||teethSel(s,j)),0)+(x.both?num(s.cnt):0):teethSel(s);
-function qty__0(s,x){
+/* counted units of a section: teeth, implants per brand, or chips */
+function chosenUnits(s,x){
   if(x.kind==='teeth'){
     const t=teethQty(s,x);
     return t||(x.groups&&chipSel(s)?1:0)}
   if(x.price==='implantBrand'||x.price==='aox')return Object.keys(s.sel).filter(k=>s.sel[k]).reduce((a,k)=>a+num(k.split(':')[1]),0);
   return chipSel(s)}
-/* qty layer 1 (was js/plan/008-pl9.js): (8) surgery day: GBR units per tooth (s.icnt['gn:UR4']; default 1) */
-function qty(s, x) { const n = qty__0.apply(this, arguments); try { if (x && x.id === 'gbr' && s && s.icnt) { let e = 0; Object.keys(s.sel || {}).forEach(k => { if (s.sel[k] && isTooth(k)) { const c = num(s.icnt['gn:' + k]); if (c > 1) e += c - 1 } }); return n + e } } catch (e) { } return n }
+
+function qty(s,x){const n=chosenUnits(s,x);
+  /* surgery day: GBR units per tooth (s.icnt['gn:UR4']; default 1) */
+  try { if (x && x.id === 'gbr' && s && s.icnt) { let e = 0; Object.keys(s.sel || {}).forEach(k => { if (s.sel[k] && isTooth(k)) { const c = num(s.icnt['gn:' + k]); if (c > 1) e += c - 1 } }); return n + e } } catch (e) { }
+  return n}
 function tnTeeth(s,it,q){return Object.keys(s.isel).filter(z=>s.isel[z]&&z.startsWith(it.k+'n:'+q)).map(z=>z.split(':')[1]).sort()}
 const RQD=['UR','UL','LR','LL'];
 function itemQ(s,it,q){if(!s.isel[it.k+':'+q])return 0;return it.tn?(tnTeeth(s,it,q).length||1):it.qn?(num(s.icnt[it.k+':'+q])||1):1}

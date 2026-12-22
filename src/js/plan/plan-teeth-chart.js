@@ -17,12 +17,19 @@ function xBlock(id,j){if(SURG)return '';const S=AS();if(!S)return '';
 function enforceLocks(){if(SURG)return;const c=AS().crw;if(!c)return;let ch=[];['U','L'].forEach(j=>{if(!xBlock('crw',j))return;let x=false;Object.keys(c.sel).forEach(k=>{if(isTooth(k)&&k[0]===j&&c.sel[k]){delete c.sel[k];x=true}});if(num(c.jc[j])){c.jc[j]='';x=true}if(x)ch.push(j==='U'?'بالا':'پایین')});
   if(ch.length)toast('«فقط روکش» فک '+ch.join(' و ')+' پاک شد؛ این فک درمان کامل دارد.')}
 function jawBlocked(id,j){const xb=xBlock(id,j);if(xb)return xb;if(!EXG.includes(id))return '';const Ss=SURG?[SURG.s,SURG.plan]:[AS()];if(Ss.some(S=>jawUseOne(S,id,j)))return '';for(const o of EXG){if(o!==id&&Ss.some(S=>jawUseOne(S,o,j)))return SEC[o].t}return ''}
-function exRefresh__0(sid){if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec(sid);if(EXG.includes(sid))EXG.forEach(o=>{if(o!==sid)reSec(o)});if(SURG)return;const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(SEC[o])reSec(o)})}}
-/* exRefresh layer 1 (was js/plan/008-pl9.js) */
-function exRefresh(sid) { const r = exRefresh__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { } return r }
-function toothBtn__0(sid,key,label){const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];return `<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`}
-/* toothBtn: final version (base toothBtn__0 + layer folded; load-time switch removed) — layer (was js/plan/008-pl9.js, owner 2026-11-05): (1) a tooth is either an implant or a pontic */
-function toothBtn(sid, key) { let h = toothBtn__0.apply(this, arguments); try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h }
+/* redraw the sections that depend on section sid */
+function exRefresh(sid){
+  if(!SURG&&SEC[sid]&&(SEC[sid].cnt||sid==='aox'))reSec(sid);if(EXG.includes(sid))EXG.forEach(o=>{if(o!==sid)reSec(o)});
+  if(!SURG){const D={imp:['crw'],aox:['crw','sub'],ext:['crw'],sub:['aox']}[sid];if(D){enforceLocks();D.forEach(o=>{if(SEC[o])reSec(o)})}}
+  /* implant and pontic exclude each other */
+  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && document.querySelector(`[data-sec="${o}"]`)) reSec(o) } catch (e) { }}
+/* one tooth of a chart */
+function toothBtn(sid,key,label){
+  const bl=jawBlocked(sid,key[0]),nc=SURG&&(sid==='aox'||sid==='ovd')&&!jawChip(AS()[sid],key[0]);if(bl||nc)return `<button type="button" class="t" data-sid="${sid}" data-k="${key}" aria-pressed="false" disabled title="${bl?'در این فک '+esc(bl)+' انتخاب شده':'اول تعداد پایه‌ی این فک را بزنید'}">${label}</button>`;
+  const lk=jawLocked(SEC[sid]||{},key[0]);const pl=SURG&&SURG.plan[sid]&&SURG.plan[sid].sel[key],hi=SURG&&sid==='imp'&&SURG.imp[key];
+  let h=`<button type="button" class="t${pl?' pl':''}${hi?' hasimp':''}" data-sid="${sid}" data-k="${key}" aria-pressed="${!lk&&!!AS()[sid].sel[key]}"${lk?' disabled title="تعداد کل این فک انتخاب شده"':''}>${label}</button>`;
+  /* a tooth is either an implant or a pontic (owner 2026-11-05) */
+  try { const o = sid === 'imp' ? 'pon' : sid === 'pon' ? 'imp' : ''; if (o && !/\sdisabled[\s>]/.test(h)) { const S = AS(); if (S && S[o] && S[o].sel && S[o].sel[key] && !(S[sid] && S[sid].sel && S[sid].sel[key])) h = h.replace('<button ', '<button disabled title="' + (o === 'imp' ? 'این دندان پایه‌ی ایمپلنت است' : 'این دندان پونتیک است') + '" ').replace('class="t', 'class="t pl9x') } } catch (e) { } return h }
 function jawCntHTML(x,j){if(x.cnt!=='jaw'&&x.cnt!=='jaws')return '';if(SURG&&!(SURG.arc&&x.id==='gbr'))return '';const s=AS()[x.id];
   if(jawBlocked(x.id,j))return `<div class="jcnt"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick" style="opacity:.35;cursor:not-allowed">—</span></div>`;
   if(teethSel(s,j))return `<div class="jcnt" title="شماره‌ی دندان انتخاب شده؛ تعداد کل خاموش است"><small>${x.cnt==='jaw'?'Full EXT':'تعداد کل'}</small><span class="pick off" style="opacity:.35;cursor:not-allowed">✕</span></div>`;
@@ -36,12 +43,14 @@ function lockNote(x){if(SURG||!['crw','sub','aox'].includes(x.id))return '';cons
 function cntHTML(x){const s=AS()[x.id];if(SURG&&x.id==='imp')return '<p class="note">روی شماره‌ی دندان بزنید و برند و سایز فیکسچر را انتخاب کنید.</p>';
   if(x.cnt==='one')return `<div class="fields"><div class="f"><span>تعداد کل (به جای انتخاب تک‌تک دندان‌ها)</span>${pickHTML(`data-cnt="${x.id}"`,x.max,s.cnt,x.t+'، تعداد کل')}</div></div>`;
   return ''}
-function chipsHTML__0(x){return x.groups.map((g,gi)=>{const bl=EXG.includes(x.id)&&g.single?jawBlocked(x.id,gi===0?'U':'L'):'';
+function chipGroupsHTML(x){return x.groups.map((g,gi)=>{const bl=EXG.includes(x.id)&&g.single?jawBlocked(x.id,gi===0?'U':'L'):'';
   return `<div class="grp">${g.l?`<span>${g.l}${bl?` <small style="color:var(--warn)">(در این فک «${esc(bl)}» انتخاب شده)</small>`:''}</span>`:''}<div class="chips">${g.o.map(o=>{const k=gi+':'+o;return `<button type="button" class="chip" data-sid="${x.id}" data-k="${esc(k)}" data-g="${gi}" ${g.single?'data-single="1"':''} aria-pressed="${!bl&&!!AS()[x.id].sel[k]}"${bl?' disabled':''}>${o}</button>`}).join('')}</div></div>`}).join('')}
-/* chipsHTML layer (was js/plan/098-m43d.js, owner 2026-11-17): «روکش موقت» — PMMA by tooth, Essix and denture by jaw */
+/* owner 2026-11-17: «روکش موقت» — PMMA by tooth, Essix and denture by jaw */
 function chipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){const s=AS().tmp;
-    if(!m43dNewm(s))return chipsHTML__0.call(this,Object.assign({},x,{groups:[x.groups[0]]}));
-    const h=chipsHTML__0.apply(this,arguments),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}}catch(e){console.error('m43d chips',e)}return chipsHTML__0.apply(this,arguments)}
+    if(!m43dNewm(s))return chipGroupsHTML(Object.assign({},x,{groups:[x.groups[0]]}));
+    const h=chipGroupsHTML(x),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}
+  }catch(e){console.error('m43d chips',e)}
+  return chipGroupsHTML(x)}
 /* m43d: a plan on the new temporary-crown prices (moved from js/plan/098-m43d.js; used there too) */
 const m43dNewm=s=>!!(s&&s.ip&&s.ip.m43d);
 /* surgery day: where the All on X / overdenture fixtures went */

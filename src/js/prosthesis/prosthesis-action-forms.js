@@ -9,11 +9,17 @@ function pr2Form(j,pr,t){const f=P2.f,ch=(attr,v,on,l)=>`<button type="button" c
       <div class="grp"><span>اباتمنت</span><div class="chips">${PR2.ABUT.map(s=>ch('p2ab',s,P2.abut===s)).join('')}</div></div><div class="grp"><span>نوع اتصال</span><div class="chips">${PR2.RET.map(s=>ch('p2rt',s,P2.ret===s)).join('')}</div></div>
       <div class="msg" id="p2Msg"></div><div class="btns"><button class="btn" type="button" data-p2go="impr">ثبت جزئیات</button><button class="btn ghost" type="button" data-p2f="">بستن</button></div></div>`}
   return ''}
-async function p2Do__0(op,x,btn){if(!PF&&!(x&&x.id))return;const id=(x&&x.id)||PF.id;if(btn)btn.disabled=true;
+/* one action of the prosthesis step (op) for the open file or for x.id */
+async function p2Do(op,x,btn){
+  const r=await sendProsthesisAction(op,x,btn);
+  /* the step went to the lab: its order opens right away */
+  try{const id=(x&&x.id)||(PF&&PF.id);if(r&&r.ok&&(op==='ok'||op==='skip')&&r.pros&&r.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await f6OpenOrder(id)}catch(e){}
+  return r}
+
+/* → the server's answer; undefined when there is no file or the action failed (the error is shown here) */
+async function sendProsthesisAction(op,x,btn){if(!PF&&!(x&&x.id))return;const id=(x&&x.id)||PF.id;if(btn)btn.disabled=true;
   try{const r=await api('prosAct',Object.assign({id,op,by:($('rc_asst')||{}).value||ROLE_LBL[ROLE]},x||{}));P2.f='';P2.teeth=[];P2.kind='';toast(r&&r.evt?r.evt[0]:'ثبت شد.');if(PF&&!$('pfSheet').hidden)refreshFile();if(!$('viewPros').hidden)loadPros();pollQ(true);return r}
   catch(e){const m=$('p2Msg');if(m){m.className='msg err';m.textContent=e.message}else alertMsg(e.message)}finally{if(btn)btn.disabled=false}}
-/* p2Do layer 1 (was js/core/001-perf1.js) */
-async function p2Do(op,x){const r=await p2Do__0.apply(this,arguments);try{const id=(x&&x.id)||(PF&&PF.id);if(r&&r.ok&&(op==='ok'||op==='skip')&&r.pros&&r.pros.stage==='lab'&&id&&['surgery','doctor','consultant'].includes(ROLE))await f6OpenOrder(id)}catch(e){}return r}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const D=t.dataset;
   if(D.p2type&&PF){if(t.getAttribute('aria-pressed')==='true')return;p2Do('type',{type:D.p2type},t);return}
   if(D.p2op&&PF){if(['rlab','reimp'].includes(D.p2op)&&!D.armed){D.armed='1';const o=t.textContent;t.textContent=o+' — دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}p2Do(D.p2op,{},t);return}

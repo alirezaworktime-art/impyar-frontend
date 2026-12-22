@@ -4,4 +4,4 @@ function m23Pz(d){const z=d&&d.pz;if(!z)return '';return `<span class="m23pz" ti
 
 /* l6BenchHTML layer (paused-prosthesis warning in the work table): replaced by the m36 workbench (dead at run time), folded away */
 let M23_E0=0;
-/* api layer 45: folded into api__45 (js/core/001-perf1.js) */
+/* api layer 45: folded into api (js/core/001-perf1.js) */

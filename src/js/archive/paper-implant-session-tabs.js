@@ -18,6 +18,6 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
 /* deleting the shown tab: show another tab of the same session */
 /* a6Render layer: folded into a6Render (js/core/001-perf1.js) */
 /* every line keeps its group on the way to the server */
-/* api layer 48: folded into api__48 (js/core/001-perf1.js) */
+/* api layer 48: folded into api (js/core/001-perf1.js) */
 /* the side list counts sessions, not tabs */
 

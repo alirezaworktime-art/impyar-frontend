@@ -18,16 +18,16 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), LIST = process.argv.includes('--list');
 const KNOWN = [
-  { name: 'toConsult', file: 'src/js/core/001-perf1.js', how: "ternary first argument api(o.kind==='consult'?'toConsult':'confirm', ..) of the outbox sender" },
-  { name: 'confirm', file: 'src/js/core/001-perf1.js', how: 'the other branch of the same ternary' },
-  { name: 'm54Surg', file: 'src/js/core/001-perf1.js', how: "api__57('m54Surg', ..) inside api__58 (api layer of reception/121-m54a.js)" },
-  { name: 'surgFix', file: 'src/js/core/001-perf1.js', how: "api__53.call(this, 'surgFix', ..) inside api__54 (api layer of surgery/096-m43b.js)" },
-  { name: 'surgEdit', file: 'src/js/core/001-perf1.js', how: "api__53 (api layer of surgery/093-m42d.js) rewrites surgSave to action='surgEdit' while a session is edited" },
-  { op: 'drRep', of: 'm1Rep', file: 'src/js/finance/083-m35.js', how: "api('m1Rep', { op: 'drRep', .. })" },
-  { op: 'pettyGive', of: 'dm6', file: 'src/js/finance/129-dm6.js', how: 'data-dm6g="pettyGive" -> dm6Do({ op: t.dataset.dm6g }) -> api(\'dm6\', body)' },
-  { op: 'pettyBack', of: 'dm6', file: 'src/js/finance/129-dm6.js', how: 'data-dm6g="pettyBack", same path' }];
+  { name: 'toConsult', file: 'src/js/core/background-send-queue.js', how: "ternary first argument api(o.kind==='consult'?'toConsult':'confirm', ..) of the outbox sender" },
+  { name: 'confirm', file: 'src/js/core/background-send-queue.js', how: 'the other branch of the same ternary' },
+  { name: 'm54Surg', file: 'src/js/core/server-api-call.js', how: "next('m54Surg', ..) in a step of api()" },
+  { name: 'surgFix', file: 'src/js/core/server-api-call.js', how: "next('surgFix', ..) in a step of api()" },
+  { name: 'surgEdit', file: 'src/js/core/server-api-call.js', how: "a step of api() sends surgSave as surgEdit while a session is edited" },
+  { op: 'drRep', of: 'm1Rep', file: 'src/js/finance/doctors-work-report.js', how: "api('m1Rep', { op: 'drRep', .. })" },
+  { op: 'pettyGive', of: 'dm6', file: 'src/js/finance/payment-requests-petty-cash.js', how: 'data-dm6g="pettyGive" -> dm6Do({ op: t.dataset.dm6g }) -> api(\'dm6\', body)' },
+  { op: 'pettyBack', of: 'dm6', file: 'src/js/finance/payment-requests-petty-cash.js', how: 'data-dm6g="pettyBack", same path' }];
 const ALLOW = {
-  resend: 'legacy Google Apps Script relay (core/001-perf1.js api(): routed to gasDirect/gasApi, never to this backend\'s router; GAS_URL is empty in this product, so the call stops in the page)',
+  resend: 'legacy Google Apps Script relay (core/server-api-call.js api(): routed to gasDirect/gasApi, never to this backend\'s router; GAS_URL is empty in this product, so the call stops in the page)',
   gasConfirm: 'same relay: renamed to confirm for the Apps Script copy (gasDirect); not an action of the backend',
   gasSettings: 'same relay: settings backup to Apps Script (gasDirect); not an action of the backend' };
 // ops the page sends that the backend handles as the DEFAULT path of the action (no explicit op === 'x' test, so the
@@ -52,6 +52,7 @@ const litNames = t => [...t.replace(/['"]\w+['"]\s*[!=]==?|[!=]==?\s*['"]\w+['"]
 const SENT = {}, OPS = {}; // name -> [file:line]; action -> { op -> [file:line] }
 const addS = (n, at) => (SENT[n] = SENT[n] || []).push(at), addO = (a, o, at) => (((OPS[a] = OPS[a] || {})[o] = OPS[a][o] || []).push(at));
 const TXT = Object.fromEntries(FILES.map(f => [f, rd(f)]));
+// a step of api() (js/core/server-api-call.js, API_STEPS) sends with next(action, ..)
 // forwarding helpers (action = 1st parameter) and op helpers (body = 1st parameter of api('x', body))
 const FWD = new Set(), OPH = {};
 const DEF = /(?:function\s+([A-Za-z_$][\w$]*)\s*\(\s*([A-Za-z_$][\w$]*)|\b([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\s*)?\(\s*([A-Za-z_$][\w$]*))[^)]*\)\s*(?:=>)?\s*\{/g;
@@ -62,7 +63,7 @@ for (const [f, t] of Object.entries(TXT)) for (const m of t.matchAll(DEF)) { con
 for (const [f, t] of Object.entries(TXT)) { const hasWrap = /\b_a\s*=\s*api\b/.test(t), L = t.split('\n');
   const dataVals = k => [...t.matchAll(new RegExp('data-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '=\\\\?["\'](\\w+)', 'g'))].map(x => x[1]);
   L.forEach((l, i) => { const at = f + ':' + (i + 1);
-    const heads = [hasWrap ? '(?:api(?:__\\d+)?|_a)' : 'api(?:__\\d+)?', ...[...FWD].map(n => n.replace(/\$/g, '\\$'))].join('|');
+    const heads = [hasWrap ? '(?:api(?:__\\d+)?|_a)' : 'api(?:__\\d+)?', ...(/\bconst API_STEPS\b/.test(t) ? ['next'] : []), ...[...FWD].map(n => n.replace(/\$/g, '\\$'))].join('|');
     for (const m of l.matchAll(new RegExp('(?<![\\w.$])(' + heads + ')\\s*(\\.call\\(\\s*this\\s*,|\\()', 'g'))) { const [first, e] = firstArg(l, m.index + m[0].length);
       if (/^\s*(?:action\b|body\b|\{)/.test(first)) continue;
       const names = litNames(first); names.forEach(n => addS(n, at));

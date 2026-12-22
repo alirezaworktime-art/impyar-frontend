@@ -41,7 +41,7 @@ const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};
 const ux8Fp=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
 const UX8_WR=/Add|Save|Set|New|Move|Close|Recv|Count|Del|Ref|confirm|toConsult|discharge|surg|queue|undecided|settle|refund|fx|lab|pros|appt|pay|file|book|rx|inv|fin|cash|exp|intake|user/;
 const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGet|finGet|finInvList|cashDay|accReport|mgrReport|invReport|refundList|posList|rxGet|fileGet|pdfFull|patLink|arc6Meta|lab5|undecided)$/;
-/* api layer 12: folded into api__12 (js/core/001-perf1.js) */
+/* api layer 12: folded into api (js/core/001-perf1.js) */
 /* errors raised above show in the usual place: the callers already catch and show e.message */
 /* (4) typed data is not lost: warn before closing / reloading the page, and before «طرح درمان دوباره» clears a half-typed admission */
 const UX8_F=/^(rc_|mv_|by_|xf_|py_|ae_|ac_|lo_|vf|pr_|ic_|ap_|st_|rf_|pc_|p2_|inv|ir_|ex_)/;

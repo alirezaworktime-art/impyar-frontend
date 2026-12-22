@@ -1,5 +1,5 @@
 /* W2: deleting / bouncing a payment that a refund relies on asks first */
-/* api layer 10: folded into api__10 (js/core/001-perf1.js) */
+/* api layer 10: folded into api (js/core/001-perf1.js) */
 /* M7: the payments tab checks the amount itself too (the form may be redrawn between typing and the click) */
 
 

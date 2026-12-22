@@ -1,5 +1,16 @@
 /* ---------- start / restart an order ---------- */
-async function l2StartOpen__0(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?Object.assign({},L2.ord.order,{steps:L2.ord.steps}):null);if(!x)return;
+/* The «start / restart an order» sheet of the laboratory: the sheet itself, then what depends on the order (try-in work type, several parts, box list, first person). */
+async function l2StartOpen(lid){
+  const order=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);
+  await openStartSheet(lid);
+  // a try-in order without a work type gets the built-in try-in work type
+  try{const w=$('l2wt'),sh=$('l2StSh');if(order&&l4F(order)==='tryin'&&w&&!(order.data||{}).wtid&&sh&&!sh.hidden&&w.querySelector(`option[value="${L4RS}"]`)){w.value=String(L4RS);if(w.onchange)w.onchange()}}catch(e){}
+  await offerMultiPartStart(lid);
+  labelRestartStepsByPart(lid);
+  await turnBoxFieldIntoList();
+  await askFirstStepPerson(lid)}
+
+async function openStartSheet(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?Object.assign({},L2.ord.order,{steps:L2.ord.steps}):null);if(!x)return;
   let D;try{D=await l2Defs()}catch(e){alertMsg(e.message);return}const d=x.data||{},steps=x.steps||[],redo=steps.length>0;
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active),S=D.staff.filter(s=>s.active||s.designer),key='l2wt:'+(d.for||'');let lastW='';try{lastW=localStorage.getItem(key)||''}catch(e){}
   const wt0=d.wtid||Number(lastW)||'',firstD=steps.find(s=>/طراح/.test(s.dname));
@@ -20,13 +31,10 @@ async function l2StartOpen__0(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord
   $('l2StNo').onclick=()=>sh.hidden=true;
   $('l2StOk').onclick=async()=>{const B=$('l2StOk');B.disabled=true;try{const wt=$('l2wt').value;await api('labStart',{lid,wt,proc:$('l2proc').value,from:from>=0?from:'',designer:$('l2des').value,box:toEn($('l2box').value.trim()),note:$('l2note').value.trim(),prio:$('l2prio').checked?'urgent':''});
       try{if(wt)localStorage.setItem(key,wt)}catch(e){}sh.hidden=true;toast('کار شروع شد؛ مراحل در میز کار دپارتمان‌ها آمد.');await pollLab(true);if(L2.ord&&L2.ord.order)l2Load(lid,true)}catch(e){$('l2StM').className='msg err';$('l2StM').textContent=e.message}finally{B.disabled=false}}}
-/* l2StartOpen layer 1 (was js/core/001-perf1.js) */
-async function l2StartOpen__1(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);
-  const r=await l2StartOpen__0.apply(this,arguments);
-  try{const w=$('l2wt'),sh=$('l2StSh');if(x&&l4F(x)==='tryin'&&w&&!(x.data||{}).wtid&&sh&&!sh.hidden&&w.querySelector(`option[value="${L4RS}"]`)){w.value=String(L4RS);if(w.onchange)w.onchange()}}catch(e){}return r}
-/* l2StartOpen layer 2 (was js/core/001-perf1.js) */
-async function l2StartOpen__2(lid){const r=await l2StartOpen__1.apply(this,arguments);try{const sh=$('l2StSh');if(!sh||sh.hidden||sh.querySelector('#l6mp'))return r;
-  const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);if(!x)return r;const steps=x.steps||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.steps:[])||[];if(steps.length&&$('l2From'))return r;
+
+// A new order may be started in several parts (upper jaw / lower jaw / a group of teeth), each with its own process.
+async function offerMultiPartStart(lid){try{const sh=$('l2StSh');if(!sh||sh.hidden||sh.querySelector('#l6mp'))return;
+  const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);if(!x)return;const steps=x.steps||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.steps:[])||[];if(steps.length&&$('l2From'))return;
   const D=await l2Defs(),d=x.data||{},T=(d.teeth||[]).filter(l6IsT),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
   const st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active);
@@ -40,20 +48,22 @@ async function l2StartOpen__2(lid){const r=await l2StartOpen__1.apply(this,argum
   box.addEventListener('click',e=>{const t=e.target.closest('[data-pt],[data-pdel],#l6mpAdd');if(!t)return;if(t.id==='l6mpAdd'){st.parts.push({label:'بخش '+fa(st.parts.length+1),teeth:[],wt:'',proc:''});draw();return}
     if(t.dataset.pdel){st.parts.splice(Number(t.dataset.pdel),1);draw();return}const i=Number(t.closest('[data-pi]').dataset.pi),k=t.dataset.pt;st.parts.forEach((p,j)=>{if(j!==i)p.teeth=p.teeth.filter(v=>v!==k)});const p=st.parts[i];p.teeth=p.teeth.includes(k)?p.teeth.filter(v=>v!==k):p.teeth.concat(k);draw()});
   box.addEventListener('input',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});box.addEventListener('change',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});
-  const ok=$('l2StOk'),orig=ok.onclick;ok.onclick=async function(){if(!st.on)return orig.apply(this,arguments);ok.disabled=true;const m=$('l2StM');
+  const ok=$('l2StOk'),startWhole=ok.onclick;ok.onclick=async function(){if(!st.on)return startWhole.apply(this,arguments);ok.disabled=true;const m=$('l2StM');
     try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc})),box:toEn(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;l6Done('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
-    catch(e){if(m){m.className='msg err';m.textContent=e.message}ok.disabled=false}}}catch(e){}return r}
-/* l2StartOpen layer 3 (was js/core/001-perf1.js) */
-async function l2StartOpen__3(lid){const r=await l2StartOpen__2.apply(this,arguments);try{const sh=$('l2StSh'),c=sh&&sh.querySelector('#l2From');if(!c)return r;const o=(L2.ord&&L2.ord.order&&L2.ord.order.id===lid)?L2.ord:null,x=LB.items.find(i=>i.id===lid),steps=(x&&x.steps)||(o&&o.steps)||[],P=(((x||o&&o.order)||{}).data||{}).parts||[];
-  if(!P.length)return r;c.querySelectorAll('[data-from]').forEach(b=>{const s=steps.find(v=>String(v.idx)===b.dataset.from),p=s&&P.find(q=>q.p===s.part);if(p)b.insertAdjacentHTML('afterbegin',`<small class="l6pt">${esc(p.label)}</small> `)})}catch(e){}return r}
-/* l2StartOpen layer 4 (was js/core/001-perf1.js) */
-async function l2StartOpen__4(lid){const r=await l2StartOpen__3.apply(this,arguments);try{const i=$('l2box');if(i&&i.tagName==='INPUT'){await l5Boot(true).catch(()=>{});const s=document.createElement('select');s.id='l2box';s.setAttribute('aria-label','شماره جعبه');s.innerHTML=l8BoxOpts(i.value);if(!s.value&&i.value)s.insertAdjacentHTML('beforeend',`<option value="${esc(i.value)}" selected>${esc(fa(i.value))}</option>`);i.replaceWith(s)}}catch(e){}return r}
-/* l2StartOpen layer 5 (was js/lab/084-m36.js) */
-async function l2StartOpen(lid) { const r = await l2StartOpen__4.apply(this, arguments);
-  try { const sh = $('l2StSh'); if (!sh || sh.hidden || sh.querySelector('#m36asg') || sh.querySelector('#l2From')) return r;
+    catch(e){if(m){m.className='msg err';m.textContent=e.message}ok.disabled=false}}}catch(e){}}
+
+// «from which step again?» of a multi-part order: each step shows the name of its part.
+function labelRestartStepsByPart(lid){try{const sh=$('l2StSh'),c=sh&&sh.querySelector('#l2From');if(!c)return;const o=(L2.ord&&L2.ord.order&&L2.ord.order.id===lid)?L2.ord:null,x=LB.items.find(i=>i.id===lid),steps=(x&&x.steps)||(o&&o.steps)||[],P=(((x||o&&o.order)||{}).data||{}).parts||[];
+  if(!P.length)return;c.querySelectorAll('[data-from]').forEach(b=>{const s=steps.find(v=>String(v.idx)===b.dataset.from),p=s&&P.find(q=>q.p===s.part);if(p)b.insertAdjacentHTML('afterbegin',`<small class="l6pt">${esc(p.label)}</small> `)})}catch(e){}}
+
+async function turnBoxFieldIntoList(){try{const i=$('l2box');if(i&&i.tagName==='INPUT'){await l5Boot(true).catch(()=>{});const s=document.createElement('select');s.id='l2box';s.setAttribute('aria-label','شماره جعبه');s.innerHTML=l8BoxOpts(i.value);if(!s.value&&i.value)s.insertAdjacentHTML('beforeend',`<option value="${esc(i.value)}" selected>${esc(fa(i.value))}</option>`);i.replaceWith(s)}}catch(e){}}
+
+// Who gets the first step; must be chosen when its department has more than one person.
+async function askFirstStepPerson(lid) {
+  try { const sh = $('l2StSh'); if (!sh || sh.hidden || sh.querySelector('#m36asg') || sh.querySelector('#l2From')) return;
     const x = (LB.items || []).find(i => i.id === lid) || (L2.ord && L2.ord.order && L2.ord.order.id === lid ? L2.ord.order : null), d = (x && x.data) || {}, D = await l2Defs(), wt = $('l2wt'), pr = $('l2proc');
     if (wt && !wt.value && !d.wtid && M36.stwt[d.for] && [...wt.options].some(o => o.value === String(M36.stwt[d.for]))) { wt.value = String(M36.stwt[d.for]); wt.dispatchEvent(new Event('change', { bubbles: true })) }
-    const F = sh.querySelector('.fields:last-of-type') || sh.querySelector('.fields'); if (!F) return r;
+    const F = sh.querySelector('.fields:last-of-type') || sh.querySelector('.fields'); if (!F) return;
     F.insertAdjacentHTML('beforebegin', '<div class="fields" id="m36asgF"><label class="f full">مرحله‌ی اول به چه کسی ارجاع شود؟<select id="m36asg"></select><small class="note" id="m36asgN"></small></label></div>');
     const fill = () => { const s = $('m36asg'); if (!s) return; const w = D.wts.find(v => String(v.id) === (wt ? wt.value : '')), p = D.procs.find(v => String(v.id) === ((pr && pr.value) || String((w && w.proc) || ''))), d0 = p && p.steps.length ? D.depts.find(z => z.id === p.steps[0].d) : null, keep = s.value;
       if (!d0) { s.innerHTML = '<option value="">— اول نوع کار را انتخاب کنید —</option>'; $('m36asgN').textContent = ''; return }
@@ -61,5 +71,4 @@ async function l2StartOpen(lid) { const r = await l2StartOpen__4.apply(this, arg
       if (keep && [...s.options].some(q => q.value === keep)) s.value = keep; else if (o.A.length === 1) s.value = o.A[0].id;
       $('m36asgN').textContent = 'مرحله‌ی اول: «' + d0.name + '»' + (o.A.length === 1 ? ' — تنها کارمند این دپارتمان خودکار انتخاب شد.' : o.opts.length ? '' : ' — هنوز کارمند فعالی تعریف نشده.'); s.dataset.need = o.A.length > 1 ? '1' : '' };
     fill(); if (wt) wt.addEventListener('change', fill); if (pr) pr.addEventListener('change', fill);
-    const ok = $('l2StOk'), old = ok && ok.onclick; if (ok && old) ok.onclick = function (ev) { const s = $('m36asg'); if (s && s.dataset.need && !s.value && !s.closest('[hidden]')) { const m = $('l2StM'); if (m) { m.className = 'msg err'; m.textContent = 'انجام‌دهنده‌ی مرحله‌ی اول را انتخاب کنید.' } return } return old.call(this, ev) } } catch (e) { console.error('m36 start', e) }
-  return r }
+    const ok = $('l2StOk'), start = ok && ok.onclick; if (ok && start) ok.onclick = function (ev) { const s = $('m36asg'); if (s && s.dataset.need && !s.value && !s.closest('[hidden]')) { const m = $('l2StM'); if (m) { m.className = 'msg err'; m.textContent = 'انجام‌دهنده‌ی مرحله‌ی اول را انتخاب کنید.' } return } return start.call(this, ev) } } catch (e) { console.error('m36 start', e) } }

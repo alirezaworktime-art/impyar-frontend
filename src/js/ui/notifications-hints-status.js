@@ -15,10 +15,11 @@ const HINTS={staff:['«صف من» یعنی کارهایی که الان با ش
   doctor:['بیمارانی که پذیرش فرستاده اینجا هستند؛ «نوشتن طرح» را بزنید.','بعد از پایان طرح، «ارسال به مشاور» بیمار را به صف مشاور می‌برد.'],
   consultant:['بیماران منتظر مشاوره، تسویه‌ها، چک‌های سررسید و استردادها همه در «صف من» است.','در فرم طرح، «جمع نقد دریافتی» و «تاریخ اولین چک» را بنویسید؛ چک‌ها خودکار حساب می‌شوند.'],
   surgery:['بیمار ارجاع‌شده برای جراحی اینجا می‌آید؛ «ثبت جراحی» را بزنید.','چکاپ، انکاوری و نوبت‌های پروتز امروز هم زیر همین صف است.']};
-function hintHTML__0(){const H=HINTS[ROLE];if(!H)return '';try{if(localStorage.getItem('implantHint:'+ROLE))return ''}catch(e){return ''}
-  return `<div class="hintc"><b>راهنمای سریع</b><ul>${H.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn sm" type="button" id="hintOk">متوجه شدم</button></div>`}
-/* hintHTML layer 1 (was js/core/001-perf1.js) */
-function hintHTML(){let h='';try{h=hintHTML__0.apply(this,arguments)||''}catch(e){}return h+p5NoteHTML()}
+/* the quick guide of the role (until «متوجه شدم») and the note under it */
+function hintHTML(){let h='';
+  try{const H=HINTS[ROLE];if(H&&!localStorage.getItem('implantHint:'+ROLE))
+    h=`<div class="hintc"><b>راهنمای سریع</b><ul>${H.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn sm" type="button" id="hintOk">متوجه شدم</button></div>`}catch(e){}
+  return h+p5NoteHTML()}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#hintOk');if(!t)return;try{localStorage.setItem('implantHint:'+ROLE,'1')}catch(x){}const c=t.closest('.hintc');if(c)c.remove()});});
 /* 9. reception form: live ✓/✗ (the previous-file banner already exists: rcDupCheck) */
 function rcLive(){const ni=$('rc_nid'),ph=$('rc_phone');if(!ni||!ph)return;

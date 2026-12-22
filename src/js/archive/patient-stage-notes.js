@@ -8,7 +8,15 @@ function fxPad(cv){const cx=cv.getContext('2d');let dn=false,last=null,dirty=fal
   cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>{dn=false};
   return {clear:reset,dirty:()=>dirty,load(src){if(!src)return;const im=new Image();im.onload=()=>{cx.drawImage(im,0,0,cv.width,cv.height);dirty=true};im.src=src},
     data(){let u=cv.toDataURL('image/png');if(u.length>600000)u=cv.toDataURL('image/jpeg',.8);return u}}}
-async function ntOpen__0(plan,o={}){if(!FXW[ROLE])return;let stage=o.stage||'',note=o.note||null;
+/* new / edit note sheet of a patient file. The steps after the sheet run also for a role that may not open it */
+async function ntOpen(plan,o={}){
+  await openNoteForm(plan,o);
+  try { const n = o.note || null, st = $('fxNtSt'); if (st && NT) addNoteWriterFields(n, st) } catch (e) { }
+  /* the lab writes only lab notes */
+  try{if(ROLE==='lab'){const s=$('fxNtSt');if(s){s.value='lab';s.disabled=true}}}catch(e){}
+  try { if (ROLE === 'doctor' && !(o && o.note)) { const b = $('nt2By'); if (b) b.value = "دکتر آرش نیک‌منش" } } catch (e) { } }
+/* the sheet itself: stage, typed text or pen */
+async function openNoteForm(plan,o){if(!FXW[ROLE])return;let stage=o.stage||'',note=o.note||null;
   if(!stage&&!note){if(PF&&PF.id===plan&&PF.j&&PF.j.ntStage)stage=PF.j.ntStage;else{try{const r=await api('fxNote',{op:'list',id:plan});stage=r.stage||''}catch(e){}}}
   if(note)stage=note.stage;NT={plan,nid:note?note.id:'',kind:note?note.kind:(o.kind||'text')};
   const opts=Object.keys(FXST).map(k=>`<option value="${k}"${k===(stage||'other')?' selected':''}>${FXST[k]}</option>`).join('');
@@ -22,15 +30,11 @@ async function ntOpen__0(plan,o={}){if(!FXW[ROLE])return;let stage=o.stage||'',n
   <div class="msg" id="fxNtMsg"></div>
   <div class="btns" style="flex-wrap:wrap"><button class="btn" type="button" id="fxNtGo" style="flex:1">ذخیره</button>${note?'<button class="btn ghost danger" type="button" id="fxNtDel">حذف</button>':''}<button class="btn ghost" type="button" data-fxclose="fxNtSheet">انصراف</button></div>`);
   FXPAD=fxPad($('fxNtCv'));if(note&&note.kind==='pen')FXPAD.load(note.img);ntKind(NT.kind);setTimeout(()=>{try{if(NT.kind==='text')$('fxNtTx').focus()}catch(e){}},80)}
-/* ntOpen layer 1 (was js/archive/021-nt2.js) */
-async function ntOpen__1(plan, o = {}) { const r = await ntOpen__0.apply(this, arguments); try { const n = o.note || null, st = $('fxNtSt'); if (!st || !NT) return r;
+/* date, writer and receivers */
+function addNoteWriterFields(n, st) {
     NT2 = { to: n && n.tos ? (() => { try { return JSON.parse(n.tos) } catch (e) { return [] } })() : [] };
     st.closest('label').insertAdjacentHTML('afterend', `${nt2DL()}<div class="nt2r"><label class="f">تاریخ<input value="${esc(n ? jt(n.at) : 'امروز — خودکار')}" disabled></label><label class="f">نویسنده *<input id="nt2By" list="nt2Names" maxlength="60" value="${esc(n ? (n.author || n.by || '') : '')}" placeholder="نام نویسنده" autocomplete="off"></label></div>
-      <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${nt2To(NT2.to, 'data-nt2to')}</div></div>`) } catch (e) { } return r }
-/* ntOpen layer 2 (was js/tasks/033-pk3.js) */
-async function ntOpen__2(plan,o){const r=await ntOpen__1.apply(this,arguments);try{if(ROLE==='lab'){const s=$('fxNtSt');if(s){s.value='lab';s.disabled=true}}}catch(e){}return r}
-/* ntOpen layer 3 (was js/plan/063-m15.js) */
-async function ntOpen(plan, o = {}) { const r = await ntOpen__2.apply(this, arguments); try { if (ROLE === 'doctor' && !(o && o.note)) { const b = $('nt2By'); if (b) b.value = "دکتر آرش نیک‌منش" } } catch (e) { } return r }
+      <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${nt2To(NT2.to, 'data-nt2to')}</div></div>`) }
 function ntKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxnk===k)));$('fxNtTxW').hidden=k!=='text';$('fxNtPenW').hidden=k!=='pen'}
 async function ntSave(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}

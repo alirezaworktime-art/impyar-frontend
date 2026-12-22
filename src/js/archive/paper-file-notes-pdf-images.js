@@ -54,7 +54,7 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); a10Mount(); return }
   const m = A6.msgs[Number(t.dataset.a10i)]; if (!m) return; const k = t.dataset.a10to; m.to = (m.to || []).includes(k) ? m.to.filter(x => x !== k) : (m.to || []).concat(k); t.setAttribute('aria-pressed', String(m.to.includes(k))) }, true);
 document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || t.dataset.a10t == null || !A6) return; const m = A6.msgs[Number(t.dataset.a10t)]; if (m) { m.t = t.value; A6.dirty = true } }, true);});
-/* api layer 24: folded into api__24 (js/core/001-perf1.js) */
+/* api layer 24: folded into api (js/core/001-perf1.js) */
 /* where the notes show */
 /* a10Box: earlier versions replaced by the layer below (dead at run time), folded away */
 /* a10Box layer 1 (was js/archive/021-nt2.js) */
@@ -62,6 +62,6 @@ function a10Box(M, keys, cls) { const L = a10Clean(M).filter(m => m.to.some(k =>
   return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>${m.day ? esc(jDay(m.day)) + ' · ' : ''}${m.by ? 'نویسنده: ' + esc(m.by) + ' · ' : ''}برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
 const a10Of = d => (((d || {}).arc || {}).msgs) || [];
 /* surgery day: the notes for the surgeon: folded into openSurg (js/core/001-perf1.js) */
-/* l2Render layer: folded into l2Render__5 (js/core/001-perf1.js) */
+/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
 /* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const A10_TP = [['arc_unc', 'آنکاوری · هر واحد', 0], ['arc_heal', 'بستن هیلینگ · هر واحد', 0], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

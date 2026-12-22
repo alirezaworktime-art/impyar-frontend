@@ -39,6 +39,6 @@ document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!SURG|
 /* the session, the review and the money: surgSave folded into surgSave (js/core/001-perf1.js) */
 const m31SesOth=ss=>(ss&&Array.isArray(ss.oth)?ss.oth:[]).reduce((a,o)=>a+(Number(o&&o.amt)||0),0);
 
-/* api layer 47: folded into api__47 (js/core/001-perf1.js) */
+/* api layer 47: folded into api (js/core/001-perf1.js) */
 
 

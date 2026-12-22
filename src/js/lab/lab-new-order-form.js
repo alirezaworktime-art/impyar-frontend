@@ -1,16 +1,16 @@
 /* new work */
-function l4New__0(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clinic:'',n:0,t:null};
+/* new lab work: the empty order and its sheet; drawn again when the lists arrive (kept copy, then fresh) */
+function l4New(){LOF=[];L4N={pid:'',mode:'site',pq:'',res:[],clinic:'',n:0,t:null};
   LO={teeth:[],all:[],pon:[],type:'',mat:'',abut:'',ret:'',shade:'',meth:'',sys:'',doc:'',note:'',due:dAdd(tDay(),10),for:'',F:L4T.map(t=>t[0])};
   LO.h9={doc:'',brand:'',asst:'',name:'',file:'',day:jDay(tDay()),shade:'',age:'',photo:'',crown:[],imp:[],itype:[],imat:[],base:[],pon:[],draw:'',drawN:0};
   const s=mkSheet('l4nSheet','<h3>ایجاد کار جدید</h3><div id="l4nBody"></div><div class="msg" id="l4nMsg"></div><div class="btns"><button class="btn" type="button" id="l4nSave">ثبت کار</button><button class="btn ghost" type="button" id="l4nX">انصراف</button></div>');
-  s.classList.add('l4nsheet');s.hidden=false;$('l4nX').onclick=()=>{s.hidden=true;L4N=null;LO=null;LOF=[]};$('l4nSave').onclick=e=>l4Save(e.currentTarget);l4nRender()}
-/* l4New layer 1 (was js/core/001-perf1.js) */
-function l4New__1(){const r=l4New__0.apply(this,arguments);l5Boot().then(()=>{if(L4N)l4nRender()}).catch(()=>{});return r}
-/* l4New layer 2 (was js/core/001-perf1.js) */
-function l4New(){const r=l4New__1.apply(this,arguments);l5Boot(true).then(()=>{if(L4N)l4nRender()}).catch(()=>{});return r}
+  s.classList.add('l4nsheet');s.hidden=false;$('l4nX').onclick=()=>{s.hidden=true;L4N=null;LO=null;LOF=[]};$('l4nSave').onclick=e=>l4Save(e.currentTarget);l4nRender();
+  l5Boot().then(()=>{if(L4N)l4nRender()}).catch(()=>{});
+  l5Boot(true).then(()=>{if(L4N)l4nRender()}).catch(()=>{})}
 function l4nRead(){if(!L4N)return;const c=$('l4cl');if(c)L4N.clinic=c.value;const q=$('l4pq');if(q)L4N.pq=q.value}
 function l4nPats(){if(!L4N||!L4N.res.length)return L4N&&L4N.pq.trim().length>1?'<div class="meta">بیماری با این نام پیدا نشد.</div>':'';return L4N.res.map((p,i)=>`<button type="button" class="btn sm ghost l4pp" data-l4pick="${i}">${esc(p.name)}${p.age?' · '+esc(faD(p.age)):''}${p.doc?' · '+esc(p.doc):''}</button>`).join('')}
-function l4nRender__0(fresh){const body=$('l4nBody');if(!body||!L4N||!LO)return;l4nRead();if(!fresh)try{h9Read()}catch(e){}const sc=body.closest('.in'),top=sc?sc.scrollTop:0,N=L4N,H=LO.h9;
+/* the new-order form itself: stage chips, patient, order sheet, files */
+function drawNewOrderForm(fresh){const body=$('l4nBody');if(!body||!L4N||!LO)return;l4nRead();if(!fresh)try{h9Read()}catch(e){}const sc=body.closest('.in'),top=sc?sc.scrollTop:0,N=L4N,H=LO.h9;
   const pat=N.mode==='site'?(N.pid?`<div class="l4pick"><b>${esc(H.name)}</b> <small class="meta">بیمار پرونده‌دار سایت</small> <button type="button" class="btn sm ghost" data-l4unpick>تغییر بیمار</button></div>`
       :`<input id="l4pq" autocomplete="off" placeholder="نام یا کد ملی بیمار را بنویسید" value="${esc(N.pq)}"><div class="l4pr" id="l4pr">${l4nPats()}</div>`)
     :`<label class="f">نام کلینیک<input id="l4cl" value="${esc(N.clinic)}" placeholder="نام کلینیک"></label><small class="note">نام بیمار و پزشک را در برگه‌ی پایین بنویسید.</small>`;
@@ -22,27 +22,36 @@ function l4nRender__0(fresh){const body=$('l4nBody');if(!body||!L4N||!LO)return;
   const q=$('l4pq');if(q)q.oninput=()=>{N.pq=q.value;clearTimeout(N.t);N.t=setTimeout(async()=>{const n=++N.n,v=l4Num(N.pq).trim();if(v.length<2){N.res=[];const r=$('l4pr');if(r)r.innerHTML='';return}
     try{const j=await api('lab4Pats',{q:v});if(n!==N.n||!L4N)return;N.res=j.items||[];const r=$('l4pr');if(r)r.innerHTML=l4nPats()}catch(e){}},300)};
   if(sc)sc.scrollTop=top}
-/* l4nRender layer 1 (was js/core/001-perf1.js) */
-function l4nRender__1(){const r=l4nRender__0.apply(this,arguments);try{if(!L4N||ROLE!=='lab')return r;const body=$('l4nBody');if(!body||body.querySelector('#l5nac'))return r;
+
+/* lab only: which account the order is charged to */
+function addNewOrderAccount(){try{if(!L4N||ROLE!=='lab')return;const body=$('l4nBody');if(!body||body.querySelector('#l5nac'))return;
   const g=body.querySelector('.l4mode');if(g)g.closest('.grp').insertAdjacentHTML('afterend',`<div class="grp"><span>طرف حساب</span><select id="l5nac"><option value="">${L4N.mode==='site'?'— طرف حساب کلینیک خودمان —':'— انتخاب طرف حساب —'}</option>${l5AcctOpts(L4N.acct||'')}</select></div>`);
-  const s=$('l5nac');if(s)s.onchange=()=>{L4N.acct=s.value;const a=l5Acct(s.value);const c=$('l4cl');if(a&&c&&!c.value)c.value=a.clinic||a.name}}catch(e){}return r}
-/* l4nRender layer 2 (was js/core/001-perf1.js) */
-function l4nRender__2(){const r=l4nRender__1.apply(this,arguments);try{if(L4N&&ROLE==='lab')l8L4n()}catch(e){console.error('lab8 l4n',e)}return r}
-/* l4nRender layer 3 (was js/lab/084-m36.js) */
-function l4nRender() {
-  try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
-  const r = l4nRender__2.apply(this, arguments);
-  try { const body = $('l4nBody'); if (!body || !L4N || !LO) return r; const ext = L4N.mode === 'ext', form = body.querySelector('.h9form');
+  const s=$('l5nac');if(s)s.onchange=()=>{L4N.acct=s.value;const a=l5Acct(s.value);const c=$('l4cl');if(a&&c&&!c.value)c.value=a.clinic||a.name}}catch(e){}}
+
+/* stage chips move into the order sheet; the due date is hidden for another clinic's patient; photo kind; note that nothing is required */
+function arrangeNewOrderForm() {
+  try { const body = $('l4nBody'); if (!body || !L4N || !LO) return; const ext = L4N.mode === 'ext', form = body.querySelector('.h9form');
     const st = body.querySelector('.l4stage'), mt = form && [...form.querySelectorAll('span')].find(s => /روش قالب‌گیری/.test(s.textContent));
     if (st && mt && mt.parentElement && !form.contains(st)) { const lab = st.querySelector('span'); if (lab) lab.innerHTML = 'مرحله‌ی کار:'; st.classList.add('m36stage'); mt.parentElement.insertAdjacentElement('beforebegin', st) }
     const due = form && form.querySelector('#lo_due'), sch = due && due.closest('.h9sch'); if (sch) sch.hidden = ext;
     body.querySelectorAll('[data-lometh]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lometh === LO.meth));
     const fl = body.querySelector('.l3files'); if (fl && !body.querySelector('#m36pk')) { const k = L4N.m36pk || 'ophoto'; fl.insertAdjacentHTML('afterend', `<div class="grp" id="m36pk"><span>عکس‌هایی که بارگذاری می‌کنید چه هستند؟</span><div class="seg"><button type="button" data-m36pk="ophoto" aria-pressed="${k === 'ophoto'}">عکس دستورکار</button><button type="button" data-m36pk="pphoto" aria-pressed="${k === 'pphoto'}">عکس بیمار</button></div></div>`) }
     if (ext) { const n = body.querySelector('.l4mode ~ small.note, .l4mode ~ .note'); const c = $('l4cl'); if (c && !body.querySelector('#m36free')) c.closest('label').insertAdjacentHTML('afterend', '<small class="note" id="m36free">هیچ خانه‌ای الزامی نیست؛ هر چه دارید پر کنید.</small>') }
-  } catch (e) { console.error('m36 l4n', e) } return r }
+  } catch (e) { console.error('m36 l4n', e) } }
+
+function l4nRender(fresh) {
+  /* another clinic's patient: the impression method starts as «scan» (set once) */
+  try { if (L4N && LO && L4N.mode === 'ext' && !L4N.m36m) { L4N.m36m = 1; if (!LO.meth) LO.meth = 'scan' } } catch (e) { }
+  drawNewOrderForm(fresh);
+  addNewOrderAccount();
+  try { if (L4N && ROLE === 'lab') l8L4n() } catch (e) { console.error('lab8 l4n', e) }
+  arrangeNewOrderForm() }
 function l4Pick(p){const H=LO.h9,M=p.map||{},K=Object.keys(M);L4N.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{h9Apply()}catch(e){}l4nRender(true)}
-async function l4Save__0(b){const m=$('l4nMsg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};if(!L4N||!LO)return;
+async function registerLabOrder(b){
+  const S=(L5.boot||{}).set||{};if(L4N){const s=$('l5nac');if(s)L4N.acct=s.value;if(L4N.mode==='ext'&&L4N.acct&&!String(L4N.clinic||'').trim()){const a=l5Acct(L4N.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
+  if(Number(S.color_required)&&LO&&LO.h9){try{h9Read()}catch(e){}if(!String(LO.h9.shade||'').trim()){const m=$('l4nMsg');if(m){m.className='msg err';m.textContent='رنگ کار را انتخاب کنید (در تنظیمات الزامی است).'}return}}
+  const m=$('l4nMsg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};if(!L4N||!LO)return;
   if(V9&&V9.on)return err('اول ضبط صدا را تمام کنید.');
   l4nRead();try{h9Read();h9Apply()}catch(e){}const H=LO.h9,N=L4N;
   if(!LFOR[LO.for]||!l4Lbl(LO.for))return err('مرحله‌ی کار را انتخاب کنید.');
@@ -60,15 +69,18 @@ async function l4Save__0(b){const m=$('l4nMsg'),err=t=>{m.className='msg err';m.
     if(bad)alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد ('+bad+'). از «جزئیات و فایل‌ها» دوباره بگذارید.');
     toast(`کار #${l2No(r.no)} در تب «${l4Lbl(f0)}» ثبت شد.`);pollLab(true)}
   catch(e){err(e.message);b.disabled=false}}
-/* l4Save layer 1 (was js/core/001-perf1.js) */
-async function l4Save__1(b){const S=(L5.boot||{}).set||{};if(L4N){const s=$('l5nac');if(s)L4N.acct=s.value;if(L4N.mode==='ext'&&L4N.acct&&!String(L4N.clinic||'').trim()){const a=l5Acct(L4N.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
-  if(Number(S.color_required)&&LO&&LO.h9){try{h9Read()}catch(e){}if(!String(LO.h9.shade||'').trim()){const m=$('l4nMsg');if(m){m.className='msg err';m.textContent='رنگ کار را انتخاب کنید (در تنظیمات الزامی است).'}return}}return l4Save__0.apply(this,arguments)}
-/* l4Save layer 2 (was js/core/001-perf1.js) */
-async function l4Save__2(){const seg=LB.seg;const r=await l4Save__1.apply(this,arguments);try{if(LB.seg!==seg&&/^s_/.test(LB.seg)&&L7.stage!=='all')L7.stage=LB.seg.slice(2)}catch(e){}return r}
-/* l4Save layer 3 (was js/core/001-perf1.js) */
-async function l4Save__3(b){if(L4N&&LO&&!l8Check('l4nMsg'))return;return l4Save__2.apply(this,arguments)}
-/* l4Save layer 4 (was js/lab/084-m36.js) */
-async function l4Save(b) { if (L4N && LO && L4N.mode === 'ext') return m36SaveExt(b); M36.upk = (L4N && L4N.m36pk) || 'ophoto'; try { return await l4Save__3.apply(this, arguments) } finally { M36.upk = '' } }
+/* check, register, then let the stage filter follow the new order */
+async function submitLabOrder(b){
+  if(L4N&&LO&&!l8Check('l4nMsg'))return;
+  const seg=LB.seg;
+  await registerLabOrder(b);
+  try{if(LB.seg!==seg&&/^s_/.test(LB.seg)&&L7.stage!=='all')L7.stage=LB.seg.slice(2)}catch(e){}
+}
+async function l4Save(b){
+  if(L4N&&LO&&L4N.mode==='ext')return m36SaveExt(b);
+  M36.upk=(L4N&&L4N.m36pk)||'ophoto';
+  try{await submitLabOrder(b)}finally{M36.upk=''}
+}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l4new],[data-l4find],[data-l4ready],[data-l4open],[data-l4m],[data-l4pick],[data-l4unpick]');if(!t)return;
   if(t.hasAttribute('data-l4new')){l4New();return}
   if(t.hasAttribute('data-l4find')){l4Search();return}

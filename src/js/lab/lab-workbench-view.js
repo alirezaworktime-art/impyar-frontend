@@ -3,7 +3,7 @@
 /* client-side availability per part */
 
 /* order detail: parts, typed notes, brands, test, notes, deleted banner */
-/* l2Render layer: folded into l2Render__2 (js/core/001-perf1.js) */
+/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
 /* ===== میز کار like Hani ===== */
 const L6TABS=[['all','همه موارد'],['test','فقط تست‌ها'],['doneLate','سفارشات که زمان تکمیل گذشته'],['accLate','سفارشاتی که زمان پذیرش گذشته']];
 /* l6BRows: earlier versions replaced by the layer below (dead at run time), folded away */
@@ -22,23 +22,10 @@ async function l6Stats(){if(L6.stats&&Date.now()-L6.statsAt<60000)return;L6.stat
 function l6StatsHTML(){const S=L6.stats;if(!S)return '<div class="l5kpi" id="l6stats"><div><small>آمار</small><b>…</b></div></div>';
   return `<div class="l5kpi l6kpi" id="l6stats"><div><small>سفارش امروز</small><b>${fa(S.today)}</b></div><div><small>سفارش ماه</small><b>${fa(S.month)}</b></div><div><small>کل سفارشات</small><b>${fa(S.all)}</b></div><div><small>سفارشات ثبت‌شده توسط پزشکان</small><b>${fa(S.docs)}</b></div><div><small>طرف حساب‌ها</small><b>${fa(S.accts)}</b></div></div>`}
 /* l6BenchHTML: the lab6 version, the lab8 replacement and the pk3 / m23 / m24 wraps were replaced by the m36 version (dead at run time), folded away */
-/* l6BenchHTML layer 0 (was js/lab/084-m36.js, m36 owner 2026-11-16): counter tiles + one card per order */
-function l6BenchHTML__0() { const R = m36Rows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
-  const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
-  const n = k => R.filter(M36_F[k]).length;
-  if (!K.includes(M36.tile) && M36.tile !== 'all') M36.tile = '';
-  const tile = M36.tile || (rec ? (['ref', 'new', 'ready', 'hands'].find(k => n(k)) || 'ref') : 'mine_all');
-  const q = toEn(String(M36.q || '').trim()).toLowerCase();
-  const base = rec ? R : R.filter(M36_F.mine);
-  let P = q ? R.filter(r => toEn([l2No(r.x.no), r.x.no, r.x.name, (r.x.data || {}).acctName, (r.x.data || {}).clinic, r.x.doc, (r.x.data || {}).doc, (r.x.data || {}).box].join(' ')).toLowerCase().includes(q)) : (tile === 'mine_all' ? base : R.filter(M36_F[tile] || (() => true)));
-  const ttl = q ? 'نتیجه‌ی جست‌وجو' : tile === 'mine_all' ? 'همه‌ی کارهای من' : (M36_T[tile] || [''])[0];
-  const tiles = K.map(k => { const [l, s, c] = M36_T[k], on = !q && tile === k; return `<button type="button" class="m36tile m36c-${c}${on ? ' on' : ''}" data-m36tile="${k}" aria-pressed="${on}"><span class="m36n">${fa(n(k))}</span><span class="m36l">${l}</span><span class="m36s">${s}</span></button>` }).join('');
-  const head = `<div class="m36top"><div>${rec ? '' : '<h2 class="m36h">کارهای من</h2>'}<div class="meta">${rec ? 'هر سفارش یک کارت؛ دکمه‌ی رنگی کار بعدی را می‌گوید.' : l6Esc(me.name || '') + ' · فقط کارهایی که به شما ارجاع شده'}</div></div>
-    <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q || '')}" placeholder="جست‌وجو: شماره سفارش یا نام بیمار" aria-label="جست‌وجوی سفارش">${rec ? `<button type="button" class="btn" data-l5sec="o/new">+ کار تازه</button>` : ''}</div></div>`;
-  const warn = me.id ? '' : '<div class="qwarn">با رمز مشترک لابراتوار وارد شده‌اید. هر مرحله باید به یک کارمند ارجاع شود؛ با این حساب می‌توانید به نام او شروع و پایان را ثبت کنید.</div>';
-  return `<div class="m36">${head}${warn}<div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(ttl)} <span class="meta">— ${fa(P.length)} سفارش</span>${!q && tile !== 'all' && rec ? ` <button type="button" class="btn sm ghost" data-m36tile="all">نمایش همه</button>` : ''}</h3>${P.slice(0, 200).map(m36Card).join('') || '<div class="empty m36empty">موردی نیست.</div>'}</div>` }
-/* l6BenchHTML layer 1 (was js/lab/087-m40.js, m40 owner 2026-11-17): a plain lab employee sees only his own work */
-function l6BenchHTML(){if(!m40Plain())return l6BenchHTML__0.apply(this,arguments);
+// Lab bench: a plain lab employee sees only his own work (owner, 2026-11-17); everybody else sees counter tiles and one card per order.
+function l6BenchHTML(){return m40Plain()?ownLabWorkHTML():labOrdersBenchHTML()}
+
+function ownLabWorkHTML(){
   const R=m36Rows().filter(M36_F.mine),me=L2.me||{},n={m_new:R.filter(M36_F.m_new).length,m_do:R.filter(M36_F.m_do).length,m_done:M40.done?M40.done.length:null};
   if(M40.done===null&&!M40.busy)setTimeout(()=>m40Load(30),0);
   const tile=M40T[M40.tile]?M40.tile:(n.m_new?'m_new':n.m_do?'m_do':'m_new');
@@ -53,10 +40,25 @@ function l6BenchHTML(){if(!m40Plain())return l6BenchHTML__0.apply(this,arguments
     <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q||'')}" placeholder="جست‌وجو در کارهای من: شماره یا نام بیمار" aria-label="جست‌وجو در کارهای من"></div></div>
     <div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(q?'نتیجه‌ی جست‌وجو در «'+M40T[tile][0]+'»':M40T[tile][0])} <span class="meta">— ${fa(cnt)} کار</span></h3>${body}</div>`}
 
+function labOrdersBenchHTML(){const R = m36Rows(), me = L2.me || {}, rec = l8Rec(), anyMine = R.some(M36_F.mine);
+  const K = rec ? ['new', 'ref', 'hands', 'back', 'ready'].concat(anyMine ? ['mine'] : []) : ['m_new', 'm_do', 'm_late'];
+  const n = k => R.filter(M36_F[k]).length;
+  if (!K.includes(M36.tile) && M36.tile !== 'all') M36.tile = '';
+  const tile = M36.tile || (rec ? (['ref', 'new', 'ready', 'hands'].find(k => n(k)) || 'ref') : 'mine_all');
+  const q = toEn(String(M36.q || '').trim()).toLowerCase();
+  const base = rec ? R : R.filter(M36_F.mine);
+  let P = q ? R.filter(r => toEn([l2No(r.x.no), r.x.no, r.x.name, (r.x.data || {}).acctName, (r.x.data || {}).clinic, r.x.doc, (r.x.data || {}).doc, (r.x.data || {}).box].join(' ')).toLowerCase().includes(q)) : (tile === 'mine_all' ? base : R.filter(M36_F[tile] || (() => true)));
+  const ttl = q ? 'نتیجه‌ی جست‌وجو' : tile === 'mine_all' ? 'همه‌ی کارهای من' : (M36_T[tile] || [''])[0];
+  const tiles = K.map(k => { const [l, s, c] = M36_T[k], on = !q && tile === k; return `<button type="button" class="m36tile m36c-${c}${on ? ' on' : ''}" data-m36tile="${k}" aria-pressed="${on}"><span class="m36n">${fa(n(k))}</span><span class="m36l">${l}</span><span class="m36s">${s}</span></button>` }).join('');
+  const head = `<div class="m36top"><div>${rec ? '' : '<h2 class="m36h">کارهای من</h2>'}<div class="meta">${rec ? 'هر سفارش یک کارت؛ دکمه‌ی رنگی کار بعدی را می‌گوید.' : l6Esc(me.name || '') + ' · فقط کارهایی که به شما ارجاع شده'}</div></div>
+    <div class="m36tools"><input id="m36q" value="${l6Esc(M36.q || '')}" placeholder="جست‌وجو: شماره سفارش یا نام بیمار" aria-label="جست‌وجوی سفارش">${rec ? `<button type="button" class="btn" data-l5sec="o/new">+ کار تازه</button>` : ''}</div></div>`;
+  const warn = me.id ? '' : '<div class="qwarn">با رمز مشترک لابراتوار وارد شده‌اید. هر مرحله باید به یک کارمند ارجاع شود؛ با این حساب می‌توانید به نام او شروع و پایان را ثبت کنید.</div>';
+  return `<div class="m36">${head}${warn}<div class="m36tiles">${tiles}</div><h3 class="m36sec">${l6Esc(ttl)} <span class="meta">— ${fa(P.length)} سفارش</span>${!q && tile !== 'all' && rec ? ` <button type="button" class="btn sm ghost" data-m36tile="all">نمایش همه</button>` : ''}</h3>${P.slice(0, 200).map(m36Card).join('') || '<div class="empty m36empty">موردی نیست.</div>'}</div>`}
+
 /* l6BenchSeg: earlier versions replaced by the layer below (dead at run time), folded away */
 /* l6BenchSeg layer 2 (was js/lab/084-m36.js) */
 function l6BenchSeg() { return '' }
-/* renderLab layer: folded into renderLab__2 (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tiles [data-tile]');if(t&&ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'){L6.bv='cards';L5.mine=0}},true);});
 function l6Find(no){no=Number(toEn(String(no||'')).replace(/\D/g,''));return LB.items.find(x=>Number(x.no)===no)}
 async function l6Prod(lid){let j;try{j=await l6Steps(lid)}catch(e){alertMsg(e.message);return}const o=j.order,d=o.data||{},P=d.parts||[];const T=p=>Math.max(1,((p?p.teeth:d.teeth)||[]).length);

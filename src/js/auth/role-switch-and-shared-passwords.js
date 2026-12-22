@@ -6,7 +6,7 @@ const L=r=>r==='surgery'?'پزشک (جراحی، چکاپ، پروتز)':(ROLE_L
 const M={save:null};
 /* every request says which cartable this person is working in */
 /* load-time requests queued before this point went out without `as` (the wrapper was not installed yet): keep that */let asOn=false;__onReady(()=>{asOn=true});
-/* api layer 52: folded into api__52 (js/core/001-perf1.js) */
+/* api layer 52: folded into api (js/core/001-perf1.js) */
 const MULTI=()=>{try{return JSON.parse(localStorage.getItem('implantMulti')||'{}')}catch(e){return {}}};
 const mark=(h,on)=>{if(!h)return;try{const m=MULTI();if(on)m[h]=1;else delete m[h];localStorage.setItem('implantMulti',JSON.stringify(m))}catch(e){}};
 const setTile=r=>{LROLE=r;document.querySelectorAll('[data-lrole]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lrole===r));try{$('lgPwLbl').textContent='رمز ورود '+(ROLE_LBL[r]||'')}catch(e){}};
@@ -46,5 +46,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   t.disabled=true;try{SH=await api('pwShared',{role:r,off:off?1:0,ack:off&&!n?1:0});SHT=Date.now();sharedDraw()}catch(err){t.disabled=false;const m=$('m42ShM');if(m){m.className='msg err';m.textContent=err.message}}});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{pwShared:'رمز مشترک کارتابل'})}catch(e){}
 window.m42={choose,sharedLoad};
-/* shared with applyRole / logout / login / renderUsers (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api__52 (js/core/001-perf1.js) */};
+/* shared with applyRole / logout / login / renderUsers (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api (js/core/001-perf1.js) */};
 })();

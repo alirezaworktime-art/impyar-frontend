@@ -8,9 +8,10 @@ const l2No=v=>faD(String(v||0));
 const l2Teeth=t=>(t||[]).map(l2Fdi).sort().map(fa).join(' ');
 const l2Done=s=>s.st==='done'||s.st==='skip';
 const l2All=x=>{const s=x.steps||[];return s.length>0&&s.every(l2Done)};
-function l2Av__0(steps,s){if(s.st!=='pend')return false;for(const t of steps){if(t.idx>=s.idx)continue;if(t.grp>0&&t.grp===s.grp)continue;if(!l2Done(t))return false}return true}
-/* l2Av layer 1 (was js/core/001-perf1.js) */
-function l2Av(steps,s){if(s&&s.part)steps=(steps||[]).filter(t=>(t.part||'')===s.part);return l2Av__0.call(this,steps,s)}
+function l2Av(steps,s){
+  /* a step of one part only waits for steps of the same part */
+  if(s&&s.part)steps=(steps||[]).filter(t=>(t.part||'')===s.part);
+  if(s.st!=='pend')return false;for(const t of steps){if(t.idx>=s.idx)continue;if(t.grp>0&&t.grp===s.grp)continue;if(!l2Done(t))return false}return true}
 const l2Mine=s=>{const me=L2.me||{};return !!me.id&&(me.sup||(s.asg?s.asg===me.id:((me.depts||[]).map(Number).includes(Number(s.dept))||(me.free||[]).map(Number).includes(Number(s.dept)))))};
 const l2Dept=id=>(L2.defs&&L2.defs.depts.find(d=>d.id===Number(id)))||{flags:{}};
 const l2Size=b=>b>=1e6?fa(Math.round(b/1e5)/10)+' مگابایت':fa(Math.max(1,Math.round(b/1e3)))+' کیلوبایت';

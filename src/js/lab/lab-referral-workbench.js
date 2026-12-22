@@ -7,7 +7,7 @@ const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname
 try { Object.assign(L2_FKL, { ophoto: 'عکس دستورکار', pphoto: 'عکس بیمار' }) } catch (e) { }
 try { const N = { bench: 'میز کار', 'o/new': 'کار تازه', 'o/all': 'همه‌ی سفارش‌ها', 'o/renewed': 'دوباره‌کاری‌ها', 'o/active': 'سفارش‌های در جریان', 'o/done': 'سفارش‌های تمام‌شده', 'o/edited': 'سفارش‌های تغییرکرده', 'o/del': 'سفارش‌های حذف‌شده', 'o/outs': 'کارهای بیرون‌سپرده', 'd/wt': 'نوع کار', 'd/col': 'رنگ‌ها', 'd/dept': 'دپارتمان‌ها', 'd/proc': 'مسیرهای ساخت', 'd/staff': 'کارمندان', 'd/acct': 'مشتری‌ها (پزشک و کلینیک)', 'd/box': 'جعبه‌ها', 'd/plist': 'تعرفه‌ها', 'a/ledger': 'صورت‌حساب مشتری‌ها', rep: 'گزارش‌ها', set: 'تنظیمات لابراتوار', files: 'فایل‌ها' }, G = { 'سفارشات': 'سفارش‌ها', 'تعاریف': 'تنظیم‌های پایه', 'حسابداری': 'مالی' };
   L5MENU.forEach(g => { if (G[g.g]) g.g = G[g.g]; g.items.forEach(it => { if (N[it[0]]) it[1] = N[it[0]] }) }); Object.assign(L5T, N) } catch (e) { }
-/* api layer 50: folded into api__50 (js/core/001-perf1.js) */
+/* api layer 50: folded into api (js/core/001-perf1.js) */
 
 
 /* ===== rows of the workbench ===== */
@@ -53,8 +53,8 @@ function m36Card(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l
       ${T.length ? l6Cross(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
     <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => m36Step(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
 
-/* l6BenchHTML (m36 version): folded into l6BenchHTML__0 (js/core/001-perf1.js) */
-/* renderLab layer: folded into renderLab__8 (js/core/001-perf1.js) */
+/* l6BenchHTML (m36 version): folded into l6BenchHTML (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLab() } catch (x) { } }, 300) } });});
 
 /* ===== actions ===== */

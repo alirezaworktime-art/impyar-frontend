@@ -11,15 +11,13 @@ __onReady(()=>{document.addEventListener('pointerdown',e=>{const b=e.target.clos
   DRAG={sid:b.dataset.sid,on:b.getAttribute('aria-pressed')!=='true',path:[],orig:{}};dragApply(b);DRAGCLICK=Date.now()});
 document.addEventListener('pointermove',e=>{if(!DRAG)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){const s0=DRAG.sid;DRAG=null;DRAGCLICK=Date.now();exRefresh(s0);return}const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('.chart .t[data-sid]');if(b)dragApply(b)});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(DRAG){if(e.type==='pointercancel'&&DRAG.path.length===1)dragSet(DRAG.path[0],DRAG.orig[DRAG.path[0]]);DRAGCLICK=Date.now();const sid=DRAG.sid;DRAG=null;exRefresh(sid);if(e.type==='pointercancel'){touch();recalc()}}}));});
-function reSec__0(id){const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(SEC[id]);recalc()}
-/* reSec layer 1 (was js/reception/012-pl11.js) */
-function reSec__1() { const r = reSec__0.apply(this, arguments); try { pl11Form() } catch (e) { } return r }
-/* reSec layer 2 (was js/plan/039-q2.js) */
-function reSec__2(){const r=reSec__1.apply(this,arguments);q2Paint();return r}
-/* reSec layer 3 (was js/plan/041-q4.js) */
-function reSec__3(){const r=reSec__2.apply(this,arguments);q4Apply();return r}
-/* reSec layer 4 (was js/surgery/057-m9.js) */
-function reSec(id) { const r = reSec__3.apply(this, arguments); try { if (SURG && !$('m9Pen')) m9Bar() } catch (e) { } return r }
+function reSec(id){
+  const el=document.querySelector(`[data-sec="${id}"]`);if(el)el.outerHTML=sectionHTML(SEC[id]);recalc();
+  try{pl11Form()}catch(e){}
+  q2Paint();
+  q4Apply();
+  try{if(SURG&&!$('m9Pen'))m9Bar()}catch(e){}
+}
 __onReady(()=>{document.addEventListener('change',e=>{const i=e.target;if(i.hasAttribute&&i.hasAttribute('data-cspec')){const sx=AS().cbct;if(i.checked)sx.isel['zx:1']=true;else{delete sx.isel['zx:1'];delete sx.isel['z:1'];delete sx.isel['zs:1']}reSec('cbct');touch();return}
   if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='SELECT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.value;touch()}return}});
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sp!==undefined&&i.tagName==='INPUT'){const r=AS().imp.sp[Number(i.dataset.sp)];if(r){r[i.dataset.spf]=i.dataset.spf==='b'?i.value:toEn(i.value);touch()}e.stopPropagation()}},true);

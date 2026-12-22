@@ -13,7 +13,7 @@ async function m27Back(lid,sid,after){const ms=$('l6MenuSh');if(ms)ms.hidden=tru
 /* workbench: badge in the department cell */
 function m27Deco(){try{const V=$('viewLab');if(!V)return;V.querySelectorAll('[data-l6b="more"]').forEach(b=>{const tr=b.closest('tr');if(!tr||tr.querySelector('.m27o'))return;const x=LB.items.find(i=>i.id===b.dataset.lid),o=m27O(x,b.dataset.sid);if(!o)return;const tb=tr.closest('table'),ths=tb?[...tb.querySelectorAll('thead th')]:[],i=ths.findIndex(t=>t.textContent.includes('دپارتمان')),td=(i>=0&&tr.children[i])||b.closest('td');
   td.insertAdjacentHTML('beforeend',` <span class="pill wait m27o" title="${esc(o.note||'')}">برون‌سپاری: ${esc(o.co)}</span>`)})}catch(e){}}
-/* renderLab layer: folded into renderLab__6 (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab (js/core/001-perf1.js) */
 /* the list */
 const M27L={st:'out',from:'',to:'',items:null,err:''};
 async function m27Outs(L){if(!L)return;const draw=()=>{const I=M27L.items||[];L.innerHTML=`<div id="m27box"><div class="fields m25f"><label class="f">وضعیت<select id="m27st">${[['out','نزد شرکت بیرونی'],['back','برگشته'],['','همه']].map(([v,l])=>`<option value="${v}"${M27L.st===v?' selected':''}>${l}</option>`).join('')}</select></label><label class="f">از تاریخ<input id="m27f" inputmode="numeric" placeholder="${esc(l5JDate(tDay()))}" value="${esc(l5JDate(M27L.from))}"></label><label class="f">تا تاریخ<input id="m27t" inputmode="numeric" value="${esc(l5JDate(M27L.to))}"></label><div class="acts m25a"><button type="button" class="btn sm" data-m27go="1">فیلتر</button></div></div>`+

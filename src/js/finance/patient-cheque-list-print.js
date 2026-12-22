@@ -15,17 +15,18 @@ function cqRender(){const R=cqRows(),PN={s:'جراحی',p:'پروتز','':''},ro
   h+=R.length?`<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th></th><th></th></tr></thead><tbody>${R.map(row).join('')}</tbody></table><p class="note">جمع: <b>${fa(R.reduce((a,x)=>a+x.amount,0))}</b> تومان در ${fa(R.length)} چک</p>`:'<div class="empty">طبق شرایط پرداخت طرح چکی لازم نیست و چکی هم ثبت نشده.</div>';
   $('cqBody').innerHTML=h;const fi=document.activeElement;}
 /* chqDoc: earlier versions replaced by the layer below (dead at run time), folded away */
-/* chqDoc layer 1 (was js/consultant/056-m8.js) */
-function chqDoc__1(list) {
+/* the cheques of a patient on one print document, one page each. A payee picked on the cheque sheet
+   replaces the saved «در وجه» while the pages are built; the saved national id is used only when it is the same payee */
+function chqDoc(list) { const pe = m10Payee(); if (!pe) return chequePages(list);
+  const g = CPS.get, to0 = g.call(CPS, 'to', ''), nid0 = g.call(CPS, 'nid', '');
+  CPS.get = function (k, d) { if (k === 'to') return pe; if (k === 'nid') return to0 === pe ? nid0 : ''; return g.call(CPS, k, d) }; try { return chequePages(list) } finally { CPS.get = g } }
+function chequePages(list) {
   const u = CPS.get('unit', 'r'), to = CPS.get('to', SET.clinic || ''), nid = CPS.get('nid', ''), dx = parseFloat(CPS.get('dx', '0')) || 0, dy = parseFloat(CPS.get('dy', '0')) || 0;
   const pages = (list || []).map(x => { const o = { iso: x.due, to, nid, u, v: u === 'r' ? (Number(x.amount) || 0) * 10 : (Number(x.amount) || 0), dx, dy }, h = m7Html(o, false); return '<div class="pg">' + h.replace(/^[\s\S]*<body>/, '').replace(/<\/body>[\s\S]*$/, '') + '</div>' });
   const h0 = m7Html({ iso: tDay(), to, nid, u, v: 1, dx, dy }, false), st = /<style>([\s\S]*?)<\/style>/.exec(h0)[1].replace('html,body{margin:0;width:175mm;height:80mm;overflow:hidden}', 'html,body{margin:0;width:175mm}').replace('body{position:relative;', 'body{');
   return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>چک</title><style>${st}
 .pg{position:relative;width:175mm;height:80mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}</style></head><body>${pages.join('')}</body></html>`
 }
-/* chqDoc layer 2 (was js/surgery/058-m10.js) */
-function chqDoc() { const pe = m10Payee(); if (!pe) return chqDoc__1.apply(this, arguments); const g = CPS.get, to0 = g.call(CPS, 'to', ''), nid0 = g.call(CPS, 'nid', '');
-  CPS.get = function (k, d) { if (k === 'to') return pe; if (k === 'nid') return to0 === pe ? nid0 : ''; return g.call(CPS, k, d) }; try { return chqDoc__1.apply(this, arguments) } finally { CPS.get = g } }
 function cqPrint(list){const m=$('cqMsg');if(!CPS.get('to',SET.clinic||'')){m.className='msg err';m.textContent='یک بار از «چاپ چک» عادی «در وجه» را تنظیم کنید.';return}
   if(!list.length||list.some(x=>!x.due)){m.className='msg err';m.textContent='سررسید چک اول را برای چک‌های تازه بنویسید.';return}
   printHTML(chqDoc(list,CQ.name?'طرح درمان '+CQ.name:''));m.className='msg ok';m.textContent=`${fa(list.length)} چک به پرینتر فرستاده شد.`}

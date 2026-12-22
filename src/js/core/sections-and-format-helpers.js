@@ -40,14 +40,18 @@ const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JFMT=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),JMEMO=new Map();
 function jalali(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=k===k?JMEMO.get(k):null;if(c)return {dash:c.dash,slash:c.slash};const p={};JFMT.formatToParts(d).forEach(x=>p[x.type]=x.value);const r={dash:`${p.year}-${p.month}-${p.day}`,slash:`${p.year}/${p.month}/${p.day}`};if(k===k){if(JMEMO.size>20000)JMEMO.clear();JMEMO.set(k,r)}return {dash:r.dash,slash:r.slash}}
-/* blankSections__0: the perf1-level version (base); the first F, built at load below, still comes from it (blankForm__0) */
-function blankSections__0(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
+/* blankSections: the perf1-level version (base); the first F, built at load below, still comes from it (blankForm) */
+/* the treatment sections of an empty form, at the prices of the settings (the first form, built while the page loads, comes straight from here) */
+function blankSectionsFromPrices(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
     s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:bz(k=>fmtInput(bp[k]||'')),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   return s}
-/* blankSections: base + layers folded (was js/plan/095-m43a.js, js/plan/098-m43d.js, js/plan/124-m55a.js) */
-function blankSections(){const S=blankSections__0.apply(this,arguments);
-  /* m43a (owner, 2026-11-17): every new form uses the «موارد خاص» brand rule */try{S.imp.ip.m43='1'}catch(e){}
-  /* m43d (owner, 2026-11-17): every new form uses the temporary-prosthesis tariffs */M43D.mark(S);
-  /* m55a (owner, 2026-11-18): the zygoma / nasal / pterygoid tariffs travel in the plan */try { ['z', 'n', 't'].forEach(k => { S.imp.ip['sp' + k] = m55Def(k) }) } catch (e) { }
+
+function blankSections(){const S=blankSectionsFromPrices();
+  /* every new form uses the «موارد خاص» brand rule */
+  try{S.imp.ip.m43='1'}catch(e){}
+  /* every new form uses the temporary-prosthesis tariffs */
+  M43D.mark(S);
+  /* the zygoma / nasal / pterygoid tariffs travel in the plan */
+  try{['z','n','t'].forEach(k=>{S.imp.ip['sp'+k]=m55Def(k)})}catch(e){}
   return S}

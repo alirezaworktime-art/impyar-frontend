@@ -81,7 +81,7 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'drDo
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
 /* renderSd: the drug-code layer is folded into renderSd (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
-/* api layer 49: folded into api__49 (js/core/001-perf1.js) */
+/* api layer 49: folded into api (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
   const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
   try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });});

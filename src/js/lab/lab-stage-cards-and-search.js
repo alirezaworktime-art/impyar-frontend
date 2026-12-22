@@ -10,19 +10,19 @@ var L4N=null;
 TILES.lab=()=>L4T.map(([k,l],i)=>({k:'s_'+k,c:['lab','surg','cons','pros'][i],l,s:'کارهای این مرحله',n:LB.items.filter(x=>l4Act(x)&&l4F(x)===k).length,seg:'s_'+k}));
 TCOUNT.lab=L4T.map(t=>'s_'+t[0]);
 function l4Pill(x){if(x.st==='redo')return '<span class="pill late">برگشت برای اصلاح</span>';if(x.st==='new')return '<span class="pill">کار تازه</span>';if(l4Act(x))return '<span class="pill">در حال ساخت</span>';return `<span class="pill ${LSTC[x.st]||''}">${esc(LST[x.st]||x.st)}</span>`}
-function l4Card__0(x){const d=x.data||{};let h=l2Card(x);
+/* The order card of the laboratory list: the plain card plus stage, clinic, badges and the edit button. */
+function l4Card(x){const d=x.data||{};let h=l2Card(x);
   h=h.replace('<div class="meta">دندان‌ها:',`<div class="meta l4st">مرحله: <b>${esc(l4Lbl(l4F(x)))}</b>${d.clinic?' · کلینیک <b>'+esc(d.clinic)+'</b>':''}</div><div class="meta">دندان‌ها:`);
-  return h.replace('class="item labcard l2c','class="item labcard l4c l2c')}
-/* l4Card layer 1 (was js/core/001-perf1.js) */
-function l4Card__1(x){let h=l4Card__0.apply(this,arguments);const b=l5Badges(x);if(b)h=h.replace('<div class="meta l4st">',`<div class="l5bds">${b}</div><div class="meta l4st">`);
-  return h.replace('<button class="btn sm ghost" type="button" data-l2prt=',`<button class="btn sm ghost" type="button" data-l5edit="${esc(x.id)}">ویرایش</button><button class="btn sm ghost" type="button" data-l2prt=`)}
-/* l4Card layer 2 (was js/core/001-perf1.js) */
-function l4Card(){const h=l4Card__1.apply(this,arguments);return l7Rec()?h:h.replace(/<button class="btn sm ghost" type="button" data-l5edit="[^"]*">ویرایش<\/button>/,'')}
+  h=h.replace('class="item labcard l2c','class="item labcard l4c l2c');
+  const b=l5Badges(x);if(b)h=h.replace('<div class="meta l4st">',`<div class="l5bds">${b}</div><div class="meta l4st">`);
+  h=h.replace('<button class="btn sm ghost" type="button" data-l2prt=',`<button class="btn sm ghost" type="button" data-l5edit="${esc(x.id)}">ویرایش</button><button class="btn sm ghost" type="button" data-l2prt=`);
+  /* only supervisors and the lab reception may edit an order */
+  return l7Rec()?h:h.replace(/<button class="btn sm ghost" type="button" data-l5edit="[^"]*">ویرایش<\/button>/,'')}
 function l4Fab(){let f=$('l4Fab');if(!f){f=document.createElement('div');f.id='l4Fab';f.innerHTML='<button type="button" class="btn main" data-l4new>＋ کار جدید</button><button type="button" class="btn" data-l4find>جست‌وجو</button>';document.body.appendChild(f)}
   f.hidden=ROLE!=='lab'||$('viewLab').hidden}
-/* renderLab (lab4 version): folded into renderLab__0 (js/core/001-perf1.js) */
+/* renderLab (lab4 version): folded into renderLab (js/core/001-perf1.js) */
 /* order sheet: Hani steps stay; show the stage and clinic */
-/* l2Render layer: folded into l2Render__1 (js/core/001-perf1.js) */
+/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
 /* «دریافت و شروع کار» in the «رزین پیچ‌شونده» tab: the short resin process is preselected */
 const L4RS=990001;
 

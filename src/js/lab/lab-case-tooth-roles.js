@@ -17,6 +17,6 @@ __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.cl
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lfch="cause"] [data-lfc]');if(!t||!LF.a||!LF.open)return;const sc=window.scrollY;lfRender();window.scrollTo(0,sc);if(LF.a.cause==='سایر'){const i=$('lf2Cause');if(i)i.focus()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='lf2Cause'&&LF.a)LF.a.causeTxt=e.target.value});});
 
-/* api layer 30: folded into api__30 (js/core/001-perf1.js) */
+/* api layer 30: folded into api (js/core/001-perf1.js) */
 /* history: the typed cause next to «سایر» */
 

@@ -19,7 +19,7 @@ for (const f of scripts) { const src = fs.readFileSync(path.join(ROOT, 'src/js',
   for (const m of src.matchAll(/^(?:async )?function\s*\*?\s*([A-Za-z_$][\w$]*)/gm)) top.set(m[1], [...(top.get(m[1]) || []), f]); }
 ok(true, n + ' scripts parsed');
 // 3b. no patch layers: a function is written once and edited in place. No second definition, no name__0 / name__1 chain, no order-number or ticket-code file name.
-{ const rd = path.join(os.tmpdir(), 'impyar-redef-' + process.pid + '.json'); spawnSync(process.execPath, [path.join(ROOT, 'tools/redef.mjs'), '--json', rd, '--quiet']); const twice = JSON.parse(fs.readFileSync(rd, 'utf8')).chains.filter(c => c.steps.some(x => /^js\//.test(x.at)) && !REASSIGN_OK.has(c.name)).map(c => [c.name, c.steps.map(x => x.at)]); fs.rmSync(rd);
+{ const rd = path.join(os.tmpdir(), 'impyar-redef-' + process.pid + '.json'); spawnSync(process.execPath, [path.join(ROOT, 'tools/redef.mjs'), '--json', rd, '--quiet']); const twice = JSON.parse(fs.readFileSync(rd, 'utf8')).chains.filter(c => c.len > 1 && !REASSIGN_OK.has(c.name)).map(c => [c.name, c.steps.map(x => x.at)]); fs.rmSync(rd);
   const layers = [...top.keys()].filter(k => /__\d+$/.test(k)), names = [...scripts, ...walk(path.join(ROOT, 'src')).filter(f => /^(css|html)\//.test(f))].filter(f => !/^(?:(?:css|html)\/)?[a-z-]+\/[a-z][a-z0-9]*(-[a-z0-9]+)*\.(js|css|html)$/.test(f) || /(^|\/|-)(m|q|l|pk|pl|fx|lf|ux|dm|arc|oc)\d+[a-z]?(-|\.)/.test(f));
   ok(!twice.length, 'every top-level function is defined once' + (twice.length ? ': ' + twice.slice(0, 5).map(([k, f]) => k + ' in ' + f.join(' + ')).join('; ') : ''));
   ok(!layers.length, 'no layer chains (name__0, name__1, ...)' + (layers.length ? ': ' + layers.length + ', e.g. ' + layers.slice(0, 3).join(', ') : ''));

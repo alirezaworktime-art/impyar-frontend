@@ -7,14 +7,12 @@ const oc2Pr = (c, k) => { const s = (c.svc || []).find(v => v.k === k); return s
 
 
 /* ===== list of patients of the chosen clinic ===== */
-async function oc2Load__0() { const cl = OC2.cl || (ocMine()[0] || {}).id || ''; OC2.cl = cl; try { const j = await api('oc', { op: 'pats', clinic: cl, q: OC2.q }); OC2.pats = j.pats || [] } catch (e) { OC2.pats = [] } ocRender() }
-/* oc2Load layer 1 (was js/other-clinics/014-oc4.js) */
+/* the patients of the chosen clinic: the list seen last time shows at once, then the server's answer replaces it (never over an open patient) */
 async function oc2Load(){const cl=OC2.cl||(ocMine()[0]||{}).id||'';OC2.cl=cl;const key=cl+'|'+(OC2.q||'');OC2.pc=OC2.pc||{};
     if(OC2.pc[key]&&!OC2.pat){OC2.pats=OC2.pc[key];ocRender()}
     try{const j=await api('oc',{op:'pats',clinic:cl,q:OC2.q});OC2.pats=j.pats||[];OC2.pc[key]=OC2.pats}catch(e){OC2.pats=OC2.pc[key]||[]}
     if(!OC2.pat)ocRender()}
-async function oc2Open__0(id) { try { const j = await api('oc', { op: 'pat', id }); OC2.pat = j.pat; OC2.v = j; OC2.f = null; ocRender(); window.scrollTo(0, 0) } catch (e) { alertMsg(e.message) } }
-/* oc2Open layer 1 (was js/other-clinics/014-oc4.js) */
+/* opens a patient of another clinic: the last loaded copy at once, then the fresh one from the server */
 async function oc2Open(id){OC2.vc=OC2.vc||{};const c=OC2.vc[id];
     if(c){OC2.pat=c.pat;OC2.v=c;OC2.f=null;ocRender();window.scrollTo(0,0)}
     try{const j=await api('oc',{op:'pat',id});if(!j||!j.ok)throw new Error((j&&j.error)||'خطا');OC2.vc[id]=j;if(OC2.pat&&OC2.pat.id!==id&&c)return;OC2.pat=j.pat;OC2.v=j;if(!c)OC2.f=null;ocRender();if(!c)window.scrollTo(0,0)}

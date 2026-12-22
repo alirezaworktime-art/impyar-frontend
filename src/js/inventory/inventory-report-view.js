@@ -5,18 +5,20 @@ function i2Segs(){const r=i2Read();document.querySelectorAll('[data-iseg="rep"],
   document.querySelectorAll('[data-iseg="ifin"]').forEach(b=>b.hidden=!i9On());if(!i9On()&&INV.seg==='ifin')INV.seg='fix';
   /* icat (was further down this file): the «icat» segment only for the inventory role */
   document.querySelectorAll('[data-iseg="icat"]').forEach(b=>b.hidden=ROLE!=='inventory');if(ROLE!=='inventory'&&INV.seg==='icat')INV.seg='fix'}
-function i2Render__0(B,force){$('invTools').hidden=true;const v=INV.seg,cur=B.querySelector('[data-i2view]');if(cur&&cur.dataset.i2view===v&&!force){if(v==='cnt')i2CntDiff();return}
+/* the inventory page: draws the open segment (finance and catalogue draw themselves again on every call) */
+function i2Render(B,force){const v=INV.seg;$('invTools').hidden=true;
+  if(v==='icat')return fx6bCatView(B,force);
+  if(v==='ifin')return i9View(B,force);
+  const cur=B.querySelector('[data-i2view]');if(cur&&cur.dataset.i2view===v&&!force){if(v==='cnt')i2CntDiff();return}
   if(v==='rep')return i2RepView(B);if(v==='cnt')return i2CntView(B);if(v==='po')return i2PoView(B)}
-/* i2Render layer 1 (was js/core/001-perf1.js) */
-function i2Render__1(B,force){if(INV.seg==='ifin'){$('invTools').hidden=true;return i9View(B,force)}return i2Render__0.apply(this,arguments)}
-/* i2Render layer 2 (was js/core/001-perf1.js) */
-function i2Render(B,force){if(INV.seg==='icat'){$('invTools').hidden=true;return fx6bCatView(B,force)}return i2Render__1.apply(this,arguments)}
-function i2RepView__0(B){if(!INV2.per){INV2.per=i2Range('m');INV2.pk='m'}const d=I2D[INV2.rep];
+function i2RepView(B){
+  if(!INV2.per){INV2.per=i2Range('m');INV2.pk='m'}const d=I2D[INV2.rep];
   B.innerHTML=`<div class="i2rep" data-i2view="rep"><aside class="i2nav">${I2R.map(([g,L])=>`<div class="i2grp"><b>${esc(g)}</b>${L.map(([k,t])=>`<button type="button" class="i2card" data-i2rep="${k}" aria-current="${k===INV2.rep}">${esc(t)}</button>`).join('')}</div>`).join('')}</aside>
     <section class="i2main"><label class="f i2sel">گزارش<select id="i2Sel">${I2R.map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(([k,t])=>`<option value="${k}"${k===INV2.rep?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="i2hd"><h3>${esc(d.t)}</h3><small class="note" id="i2Rng">${esc(i2RangeTxt(INV2.res&&INV2.res.kind===d.k?INV2.res:null))}</small></div><div class="i2bar">${i2FiltHTML(d)}</div><div class="msg" id="i2Msg"></div><div id="i2Out">${INV2.res&&INV2.res.kind===d.k?'':'<div class="empty">بازه و فیلترها را انتخاب کنید و «نمایش گزارش» را بزنید.</div>'}</div></section></div>`;
-  if(INV2.res&&INV2.res.kind===d.k)i2Show(INV2.res)}
-/* i2RepView layer 1 (was js/finance/050-m1.js, m1): inventory for the manager / accountant — the report select (duplicate of the side list) and the duplicate reports go */
-function i2RepView (B) { const r = i2RepView__0.apply(this, arguments); try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {} return r }
+  if(INV2.res&&INV2.res.kind===d.k)i2Show(INV2.res)
+  // manager / accountant: the report select (same as the side list) and the duplicate reports go
+  try { if (ROLE === 'manager' || ROLE === 'accountant') { const s = B.querySelector('.i2sel'); if (s) s.remove(); M1_IDUP.forEach(k => { const b = B.querySelector(`.i2card[data-i2rep="${k}"]`); if (b) b.remove() }) } } catch (e) {}
+}
 async function i2Run(){const d=I2D[INV2.rep],m=$('i2Msg'),e=i2FiltRead();if(e){m.className='msg err';m.textContent=e;return}
   if(d.k==='kardex'&&!INV2.f.item){m.className='msg err';m.textContent='برای کاردکس یک قلم را انتخاب کنید.';return}
   const f={};d.f.forEach(k=>{if(INV2.f[k])f[k]=INV2.f[k]});const p={};d.p.forEach(k=>{if(INV2.p[k]!==undefined&&INV2.p[k]!=='')p[k]=INV2.p[k]});

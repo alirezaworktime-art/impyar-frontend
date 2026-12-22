@@ -43,16 +43,21 @@ __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.
   if (t.id === 'm54SgSave' && SURG) { const x = m54Read('m54s_', M54_SF), imp = {}; document.querySelectorAll('#m54SgSh [data-m54t]').forEach(r => { const v = {}; r.querySelectorAll('[data-m54i]').forEach(i => { if (i.value.trim()) v[i.dataset.m54i] = i.value.trim() }); if (Object.keys(v).length) imp[r.dataset.m54t] = v }); if (Object.keys(imp).length) x.imp = imp;
     M54.sx = Object.keys(x).length ? { id: SURG.id, x } : null; m54Hide('m54SgSh'); const b = $('m54SgB'); if (b) b.textContent = M54.sx ? 'ثبت تکمیلی جراحی ✓' : 'ثبت تکمیلی جراحی'; return } }, true);});
 /* reception form + surgery day */
-/* m54Mounts__0: the m54a version (reception «مشخصات تکمیلی…» and surgery-day «ثبت تکمیلی جراحی» buttons); it is what runs at this point of page load */
-function m54Mounts__0() { try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
-  const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { } }
+/* m54Mounts: the m54a version (reception «مشخصات تکمیلی…» and surgery-day «ثبت تکمیلی جراحی» buttons); it is what runs at this point of page load */
 /* m54Mounts (m54c 2026-11-18, was js/archive/123-m54c.js): those extra fields are taken away again */
-function m54Mounts() { try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { } }
-__onReady(()=>{m54Mounts__0();}); /* applyRole (m54a): folded into applyRole (js/core/001-perf1.js) */
+/* «مشخصات تکمیلی…» on the reception form and «ثبت تکمیلی جراحی» on the surgery day; only used at page load */
+function mountExtraDetailButtons(){
+  try { const rs = $('rcSend'); if (rs && !$('m54Rc') && ROLE === 'staff') rs.insertAdjacentHTML('afterend', '<button class="btn ghost" id="m54Rc" type="button">مشخصات تکمیلی…</button>');
+  const sm = $('sgMed'); if (sm && !$('m54SgB')) sm.insertAdjacentHTML('afterend', '<div class="m54sgw" id="m54SgW" hidden></div><div class="btns" style="margin-top:6px"><button class="btn sm ghost" id="m54SgB" type="button">ثبت تکمیلی جراحی</button></div>') } catch (e) { }}
+
+/* 2026-11-18: those extra fields are taken away again */
+function m54Mounts(){
+  try { ['m54Rc', 'm54SgW', 'm54SgSh', 'm54Sh'].forEach(id => { const n = $(id); if (n) n.remove() }); const b = $('m54SgB'); if (b) { const w = b.closest('.btns'); (w || b).remove() } M54.pend = null; M54.sx = null } catch (e) { }}
+__onReady(()=>{mountExtraDetailButtons();}); /* applyRole (m54a): folded into applyRole (js/core/001-perf1.js) */
 /* openSurg (surgery day: the button and the medical alerts): folded into openSurg (js/core/001-perf1.js) */
 /* api: extras after queueAdd / surgSave; result of a follow-up call */
 function m54Ask(tk) { return new Promise(res => { const O = tk.kind === 'pweek' ? ['راضی و بدون مشکل', 'درد یا ناراحتی', 'لقی یا شکستگی', 'پاسخ نداد'] : ['طبیعی', 'درد', 'تورم', 'خونریزی', 'عفونت', 'بی‌حسی مانده', 'پاسخ نداد'];
   const s = fxSheet('m54AskSh', `<h3>نتیجه‌ی ${esc((TLBL[tk.kind] || [''])[0])} · ${esc(tk.name || '')}</h3><div class="chips" id="m54AskC">${O.map(o => `<button type="button" class="chip" data-m54r="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><label class="f" style="margin-top:8px">توضیح<input id="m54AskN" maxlength="200"></label><div class="msg" id="m54AskM"></div><div class="btns"><button type="button" class="btn" id="m54AskOk">ثبت</button><button type="button" class="btn ghost" id="m54AskNo">انصراف</button></div>`);
   s.onclick = ev => { const c = ev.target.closest('[data-m54r]'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); return } if (ev.target.closest('#m54AskNo')) { s.hidden = true; res(null); return }
     if (ev.target.closest('#m54AskOk')) { const R = [...s.querySelectorAll('[data-m54r][aria-pressed="true"]')].map(x => x.dataset.m54r), n = $('m54AskN').value.trim(); if (!R.length) { const m = $('m54AskM'); m.className = 'msg err'; m.textContent = 'نتیجه را انتخاب کنید.'; return } s.hidden = true; res('نتیجه: ' + R.join('، ') + (n ? ' — ' + n : '')) } } }) }
-/* api layer 58: folded into api__58 (js/core/001-perf1.js) */
+/* api layer 58: folded into api (js/core/001-perf1.js) */

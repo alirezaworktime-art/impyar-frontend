@@ -53,21 +53,22 @@ async function lfLoad(soft){if(LF.busy)return;if(soft&&LF.d&&Date.now()-LF.at<40
   try{const j=await api('lf',{op:'list'},{prio:soft?'poll':''});LF.d=j;LF.at=Date.now()}catch(e){if(!soft)toast(e.message,1)}finally{LF.busy=false}
   try{renderTiles()}catch(e){}lfRender(true)}
 /* ===== render ===== */
-function lfRender__0(soft){const el=$('lfRoot');if(!el||$('viewLf').hidden)return;
-  if(soft){const a=document.activeElement;if(LF.seg==='new'||LF.open||(a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return}
-  if(!LF.d){el.innerHTML='<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
-  if(LF.open){const c=lfCases().find(x=>x.id===LF.open);if(c){el.innerHTML=lfDetailHTML(c);lfImgFill();return}LF.open=''}
-  el.innerHTML=LF.seg==='new'&&ROLE==='lfdoc'?lfFormHTML():lfListHTML();if(LF.seg==='new')lfTeethPaint()}
-/* lfRender layer 1 (was js/lab/027-lf2.js) */
-function lfRender__1(){const r=lfRender__0.apply(this,arguments);try{if(LF.open){const c=lfCases().find(x=>x.id===LF.open);const li=document.querySelectorAll('.lfth > li');(c&&c.thread||[]).forEach((e,i)=>{if(e.causeTxt&&li[i]){const b=li[i].querySelector('.lfem b');if(b&&!b.dataset.lf2){b.dataset.lf2='1';b.textContent=e.cause+' — '+e.causeTxt}}})}}catch(e){}return r}
-/* lfRender layer 2 (was js/lab/036-pk6.js) */
-function lfRender__2(soft){try{const el=$('lfRoot');if(soft&&LF&&LF.d&&el&&!el.querySelector('input,textarea,select,.lfcase,.card .btn')&&/در حال بارگذاری/.test(el.textContent||''))soft=false}catch(e){}return lfRender__1.call(this,soft)}
-/* lfRender layer 3 (was js/lab/068-m20.js) */
+/* the lab-feedback page: the form of the lab, the report, or the list / a case. soft = a background refresh, never over what the user is typing */
 function lfRender(soft) { const el = $('lfRoot');
   if (el && !$('viewLf').hidden && LF.d && !LF.open) {
     if (LF.seg === 'new' && ROLE === 'lflab') { if (soft) return; el.innerHTML = lfFormHTML(); lfTeethPaint(); return }
     if (LF.seg === 'rpt') { if (soft) { const a = document.activeElement; if (a && el.contains(a) && /INPUT|SELECT/.test(a.tagName)) return } el.innerHTML = m20ReportHTML(); return } }
-  return lfRender__2.apply(this, arguments) }
+  /* «loading…» is still on the page: draw it in full */
+  try{const el=$('lfRoot');if(soft&&LF&&LF.d&&el&&!el.querySelector('input,textarea,select,.lfcase,.card .btn')&&/در حال بارگذاری/.test(el.textContent||''))soft=false}catch(e){}
+  drawFeedbackCases(soft);
+  try{if(LF.open)showWrittenCauses()}catch(e){}}
+function drawFeedbackCases(soft){const el=$('lfRoot');if(!el||$('viewLf').hidden)return;
+  if(soft){const a=document.activeElement;if(LF.seg==='new'||LF.open||(a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return}
+  if(!LF.d){el.innerHTML='<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
+  if(LF.open){const c=lfCases().find(x=>x.id===LF.open);if(c){el.innerHTML=lfDetailHTML(c);lfImgFill();return}LF.open=''}
+  el.innerHTML=LF.seg==='new'&&ROLE==='lfdoc'?lfFormHTML():lfListHTML();if(LF.seg==='new')lfTeethPaint()}
+/* the history of the open case: the written cause beside its kind */
+function showWrittenCauses(){const c=lfCases().find(x=>x.id===LF.open);const li=document.querySelectorAll('.lfth > li');(c&&c.thread||[]).forEach((e,i)=>{if(e.causeTxt&&li[i]){const b=li[i].querySelector('.lfem b');if(b&&!b.dataset.lf2){b.dataset.lf2='1';b.textContent=e.cause+' — '+e.causeTxt}}})}
 const LF_SEGT={rep:'پاسخ‌های لابراتوار — منتظر پاسخ شما',ver:'منتظر تأیید شما',lab:'در دست لابراتوار',q:'صف لابراتوار',doc:'نزد پزشک',done:'خاتمه‌یافته',all:'همه‌ی پرونده‌ها'};
 function lfSegList(){const C=lfCases(),s=LF.seg;
   if(s==='rep'||s==='doc')return C.filter(c=>c.st==='doc');if(s==='ver')return C.filter(c=>c.st==='closed'&&!c.verdict);
@@ -75,14 +76,16 @@ function lfSegList(){const C=lfCases(),s=LF.seg;
   if(s==='done')return C.filter(c=>c.st==='closed');
   const q=toEn(LF.q||'').trim();return C.filter(c=>(!LF.fc||c.clinic===LF.fc)&&(!LF.fp||c.part===LF.fp)&&(!LF.fs||c.st===LF.fs)&&(!q||[c.patient,c.clinic,c.part,c.issue,String(c.no),c.desc].some(v=>toEn(String(v||'')).includes(q))))}
 const lfOpt=(L,v,all)=>`<option value="">${all}</option>`+L.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
-function lfRow__0(c){const late=lfLate(c),un=lfUnread(c);
-  return `<button type="button" class="lfrow${un?' un':''}" data-lfopen="${esc(c.id)}"><span class="lfno">${fa(c.no)}</span>
+/* one case in the lab chat list */
+function lfRow(c){
+  const late=lfLate(c),un=lfUnread(c);
+  let h=`<button type="button" class="lfrow${un?' un':''}" data-lfopen="${esc(c.id)}"><span class="lfno">${fa(c.no)}</span>
    <span class="lfmain"><b>${esc(c.patient)}</b> <small>${esc(c.clinic)}</small><span class="lfsub">${esc(c.part)} · ${esc(c.issue)} · دندان ${fa((c.teeth||[]).join('، '))}</span></span>
-   <span class="lftags">${c.pri==='urgent'?'<i class="lft u">فوری</i>':''}${late?'<i class="lft l">عقب‌افتاده</i>':''}${un?'<i class="lft n">تازه</i>':''}<i class="lft s-${c.st}">${esc(LF_ST[c.st]||'')}${c.st==='closed'&&c.verdict==='ok'?' · تأیید پزشک':''}</i><small>${esc(jt(c.upd))}</small></span></button>`}
-/* lfRow layer 1 (was js/lab/027-lf2.js) */
-function lfRow__1(c){let h=lfRow__0.apply(this,arguments);if(c)h=h.replace('دندان '+fa((c.teeth||[]).join('، ')),(c.pt?'':'دندان ')+esc(lf2Pt(c)));return h}
-/* lfRow layer 2 (was js/lab/068-m20.js) */
-function lfRow(c) { let h = lfRow__1.apply(this, arguments); if (c && c.from === 'lab') h = h.replace('<i class="lft s-', '<i class="lft fl">از لابراتوار</i><i class="lft s-'); return h }
+   <span class="lftags">${c.pri==='urgent'?'<i class="lft u">فوری</i>':''}${late?'<i class="lft l">عقب‌افتاده</i>':''}${un?'<i class="lft n">تازه</i>':''}<i class="lft s-${c.st}">${esc(LF_ST[c.st]||'')}${c.st==='closed'&&c.verdict==='ok'?' · تأیید پزشک':''}</i><small>${esc(jt(c.upd))}</small></span></button>`;
+  /* the part's own wording instead of the plain tooth numbers */
+  if(c)h=h.replace('دندان '+fa((c.teeth||[]).join('، ')),(c.pt?'':'دندان ')+esc(lf2Pt(c)));
+  if(c&&c.from==='lab')h=h.replace('<i class="lft s-','<i class="lft fl">از لابراتوار</i><i class="lft s-');
+  return h}
 function lfListHTML(){const L=lfSegList(),all=LF.seg==='all',ls=lfL();
   let h=`<div class="card lfcard"><div class="lfhd"><h2>${esc(LF_SEGT[LF.seg]||'')}${L.length?` <small>(${fa(L.length)})</small>`:''}</h2>${ROLE==='lfdoc'&&LF.seg!=='new'?'<button class="btn sm" type="button" data-lfgo="lfnew">+ ثبت مشکل تازه</button>':''}</div>`;
   if(all)h+=`<div class="fields lff"><label class="f">جستجو<input id="lfQ" value="${esc(LF.q)}" placeholder="نام بیمار، شماره، توضیح…" autocomplete="off"></label>
@@ -98,11 +101,7 @@ function lfReportHTML(L){if(!L.length)return '';const f=LF_BK[LF.bk]||LF_BK.clin
    <div class="chips" role="group" aria-label="تفکیک بر اساس">${Object.keys(LF_BK).map(k=>`<button class="chip" type="button" data-lfbk="${k}" aria-pressed="${k===LF.bk}">${LF_BK[k][0]}</button>`).join('')}</div>
    <div class="lfbars">${R.map(([k,n])=>`<div class="lfbar"><span>${esc(k)}</span><i style="width:${Math.max(4,Math.round(n/mx*100))}%"></i><b>${fa(n)}</b></div>`).join('')}</div></div>`}
 /* lfXl: earlier versions replaced by the layer below (dead at run time), folded away */
-/* lfXl layer 1 (was js/lab/027-lf2.js) */
-function lfXl__1(){const L=lfSegList();const head=['شماره','تاریخ ثبت','کلینیک','بیمار','نوع کار','نوع ایراد','پایه','پونتیک','اولویت','وضعیت','علت اصلی','شرح علت (سایر)','نتیجه','تأیید پزشک','آخرین تغییر','توضیح پزشک'];
-  const rows=L.map(c=>{const pt=c.pt||{},T=c.teeth||[];return [c.no,jt(c.at),c.clinic,c.patient,c.part,c.issue,T.filter(t=>pt[t]!=='p').join('، '),T.filter(t=>pt[t]==='p').join('، '),c.pri==='urgent'?'فوری':'عادی',LF_ST[c.st]||'',c.cause||'',c.causeTxt||'',c.outcome||'',c.verdict==='ok'?'بله':'',jt(c.upd),c.desc||'']});
-  xlsx([{title:'تعامل لابراتوار و پزشک',sub:'تهیه‌شده '+jt(new Date().toISOString()),head,rows}],'lab-feedback-'+tDay()+'.xlsx')}
-/* lfXl layer 2 (was js/lab/068-m20.js) */
+/* Excel file of the lab feedback list */
 function lfXl() { const L = lfSegList(); const head = ['شماره', 'ثبت‌کننده', 'تاریخ ثبت', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'پایه', 'پونتیک', 'اولویت', 'وضعیت', 'علت اصلی', 'شرح علت (سایر)', 'نتیجه', 'تأیید پزشک', 'آخرین تغییر', 'توضیح'];
   const rows = L.map(c => { const pt = c.pt || {}, T = c.teeth || []; return [c.no, c.from === 'lab' ? 'لابراتوار' : 'پزشک', jt(c.at), c.clinic, c.patient, c.part, c.issue, T.filter(t => pt[t] !== 'p').join('، '), T.filter(t => pt[t] === 'p').join('، '), c.pri === 'urgent' ? 'فوری' : 'عادی', LF_ST[c.st] || '', c.cause || '', c.causeTxt || '', c.outcome || '', c.verdict === 'ok' ? 'بله' : '', jt(c.upd), c.desc || ''] });
   xlsx([{ title: 'تعامل لابراتوار و پزشک', sub: 'تهیه‌شده ' + jt(new Date().toISOString()), head, rows }], 'lab-feedback-' + tDay() + '.xlsx') }
@@ -110,8 +109,13 @@ function lfXl() { const L = lfSegList(); const head = ['شماره', 'ثبت‌�
 const LF_UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LF_LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
 const lfBlank=()=>({clinic:'',patient:'',part:'',issue:'',pri:'normal',teeth:[],desc:'',ship:false,images:[]});
 const lfChips=(name,L,v)=>`<div class="chips" role="radiogroup" data-lfch="${name}">${L.map(x=>`<button class="chip" type="button" role="radio" data-lfc="${esc(x)}" aria-pressed="${x===v}" aria-checked="${x===v}">${esc(x)}</button>`).join('')}</div>`;
-function lfFormHTML__0(){const f=LF.f||(LF.f=lfBlank()),ls=lfL();
-  return `<div class="card lfcard"><div class="lfhd"><h2>ثبت مشکل تازه</h2><small>${esc(USERNAME||'')}</small></div>
+/* The «new problem» form of the lab feedback page; the laboratory writes to the doctor with its own list of problems. */
+function lfFormHTML() { if (ROLE !== 'lflab') return problemFormHTML();
+  const ls = lfL(), keep = ls.issues; let h = ''; try { ls.issues = ls.labIssues || []; h = problemFormHTML() } finally { ls.issues = keep }
+  return h.replace('<h2>ثبت مشکل تازه</h2>', '<h2>ثبت ایراد برای پزشک</h2>').replace(/<label class="pwshow"><input type="checkbox" id="lfShip"[^>]*>[^<]*<\/label>/, '').replace('>ارسال به لابراتوار</button>', '>ارسال به پزشک</button>').replace('<span>نوع ایراد</span>', '<span>نوع ایراد (از دید لابراتوار)</span>') }
+
+function problemFormHTML(){const f=LF.f||(LF.f=lfBlank()),ls=lfL();
+  const h=`<div class="card lfcard"><div class="lfhd"><h2>ثبت مشکل تازه</h2><small>${esc(USERNAME||'')}</small></div>
    <div class="lfq"><span>کلینیک</span>${lfChips('clinic',ls.clinics,f.clinic)}</div>
    <div class="fields"><label class="f">نام بیمار<input id="lfPat" maxlength="120" value="${esc(f.patient)}" autocomplete="off"></label></div>
    <div class="lfq"><span>نوع کار</span>${lfChips('part',ls.parts,f.part)}</div>
@@ -123,15 +127,11 @@ function lfFormHTML__0(){const f=LF.f||(LF.f=lfBlank()),ls=lfL();
    <label class="pwshow"><input type="checkbox" id="lfShip"${f.ship?' checked':''}> کار فیزیکی هم به لابراتوار فرستاده می‌شود</label>
    ${lfPicsHTML('f',f.images)}
    <div class="msg" id="lfFMsg"></div>
-   <div class="btns"><button class="btn" type="button" id="lfSend" style="flex:1">ارسال به لابراتوار</button><button class="btn ghost" type="button" id="lfReset">شروع از نو</button></div></div>`}
-/* lfFormHTML layer 1 (was js/lab/027-lf2.js) */
-function lfFormHTML__1(){let h=lfFormHTML__0.apply(this,arguments);return h.replace('<span>شماره‌ی دندان (FDI)</span>','<span>شماره‌ی دندان (FDI) — یک ضربه <b class="lf2a">پایه</b>، دو ضربه <b class="lf2p">پونتیک</b>، سه ضربه برداشتن</span><p class="note lf2s" id="lf2Sum"></p>')}
-/* lfFormHTML layer 2 (was js/lab/068-m20.js) */
-function lfFormHTML() { if (ROLE !== 'lflab') return lfFormHTML__1.apply(this, arguments); const ls = lfL(), keep = ls.issues; let h = ''; try { ls.issues = ls.labIssues || []; h = lfFormHTML__1.apply(this, arguments) } finally { ls.issues = keep }
-  return h.replace('<h2>ثبت مشکل تازه</h2>', '<h2>ثبت ایراد برای پزشک</h2>').replace(/<label class="pwshow"><input type="checkbox" id="lfShip"[^>]*>[^<]*<\/label>/, '').replace('>ارسال به لابراتوار</button>', '>ارسال به پزشک</button>').replace('<span>نوع ایراد</span>', '<span>نوع ایراد (از دید لابراتوار)</span>') }
-function lfTeethPaint__0(){const f=LF.f;if(!f)return;document.querySelectorAll('[data-lft]').forEach(b=>b.setAttribute('aria-pressed',String(f.teeth.includes(+b.dataset.lft))))}
-/* lfTeethPaint layer 1 (was js/lab/027-lf2.js) */
-function lfTeethPaint(){lfTeethPaint__0.apply(this,arguments);const f=LF.f;if(!f)return;f.pt=f.pt||{};Object.keys(f.pt).forEach(k=>{if(!f.teeth.includes(+k))delete f.pt[k]});f.teeth.forEach(n=>{if(!f.pt[n])f.pt[n]='a'});
+   <div class="btns"><button class="btn" type="button" id="lfSend" style="flex:1">ارسال به لابراتوار</button><button class="btn ghost" type="button" id="lfReset">شروع از نو</button></div></div>`;
+  return h.replace('<span>شماره‌ی دندان (FDI)</span>','<span>شماره‌ی دندان (FDI) — یک ضربه <b class="lf2a">پایه</b>، دو ضربه <b class="lf2p">پونتیک</b>، سه ضربه برداشتن</span><p class="note lf2s" id="lf2Sum"></p>')}
+// Shows the chosen teeth and whether each one is an abutment (the default) or a pontic.
+function lfTeethPaint(){const f=LF.f;if(!f)return;document.querySelectorAll('[data-lft]').forEach(b=>b.setAttribute('aria-pressed',String(f.teeth.includes(+b.dataset.lft))))
+  f.pt=f.pt||{};Object.keys(f.pt).forEach(k=>{if(!f.teeth.includes(+k))delete f.pt[k]});f.teeth.forEach(n=>{if(!f.pt[n])f.pt[n]='a'});
   document.querySelectorAll('[data-lft]').forEach(b=>{const n=+b.dataset.lft,on=f.teeth.includes(n);b.classList.toggle('lfpa',on&&f.pt[n]!=='p');b.classList.toggle('lfpp',on&&f.pt[n]==='p');b.title=on?(f.pt[n]==='p'?'پونتیک':'پایه'):''});
   const s=$('lf2Sum');if(s)s.textContent=f.teeth.length?lf2Pt({teeth:f.teeth.slice().sort((a,b)=>a-b),pt:f.pt}):'هنوز دندانی انتخاب نشده'}
 const lfPicsHTML=(w,L)=>`<div class="lfpics" data-lfpw="${w}">${(L||[]).map((d,i)=>`<span class="lfpic"><img src="${d}" alt="عکس ${fa(i+1)}"><button type="button" class="lfpx" data-lfpx="${w}:${i}" aria-label="حذف عکس ${fa(i+1)}">×</button></span>`).join('')}
@@ -142,35 +142,36 @@ function lfShrink(file){return new Promise((ok,no)=>{if(!/^image\//.test(file.ty
     let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1000000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('این عکس باز نشد.'))};im.src=u})}
 /* ===== one case ===== */
 const LF_WHO={lfdoc:'پزشک',lflab:'لابراتوار'};
-function lfDetailHTML__0(c){const ls=lfL(),me=ROLE,late=lfLate(c);
+/* one lab-feedback case: its data, buttons, history and the next step */
+function lfDetailHTML(c){const ls=lfL(),me=ROLE,late=lfLate(c);
   const info=[['کلینیک',c.clinic],['بیمار',c.patient],['نوع کار',c.part],['نوع ایراد',c.issue],['دندان‌ها',fa((c.teeth||[]).join('، '))],['پزشک',c.doctor],['تاریخ ثبت',jt(c.at)],['اولویت',c.pri==='urgent'?'فوری':'عادی'],
     ['کار فیزیکی',c.shipped?'فرستاده شد '+jt(c.shipped.at)+(c.received?' · دریافت شد '+jt(c.received.at):' · هنوز دریافت نشده'):'فرستاده نشده']];
   let h=`<div class="card lfcard"><div class="lfhd"><button class="btn sm ghost" type="button" id="lfBack">→ بازگشت</button><h2>پرونده‌ی ${fa(c.no)} — ${esc(c.patient)}</h2>
    <span class="lftags">${c.pri==='urgent'?'<i class="lft u">فوری</i>':''}${late?'<i class="lft l">عقب‌افتاده</i>':''}<i class="lft s-${c.st}">${esc(LF_ST[c.st]||'')}${c.verdict==='ok'?' · تأیید پزشک':''}</i></span></div>
-   <dl class="lfinfo">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>
+   <dl class="lfinfo"><div><dt>ثبت‌کننده</dt><dd>${c.from==='lab'?'لابراتوار (ایراد از کار پزشک)':'پزشک (ایراد از کار لابراتوار)'}</dd></div>${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>
    <div class="btns">${me==='lfdoc'&&!c.shipped&&c.st!=='closed'?`<button class="btn sm ghost" type="button" data-lfship="shipped">ثبت ارسال کار فیزیکی</button>`:''}${me==='lflab'&&c.shipped&&!c.received&&c.st!=='closed'?`<button class="btn sm ghost" type="button" data-lfship="received">ثبت دریافت کار فیزیکی</button>`:''}<button class="btn sm ghost" type="button" id="lfCopy">کپی خلاصه</button></div></div>
    <div class="card lfcard"><h3>تاریخچه‌ی پرونده</h3><ol class="lfth">${(c.thread||[]).map(e=>`<li class="lfe r-${e.role}"><div class="lfeh"><b>${esc(e.by||LF_WHO[e.role]||'')}</b><small>${esc(jt(e.at))}</small></div><div class="lfea">${esc(e.act||'')}</div>
      ${e.cause?`<div class="lfem">علت اصلی: <b>${esc(e.cause)}</b>${e.outcome?' · نتیجه: <b>'+esc(e.outcome)+'</b>':''}</div>`:''}${e.text?`<p>${esc(e.text)}</p>`:''}
      ${(e.images||[]).length?`<div class="lfpics">${e.images.map(id=>`<button type="button" class="lfpic" data-lfzoom="${esc(id)}"><img data-lfimg="${esc(id)}" alt="عکس پیوست"></button>`).join('')}</div>`:''}</li>`).join('')}</ol></div>`;
-  return h+lfActHTML(c,ls)}
-/* lfDetailHTML layer 1 (was js/lab/027-lf2.js) */
-function lfDetailHTML__1(c){let h=lfDetailHTML__0.apply(this,arguments);if(c)h=h.replace('<dt>دندان‌ها</dt><dd>'+esc(fa((c.teeth||[]).join('، ')))+'</dd>','<dt>دندان‌ها</dt><dd>'+esc(lf2Pt(c))+'</dd>');return h}
-/* lfDetailHTML layer 2 (was js/lab/068-m20.js) */
-function lfDetailHTML(c) { let h = lfDetailHTML__1.apply(this, arguments); if (c) h = h.replace('<dl class="lfinfo">', '<dl class="lfinfo"><div><dt>ثبت‌کننده</dt><dd>' + (c.from === 'lab' ? 'لابراتوار (ایراد از کار پزشک)' : 'پزشک (ایراد از کار لابراتوار)') + '</dd></div>'); return h }
-function lfActHTML__0(c,ls){const me=ROLE,a=LF.a&&LF.a.id===c.id?LF.a:(LF.a={id:c.id,text:'',cause:'',outcome:'',images:[]});
+  h+=lfActHTML(c,ls);
+  /* fa() formats numbers only, so the teeth row above is not readable; the teeth are written here with their part (abutment / pontic) */
+  return h.replace('<dt>دندان‌ها</dt><dd>'+esc(fa((c.teeth||[]).join('، ')))+'</dd>','<dt>دندان‌ها</dt><dd>'+esc(lf2Pt(c))+'</dd>')}
+// What the signed-in lab or doctor can do now on a lab-fault case.
+function lfActHTML(c,ls){const me=ROLE,a=LF.a&&LF.a.id===c.id?LF.a:(LF.a={id:c.id,text:'',cause:'',outcome:'',images:[]});
   const tx=(l,ph)=>`<div class="fields"><label class="f">${l}<textarea id="lfAt" rows="3" maxlength="4000" placeholder="${ph||''}">${esc(a.text)}</textarea></label></div>${lfPicsHTML('a',a.images)}<div class="msg" id="lfAMsg"></div>`;
-  if(me==='lflab'&&c.st==='lab')return `<div class="card lfcard lfact"><h3>پاسخ لابراتوار</h3>
+  if(me==='lflab'&&c.st==='lab'){let h=`<div class="card lfcard lfact"><h3>پاسخ لابراتوار</h3>
     <div class="lfq"><span>علت اصلی ایراد</span>${lfChips('cause',ls.causes,a.cause)}</div>
     <div class="lfq"><span>نتیجه (فقط برای خاتمه‌ی پرونده)</span>${lfChips('outcome',ls.outcomes,a.outcome)}</div>${tx('متن پاسخ','چه شد و چه می‌کنید؛ برای «خاتمه» اختیاری')}
     <div class="btns"><button class="btn" type="button" data-lfact="toDoc" style="flex:1">ارسال پاسخ به پزشک</button><button class="btn ghost" type="button" data-lfact="close">خاتمه‌ی پرونده</button></div></div>`;
+    // cause «سایر»: the cause must be written
+    try{if(a.cause==='سایر'){const i=h.indexOf('</div></div>',h.indexOf('data-lfch="cause"'));
+  if(i>0)h=h.slice(0,i+12)+`<div class="fields"><label class="f">علت را بنویسید *<input id="lf2Cause" maxlength="200" value="${esc(a.causeTxt||'')}" autocomplete="off" placeholder="علت ایراد چه بود؟"></label></div>`+h.slice(i+12)}}catch(e){}
+    return h}
   if(me==='lfdoc'&&c.st==='doc')return `<div class="card lfcard lfact"><h3>پاسخ شما به لابراتوار</h3>${tx('متن پاسخ')}<div class="btns"><button class="btn" type="button" data-lfact="toLab" style="flex:1">ارسال دوباره به لابراتوار</button></div></div>`;
   if(me==='lfdoc'&&c.st==='closed'&&!c.verdict)return `<div class="card lfcard lfact"><h3>لابراتوار پرونده را خاتمه داد — نظر شما</h3>${tx('توضیح (برای نارضایتی لازم است)')}
     <div class="btns"><button class="btn" type="button" data-lfact="ok" style="flex:1">رضایت — تأیید نهایی</button><button class="btn ghost danger" type="button" data-lfact="nok">نارضایتی — بازگشت به لابراتوار</button></div></div>`;
   const why=c.st==='closed'?(c.verdict==='ok'?'این پرونده با تأیید پزشک بسته شده است.':'منتظر تأیید پزشک است.'):c.st==='lab'?'پرونده در دست لابراتوار است.':'پرونده منتظر پاسخ پزشک است.';
   return `<div class="card lfcard"><p class="note">${why}</p></div>`}
-/* lfActHTML layer 1 (was js/lab/027-lf2.js) */
-function lfActHTML(c,ls){let h=lfActHTML__0.apply(this,arguments);try{const a=LF.a;if(ROLE==='lflab'&&c.st==='lab'&&a&&a.cause==='سایر'){const i=h.indexOf('</div></div>',h.indexOf('data-lfch="cause"'));
-  if(i>0)h=h.slice(0,i+12)+`<div class="fields"><label class="f">علت را بنویسید *<input id="lf2Cause" maxlength="200" value="${esc(a.causeTxt||'')}" autocomplete="off" placeholder="علت ایراد چه بود؟"></label></div>`+h.slice(i+12)}}catch(e){}return h}
 function lfImgFill(){document.querySelectorAll('img[data-lfimg]').forEach(async im=>{const id=im.dataset.lfimg;if(im.src)return;if(LF.img[id]){im.src=LF.img[id];return}
   try{const r=await api('lf',{op:'img',id},{prio:'bg'});LF.img[id]=r.d;document.querySelectorAll(`img[data-lfimg="${id}"]`).forEach(x=>x.src=r.d)}catch(e){im.alt='عکس باز نشد'}})}
 /* lfSummary: earlier versions replaced by the layer below (dead at run time), folded away */
@@ -207,20 +208,16 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t)return;
   if(t.dataset&&t.dataset.lfpin){const w=t.dataset.lfpin,o=w==='f'?LF.f:LF.a;if(!o)return;const files=[...t.files];t.value='';
     for(const f of files){if(o.images.length>=6){toast('حداکثر ۶ عکس در هر پیام.',1);break}try{o.images.push(await lfShrink(f))}catch(err){toast(err.message,1)}}lfPicsRe(w)}});});
 function lfPicsRe(w){const o=w==='f'?LF.f:LF.a,el=document.querySelector(`[data-lfpw="${w}"]`);if(!el||!o)return;const d=document.createElement('div');d.innerHTML=lfPicsHTML(w,o.images);el.replaceWith(d.firstElementChild)}
-async function lfSendNew__0(btn){const f=LF.f,m=$('lfFMsg'),bad=t=>{m.className='msg err';m.textContent=t};
+/* new complaint file: the lab's own staff send it to the doctor (no shipping), everybody else sends it to the lab */
+async function lfSendNew(btn){const byLab=ROLE==='lflab',f=LF.f,m=$('lfFMsg'),bad=t=>{m.className='msg err';m.textContent=t};
   if(!f.clinic)return bad('کلینیک را انتخاب کنید.');if(!f.patient.trim())return bad('نام بیمار را بنویسید.');if(!f.part)return bad('نوع کار را انتخاب کنید.');if(!f.issue)return bad('نوع ایراد را انتخاب کنید.');
   if(!f.teeth.length)return bad('دست‌کم یک دندان را انتخاب کنید.');if(!f.desc.trim())return bad('توضیح ایراد را بنویسید.');
   btn.disabled=true;m.className='msg';m.textContent=f.images.length?'در حال ارسال عکس‌ها…':'در حال ارسال…';
-  try{const r=await api('lf',Object.assign({op:'new'},f));LF.f=lfBlank();toast(`پرونده‌ی ${fa(r.no)} به لابراتوار فرستاده شد.`);await lfLoad();goTile('lflab')}
+  try{const r=await api('lf',Object.assign({op:'new'},f,byLab?{ship:false}:{}));LF.f=lfBlank();toast(byLab?`پرونده‌ی ${fa(r.no)} برای پزشک فرستاده شد.`:`پرونده‌ی ${fa(r.no)} به لابراتوار فرستاده شد.`);await lfLoad();goTile(byLab?'lfdoc':'lflab')}
   catch(err){bad(err.message)}finally{if(btn.isConnected)btn.disabled=false}}
-/* lfSendNew layer 1 (was js/lab/068-m20.js) */
-async function lfSendNew(btn) { if (ROLE !== 'lflab') return lfSendNew__0.apply(this, arguments); const f = LF.f, m = $('lfFMsg'), bad = t => { m.className = 'msg err'; m.textContent = t };
-  if (!f.clinic) return bad('کلینیک را انتخاب کنید.'); if (!f.patient.trim()) return bad('نام بیمار را بنویسید.'); if (!f.part) return bad('نوع کار را انتخاب کنید.'); if (!f.issue) return bad('نوع ایراد را انتخاب کنید.');
-  if (!f.teeth.length) return bad('دست‌کم یک دندان را انتخاب کنید.'); if (!f.desc.trim()) return bad('توضیح ایراد را بنویسید.');
-  btn.disabled = true; m.className = 'msg'; m.textContent = f.images.length ? 'در حال ارسال عکس‌ها…' : 'در حال ارسال…';
-  try { const r = await api('lf', Object.assign({ op: 'new' }, f, { ship: false })); LF.f = lfBlank(); toast(`پرونده‌ی ${fa(r.no)} برای پزشک فرستاده شد.`); await lfLoad(); goTile('lfdoc') }
-  catch (err) { bad(err.message) } finally { if (btn.isConnected) btn.disabled = false } }
-async function lfDoAct__0(btn){const k=btn.dataset.lfact,a=LF.a,m=$('lfAMsg'),bad=t=>{m.className='msg err';m.textContent=t};if(!a)return;
+async function lfDoAct(btn){const a=LF.a;
+  if(ROLE==='lflab'&&a&&a.cause==='سایر'&&!String(a.causeTxt||'').trim()){const m=$('lfAMsg');m.className='msg err';m.textContent='علت «سایر» را بنویسید.';const i=$('lf2Cause');if(i)i.focus();return}
+  const k=btn.dataset.lfact,m=$('lfAMsg'),bad=t=>{m.className='msg err';m.textContent=t};if(!a)return;
   if(ROLE==='lflab'&&!a.cause)return bad('علت اصلی ایراد را انتخاب کنید.');if(k==='close'&&!a.outcome)return bad('برای خاتمه، نتیجه را انتخاب کنید.');
   if(!a.text.trim()&&k!=='close'&&k!=='ok')return bad(k==='nok'?'دلیل نارضایتی را بنویسید.':'متن پاسخ را بنویسید.');
   if((k==='close'||k==='nok')&&!btn.dataset.armed){btn.dataset.armed='1';const o=btn.textContent;btn.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=o}},4000);return}
@@ -228,8 +225,6 @@ async function lfDoAct__0(btn){const k=btn.dataset.lfact,a=LF.a,m=$('lfAMsg'),ba
   try{await api('lf',{op:'act',id:a.id,k,text:a.text,cause:a.cause,outcome:a.outcome,images:a.images});LF.a=null;
     toast({toDoc:'پاسخ برای پزشک فرستاده شد.',close:'پرونده خاتمه یافت.',toLab:'پاسخ برای لابراتوار فرستاده شد.',ok:'پرونده با رضایت شما بسته شد.',nok:'پرونده به لابراتوار برگشت.'}[k]);await lfLoad()}
   catch(err){bad(err.message);if(btn.isConnected)btn.disabled=false}}
-/* lfDoAct layer 1 (was js/lab/027-lf2.js) */
-async function lfDoAct(btn){const a=LF.a;if(ROLE==='lflab'&&a&&a.cause==='سایر'&&!String(a.causeTxt||'').trim()){const m=$('lfAMsg');m.className='msg err';m.textContent='علت «سایر» را بنویسید.';const i=$('lf2Cause');if(i)i.focus();return}return lfDoAct__0.apply(this,arguments)}
 /* ===== manager: the two passwords, in «کاربران» beside the other shared passwords ===== */
 (function(){const m=$('uaRoleMsg');if(!m)return;const d=document.createElement('div');d.className='lfpw';
   d.innerHTML=`<div class="fields"><label class="f">رمز تازه‌ی تعامل لابراتوار و پزشک — نام کاربری doctor (حداقل ۴ حرف)<input id="ua_lfdoc" type="password" autocomplete="new-password"></label></div><div class="btns"><button class="btn" type="button" data-lfpwset="doctor" data-rpin2="ua_lfdoc">ثبت رمز تازه‌ی doctor</button></div>

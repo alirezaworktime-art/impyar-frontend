@@ -1,17 +1,22 @@
 /* a6StOpts: earlier versions replaced by the layer below (dead at run time), folded away */
-/* a6StOpts layer 1 (was js/archive/006-arc7.js) */
-function a6StOpts__1(){const cur=A6?A6.stage:'';return A7_ST.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('')}
-/* a6StOpts layer 2 (was js/archive/051-m2.js) */
-function a6StOpts__2() { let h = a6StOpts__1.apply(this, arguments); const o = m2Only(); if (!o) return h;
-  const d = document.createElement('select'); d.innerHTML = h; [...d.options].forEach(x => { const ok = o === 'i' ? M2_ST_I.includes(x.value) : !M2_ST_P0.includes(x.value); if (!ok) x.remove() });
+function a6StOpts(){
+  const cur=A6?A6.stage:'';let h=A7_ST.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('');
+  // implant-only / prosthesis-only file: just the stages that belong to it
+  const o=m2Only();
+  if(o){
+    const d = document.createElement('select'); d.innerHTML = h; [...d.options].forEach(x => { const ok = o === 'i' ? M2_ST_I.includes(x.value) : !M2_ST_P0.includes(x.value); if (!ok) x.remove() });
   if (A6 && ![...d.options].some(x => x.value === A6.stage) && d.options[0]) { A6.stage = d.options[0].value; A6.type = (typeof A7_TYPE !== 'undefined' && A7_TYPE[A6.stage]) || 'fix' }
-  [...d.options].forEach(x => { x.selected = A6 && x.value === A6.stage; if (x.selected) x.setAttribute('selected', ''); else x.removeAttribute('selected') }); return d.innerHTML }
-/* a6StOpts layer 3 (was js/archive/077-m29.js) */
-function a6StOpts(){let o=a6StOpts__2.apply(this,arguments);try{o+=`<optgroup label="مراحل فرعی (مرحله‌ی اصلی درمان عوض نمی‌شود)">${Object.keys(M29_SUB).map(k=>`<option value="${k}"${A6.stage===k?' selected':''}>${M29_SUB[k]}</option>`).join('')}</optgroup>`}catch(e){}return o}
-function a6DueDef__0(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop()||tDay(),st=A6.stage,ko=A6.lines.some(l=>l.k==='imp'&&arcG(l.b)==='ko');
-  if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();return {d,clamp}}
-/* a6DueDef layer 1 (was js/plan/063-m15.js) */
-function a6DueDef() { const r = a6DueDef__0.apply(this, arguments); try { if (A6 && A6.stage === 'imprw') { const u = A6.lines.filter(l => l.k === 'unc' && l.day).map(l => l.day).sort().pop(); if (u) { let d = dAdd(u, 14); const clamp = d < tDay(); if (clamp) d = tDay(); return { d, clamp } } } } catch (e) { } return r }
+  [...d.options].forEach(x => { x.selected = A6 && x.value === A6.stage; if (x.selected) x.setAttribute('selected', ''); else x.removeAttribute('selected') }); h = d.innerHTML
+  }
+  try{h+=`<optgroup label="مراحل فرعی (مرحله‌ی اصلی درمان عوض نمی‌شود)">${Object.keys(M29_SUB).map(k=>`<option value="${k}"${A6.stage===k?' selected':''}>${M29_SUB[k]}</option>`).join('')}</optgroup>`}catch(e){}
+  return h
+}
+/* default due day of the next step of an archive patient, counted from the last treatment day (never before today) */
+function a6DueDef(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop()||tDay(),st=A6.stage,ko=A6.lines.some(l=>l.k==='imp'&&arcG(l.b)==='ko');
+  if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();
+  /* impression: two weeks after the last uncovering, when there was one */
+  try{if(st==='imprw'){const u=A6.lines.filter(l=>l.k==='unc'&&l.day).map(l=>l.day).sort().pop();if(u){let d=dAdd(u,14);const clamp=d<tDay();if(clamp)d=tDay();return {d,clamp}}}}catch(e){}
+  return {d,clamp}}
 /* a6Render: base + layers folded (was archive/017-arc10.js, archive/023-arc11.js, archive/025-arc13.js, archive/051-m2.js, archive/082-m34.js, plan/098-m43d.js, archive/117-m51a.js) */
 function a6Render(){
   /* m43d (owner, 2026-11-17): a new step follows the tariff until an amount is typed (was plan/098-m43d.js) */try{m43dFill()}catch(e){}

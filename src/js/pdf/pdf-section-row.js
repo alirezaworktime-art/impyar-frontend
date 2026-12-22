@@ -1,5 +1,9 @@
-/* sectionRow__0: base + m19 layer folded (was js/other-clinics/067-m19.js) */
-function sectionRow__0(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
+/* one table row of the plan PDF: title, choices (chart, chips, notes), prices.
+   owner, 2026-11-17: a plan on the old price shows only the old «نوع» line */
+function sectionRow(r,x){
+  try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!m43dNewm(r.s.tmp))return buildSectionRow(r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}
+  return buildSectionRow(r,x)}
+function buildSectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[];let mh=0;const maxW=C.midW-2*pad;
   if(x.n){const n=x.n,jl=60,gap=12;const cw=Math.min(40,Math.floor((C.midW-2*pad-2*jl-gap)/(2*n))),ch=36;
     const gridW=cw*2*n+gap,gx=C.midL+(C.midW-gridW)/2;
     ['U','L'].forEach((j,ri)=>{const yo=ri*(ch+8);draws.push((cx,top)=>{const y=top+pad+yo;
@@ -52,10 +56,17 @@ function sectionRow__0(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=[]
     draws.forEach(d=>d(cx,top));
     const py=top+h/2-ph/2;if(pl.length)pl.forEach((p,i)=>T(cx,p.t,C.priceR-pad,py+14+i*28,{s:p.s||20,w:p.b?800:400,c:p.c||INK}));
     else T(cx,'—',C.L+C.priceW/2,top+h/2,{s:20,c:'#bbb',a:'center'})}};
-  /* m19 (owner, 2026-11-12): «سایر کلینیک‌ها» — only the chosen options of a row */if (!M19.on) return b;
-  try { if (x.id === 'anes' || (x.n && !teethSel(r.s[x.id]) && !((r.s[x.id].sp || []).length))) { /* no tooth marked in this row: the chart is left out, the choices are written */ const d = String(secDesc(r.s, x) || '').trim(); if (d && d !== '—') { const c = mctx(), pad = 14, ws = wrap(c, d, C.midW - 2 * pad, { s: 20, w: 700 }), lab = wrap(c, x.t, C.labW - 2 * pad, { s: 21, w: 800 }), h = Math.max(52, ws.length * 30 + 2 * pad, lab.length * 30 + 2 * pad);
-      return { h, table: true, draw(cx, top) { box(cx, C.L, top, C.R - C.L, h, null, RULE, 1.2); cx.fillStyle = RULE; cx.fillRect(C.labL, top, 1.2, h); cx.fillRect(C.priceR, top, 1.2, h); const ly = top + h / 2 - lab.length * 15; lab.forEach((ln, i) => T(cx, ln, C.R - pad, ly + 15 + i * 30, { s: 21, w: 800 })); const wy = top + h / 2 - ws.length * 15; ws.forEach((ln, i) => T(cx, ln, C.midR - pad, wy + 15 + i * 30, { s: 20, w: 700 })) } } } } } catch (e) { }
-  return b}
-/* sectionRow: m43d layer folded (was js/plan/098-m43d.js) — m43d (owner, 2026-11-17) PDF: a plan on the old price shows only the old «نوع» line */
-function sectionRow(r,x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3&&r&&r.s&&!m43dNewm(r.s.tmp))return sectionRow__0.call(this,r,Object.assign({},x,{groups:[x.groups[0]]}))}catch(e){}return sectionRow__0.apply(this,arguments)}
+  /* owner, 2026-11-12: «سایر کلینیک‌ها» — only the chosen options of a row */
+  return M19.on&&chosenOptionsRow(r,x)||b}
+/* a row with no tooth marked: the chart is left out, the choices are written; null = keep the full row */
+function chosenOptionsRow(r, x) {
+  try {
+    if (x.id !== 'anes' && !(x.n && !teethSel(r.s[x.id]) && !((r.s[x.id].sp || []).length))) return null;
+    const d = String(secDesc(r.s, x) || '').trim(); if (!d || d === '—') return null;
+    const c = mctx(), pad = 14, ws = wrap(c, d, C.midW - 2 * pad, { s: 20, w: 700 }), lab = wrap(c, x.t, C.labW - 2 * pad, { s: 21, w: 800 }), h = Math.max(52, ws.length * 30 + 2 * pad, lab.length * 30 + 2 * pad);
+    return { h, table: true, draw(cx, top) {
+      box(cx, C.L, top, C.R - C.L, h, null, RULE, 1.2); cx.fillStyle = RULE; cx.fillRect(C.labL, top, 1.2, h); cx.fillRect(C.priceR, top, 1.2, h);
+      const ly = top + h / 2 - lab.length * 15; lab.forEach((ln, i) => T(cx, ln, C.R - pad, ly + 15 + i * 30, { s: 21, w: 800 }));
+      const wy = top + h / 2 - ws.length * 15; ws.forEach((ln, i) => T(cx, ln, C.midR - pad, wy + 15 + i * 30, { s: 20, w: 700 })) } }
+  } catch (e) { return null } }
 

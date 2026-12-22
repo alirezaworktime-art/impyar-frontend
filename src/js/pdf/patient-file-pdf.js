@@ -71,7 +71,10 @@ function ffFutureBlocks(j,td){const LK=new Set((j.appts||[]).map(a=>a.task).filt
   const TK=(j.tasks||[]).filter(t=>!t.done&&!LK.has(t.id)).map(t=>({d:t.due+' 00',row:[ffDay(t.due),t.kind==='book'&&t.info==='cont'?'ادامه‌ی جراحی؛ نوبت جلسه‌ی بعد':(TLBL[t.kind]||[t.kind])[0],'—',dDiff(t.due,td)<0?'عقب‌افتاده':'برنامه‌ریزی‌شده',ffCut(t.note,40)]}));
   const rows=AP.concat(TK).sort((a,b)=>a.d.localeCompare(b.d)).map(x=>x.row);
   return [ffTitle('نوبت‌ها و کارهای آینده'),ffTbl(rows,[['تاریخ',0.18],['مورد',0.3],['پزشک',0.16],['وضعیت',0.14],['توضیح',0.22]])]}
-async function fullFilePDF__0(j){
+/* the complete patient file as one PDF; an archive file of the new kind has its own PDF */
+async function fullFilePDF(j){
+  try{await ensurePos()}catch(e){}
+  const a=((j&&j.data)||{}).arc;if(a&&a.v6)return a6Pdf(j);
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
   try{await Promise.race([Promise.all([document.fonts.load(`400 20px Vazirmatn`),document.fonts.load(`700 20px Vazirmatn`),document.fonts.load(`800 20px Vazirmatn`)]),new Promise(z=>setTimeout(z,1500))])}catch(e){}
   const r=fromDoc(j.id,j.data||{});if(j.surg)r.surg=j.surg;const sg=j.surg||{},td=tDay(),now=jalali(new Date());
@@ -86,6 +89,12 @@ async function fullFilePDF__0(j){
   blocks.push(ffGap(20));ffVisitBlocks(j,td).forEach(b=>blocks.push(b));
   const pb=ffProsBlocks(j,td);if(pb.length){blocks.push(ffGap(20));pb.forEach(b=>blocks.push(b))}
   blocks.push(ffGap(20));ffFutureBlocks(j,td).forEach(b=>blocks.push(b));
+  const pages=layOutFilePages(blocks,r,meta);
+  const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
+  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
+  return new Blob([bytes],{type:'application/pdf'})}
+/* blocks → canvas pages: header on every page, a table keeps its head on the next page, page numbers at the end */
+function layOutFilePages(blocks,r,meta){
   const flat=[];blocks.forEach(b=>{if(b.parts)b.parts.forEach(x=>flat.push(x));else flat.push(b)});
   const pages=[];let pg,y;const bottom=PH-M-36;
   const start=first=>{const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,PW,PH);pg={cv,cx};pages.push(pg);y=M;
@@ -93,11 +102,7 @@ async function fullFilePDF__0(j){
   start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h+10}
   flat.forEach((b,i)=>{if(b.pageBreak){if(y>bottom-500)start(false);return}const nx=flat[i+1];if(b.keep&&nx&&y+b.h+Math.min(nx.h,160)>bottom)start(false);if(y+b.h>bottom){start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}b.draw(pg.cx,y);y+=b.h});
   pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)} · ${r.h.name||''}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
-  const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
-  const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
-  return new Blob([bytes],{type:'application/pdf'})}
-/* fullFilePDF layer 1 (was js/core/001-perf1.js) */
-async function fullFilePDF(j){try{await ensurePos()}catch(e){}const a=((j&&j.data)||{}).arc;if(!a||!a.v6)return fullFilePDF__0.apply(this,arguments);return a6Pdf(j)}
+  return pages}
 async function pdfAllGo(t){if(t.classList.contains('busy'))return;t.classList.add('busy');const isBtn=t.tagName==='BUTTON',old=t.textContent;if(isBtn)t.textContent='در حال ساخت…';
   try{const j=await api('pdfFull',{id:t.dataset.pdfall},{timeout:15000});if(!j||!j.ok)throw new Error((j&&j.error)||'خطا');
     const b=await fullFilePDF(j);const nm=((j.data||{}).h||{}).name||t.dataset.pdfn||'بیمار';downloadBlob(b,safeName(nm)+' - پرونده کامل - '+jalali(new Date()).dash+'.pdf');try{toast('PDF پرونده ساخته شد')}catch(e){}}

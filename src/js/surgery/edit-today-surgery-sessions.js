@@ -2,7 +2,7 @@
    filled with what was recorded, and «ثبت جلسه» replaces the session (the server returns the fixtures to the store and recomputes the money). ---------- */
 const M42DH=(function(){
 const M={edit:null,items:[],t:0,busy:false};
-/* api layer 53: folded into api__53 (js/core/001-perf1.js) */
+/* api layer 53: folded into api (js/core/001-perf1.js) */
 function box(){let b=$('m42dBox');if(b)return b;const t=$('qTitle');if(!t)return null;b=document.createElement('section');b.id='m42dBox';b.className='card';b.hidden=true;(t.closest('.qhead')||t).after(b);return b}
 function draw(){const b=box();if(!b)return;const on=ROLE==='surgery'&&M.items.length>0;b.hidden=!on;if(!on){b.innerHTML='';return}
   b.innerHTML=`<h3>جلسه‌های ثبت‌شده‌ی امروز</h3><p class="note" style="margin:0 0 4px">اگر چیزی جا افتاده یا اشتباه ثبت شده، تا پایان امروز می‌توانید همان جلسه را ویرایش کنید؛ انبار و مبلغ خودکار اصلاح می‌شود.</p>`+

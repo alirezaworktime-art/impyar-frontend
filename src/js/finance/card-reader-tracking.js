@@ -1,9 +1,10 @@
 /* ---------- pos: which card reader received the money ---------- */
 let POSL=null,POSP=null;
-function ensurePos__0(force){if(POSL&&!force)return Promise.resolve(POSL);if(POSP&&!force)return POSP;
+function ensurePos(force){
+  /* only these roles may read the list */
+  try{if(!['consultant','staff','manager','accountant'].includes(ROLE)){POSL=POSL||[];return Promise.resolve(POSL)}}catch(e){}
+  if(POSL&&!force)return Promise.resolve(POSL);if(POSP&&!force)return POSP;
   POSP=api('posList').then(j=>{POSL=j.items||[];POSP=null;return POSL}).catch(()=>{POSP=null;POSL=POSL||[];return POSL});return POSP}
-/* ensurePos layer 1 (was js/ui/076-m28.js) */
-function ensurePos(force){try{if(!['consultant','staff','manager','accountant'].includes(ROLE)){POSL=POSL||[];return Promise.resolve(POSL)}}catch(e){}return ensurePos__0.apply(this,arguments)}
 const posName=id=>{const p=(POSL||[]).find(x=>x.id===id);return p?p.name:''};
 const posKind=v=>v==='cash'?'cash':'card',posId=v=>v&&v!=='cash'&&v!=='xfer'?v:'';
 function posChips(attr,sel,opt){opt=opt||{};const L=(POSL||[]).filter(p=>Number(p.active));

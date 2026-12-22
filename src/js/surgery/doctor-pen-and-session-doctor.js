@@ -29,5 +29,5 @@ function m10DocBar() { const sh = $('pfSheet'); if (!sh || sh.hidden) return; co
   box.insertAdjacentHTML('afterend', `<div class="m10doc" id="m10Doc"><span>پزشک این جلسه (سهم پزشک به نام او ثبت می‌شود)</span><div class="chips">${m10Docs().map(n => `<button type="button" class="chip" data-m10doc="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}</button>`).join('')}</div></div>`) }
 __onReady(()=>{try { new MutationObserver(() => { try { m10DocBar() } catch (e) { } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) { }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m10doc]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); M10D = t.dataset.m10doc; try { localStorage.setItem('implantM10PDoc', M10D) } catch (x) { } document.querySelectorAll('[data-m10doc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m10doc === M10D))) }, true);});
-/* api layer 38: folded into api__38 (js/core/001-perf1.js) */
+/* api layer 38: folded into api (js/core/001-perf1.js) */
 /* 6: folded into openSurg (js/core/001-perf1.js) */

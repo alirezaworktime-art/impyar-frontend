@@ -2,7 +2,7 @@
 
 
 
-/* api layer 1: folded into api__1 (js/core/001-perf1.js) */
+/* api layer 1: folded into api (js/core/001-perf1.js) */
 /* clicks */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l5sec],#l5NavT,[data-l5mine],[data-l5edit],[data-l5inv],[data-l5mkinv],[data-l5st],[data-l5ac],[data-l5led],[data-l5box],[data-l5pl],[data-l5pd],[data-l5fdl]');if(!t)return;
   if(t.id==='l5NavT'){L5.navOpen=!L5.navOpen;l5Nav();return}

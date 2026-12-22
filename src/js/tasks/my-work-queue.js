@@ -74,11 +74,11 @@ function renderBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.st!=='c
     <p class="note">جزئیات مالی در «داشبورد» و «حسابداری کامل».</p>`}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openFile(t.dataset.file,t.dataset.fname)});});
 /* home tile + rail */
-const _tileList=tileList__0;
-const _goTile=goTile__0;
+const _tileList=roleTiles;
+const _goTile=openStandardTile;
 function mqInit(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
 /* renderQ (home tile + rail): folded into renderQ (js/core/001-perf1.js) */
-const _home2=home__1;
+const _home2=openRoleViewAndTile;
 /* the tile head text for the home tile */
 TILE_HD.staff.q='';
 __onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderMyQ()}catch(e){}},60000);});

@@ -12,17 +12,15 @@ function icHTML(rest){if(!IC.total&&rest)IC.total=rest.toLocaleString('en-US');i
     <div id="icPrev">${icPrev(P)}</div>
     <p class="note">پیش‌پرداخت را جداگانه با «ثبت پرداخت تازه» ثبت کنید. شماره‌ی هر چک را بعداً می‌توانید در توضیح بنویسید.</p>
     <div class="msg" id="icMsg"></div><div class="btns"><button class="btn" type="button" id="icGo"${P.rows.length?'':' disabled'}>ثبت ${fa(P.rows.length||0)} چک</button></div></details>`}
-function icPrev__0(P){if(!P.rows.length)return `<div class="empty">${P.rest<=0&&num(IC.total)?'پیش‌پرداخت از مبلغ کل بیشتر است.':'مبلغ و تاریخ را وارد کنید.'}</div>`;
-  return `<div class="ictab">${P.rows.map((r,i)=>`<div><span>${fa(i+1)}</span><span>${esc(wDay(r.due))} ${esc(jDay(r.due))}</span><b>${fa(r.amount)}</b></div>`).join('')}<div class="tot"><span></span><span>جمع ${fa(P.rows.length)} چک</span><b>${fa(P.rest)}</b></div></div>`}
-/* icPrev layer 1 (was js/reception/010-id1.js) */
-function icPrev(P) { let h = icPrev__0.apply(this, arguments); if (!P || !P.rows || !P.rows.length) return h; IC.nos = IC.nos || {}; return h.replace(/<div><span>([۰-۹]+)<\/span>/g, (m0, n) => { const i = Number(toEn(n)) - 1; return `<div><span>${n} <input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(IC.nos[i] || '')}" aria-label="شماره چک ${n}"></span>` }) }
+function icPrev(P){
+  if(!P.rows.length)return `<div class="empty">${P.rest<=0&&num(IC.total)?'پیش‌پرداخت از مبلغ کل بیشتر است.':'مبلغ و تاریخ را وارد کنید.'}</div>`;
+  const h=`<div class="ictab">${P.rows.map((r,i)=>`<div><span>${fa(i+1)}</span><span>${esc(wDay(r.due))} ${esc(jDay(r.due))}</span><b>${fa(r.amount)}</b></div>`).join('')}<div class="tot"><span></span><span>جمع ${fa(P.rows.length)} چک</span><b>${fa(P.rest)}</b></div></div>`;
+  // one input per row for the cheque number
+  IC.nos=IC.nos||{};
+  return h.replace(/<div><span>([۰-۹]+)<\/span>/g, (m0, n) => { const i = Number(toEn(n)) - 1; return `<div><span>${n} <input class="id1no" data-icno="${i}" inputmode="numeric" placeholder="شماره چک" value="${esc(IC.nos[i] || '')}" aria-label="شماره چک ${n}"></span>` })
+}
 function icRead(){[['total','ic_total'],['pre','ic_pre'],['n','ic_n'],['first','ic_first'],['bank','ic_bank']].forEach(([k,id])=>{const e=$(id);if(e)IC[k]=e.value})}
 function icRefresh(){icRead();const P=icPlan();$('icPrev').innerHTML=icPrev(P);const b=$('icGo');b.disabled=!P.rows.length;b.textContent=`ثبت ${fa(P.rows.length||0)} چک`}
-async function icGo__0(t){icRead();const P=icPlan(),m=$('icMsg');if(!P.rows.length)return;t.disabled=true;let ok=0;
-  try{for(const r of P.rows){m.className='msg';m.textContent=`در حال ثبت چک ${fa(ok+1)} از ${fa(P.rows.length)}…`;await api('payAdd',{id:PF.id,pay:{kind:'chq',part:IC.part,amount:r.amount,due:r.due,no:'',bank:IC.bank||'',note:`قسط ${fa(ok+1)} از ${fa(P.rows.length)}`},sendId:uuid()});ok++}
-    toast(`${fa(ok)} چک ثبت شد.`);IC={open:false,total:'',pre:'',n:'6',gap:1,first:'',bank:'',part:IC.part};refreshFile();pollQ(true)}
-  catch(e){m.className='msg err';m.textContent=(ok?`${fa(ok)} چک ثبت شد؛ `:'')+e.message;t.disabled=false;if(ok)refreshFile()}}
-/* icGo layer 1 (was js/reception/010-id1.js) */
 async function icGo(t) { icRead(); const P = icPlan(), m = $('icMsg'); if (!P.rows.length) return; const miss = P.rows.map((r, i) => (IC.nos || {})[i] ? '' : String(i + 1)).filter(Boolean); if (miss.length) { m.className = 'msg err'; m.textContent = 'شماره‌ی چک ' + miss.map(fa).join('، ') + ' را بنویسید.'; return } if (!String(IC.bank || '').trim()) { m.className = 'msg err'; m.textContent = 'بانک را بنویسید.'; return }
   t.disabled = true; let ok = 0; const nos = Object.assign({}, IC.nos);
   try { for (const r of P.rows) { m.className = 'msg'; m.textContent = `در حال ثبت چک ${fa(ok + 1)} از ${fa(P.rows.length)}…`; await api('payAdd', { id: PF.id, pay: { kind: 'chq', part: IC.part, amount: r.amount, due: r.due, no: nos[ok] || '', bank: IC.bank || '', note: `قسط ${fa(ok + 1)} از ${fa(P.rows.length)}` }, sendId: uuid() }); ok++ }

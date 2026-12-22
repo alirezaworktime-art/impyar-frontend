@@ -1,7 +1,7 @@
 /* ---------- fx4: one balance everywhere, approvals for doctor / surgery, refunds, free (waived) surgery difference ---------- */
 /* money writes carry an operation id so a slow network never records them twice */
 const FX4_ONCE=['settleDone','fxArc','refundPay','fx4Refund','fx4RefundCancel','fx4Allow','payAdd','fxNote','fx5SurgCancel'];
-/* api layer 3: folded into api__3 (js/core/001-perf1.js) */
+/* api layer 3: folded into api (js/core/001-perf1.js) */
 /* the patient file uses the balance the server computes (same as debtors, creditors and the payment check) */
 
 /* settlement: «رایگان» (waive) for a positive difference, e.g. a warranty re-implant */

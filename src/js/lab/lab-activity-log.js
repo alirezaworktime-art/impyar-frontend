@@ -12,7 +12,7 @@ async function l8EvView(L,force){if(!force&&L.querySelector('#l8eOut'))return;co
   $('l8eGo').onclick=run;$('l8eQ').onkeydown=e=>{if(e.key==='Enter')run()};$('l8eAct').onchange=run;$('l8ePer').onchange=run;
   $('l8eXl').onclick=()=>{const j=L8.evJ;if(!j)return;xlsx([{name:'نظارت',title:'نظارت لابراتوار',sub:(F.from?jDay(F.from):'')+' تا '+(F.to?jDay(F.to):jDay(tDay())),head:['تاریخ و ساعت','شخص','نقش','کار','شماره سفارش','بیمار','مرکز','پزشک','مرحله','جزئیات'],rows:j.items.map(x=>[jt(x.at),x.uname,ROLE_LBL[x.role]||x.role,L8_ACT[x.act]||x.act,x.no||'',x.pname,x.acctName,x.doc,x.step,x.detail])}],'نظارت-لابراتوار.xlsx')};
   run()}
-/* renderLab layer: folded into renderLab__4 (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab (js/core/001-perf1.js) */
 try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0}])}catch(e){}
 
 function l8EvSheet(){const sh=mkSheet('l8EvSh','<h3>نظارت لابراتوار</h3><div id="l8EvIn"></div><div class="btns"><button class="btn ghost" type="button" id="l8EvX">بستن</button></div>');sh.classList.add('l8wide');sh.hidden=false;$('l8EvX').onclick=()=>sh.hidden=true;l8EvView($('l8EvIn'),true)}

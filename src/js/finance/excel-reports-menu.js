@@ -1,11 +1,10 @@
 /* ---------- xl: implant reason per fixture + the clinic's Excel reports in accounting ---------- */
 var IMPRS='new';
 const XL_RS={new:'جديد',redo:'کاشت مجدد',fail:'فيل اوليه'};
-function xlRsBtns__0(){document.querySelectorAll('#impSheet [data-rs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rs===IMPRS))}
-/* xlRsBtns layer 1 (was js/surgery/015-ex1.js) */
-function xlRsBtns__1() { const r = xlRsBtns__0.apply(this, arguments); try { ex1ImpUI() } catch (e) { } return r }
-/* xlRsBtns layer 2 (was js/surgery/032-pk2.js) */
-function xlRsBtns(){const r=xlRsBtns__1.apply(this,arguments);try{pk2UI()}catch(e){}return r}
+function xlRsBtns(){
+  document.querySelectorAll('#impSheet [data-rs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rs===IMPRS));
+  try{ex1ImpUI()}catch(e){}
+  try{pk2UI()}catch(e){}}
 FREND.xl=async B=>{const p=FIN.per.xl||(FIN.per.xl=perRange('m'));const j=await api('finXl',p);const sub=perSub('xl');
   const mcols=[{k:'svc',l:'نام خدمت'}].concat(j.docs.map(d=>({k:'d:'+d,l:d,t:'m',v:r=>r.c[d]||''})),[{k:'tot',l:'جمع',t:'m'}]);
   B.innerHTML=`${perHTML('xl')}<p class="note">همان چهار گزارش اکسل کلینیک (ماکرو sabt): «مبلغ کل» = تعداد × تعرفه‌ی پزشک (سهم پزشک) از صورتحساب‌های ثبت‌شده؛ فیکسچرها و آرشیو از جلسه‌های جراحی ثبت‌شده در این بازه. برای «کاشت مجدد» و «فيل اوليه» سهم پزشک صفر است.</p>

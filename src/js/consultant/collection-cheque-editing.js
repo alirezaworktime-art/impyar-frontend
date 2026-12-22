@@ -17,7 +17,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#pcSave'); if (!t || !PC) return; const st = m12St(); if (!st || !st.L) return; const m = $('pcMsg');
   const bad = pcRows().findIndex(x => !(Number(x.amount) > 0)); if (bad >= 0) { e.preventDefault(); e.stopImmediatePropagation(); if (m) { m.className = 'msg err'; m.textContent = `مبلغ چک ${fa(bad + 1)} را بنویسید (یا آن چک را حذف کنید).` } return }
   const d = m12Sum().d; PC.m12d = d; if (d) toast('جمع چک‌ها با مانده یکی نیست؛ ثبت می‌شود و روی کارت بیمار «مغایرت» نمایش داده می‌شود.', true) }, true);});
-/* api layer 39: folded into api__39 (js/core/001-perf1.js) */
+/* api layer 39: folded into api (js/core/001-perf1.js) */
 /* the patient card */
 
 

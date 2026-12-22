@@ -1,7 +1,7 @@
 /* boot the lab5 data after the list poll (a parallel request would cancel the first poll) */
 
 /* main render */
-/* renderLab layer: folded into renderLab__1 (js/core/001-perf1.js) */
+/* renderLab layer: folded into renderLab (js/core/001-perf1.js) */
 
 /* order lists */
 function l5Filt(F,view){const B=L5.boot||{},W=((L2.defs||{}).wts||[]);
@@ -10,8 +10,9 @@ function l5Filt(F,view){const B=L5.boot||{},W=((L2.defs||{}).wts||[]);
     <button type="button" class="btn sm main" id="l5go">نمایش</button><button type="button" class="btn sm ghost" id="l5xl">اکسل</button></div>`}
 function l5ReadFilt(F){F.q=($('l5q')||{}).value||'';F.from=parseJ(($('l5from')||{}).value||'')||'';F.to=parseJ(($('l5to')||{}).value||'')||'';F.acct=($('l5ac')||{}).value||'';F.wt=($('l5wt')||{}).value||''}
 /* l5Orders: the lab5 version here was replaced by the lab6 one (dead at run time), folded away */
-/* l5Orders layer 0 (was js/core/001-perf1.js, lab6 owner 2026-11-03): orders list with filters */
-async function l5Orders__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0};await l5Boot().catch(()=>{});try{await l2Defs()}catch(e){}await l6Opts();
+/* orders list with filters */
+async function showLabOrderList(L,view){
+  const F=L5.list[view]=L5.list[view]||{page:0};await l5Boot().catch(()=>{});try{await l2Defs()}catch(e){}await l6Opts();
   L.innerHTML=l6Filt(F)+'<div id="l5ol"><div class="empty">در حال بارگذاری…</div></div>';
   const run=async more=>{l6ReadF(F);if(!more)F.page=0;const my=F.seq=(F.seq||0)+1,box=$('l5ol');
     try{const j=await api('lab5',{op:'list',view,q:F.q,accts:F.accts,docs:F.docs,wts:F.wts,colors:F.colors,staff:F.staff,dept:F.dept,from:F.from,to:F.to,dm:F.dm,lfrom:F.lfrom,lto:F.lto,name:F.name,no:F.no,box:F.box,file:F.file,stat:F.stat,page:F.page});
@@ -24,10 +25,11 @@ async function l5Orders__0(L,view){const F=L5.list[view]=L5.list[view]||{page:0}
     l5Csv('سفارشات-'+(L5T['o/'+view]||view),[C.map(c=>c[1])].concat((F.items||[]).map((x,i)=>C.map(c=>c[0]==='teeth'?l6Teeth((x.data||{}).teeth):txt(c[3](x,i))))))};
   $('l6prt').onclick=()=>l6Print(L5T['o/'+view]||'سفارشات',($('l5ol')||{}).innerHTML||'');
   run()}
-/* l5Orders layer 1 (was js/lab/073-m25.js, m25 owner 2026-11-13): «سفارشات تجدیدشده» */
-function l5Orders__1(L,view){if(view==='renewed')return m25Renewed(L);return l5Orders__0.apply(this,arguments)}
-/* l5Orders layer 2 (was js/lab/075-m27.js, m27 owner 2026-11-13): «دپارتمان‌های برون‌سپاری‌شده» */
-function l5Orders(L,view){if(view==='outs')return m27Outs(L);return l5Orders__1.apply(this,arguments)}
+
+function l5Orders(L,view){
+  if(view==='outs')return m27Outs(L); /* «دپارتمان‌های برون‌سپاری‌شده» */
+  if(view==='renewed')return m25Renewed(L); /* «سفارشات تجدیدشده» */
+  return showLabOrderList(L,view)}
 /* l5Table: earlier versions replaced by the layer below (dead at run time), folded away */
 /* l5Table layer 1 (was js/core/001-perf1.js) */
 function l5Table(R,view){if(!R.length)return '<div class="empty">سفارشی پیدا نشد.</div>';const C=l6Cols();

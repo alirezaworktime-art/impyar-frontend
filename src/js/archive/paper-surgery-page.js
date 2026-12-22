@@ -4,24 +4,27 @@
 const ARC_DOC='پزشک کلینیک';
 let ARCT=null; // where the surgery-day team box lives normally
 function arcSes0(c){return {dayJ:'',by:c?c.by||'':'',asst:c?c.asst||'':'',sa:{},sa2:{},st:{},s:blankSections(),imp:{}}}
-function arcStash__0(){const A=SURG&&SURG.arc;if(!A)return;const c=A.ses[A.cur];if(!c)return;
-  Object.assign(c,{s:SURG.s,imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,by:$('sg_by').value.trim(),dayJ:$('arc_day').value.trim()})}
-/* arcStash layer 1 (was js/core/001-perf1.js) */
-function arcStash(){const r=arcStash__0.apply(this,arguments);const A=SURG&&SURG.arc,c=A&&A.ses[A.cur];if(c&&$('arc_unc'))c.uncN=Math.min(40,num(toEn($('arc_unc').value)));return r}
+// Copies the form fields of the open surgery session into its archive entry.
+function arcStash(){const A=SURG&&SURG.arc;if(!A)return;const c=A.ses[A.cur];if(!c)return;
+  Object.assign(c,{s:SURG.s,imp:SURG.imp,asst:SURG.asst,sa:SURG.sa,sa2:SURG.sa2,st:SURG.st,by:$('sg_by').value.trim(),dayJ:$('arc_day').value.trim()});
+  if($('arc_unc'))c.uncN=Math.min(40,num(toEn($('arc_unc').value)))}
 function arcLoad(i){const A=SURG.arc;A.cur=Math.max(0,Math.min(i,A.ses.length-1));const c=A.ses[A.cur];
   Object.assign(SURG,{s:c.s,imp:c.imp,asst:c.asst||'',sa:c.sa||{},sa2:c.sa2||{},st:c.st||{}});SURG.openSecs=new Set();
   $('sg_by').value=c.by||'';$('arc_day').value=c.dayJ||'';$('sgArcMsg').textContent='';renderAsst();arcBar();renderSurg()}
-function arcBar__0(){const A=SURG&&SURG.arc;if(!A)return;
+/* the session bar of an archive file: session chips, title, delete button, uncovering units, cost */
+function arcBar(){const A=SURG&&SURG.arc;
+  if(A)drawSessionChips(A);
+  try{const c=A&&A.ses[A.cur];if(c&&$('arc_unc')&&document.activeElement!==$('arc_unc'))$('arc_unc').value=num(c.uncN)?faD(String(num(c.uncN))):''}catch(e){}
+  arcCostUpd()}
+function drawSessionChips(A){
   $('arcSesBar').innerHTML=A.ses.map((c,i)=>{const pv={s:c.s,brand:'ko',pay:{}},n=SECTIONS.filter(x=>rowUsed(pv,x)).length;
     return `<button type="button" class="chip" data-arcses="${i}" aria-pressed="${i===A.cur}">جلسه‌ی ${fa(i+1)}${c.dayJ?' · '+esc(faD(c.dayJ)):''}${n?' ✓':''}</button>`}).join('')+
     `<button type="button" class="chip arcadd" id="arcSesAdd">+ جلسه‌ی جراحی دیگر</button>`;
   $('arcSesDel').hidden=A.ses.length<2;$('arcSesDel').textContent='حذف جلسه‌ی '+fa(A.cur+1);delete $('arcSesDel').dataset.sure;
   $('arcSesT').textContent='جلسه‌ی '+fa(A.cur+1)+' از '+fa(A.ses.length)}
-/* arcBar layer 1 (was js/core/001-perf1.js) */
-function arcBar(){const r=arcBar__0.apply(this,arguments);try{const A=SURG&&SURG.arc,c=A&&A.ses[A.cur];if(c&&$('arc_unc')&&document.activeElement!==$('arc_unc'))$('arc_unc').value=num(c.uncN)?faD(String(num(c.uncN))):''}catch(e){}arcCostUpd();return r}
 function arcDocs(){return [...new Set([...(SET.docs||[]),SURGEON(),...ASSTS(),ARC_DOC].filter(Boolean))]}
 /* the surgery-day page in archive mode */
-function arcPage__0(j){
+function arcPage(j){
   const back=['list','queue','recep'].find(v=>{const el=$('view'+v[0].toUpperCase()+v.slice(1));return el&&!el.hidden})||'list';
   const pf=$('pfSheet'),file=pf&&!pf.hidden&&PF&&PF.id?PF.id:'';if(pf&&!pf.hidden)pf.hidden=true;
   show('surg');
@@ -40,17 +43,18 @@ function arcPage__0(j){
   $('sgArcPat').hidden=false;$('sgArcSes').hidden=false;$('arcBot').hidden=false;$('sgArcMore').hidden=!SURG.arc.more;
   $('sgArcMore').textContent=SURG.arc.more?fa(SURG.arc.more)+' جلسه‌ی جراحی بعدی این بیمار در خود سایت ثبت شده و این‌جا تغییر نمی‌کند.':'';
   $('dlSgDoc').innerHTML=arcDocs().map(n=>`<option value="${esc(n)}">`).join('');
-  arcLoad(0);if(CF_ON)pollInv(true)}
-/* arcPage layer 1 (was js/core/001-perf1.js) */
-function arcPage(j){const r=arcPage__0.apply(this,arguments);try{const A=SURG.arc,m=arcMerge(A.ses);
-  A.ses=[Object.assign(arcSes0(),{s:m.s,imp:m.imp})];A.meta=m.meta;A.unc=m.unc||{n:'',dayJ:'',by:''};A.last={};arcLoad(0)}catch(e){console.error(e)}return r}
+  arcLoad(0);if(CF_ON)pollInv(true)
+  // all old sessions are shown as one sheet
+  try{const A=SURG.arc,m=arcMerge(A.ses);
+  A.ses=[Object.assign(arcSes0(),{s:m.s,imp:m.imp})];A.meta=m.meta;A.unc=m.unc||{n:'',dayJ:'',by:''};A.last={};arcLoad(0)}catch(e){console.error(e)}
+}
 function arcUndo(){const V=$('viewSurg');if(!V||!V.classList.contains('arcm'))return;V.classList.remove('arcm');
   const tm=$('arcTeam')&&$('arcTeam').querySelector('.sgteam');if(tm&&ARCT)ARCT.appendChild(tm);
   ['sgArcPat','sgArcSes','arcBot','fxArcSheet'].forEach(id=>{const el=$(id);if(el)el.hidden=true});$('sgArcPat').innerHTML='';
   const c=$('sgImpW').closest('section');if(c)c.hidden=false;const asp=document.querySelector('#viewSurg .sgteam .grp>span');if(asp)asp.textContent='پزشک دستیار امروز *'}
 function arcExit(reopen){const A=SURG&&SURG.arc,b=(A&&A.back)||'list';FXA=null;show(b);if(b==='list')try{renderList()}catch(e){}if(reopen&&A&&A.file)openFile(A.file,A.name,'tl')}
 /* patient data on top, money and status at the bottom (the old sheet's fields, so reading and saving stay the same) */
-function arcRender__0(){const A=FXA,docs=arcDocs();
+function arcRender(){const A=FXA,docs=arcDocs();
   $('sgArcPat').innerHTML=`<p class="note">برای بیماران قبلی که پرونده‌ی کاغذی دارند: مشخصات بیمار، و پایین‌تر هر جلسه‌ی جراحی با تاریخ خودش (مثل صفحه‌ی روز جراحی). بعد از ذخیره، اسکن یا عکس پرونده‌ی کاغذی را در بخش «تصاویر» پرونده اضافه کنید.</p>
   <datalist id="fxDocs">${docs.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
   <div class="arcg">
@@ -68,12 +72,12 @@ function arcRender__0(){const A=FXA,docs=arcDocs();
    <label class="f">مرحله‌ی فعلی<select id="fxa_stage">${fxStOpts(A.type||'fix',A.stage||'imprw')}</select></label>
    <label class="f">تاریخ پیگیری / نوبت (برای آنکاوری یا قالب)<input id="fxa_due" placeholder="امروز" value="${esc(A.dueJ||'')}"></label></div>`}
   <div class="msg" id="fxaMsg"></div>
-  <div class="btns"><button class="btn" type="button" id="fxaGo">${A.id?'ذخیره‌ی تغییرات':'ثبت پرونده در بایگانی'}</button><button class="btn ghost" type="button" id="arcCancel">انصراف</button></div>`)}
-/* arcRender layer 1 (was js/core/001-perf1.js) */
-function arcRender(){const r=arcRender__0.apply(this,arguments);try{const s=$('fxArcSheet'),i=s&&s.firstElementChild;if(i&&!$('arcCost'))i.insertAdjacentHTML('afterbegin','<div id="arcCost" class="arccost"></div>');
+  <div class="btns"><button class="btn" type="button" id="fxaGo">${A.id?'ذخیره‌ی تغییرات':'ثبت پرونده در بایگانی'}</button><button class="btn ghost" type="button" id="arcCancel">انصراف</button></div>`)
+  try{const s=$('fxArcSheet'),i=s&&s.firstElementChild;if(i&&!$('arcCost'))i.insertAdjacentHTML('afterbegin','<div id="arcCost" class="arccost"></div>');
   if(FXA&&!FXA.id){const v=$('fx2Vis');if(v){const box=[v.previousElementSibling,v.previousElementSibling&&v.previousElementSibling.previousElementSibling,v.previousElementSibling&&v.previousElementSibling.previousElementSibling&&v.previousElementSibling.previousElementSibling.previousElementSibling].filter(Boolean);
     box.concat([v,$('fx2VAdd'),$('fx2Sum')]).forEach(el=>{if(el&&el.tagName!=='DATALIST')el.hidden=true})}const hh=i&&i.querySelector('h2');if(hh)hh.textContent='وضعیت پرونده'}}catch(e){}
-  arcUncPrice().then(arcCostUpd);arcCostUpd();return r}
+  arcUncPrice().then(arcCostUpd);arcCostUpd();
+}
 
 
 

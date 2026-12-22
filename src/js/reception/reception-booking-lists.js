@@ -14,7 +14,7 @@ function renderPi() { const L = $('piList'); if (L && ROLE === 'staff') { const 
   L.innerHTML = R.length ? R.map(r => `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(r.name || '')}</div><div class="meta">${r.why}</div></div></div><div class="acts">${r.phone ? tel(r.phone) : ''}${r.act}</div></div>`).join('') : '<div class="empty">موردی نیست.</div>'; }
   /* psess (reception: today's prosthesis sessions) */try{l5RenderStaff()}catch(e){}
   /* fix6a: «سفارش لاب ثبت نشده» on the prosthesis tile */try{f6RenderStaff()}catch(e){} }
-const _pwRT = renderTiles__1; 
+const _pwRT = drawTiles; 
 /* «برگرداندن انصراف» on a booking task that was closed by bookLost */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button[data-bkundo]'); if (!t || t.disabled) return; e.preventDefault(); e.stopImmediatePropagation();
   t.disabled = true; try { await api('bookUndo', { id: t.dataset.bkundo }); toast('انصراف برگردانده شد؛ بیمار دوباره در صف نوبت‌دهی است.'); pollQ(true); } catch (err) { toast(err.message); } finally { t.disabled = false; } }, true);

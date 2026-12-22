@@ -29,4 +29,4 @@ document.addEventListener('click', async e => { const t = e.target.closest && e.
     t.disabled = true; try { const r = await api('prosAct', { id: PF.id, op: 'doc', doc, note: why, by: (typeof USERNAME !== 'undefined' && USERNAME) || ROLE_LBL[ROLE] }); fxClose('m22DocSh'); toast(r && r.evt ? r.evt[0] : 'واگذاری ثبت شد.'); try { if (PF && !$('pfSheet').hidden) refreshFile() } catch (z) { } try { if (!$('viewPros').hidden) loadPros() } catch (z) { } try { pollQ(true) } catch (z) { } }
     catch (x) { err(x.message || 'ثبت نشد.') } finally { t.disabled = false } } });});
 /* 4: a second open lab order for the same step asks first */
-/* api layer 44: folded into api__44 (js/core/001-perf1.js) */
+/* api layer 44: folded into api (js/core/001-perf1.js) */

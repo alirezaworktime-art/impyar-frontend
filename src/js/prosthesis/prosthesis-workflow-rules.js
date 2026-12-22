@@ -18,9 +18,12 @@ let QPDEC=[],P2={id:'',f:'',teeth:[],kind:'',meth:'',shade:'',abut:'',ret:'',oth
 const pr2InDis=id=>{try{return sdItems().some(x=>x.id===id)}catch(e){return false}};
 const pr2T=pr=>pr&&PR2.PATH[pr.type]?pr.type:'fix';
 const pr2Lbl=(s,t)=>s==='tryin'&&t==='ovd'?'تست چیدمان دندان':s==='tryin'&&t==='aox'?'تست چیدمان / رزین':s==='deliv'&&t==='ovd'?'تحویل و نصب اتچمنت':s==='impr'&&t==='aox'?'قالب نهایی':(PSTN[s]||s);
-function pr2Next__0(t,st){const P=PR2.PATH[t]||PR2.PATH.fix,i=P.indexOf(st);if(i<0)return null;const n=P[i+1];if(n!=='lab')return {st:n};let j=i+2;while(j<P.length-1&&(PR2.OPT[t]||[]).includes(P[j]))j++;return {st:'lab',for:P[j]}}
-/* pr2Next layer 1 (was js/core/001-perf1.js) */
-function pr2Next(t,st){const n=pr2Next__0(t,st);if(!n||!PR2.TEST.includes(st)||n.st==='lab'||n.st==='done')return n;const P=PR2.PATH[t]||PR2.PATH.fix;let j=P.indexOf(st)+1;while(j<P.length-1&&(P[j]==='lab'||(F6_DEFSKIP[t]||[]).includes(P[j])))j++;return {st:'lab',for:P[j]}}
+/* The next stage of a prosthesis path. A tested stage always goes back to the laboratory first (for the next stage that is not skipped by default). */
+function pr2Next(t,st){const P=PR2.PATH[t]||PR2.PATH.fix,i=P.indexOf(st);if(i<0)return null;
+  const n=P[i+1];let next={st:n};
+  if(n==='lab'){let j=i+2;while(j<P.length-1&&(PR2.OPT[t]||[]).includes(P[j]))j++;next={st:'lab',for:P[j]}}
+  if(!PR2.TEST.includes(st)||next.st==='lab'||next.st==='done')return next;
+  let j=P.indexOf(st)+1;while(j<P.length-1&&(P[j]==='lab'||(F6_DEFSKIP[t]||[]).includes(P[j])))j++;return {st:'lab',for:P[j]}}
 function pr2LabFor(t){const P=PR2.PATH[t]||PR2.PATH.fix,i=P.indexOf('lab');return P.slice(i+1).filter((s,k,a)=>s!=='lab'&&s!=='done'&&a.indexOf(s)===k)}
 function pr2TaskNote(k){if(k.kind==='labready'){const s=(k.info||'').split('|')[2];return s&&PR2.BK[s]?PR2.BK[s][1]:''}return k.kind==='pfail'?'برداشتن ایمپلنت':k.kind==='repair'?'ترمیم بعد از تحویل'+(PR2.REP[k.info]?' — '+PR2.REP[k.info]:''):k.kind==='book'&&k.info==='reimp'?'کاشت دوباره (شکست ایمپلنت)':''}
 function pr2LabNeedWhy(x){return x.redo?`اصلاح ${esc(pr2Lbl(x.after))} (بار ${fa(x.redo)})؛ سفارش اصلاح به لابراتوار ثبت نشده`:x.repair?'ترمیم بعد از تحویل؛ سفارش دوباره‌ی لابراتوار ثبت نشده':x.after&&x.after!=='tryin'?`مرحله‌ی بعد: ساخت ${esc(pr2Lbl(x.after))}؛ سفارش لابراتوار ثبت نشده`:'قالب گرفته شده؛ سفارش لابراتوار ثبت نشده'}
@@ -30,9 +33,9 @@ function pr2CallItem(R,t,td){const late=dDiff(td,t.due);R.push({pid:t.plan,c:'co
 function pr2DecItems(R,A){QPDEC.filter(x=>!A.some(a=>a.plan===x.id)).forEach(x=>R.push({pid:x.id,c:'pros',name:x.name,why:x.repair?'نوبت ترمیم بعد از تحویل انجام شد؛ نتیجه را ثبت کنید (حل شد / سفارش دوباره‌ی لابراتوار)':`${esc(pr2Lbl(x.stage,x.type))} انجام شد؛ «تأیید» یا «اصلاح» را ثبت کنید`+(x.redo?` · تا حالا ${fa(x.redo)} بار اصلاح`:''),w:48,
   act:`<button class="btn sm main" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">ثبت نتیجه</button>`}))}
 /* lab order specs: impression method, redo count */
-function labSpecs__0(d){/* l2: the clinic side sees the lab progress on every order card */const c=l2CurTxt(d||{});const S=[d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.meth&&PR2.METH[d.meth]&&'قالب: '+PR2.METH[d.meth],d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
-  return ((d.redo?`<span class="p2redo">اصلاح ${fa(d.redo)}${d.redoFor?' · '+esc(pr2Lbl(d.redoFor)):''}</span>`:'')+S)+(d&&d.wt?`<span>${esc(d.wt)}</span>`:'')+(c?`<span class="l2cur">${esc(c)}</span>`:'')}
-/* labSpecs: final version (base labSpecs__0 + layer folded; load-time switch removed) — layer 1 (was js/lab/071-m23.js, owner 2026-11-13): paused-prosthesis warning first */
-function labSpecs(d){return m23Pz(d)+labSpecs__0.apply(this,arguments)}
+/* lab order specs: impression method, redo count; paused-prosthesis warning first (owner 2026-11-13) */
+function labSpecs(d){const paused=m23Pz(d);
+  /* the clinic side sees the lab progress on every order card */const c=l2CurTxt(d||{});const S=[d.for&&LFOR[d.for]&&'ساخت: '+LFOR[d.for],d.pon&&d.pon.length&&'پونتیک: '+toothTxt(d.pon),d.type,d.mat,d.meth&&PR2.METH[d.meth]&&'قالب: '+PR2.METH[d.meth],d.abut&&'اباتمنت '+d.abut,d.ret,d.shade&&'رنگ '+d.shade,d.sys].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
+  return paused+(((d.redo?`<span class="p2redo">اصلاح ${fa(d.redo)}${d.redoFor?' · '+esc(pr2Lbl(d.redoFor)):''}</span>`:'')+S)+(d&&d.wt?`<span>${esc(d.wt)}</span>`:'')+(c?`<span class="l2cur">${esc(c)}</span>`:''))}
 /* prosthesis board / list cards */
 function pr2Flag(x){return x.stage==='pause'?`<div class="meta"><b class="late">متوقف${x.pause&&x.pause.stop?' — ادامه نمی‌دهد':''}</b>${x.pause&&x.pause.until&&!x.pause.stop?' · تماس '+esc(jDay(x.pause.until)):''}</div>`:x.stage==='fail'?'<div class="meta"><b class="late">شکست ایمپلنت</b></div>':x.repair?`<div class="meta"><b class="late">مشکل بعد از تحویل: ${esc(PR2.REP[x.repair]||'')}</b></div>`:x.wait?'<div class="meta"><b>نتیجه‌ی تست ثبت نشده</b></div>':''}

@@ -21,21 +21,23 @@ TILES.oclin=()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],so
 (function(){const _a=TILES.accountant;TILES.accountant=()=>{const L=_a(),i=L.findIndex(t=>t.k==='arch');L.splice(i<0?L.length:i,0,{k:'oc',c:'surg',l:'سایر کلینیک‌ها',s:'کارکرد و دریافتی پزشک در کلینیک‌های دیگر',n:0,oseg:'rep'});return L}})();
 
 
-function ocSegBar__0(){if(ROLE!=='accountant')return '';return `<div class="seg oc-seg" role="tablist">${[['rep','کارکرد و درآمد'],['pay','دریافتی‌ها و چک‌ها'],['add','ثبت کار'],['cl','کلینیک‌ها و تعرفه‌ها']].map(([k,l])=>`<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg===k}">${l}</button>`).join('')}</div>`}
-/* ocSegBar layer 1 (was js/core/001-perf1.js) */
-function ocSegBar() { if (ROLE !== 'accountant' && ROLE !== 'oclin') return ocSegBar__0.apply(this, arguments); const segs = ROLE === 'accountant' ? [['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['cl', 'کلینیک‌ها و تعرفه‌ها']] : [['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['cl', 'کلینیک‌ها و تعرفه‌ها']]; return `<div class="seg oc-seg" role="tablist">${segs.map(([k, l]) => `<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg === k}">${l}</button>`).join('')}</div>` }
-function ocRender__0(){const el=$('ocRoot');if(!el||$('viewOc').hidden)return;const d=OC.d;
+/* the accountant starts with the reports, the clinic's own user with entering work */
+function ocSegBar(){if(ROLE!=='accountant'&&ROLE!=='oclin')return '';
+  const segs = ROLE === 'accountant' ? [['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['cl', 'کلینیک‌ها و تعرفه‌ها']] : [['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['cl', 'کلینیک‌ها و تعرفه‌ها']]; return `<div class="seg oc-seg" role="tablist">${segs.map(([k, l]) => `<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg === k}">${l}</button>`).join('')}</div>`}
+// The other-clinics page: the treatment tab when a clinic is chosen, otherwise the chosen section.
+function ocRender(){
+  if(OC3.f&&(!OC2.pat||OC.seg!=='tr'))oc3Unmount();
+  const el=$('ocRoot');
+  if(el&&!$('viewOc').hidden){const d=OC.d;
+    if(!d||OC.seg!=='tr'||(ROLE==='oclin'&&(!d.sel||!d.sel.length)))drawOtherClinicSection();
+    else{el.innerHTML=ocSegBar()+oc2HTML();oc2Post()}}
+  try{if(OC.seg==='cl')oc2FixRows()}catch(e){}
+  try{if(OC.seg==='cl')oc3SecSel()}catch(e){}}
+
+function drawOtherClinicSection(){const el=$('ocRoot');if(!el||$('viewOc').hidden)return;const d=OC.d;
   if(!d){el.innerHTML=ocSegBar()+'<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
   if(ROLE==='oclin'&&(!d.sel||!d.sel.length)){el.innerHTML=ocPickHTML(true);return}
   const H={add:ocAddHTML,rep:ocRepHTML,pay:ocPayHTML,cl:ocClHTML}[OC.seg]||ocAddHTML;el.innerHTML=ocSegBar()+H();if(OC.seg==='add')ocSum()}
-/* ocRender layer 1 (was js/core/001-perf1.js) */
-function ocRender__1() { const el = $('ocRoot'); if (!el || $('viewOc').hidden) return; const d = OC.d; if (!d || OC.seg !== 'tr' || (ROLE === 'oclin' && (!d.sel || !d.sel.length))) return ocRender__0.apply(this, arguments); el.innerHTML = ocSegBar() + oc2HTML(); oc2Post() }
-/* ocRender layer 2 (was js/core/001-perf1.js) */
-function ocRender__2() { const r = ocRender__1.apply(this, arguments); try { if (OC.seg === 'cl') oc2FixRows() } catch (e) { } return r }
-/* ocRender layer 3 (was js/other-clinics/009-oc3.js) */
-function ocRender__3() { if (OC3.f && (!OC2.pat || OC.seg !== 'tr')) oc3Unmount(); return ocRender__2.apply(this, arguments) }
-/* ocRender layer 4 (was js/other-clinics/009-oc3.js) */
-function ocRender() { const r = ocRender__3.apply(this, arguments); try { if (OC.seg === 'cl') oc3SecSel() } catch (e) { } return r }
 function ocPickHTML(first){const d=OC.d,sel=new Set(d.sel||[]);return `<div class="card oc-pick"><h2>${first?'به بخش «سایر کلینیک‌ها» خوش آمدید':'کلینیک‌های من'}</h2>
   <p class="note">کلینیک‌هایی را که در آن‌ها کار می‌کنید انتخاب کنید. موقع ثبت کار فقط همین‌ها نشان داده می‌شوند و تعرفه‌ی هر کلینیک خودکار حساب می‌شود. بعداً از «کلینیک‌ها و تعرفه‌ها» عوض می‌شود.</p>
   <div class="oc-cards">${d.clinics.filter(c=>c.active).map(c=>`<button type="button" class="oc-cc" data-ocpick="${esc(c.id)}" aria-pressed="${sel.has(c.id)||(first&&!d.sel)}"><b>${esc(c.name)}</b><small>${c.svc.some(s=>s.p)?fa(c.svc.filter(s=>s.p).length)+' خدمت با تعرفه':'تعرفه هنوز ثبت نشده'}</small></button>`).join('')}</div>

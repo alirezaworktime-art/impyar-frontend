@@ -6,5 +6,5 @@ function ocLoadSoft(){const [f,t]=OC.seg==='rep'||OC.seg==='pay'?ocRange(OC.per)
   return ocLoad()}
 
 
-/* api layer 19: folded into api__19 (js/core/001-perf1.js) */
-/* api layer 20: folded into api__20 (js/core/001-perf1.js) */
+/* api layer 19: folded into api (js/core/001-perf1.js) */
+/* api layer 20: folded into api (js/core/001-perf1.js) */

@@ -1,6 +1,6 @@
 /* row menu */
-/* l6Menu layer 0 (base) */
-function l6Menu__0(lid){const F=Object.values(L5.list).flatMap(v=>v.items||[]),x=F.find(i=>i.id===lid)||LB.items.find(i=>i.id===lid);if(!x)return;const d=x.data||{},sup=l5Sup(),B=[];
+/* the action menu of one lab order */
+function drawOrderMenu(lid){const F=Object.values(L5.list).flatMap(v=>v.items||[]),x=F.find(i=>i.id===lid)||LB.items.find(i=>i.id===lid);if(!x)return;const d=x.data||{},sup=l5Sup(),B=[];
   const b=(attr,l,cls)=>B.push(`<button type="button" class="btn ${cls||'ghost'}" ${attr}>${l}</button>`);
   if(!d.del){b(`data-l5edit="${l6Esc(lid)}"`,'ویرایش');if(sup)b(`data-l6a="del" data-lid="${l6Esc(lid)}"`,'حذف','ghost danger')}else if(sup)b(`data-l6a="undel" data-lid="${l6Esc(lid)}"`,'برگرداندن سفارش حذف‌شده','main');
   b(`data-l4open="${l6Esc(lid)}"`,'مشاهده');
@@ -10,12 +10,17 @@ function l6Menu__0(lid){const F=Object.values(L5.list).flatMap(v=>v.items||[]),x
   b(`data-l6a="note" data-lid="${l6Esc(lid)}"`,'اضافه کردن یادداشت');b(`data-l2prt="${l6Esc(lid)}"`,'چاپ برگه‌ی سفارش');
   const s=mkSheet('l6MenuSh',`<h3>سفارش #${l2No(x.no)} — ${l6Esc(x.name)}</h3><div class="l6mbtn">${B.join('')}</div><div class="btns"><button class="btn ghost" type="button" id="l6MenuX">بستن</button></div>`);s.style.zIndex=62;s.hidden=false;
   $('l6MenuX').onclick=()=>s.hidden=true;s.onclick=e=>{if(e.target.closest('.l6mbtn button'))s.hidden=true}}
-/* l6Menu layer 1 (was js/core/001-perf1.js, lab7 owner 2026-11-03): actions plain staff cannot do are not shown */
-function l6Menu__1(){const r=l6Menu__0.apply(this,arguments);l7Trim($('l6MenuSh'));return r}
-/* l6Menu layer 2 (was js/lab/073-m25.js, m25 owner 2026-11-13): «مرجوع سفارش» / «لغو مرجوعی» */
-function l6Menu(id){const r=l6Menu__1.apply(this,arguments);Promise.resolve(r).then(()=>{try{const s=$('l6MenuSh'),box=s&&!s.hidden&&s.querySelector('.l6mbtn'),x=m25Find(id);if(!box||!x||box.querySelector('[data-m25ret],[data-m25undo]'))return;const d=x.data||{};if(d.del)return;
+
+/* owner 2026-11-13: «مرجوع سفارش» / «لغو مرجوعی» */
+function addOrderReturnButton(id){try{const s=$('l6MenuSh'),box=s&&!s.hidden&&s.querySelector('.l6mbtn'),x=m25Find(id);if(!box||!x||box.querySelector('[data-m25ret],[data-m25undo]'))return;const d=x.data||{};if(d.del)return;
   if(d.mrj)box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25undo="${esc(id)}">لغو مرجوعی</button>`);
-  else if(['ready','done'].includes(x.st))box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25ret="${esc(id)}">مرجوع سفارش</button>`)}catch(e){}});return r}
+  else if(['ready','done'].includes(x.st))box.insertAdjacentHTML('beforeend',`<button type="button" class="btn ghost" data-m25ret="${esc(id)}">مرجوع سفارش</button>`)}catch(e){}}
+
+function l6Menu(id){
+  drawOrderMenu(id);
+  /* owner 2026-11-03: actions plain staff cannot do are not shown */
+  l7Trim($('l6MenuSh'));
+  Promise.resolve().then(()=>addOrderReturnButton(id))}
 const l6Done=(m)=>{toast(m);try{pollLab(true)}catch(e){}setTimeout(()=>{try{l5Refresh()}catch(e){}const sh=$('l2Sheet');if(L2.ord&&L2.ord.id&&sh&&!sh.hidden)try{l2Load(L2.ord.id)}catch(e){}},400)};
 async function l6Steps(lid){const j=await api('labOrder',{lid});return j}
 async function l6Act(a,lid,el){const L5L=()=>Object.values(L5.list).flatMap(v=>v.items||[]);const x=L5L().find(i=>i.id===lid)||LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);const nm=x?`#${l2No(x.no)} ${x.name}`:'';

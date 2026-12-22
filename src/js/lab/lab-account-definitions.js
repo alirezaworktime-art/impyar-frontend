@@ -14,13 +14,15 @@ async function l5Accts(L){await l5Boot(true).catch(e=>{L.innerHTML=`<div class="
   $('l5aq').oninput=e=>{const q=l8N(e.target.value);const R=[...L.querySelectorAll('[data-l8row]')];const hit=new Set(R.filter(r=>!q||l8N(r.dataset.l5an).includes(q)).map(r=>r.dataset.par));R.forEach(r=>r.hidden=!!q&&!l8N(r.dataset.l5an).includes(q)&&!(r.classList.contains('l8cen')&&hit.has(r.dataset.par)))};
   $('l8hid').onchange=e=>{L8.showHid=e.target.checked?1:0;l5Accts(L)};if($('l8mig'))$('l8mig').onclick=l8Mig}
 /* l5AcctEdit: earlier versions replaced by the layer below (dead at run time), folded away */
-/* l5AcctEdit layer 1 (was js/core/001-perf1.js) */
-async function l5AcctEdit__1(id,parent){const B=await l5Boot(),a=B.accts.find(x=>x.id===id)||{active:1,kind:'clinic',parent:parent||''};const kid=!!(a.parent||parent);
+// Edit or add a lab account. While the form is open M26_AC holds its id and errors show as a toast, so the form stays usable.
+async function l5AcctEdit(id,parent){M26_AC={id:id||''};const showAlert=alertMsg;alertMsg=function(m){toast(m,1)};
+  try{await askAndSaveLabAccount(id,parent)}finally{M26_AC=null;alertMsg=showAlert}}
+
+// A doctor inside a centre has a shorter form than a centre or an independent doctor.
+async function askAndSaveLabAccount(id,parent){const B=await l5Boot(),a=B.accts.find(x=>x.id===id)||{active:1,kind:'clinic',parent:parent||''};const kid=!!(a.parent||parent);
   const cen=l8Centers(a.parent||parent).filter(c=>c.id!==a.id&&!c.parent).map(c=>[c.id,c.name]);
   const F=kid?[{k:'name',l:'نام پزشک',v:a.name,req:1,full:1},{k:'parent',l:'مرکز',type:'select',v:a.parent||parent||'',opts:cen,full:1},{k:'phone',l:'تلفن',v:a.phone},{k:'active',l:'وضعیت',type:'select',v:a.active?'1':'0',opts:[['1','فعال'],['0','غیرفعال']]},{k:'note',l:'یادداشت',v:a.note,full:1}]
     :[{k:'name',l:'نام',v:a.name,req:1,full:1},{k:'kind',l:'نوع',type:'select',v:a.kind,opts:[['clinic','مرکز / کلینیک'],['doctor','پزشک مستقل (بدون مرکز)']]},{k:'phone',l:'تلفن',v:a.phone},{k:'code',l:'کد',v:a.code},{k:'plist',l:'لیست قیمت',type:'select',v:a.plist||'',opts:[['','— ندارد —']].concat(B.plists.map(p=>[p.id,p.name]))},{k:'active',l:'وضعیت',type:'select',v:a.active?'1':'0',opts:[['1','فعال'],['0','غیرفعال']]},{k:'note',l:'یادداشت',v:a.note,full:1}];
   const r=await l2Ask(kid?(a.id?'ویرایش پزشک':'پزشک تازه'+(parent?' — '+((l5Acct(parent)||{}).name||''):'')):(a.id?'ویرایش طرف حساب':'مرکز / طرف حساب تازه'),F,'ذخیره');if(!r)return;
   const x=kid?{id:a.id||'',name:r.name,kind:'doctor',parent:r.parent,clinic:(l5Acct(r.parent)||{}).name||'',phone:r.phone,code:a.code||'',plist:a.plist||'',active:r.active,note:r.note}:Object.assign({id:a.id||'',clinic:a.clinic||''},r);
   try{await api('lab5',{op:'acctSave',x});toast('ذخیره شد.');await l5Boot(true);renderLab()}catch(e){alertMsg(e.message)}}
-/* l5AcctEdit layer 2 (was js/lab/074-m26.js, m26 2026-11-13) */
-async function l5AcctEdit(id,parent){M26_AC={id:id||''};const _m=alertMsg;alertMsg=function(m){toast(m,1)};try{return await l5AcctEdit__1.apply(this,arguments)}finally{M26_AC=null;alertMsg=_m}}

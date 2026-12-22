@@ -1,7 +1,7 @@
 /* ---- fix7a: patient journey (reception «بیمار رفت», consultant «برگشت به پزشک طرح درمان», nameless booking, surgery-booking warnings) ---- */
 async function fx7aAskName(id,msg){const v=await uxAsk({title:'نام بیمار',msg:msg||'این بیمار نام ندارد. برای گرفتن نوبت، نام بیمار لازم است؛ نام در پرونده هم ثبت می‌شود.',fields:[{k:'name',l:'نام و نام خانوادگی بیمار',req:true}],ok:'ثبت نام در پرونده'});
   if(!v||!v.name)return '';const j=await api('fx7aName',{id,name:v.name});toast('نام بیمار در پرونده ثبت شد.');return (j&&j.name)||v.name}
-/* api layer 8: folded into api__8 (js/core/001-perf1.js) */
+/* api layer 8: folded into api (js/core/001-perf1.js) */
 /* R8: the plan doctor sees why the consultant sent the plan back */
 
 /* R4: reception «بیمار رفت» on a patient in the plan doctor's / consultant's cartable */

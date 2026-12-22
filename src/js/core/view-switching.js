@@ -45,12 +45,11 @@ function show(v){/* dm6 (was js/finance/129-dm6.js) */{const el=$('viewDm6');if(
   /* m43b (owner, 2026-11-17, was js/surgery/096-m43b.js) */try{const MM=M43BH.MM;if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}
   /* lb1 (was js/lab/126-lb1.js) */try { $('viewLb').hidden = v !== 'lb' } catch (e) { }
   /* dm4 (was js/finance/128-dm4.js) */try { dm4Draw(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
-function openForm__0(r){F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto()}
-/* openForm layer 1 (was js/core/001-perf1.js) */
-function openForm__1(){const x=openForm__0.apply(this,arguments);try{fx6bBar()}catch(e){}return x}
-/* openForm layer 2 (was js/core/001-perf1.js) */
-function openForm__2(){UXCF.all=false;return openForm__1.apply(this,arguments)}
-/* openForm layer 3 (was js/plan/042-q5.js) */
-function openForm__3(){const r=openForm__2.apply(this,arguments);try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}return r}
-/* openForm layer 4 (was js/plan/059-m11.js) */
-function openForm(r) { try { m11Prep(r) } catch (e) { } M11_SHOW = false; return openForm__3.apply(this, arguments) }
+function openForm(r){
+  try{m11Prep(r)}catch(e){}
+  M11_SHOW=false;UXCF.all=false;
+  F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();
+  try{fx6bBar()}catch(e){}
+  // the doctor's surgical-guide choice becomes the consultant's payment line (only while it is still empty)
+  try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}
+}

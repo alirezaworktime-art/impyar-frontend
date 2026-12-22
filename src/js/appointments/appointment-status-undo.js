@@ -1,9 +1,8 @@
 /* 3. undo toast */
-function toastUndo__0(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
+/* a message with an undo button; it stays 10 seconds (el._ux8u: until then other messages must not replace it) */
+function toastUndo(text,undo){const el=$('toast');el.innerHTML='';el.className='toast';const s=document.createElement('span');s.textContent=text;el.appendChild(s);
   if(undo){const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='برگرداندن';b.onclick=async()=>{b.disabled=true;try{await undo();el.hidden=true;toast('برگردانده شد.')}catch(e){toast(e.message,1)}};el.appendChild(b)}
-  el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6500)}
-/* toastUndo layer 1 (was js/ui/003-ux8.js) */
-function toastUndo(text,undo){const r=toastUndo__0.apply(this,arguments);const el=$('toast');clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000);return r}
+  el.hidden=false;clearTimeout(el._t);el._ux8u=Date.now()+10000;el._t=setTimeout(()=>{el.hidden=true;el._ux8u=0},10000)}
 const AST_L={done:'انجام شد',noshow:'نیامد',cancel:'نوبت لغو شد'};
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button[data-ast]');if(!t||t.disabled)return;e.preventDefault();e.stopImmediatePropagation();
   const aid=t.dataset.aid,st=t.dataset.ast;t.disabled=true;

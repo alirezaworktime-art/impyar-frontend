@@ -13,9 +13,11 @@ function loInit(j){const imp=implantsOf(j),teeth=Object.keys(imp),sys=[...new Se
   /* fix6a: the order form is pre-filled with the next piece after a test is decided (the first order after an impression is still picked by the doctor) */try{const pr=(j&&j.pros)||{};if(LO&&!LO.for&&pr.stage==='lab'&&pr.after&&LFOR[pr.after])LO.for=pr.after}catch(e){}
   /* fix7c: only the pieces allowed for this work type */try{const al=f7cAllowed(j);if(LO&&al.length===1)LO.for=al[0];else if(LO&&LO.for&&!al.includes(LO.for))LO.for=''}catch(e){}}
 /* loForm: an earlier same-script declaration here was dead (the later one won at hoisting), folded away */
-function loRead__0(){if(!LO)return;const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});const d=g('lo_due');if(d!==undefined){const iso=parseJ(d);LO.dueTxt=d;if(iso)LO.due=iso;else LO.due=''}}
-/* loRead layer 1 (was js/core/001-perf1.js) */
-function loRead(){const r=loRead__0.apply(this,arguments);try{h9Read();h9Apply()}catch(e){}return r}
+/* the lab-order form's fields go into LO */
+function loRead(){
+  if(LO){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});
+    const d=g('lo_due');if(d!==undefined){const iso=parseJ(d);LO.dueTxt=d;if(iso)LO.due=iso;else LO.due=''}}
+  try{h9Read();h9Apply()}catch(e){}}
 /* loSend: checks in run order (the last-added layer first), then the send:
    l8 required sheet fields; the prosthesis doctor must pick the stage; voice files go with the order (v9); h9 base teeth required;
    map → order → the sheet image as an order file (h9); ponly abutment/pontic required (l4); the lab order form send: order + scans upload (l3) */

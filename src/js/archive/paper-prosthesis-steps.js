@@ -7,13 +7,12 @@ const A13_TN=Object.fromEntries(A13_TY),A13_TEETH={impr:1,rscr:1,rabt:1,deliv:1}
 A6CAT.splice(Math.max(0,A6CAT.findIndex(x=>x.k==='crw')),0,{k:'pros',t:'مراحل پروتز',s:'L',m:'n',p:()=>0});A6C.pros=A6CAT.find(x=>x.k==='pros');
 const a13Free=l=>l.k==='pros'?!!(l.redo&&A13_TEETH[l.ty]):l.k==='imp'&&+l.ri>0;
 const a13Roles=l=>{const pt=l.pt||{},a=l.teeth.filter(t=>pt[t]!=='p'),p=l.teeth.filter(t=>pt[t]==='p');return (a.length?'پایه: '+toothTxt(a):'')+(a.length&&p.length?' · ':'')+(p.length?'پونتیک: '+toothTxt(p):'')};
-function a13Lab__0(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+l.ri||0]+' (رایگان)';
-  let s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';return s+(r?' — '+r:'')}
-/* a13Lab layers (was js/archive/029-arc15.js, 030-arc16.js, js/plan/098-m43d.js) */
-function a13Lab(l){let s=a13Lab__0.apply(this,arguments);
-  /* arc15: the note of a prosthesis step */ s=l&&l.k==='pros'&&String(l.note||'').trim()?s+' — توضیح: '+String(l.note).trim():s;
-  /* arc16: a re-implant is no longer free */ s=l&&l.k==='imp'?s.replace(' (رایگان)',''):s;
-  /* m43d (owner 2026-11-17): the Essix step names its jaw */ try{if(l&&l.k==='pros'&&l.ty==='essix'&&M43D_JW[l.scan])s+=' — '+M43D_JW[l.scan]}catch(e){}
+/* one line that names an archive step (a re-implant is not marked as free) */
+function a13Lab(l){if(l.k==='imp')return 'پایه ایمپلنت — '+A13_RI[+l.ri||0];
+  let s=A13_TN[l.ty]||'مراحل پروتز';if(l.redo&&A13_TEETH[l.ty])s+=' (مجدد — رایگان)';if(l.ty==='cem'&&l.cem)s+=' — '+(A13_CEM[l.cem]||'');const r=A13_TEETH[l.ty]&&l.teeth&&l.teeth.length?a13Roles(l):'';s+=r?' — '+r:'';
+  if(l.k==='pros'&&String(l.note||'').trim())s+=' — توضیح: '+String(l.note).trim();
+  /* owner, 2026-11-17: the Essix step names its jaw */
+  try{if(l.k==='pros'&&l.ty==='essix'&&M43D_JW[l.scan])s+=' — '+M43D_JW[l.scan]}catch(e){}
   return s}
 /* new and opened lines */
 /* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
@@ -28,4 +27,4 @@ __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.cl
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||!s.dataset.a13ty||!A6)return;const l=a6L(s.dataset.a13ty);if(!l)return;l.ty=s.value;
   if(!A13_TEETH[l.ty]&&l.redo){l.redo=false;if(l.p0!=null){l.price=l.p0;delete l.p0}}if(l.ty!=='cem')l.cem='';A6.dirty=true;a13Re()});});
 /* save: checks, and the new fields go to the server */
-/* api layer 29: folded into api__29 (js/core/001-perf1.js) */
+/* api layer 29: folded into api (js/core/001-perf1.js) */

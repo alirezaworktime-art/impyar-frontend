@@ -11,20 +11,20 @@ function renderConx(){const w=$('conxW');w.hidden=ROLE!=='consultant'||!CF_ON;if
   $('folList').innerHTML=rows.length?rows.join(''):`<div class="empty">${QUND.length?'امروز پیگیری‌ای سررسید نشده.':'طرح تأییدنشده‌ای در انتظار نیست. اگر بیمار تصمیم نگرفت، در فرم «تصمیم نگرفت» را بزنید.'}</div>`;
   const b=$('undAll');b.hidden=!QUND.length;b.textContent=UND_ALL?'فقط پیگیری‌های امروز':`همه‌ی تصمیم‌نگرفته‌ها (${fa(QUND.length)})`}
 function openUndecided(mode){UN={why:'',mode:mode||''};const L=UN.mode==='lost';$('unTitle').textContent=L?'بیمار پشیمان شد و رفت':'بیمار می‌خواهد فکر کند';$('unNote').textContent=L?'طرح ذخیره و انصراف بیمار ثبت می‌شود.':'طرح ذخیره می‌شود و از کارتابل بیرون می‌رود. یک هفته و چهار هفته‌ی بعد در «پیگیری‌ها»ی پذیرش یادآوری می‌شود تا با بیمار تماس بگیرند.';$('unGo').textContent=L?'ثبت انصراف':'ثبت و پیگیری بعداً';$('unWhy').innerHTML=UN_WHY.map(w=>`<button type="button" class="chip" data-unw="${w}" aria-pressed="false">${w}</button>`).join('');$('un_note').value='';$('unMsg').textContent='';$('unSheet').hidden=false}
-async function sendUndecided__0(t){const m=$('unMsg');if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.';return}t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
+/* stores the patient as undecided (or lost) and leaves the form; nothing is stored without a reason */
+async function saveUndecided(t){const m=$('unMsg');if(!UN.why){m.className='msg err';m.textContent='دلیل را انتخاب کنید.';return}t.disabled=true;if(!t.dataset.sid)t.dataset.sid=uuid();
   try{const d=toDoc(F);d.updatedAt=new Date().toISOString();const name=F.h.name.trim();
     const uj=await api('undecided',{record:{id:F.id,data:d,name,nid:F.h.nid||'',status:'draft',total:planTotal(F)},reason:UN.why,note:$('un_note').value.trim(),sendId:t.dataset.sid});delete t.dataset.sid;
     if(UN.mode==='lost')await api('undecidedSet',{id:uj.id||F.id,to:'lost',reason:UN.why,note:$('un_note').value.trim()});
     $('unSheet').hidden=true;leaveForm(UN.mode==='lost'?`انصراف ${name} ثبت شد.`:`${name}: در «پیگیری‌ها»ی پذیرش، یک هفته و چهار هفته‌ی بعد یادآوری می‌شود.`);pollQ(true)}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}}
-/* sendUndecided layer 1 (was js/core/001-perf1.js) */
-async function sendUndecided__1(t){if(UN&&UN.why===FX3QW){const u=parseJ(($('fx3_until')||{}).value||'');F.quote={at:tDay(),until:u&&u>=tDay()?u:dAdd(tDay(),30)}}return sendUndecided__0(t)}
-/* sendUndecided layer 2 (was js/consultant/065-m17.js) */
-async function sendUndecided(t) { const F0 = F, nm = String((F0 && F0.h && F0.h.name) || '').trim();
-  const r = await sendUndecided__1.apply(this, arguments);
-  try { if (F === F0 || !nm || !$('unSheet').hidden) return r; /* not saved: no PDF */
-    const j = jalali(new Date()), fname = `${safeName(nm)} - ${j.dash}.pdf`, R = Object.assign({}, F0, { jalali: j.slash, pdfName: fname });
-    const pdf = await buildPDF(R, { jalali: j.slash }); downloadBlob(pdf.blob, fname) }
-  catch (e) { alertMsg('ثبت انجام شد ولی PDF ساخته نشد: ' + (e && e.message || e)) }
-  return r }
+
+async function sendUndecided(t){const F0=F,nm=String((F0&&F0.h&&F0.h.name)||'').trim();
+  /* «quote» reason: valid until the given day, 30 days by default */
+  if(UN&&UN.why===FX3QW){const u=parseJ(($('fx3_until')||{}).value||'');F.quote={at:tDay(),until:u&&u>=tDay()?u:dAdd(tDay(),30)}}
+  await saveUndecided(t);
+  try{if(F===F0||!nm||!$('unSheet').hidden)return; /* not saved: no PDF */
+    const j=jalali(new Date()),fname=`${safeName(nm)} - ${j.dash}.pdf`,R=Object.assign({},F0,{jalali:j.slash,pdfName:fname});
+    const pdf=await buildPDF(R,{jalali:j.slash});downloadBlob(pdf.blob,fname)}
+  catch(e){alertMsg('ثبت انجام شد ولی PDF ساخته نشد: '+(e&&e.message||e))}}
 
