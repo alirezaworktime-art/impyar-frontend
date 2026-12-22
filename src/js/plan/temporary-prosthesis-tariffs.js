@@ -6,30 +6,20 @@
    (3) paper files «مراحل پروتز»: PMMA steps ask for the teeth, the Essix setConfirmStep for the jaw; every setConfirmStep has a default amount from the tariffs
        (per tooth / per jaw / per session) that can be typed over. ---------- */
 (function(){
-const JW=M43D_JW,JO=M43D.JO;
+const JW=M43D_JW;
 const PRT=M43D.PRT;
-try{A13_TEETH.pmma=1;A13_TEETH.pmmail=1}catch(e){}
-try{M2_NO_I.esx=1;M2_NO_I.dnt=1}catch(e){}
-try{['روکش موقت Essix','روکش موقت دنچر'].forEach(n=>{if(typeof M14_MAP!=='undefined'&&!M14_MAP.includes(n))M14_MAP.push(n)})}catch(e){}
 
 
 /* ===== (1) plan form ===== */
-const T=SEC.tmp;
-try{if(T&&T.groups&&T.groups.length===1)T.groups.push({l:'Essix — فک',o:JO.slice()},{l:'دنچر — فک',o:JO.slice()})}catch(e){}
 const NEWM=m43dNewm;
 /* «سایر کلینیک‌ها»: that form has no prices and keeps the plain «نوع» choice */
 
 
-/* ===== (2) paper files: PMMA / Essix / denture as treatments ===== */
-try{if(!A6C.esx){const i=A6CAT.findIndex(x=>x.k==='tmp'),t=A6CAT[i];if(t)t.t='روکش موقت PMMA';const side=t?t.s:'L';
-  const e1={k:'esx',t:'روکش موقت Essix',s:side,m:'n',u:'فک',p:()=>A6P('tmp_es')},e2={k:'dnt',t:'روکش موقت دنچر',s:side,m:'n',u:'فک',p:()=>A6P('tmp_dn')};
-  A6CAT.splice(i>=0?i+1:A6CAT.length,0,e1,e2);A6C.esx=e1;A6C.dnt=e2}}catch(e){console.error('m43d cat',e)}
 const isJ=m43dIsJ;
 const jn=m43dJn;
 /* ===== (3) «مراحل پروتز»: default amount of a setConfirmStep ===== */
 const stepN=m43dStepN;   /* moved to js/core/001-perf1.js (shared with renderPaperFile) */
 const stepDef=m43dStepDef;
-try{A6C.pros.p=l=>stepDef(l)}catch(e){}
 /* addPaperFileLine layer: folded into addPaperFileLine (js/core/001-perf1.js) */
 
 /* a new setConfirmStep follows the tariff until an amount is typed: fill is fillPaperProsthesisPrices (js/core/001-perf1.js), called by renderPaperFile */

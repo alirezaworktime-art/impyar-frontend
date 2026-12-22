@@ -15,7 +15,7 @@ function priceHTML(x){
     h='<div class="m43dp">'+h+`<label class="f">قیمت Essix هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="es" value="${esc(s.ip.es||'')}"></label><label class="f">قیمت دنچر هر فک<input class="price" inputmode="numeric" data-ip="tmp" data-ik="dn" value="${esc(s.ip.dn||'')}"></label></div><div class="calc" id="m43dCalc"></div>`}}}catch(e){console.error('m43d price',e)}
   return h}
 const SURGEON=()=>SET.surgeon||"دکتر آرش نیک‌منش",ASSTS=()=>{const L=(SET.assts&&SET.assts.length?SET.assts:[]);return !L.includes('پزشک کلینیک')?L.concat(['پزشک کلینیک']):L};
-const SOLO=['imp','ovd','aox','sub'];
+const SOLO=['imp','ovd','aox','sub','pon'];
 /* who did this section, in its heading on the surgery day: only the surgeon's own sections show it */
 function assistantSelectHTML(x){
   if(!SURG||!SOLO.includes(x.id))return '';

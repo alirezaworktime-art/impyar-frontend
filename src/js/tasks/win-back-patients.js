@@ -1,5 +1,5 @@
 /* -- win-back: patients who drifted away -- */
-const WB={items:[],k:'all'};
+const WB={items:[],k:'all',n:300,q:''};
 const WBK={lost:['تصمیم نگرفت یا انصراف','wait'],nosurg:['طرح را پذیرفت، جراحی نشد','surg'],recall:['چکاپ دوره‌ای عقب افتاده','rev'],pros:['پروتز نیمه‌کاره مانده','mod']};
 function winBackMessageText(x){const n=x.name||'',c=SET.clinic||'کلینیک',p=SET.phone?' '+faD(SET.phone):'';
   return x.kind==='lost'?`سلام ${n} عزیز، از ${c} پیام می‌دهیم. اگر هنوز درباره‌ی درمان ایمپلنت سؤال یا نگرانی دارید، خوشحال می‌شویم دوباره در خدمتتان باشیم.${p}`

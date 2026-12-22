@@ -7,8 +7,6 @@ const DM6_DK = [['buy', 'فاکتور خرید'], ['rcpt', 'رسید پرداخ�
 const DM6_PAY = [['cash', 'نقد از صندوق'], ['card', 'کارت'], ['bank', 'واریز بانکی'], ['petty', 'از تنخواه']];
 const DM6_ROLES = { staff: 'تنخواه و درخواست پرداخت', consultant: 'درخواست پرداخت', inventory: 'درخواست پرداخت' };
 const DM6_SECL = { auto: 'خلاصه‌ی روز و یادآورها', rec: 'هزینه‌های تکراری', req: 'درخواست‌های پرداخت', petty: 'تنخواه', hand: 'تحویل صندوق', doc: 'بایگانی مدارک' };
-try { PAYM.petty = 'تنخواه' } catch (e) { }
-try { M1_KIND.petty = 'تنخواه' } catch (e) { }
 const dm6Fin = () => ROLE === 'manager' || ROLE === 'accountant';
 const dm6Secs = () => dm6Fin() ? ['auto', 'req', 'rec', 'petty', 'hand', 'doc'] : ROLE === 'staff' ? ['req', 'petty', 'doc'] : ['req', 'doc'];
 const dm6Badge = k => { const n = DM6.n || {}; const v = k === 'req' ? (ROLE === 'manager' ? (n.open || 0) + (n.ok || 0) : (n.ok || 0)) : k === 'hand' ? (n.hand || 0) : k === 'rem' ? (n.rem || 0) : 0; return v ? ' (' + fa(v) + ')' : '' };

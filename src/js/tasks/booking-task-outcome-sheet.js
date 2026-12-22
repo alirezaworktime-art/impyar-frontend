@@ -21,5 +21,4 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closes
   e.preventDefault(); e.stopImmediatePropagation(); M18T = tk; const s = ensureTaskOutcomeSheet(); $('m18T').textContent = (tk.name || '') + ' — ' + ((TLBL[tk.kind] || [tk.kind])[0]); $('m18Why').value = ''; $('m18Msg').textContent = '';
   $('m18Did').hidden = !(tk.kind === 'suture' || tk.kind === 'uncover'); $('m18BookW').hidden = ![...document.querySelectorAll('button[data-tbook]')].some(x => x.dataset.tbook === tk.id); s.hidden = false }, true);});
 /* (3) win-back list: search + more */
-{ WB.n = 300; WB.q = '';   /* renderWinBackList: folded at its definition (js/core/001-perf1.js) */
-  __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWinBackList() } })}); }
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wbMore'); if (t) { WB.n += 300; renderWinBackList() } })});

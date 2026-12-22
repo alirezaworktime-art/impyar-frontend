@@ -9,7 +9,7 @@ const parts=(s,M)=>Object.keys(M.by).map(g=>`${GN(g)} ${fa(M.by[g])} × ${fa(num
 return {grpOf,GN,mix,parts}})();
 /* m43d (owner, 2026-11-17) helpers: temporary prosthesis — PMMA by tooth, Essix / denture by jaw (moved from the js/plan/098-m43d.js IIFE; one instance, used there too) */
 const M43D=(function(){
-const JO=['بالا','پایین'],LRM='‎';
+const JO=SEC.tmp.groups[1].o.slice(),LRM='‎';
 const PRT=k=>{try{return num((((SET&&SET.prices)||{})[k]||{}).price)}catch(e){return 0}};
 const T=SEC.tmp;
 const jw=(s,g)=>JO.filter(o=>s.sel[g+':'+o]).length;

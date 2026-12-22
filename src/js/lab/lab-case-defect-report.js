@@ -1,6 +1,4 @@
 /* ---------- m20 (owner, 2026-11-12) «تعامل لابراتوار و پزشک»: (1) the lab can open a case too — «ثبت ایراد برای پزشک» (own list of issue kinds; the case starts at «منتظر پاسخ پزشک»); (2) third login, user «Nazer» = ناظر: every case (read only) + (3) the report «گزارش ایرادها»: how many patients of which clinic, in which dates, by kind of issue — also for the manager; Excel output. ---------- */
-LF_ROLES.lfnazer = 1; Object.assign(ROLE_LBL, { lfnazer: 'ناظر — تعامل لابراتوار و پزشک' }); LF_WHO.lfnazer = 'ناظر';
-Object.assign(LF_SEGT, { rep: 'از لابراتوار — منتظر پاسخ شما', rpt: 'گزارش ایرادها', new2: 'ثبت ایراد برای پزشک' });
 const M20U = { doctor: 'lfdoc', lab: 'lflab', nazer: 'lfnazer' };
 __onReady(()=>{try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catch (e) { }});
 
@@ -13,7 +11,6 @@ __onReady(()=>{try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catc
 
 
 /* ===== report ===== */
-LF.r = { from: '', to: '', cl: '', dir: '', p: 'all' };
 const m20Day = iso => { try { return new Date(Date.parse(iso) + 3.5 * 3600e3).toISOString().slice(0, 10) } catch (e) { return '' } };
 const m20Key = c => String(c.clinic || '') + '|' + toEn(String(c.patient || '')).replace(/\s+/g, ' ').trim();
 function filterLabDefectCases() { const r = LF.r; return lfCases().filter(c => { const d = m20Day(c.at); return (!r.from || d >= r.from) && (!r.to || d <= r.to) && (!r.cl || c.clinic === r.cl) && (!r.dir || (r.dir === 'lab' ? c.from === 'lab' : c.from !== 'lab')) }) }

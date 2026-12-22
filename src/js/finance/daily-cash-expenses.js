@@ -1,6 +1,6 @@
 /* -- simple accounting: expenses, daily cash close, income/expense report, debtors -- */
 const EXPC=[['salary','حقوق و دستمزد'],['rent','اجاره'],['supply','مواد مصرفی'],['lab','لابراتوار'],['implant','ایمپلنت و قطعات'],['ads','تبلیغات'],['bills','قبوض و شارژ'],['equip','تجهیزات و تعمیرات'],['other','سایر']],EXPCL=Object.fromEntries(EXPC);
-const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک'};
+const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک',arc:'پرداخت قبلی',petty:'تنخواه'};
 const ACC={day:'',from:'',to:''};
 function initCashAccounting(){if(!$('ac_day').value)$('ac_day').value=todayJ();if(!$('ae_day').value)$('ae_day').value=todayJ();$('ae_cat').innerHTML=EXPC.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');loadDailyCash();loadIncomeExpenseReport()}
 async function loadDailyCashBase(){const day=parseJalaliDate($('ac_day').value.trim())||tDay();
