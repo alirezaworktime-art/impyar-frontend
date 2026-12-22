@@ -21,5 +21,3 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   touch();mountSurgicalGuideCard();try{recalc()}catch(x){}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q5Note'&&F&&F.h){getSurgicalGuide().note=e.target.value.slice(0,200);touch();const s=document.querySelector('#q5Card .q5sum');if(s)s.innerHTML=surgicalGuideText(F.h)?'<b class="q5kv">'+esc(surgicalGuideText(F.h))+'</b>':''}});});
 /* consultant: the doctor's jaw choice pre-fills the guide box in «شرایط پرداخت» (pk1) once */
-
-/* patient file head (folded into renderPatientFile, js/core/001-perf1.js) + surgery-day meta */

@@ -1,7 +1,7 @@
 const PROSDOC=()=>(SET.prosDoc||'دکتر سارا رهنما');
 /* ---------- lab5 (owner, 2026-10-30): Hani sections in the lab cartable — side menu: میز کار، سفارشات، تعاریف، حسابداری (دفتر معین فاکتورها)،
    گزارشات جامع، تنظیمات عمومی، مدیریت فایل; order edit; file / tooth-count change notices ---------- */
-/* L5 (lab5 state object) is declared once at «psess» above */
+/* the state of the lab sections is L5 (js/prosthesis/prosthesis-session.js) */
 const L5MENU=[
   {g:'',items:[['bench','میز کار']]},
   {g:'سفارش‌ها',items:[['o/new','کار تازه'],['o/all','همه‌ی سفارش‌ها'],['o/renewed','دوباره‌کاری‌ها'],['o/active','سفارش‌های در جریان'],['o/done','سفارش‌های تمام‌شده'],['o/edited','سفارش‌های تغییرکرده'],['o/del','سفارش‌های حذف‌شده'],['o/outs','کارهای بیرون‌سپرده']]},
@@ -24,7 +24,7 @@ function renderLabSideMenu(){let n=$('l5Nav');const v=$('viewLab');if(!v)return;
   const sup=l5Sup(),cur=L5.sec,cnt={bench:LB.items.filter(x=>['new','recv','making','redo'].includes(x.st)).length,'o/active':LB.items.filter(x=>['recv','making'].includes(x.st)).length,'o/renewed':LB.items.filter(x=>x.st==='redo').length};
   const wide=matchMedia('(min-width:1000px)').matches,open=wide||L5.navOpen;
   document.body.classList.toggle('l5navo',!wide&&!!open);const _nb=n.querySelector('.l5navb'),_st=_nb?_nb.scrollTop:0;n.innerHTML=`<button type="button" class="l5navt" id="l5NavT" aria-expanded="${open}">☰ منوی لابراتوار <small>${esc(L5T[cur]||'')}</small></button><div class="l5navb"${open?'':' hidden'}>${L5MENU.filter(g=>!g.sup||sup).map(g=>`<div class="l5g">${g.g?`<div class="l5gh">${esc(g.g)}</div>`:''}${g.items.map(([k,l])=>`<button type="button" class="l5it" data-l5sec="${k}" aria-current="${cur===k}">${esc(l)}${cnt[k]?`<span class="l5c">${fa(cnt[k])}</span>`:''}</button>`).join('')}</div>`).join('')}</div>`;const _nb2=n.querySelector('.l5navb');if(_nb2&&_st)_nb2.scrollTop=_st}
-/* m40 (2026-11-17): a plain lab employee (not supervisor, not reception); shared with the m40 block in js/lab/lab-employee-own-work.js */
+/* m40 (owner, 2026-11-17): a plain lab employee (not supervisor, not reception); js/lab/lab-employee-own-work.js uses it too */
 const m40Plain=()=>{try{const me=(typeof L2!=='undefined'&&L2&&L2.me)||null;return typeof ROLE!=='undefined'&&ROLE==='lab'&&!!me&&!!me.id&&me.id!=='shared'&&!me.sup&&!me.recep}catch(e){return false}};
 function goToLabSection(k){
   if(m40Plain()&&k!=='bench')k='bench'; // a plain lab employee stays on the workbench

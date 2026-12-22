@@ -1,7 +1,7 @@
 /* ---------- m40 (owner, 2026-11-17): a plain lab employee (not supervisor, not reception) gets a cartable of his own work only: «برای من آمده», «نیمه‌تمام»,
    «تمام‌کرده‌ام». No side menu, no lists of other orders, no search over the lab, no money. The server enforces the same limits. ---------- */
 (function(){
-/* M40 (state), T (now M40T), load (now loadMyDoneLabSteps), doneCard (now doneLabStepCardHTML): moved to js/core/001-perf1.js, shared with the folded labWorkbenchHTML / renderLabPanel */
+/* the state (M40), the tiles (M40T) and loadMyDoneLabSteps are in js/lab/lab-order-badges-and-notices.js */
 const plain=m40Plain;
 const load=loadMyDoneLabSteps;
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m40tile],[data-m40old]');if(!t)return;

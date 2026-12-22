@@ -22,8 +22,8 @@ const m43dJn=l=>l.scan==='B'?2:1;
 const m43dStepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
 const m43dStepDef=l=>{if(!l||!l.ty||l.redo)return 0;return M43D.PRT('pr_'+l.ty)*m43dStepN(l)};
 function fillPaperProsthesisPrices(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=m43dStepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
-/* paperFileFromRecord before js/archive/paper-full-arch-implants.js wrapped it: base + the arc layers below */
-function paperFileFromRecordBase(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
+/* the form state (A6) of a saved record, or of a new paper file when there is no record; older records are converted to lines without changing their total */
+function buildPaperFileState(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},
     open:false,type:'fix',stage:'imprw',dueJ:'',dueTouched:false,dirty:false,warn:''};
@@ -35,9 +35,9 @@ function paperFileFromRecordBase(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{
   S.lines.forEach(l=>{l.dayJ=l.day?jDay(l.day):'';S.op.add(A6C[l.k]&&A6C[l.k].g||l.k);S.op.add(l.k)});
   S.pays=(j&&j.pays||[]).filter(p=>p.kind==='arc'&&p.st!=='del').map(p=>{const b=String(p.bank||''),m=p.meth||(b==='کارت'?'pos':b==='واریز بانکی'?'xfer':b==='چک'?'chq':'cash');
     return {id:p.id,day:a6Day(p.at),dayJ:jDay(a6Day(p.at)),amount:String(p.amount||''),meth:m,pos:p.pos||'',acct:m==='xfer'&&FIN1_ACC.includes(b)?b:'',bank:m==='chq'?b:'',no:p.no||'',due:p.due||'',dueJ:p.due?jDay(p.due):'',note:a6NoteOf(p.note)}});
-  /* ux7: one suture field for the paper file */
+  /* one suture field for the paper file */
   {const SUTOF=S=>(S&&S.lines||[]).map(l=>l.sut).find(Boolean)||'';const r=S;try{r.sut=SUTOF(r)}catch(e){}}
-  /* arcb1 (owner, 2026-11-05): opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
+  /* opening a file: join the per-group lines of one session (same day, doctor, suture) back into one */
   try{const out=[],by={};
   S.lines.forEach(l=>{if(l.k!=='imp'){out.push(l);return}l.imp=l.imp||{};(l.teeth||[]).forEach(t=>{const m=l.imp[t]=l.imp[t]||{};if(!m.b&&l.b)m.b=l.b});
     const key=String(l.id).replace(/-(ir|ko|it|sw|rt)$/,'')+'|'+[l.day,l.doc,l.sut||'',+l.ri||0].join('|'),G=arbGroups(l),gs=Object.keys(G).filter(Boolean);
@@ -45,26 +45,27 @@ function paperFileFromRecordBase(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{
     (l.teeth||[]).forEach(t=>{if(!base.teeth.includes(t)){base.teeth.push(t);base.imp[t]=l.imp[t]}});
     if(gs.length===1)base.gp[gs[0]]=num(l.price);base.n=base.teeth.length});
   S.lines=out}catch(e){}
-  /* arc7: reopen restores the saved open-flag and stage; the type follows the stage */
+  /* reopen restores the saved open-flag and stage; the type follows the stage */
   {const r=S;try{const a=(j&&j.data&&j.data.arc)||{};if(a.v6){if(a.open!==undefined)r.open=!!a.open;if(a.stage&&A7_ST.some(x=>x[0]===a.stage))r.stage=a.stage}r.type=A7_TYPE[r.stage]||'fix'}catch(e){}}
-  /* arc9: surgical guide / clinic discount on opening */
+  /* surgical guide / clinic discount on opening */
   try { const a = ((j || {}).data || {}).arc || {}; if (a.gd && typeof a.gd === 'object') S.gd = { m: a.gd.m === 'p' ? 'p' : 'a', v: a.gd.v == null ? '' : String(a.gd.v) }; S.lines.forEach(l => { if (l.k === 'sgd') { l.scan = ['U', 'L', 'B'].includes(l.scan) ? l.scan : 'U'; l.n = a9Jaws(l) } }) } catch (e) { }
-  /* arc10: messages; (8) the site file number shows in the paper-number box */
-  try { const a = ((j || {}).data || {}).arc || {}; S.msgs = cleanPaperNotes(a.msgs); const hh = ((j || {}).data || {}).h || {}; if (!S.pfile && hh.file) S.pfile = String(hh.file); /* (8) the site file number shows (and is edited) in the paper-number box */ S.lines.forEach(l => { if (A10_LOCK[l.k]) l.doc = ARC_DOC }) } catch (e) { }
-  /* arc13: old re-implant lines open as «کاشت مجدد اول»; «مراحل پروتز» lines */
+  /* messages; the site file number shows in the paper-number box */
+  try { const a = ((j || {}).data || {}).arc || {}; S.msgs = cleanPaperNotes(a.msgs); const hh = ((j || {}).data || {}).h || {}; if (!S.pfile && hh.file) S.pfile = String(hh.file); /* the site file number shows (and is edited) in the paper-number box */ S.lines.forEach(l => { if (A10_LOCK[l.k]) l.doc = ARC_DOC }) } catch (e) { }
+  /* old re-implant lines open as «کاشت مجدد اول»; «مراحل پروتز» lines */
   try{S.lines.forEach(l=>{if(l.k==='reimp'){l.k='imp';l.ri=1;l.price=0}if(l.k==='pros'){l.n=1;l.pt=l.pt||{};l.teeth=l.teeth||Object.keys(l.pt)}if(l.k==='imp')l.ri=+l.ri||0});
   if(S.lines.some(l=>l.k==='pros'))S.op.add('pros');S.op.delete('reimp')}catch(e){}
   return S}
-/* paperFileFromRecord: m34 / m2 before, then paperFileFromRecordBase, then m2 / m16 / m29 / m43d after */
+/* opens a record in the paper-file form. The implant lines that belong to an All on X / overdenture line are taken out of the record while
+   buildPaperFileState joins the implant sessions, then folded into their parent line; a.lines is always put back */
 function paperFileFromRecord(j){
-  /* m34 (owner, 2026-11-16): tabs start fresh */
+  /* tabs start fresh */
   M34A = {};
-  /* m2: opening: take the companions out before the older steps join «پایه ایمپلنت» sessions, then fold them into their parent */
+  /* opening: take the companions out before the older steps join «پایه ایمپلنت» sessions, then fold them into their parent */
   const a = j && j.data && j.data.arc; let comp = [];
   if (a && a.v6 && Array.isArray(a.lines)) { const P = a.lines.filter(l => M2_AX[l.k]).map(l => m2Cid(l));
     comp = a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))); }
   const keep = a ? a.lines : null; if (comp.length) a.lines = keep.filter(l => !comp.includes(l));
-  let S; try { S = paperFileFromRecordBase.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
+  let S; try { S = buildPaperFileState(j) } finally { if (comp.length) a.lines = keep }
   try { S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => M2_AX[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = m2Cid(p);
       for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid)) {
@@ -72,12 +73,12 @@ function paperFileFromRecord(j){
         const gs = [...new Set((c.teeth || []).map(t => ((c.imp || {})[t] || {}).b).filter(Boolean).map(arbG))]; if (gs.length === 1) p.gp[gs[0]] = num(c.price); if (c.fp != null && c.fp !== '') p.fp = num(c.fp);
         (c.teeth || []).forEach(t => { const m = (c.imp || {})[t]; if (m && m.f && p.imp[t]) p.imp[t].f = 1 }); } }
   } catch (e) {}
-  /* m16 (owner, 2026-11-11): reopening: the saved tariff of every All on X base */
+  /* reopening: the saved tariff of every All on X base */
   try { const a = j && j.data && j.data.arc; if (a && a.v6 && Array.isArray(a.lines)) S.lines.filter(l => l.k === 'aox').forEach(p => { const cid = m2Cid(p), tp = {};
   a.lines.filter(l => l.k === 'imp' && String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid).forEach(c => (c.teeth || []).forEach(t => { const m = (c.imp || {})[t] || {}; tp[t] = { ty: m15Ty(m.b), pr: num(c.price) } }));
   if (Object.keys(tp).length) p.tp = tp }) } catch (e) { }
-  /* m29 (owner, 2026-11-14): «معاینه» / «پیگیری» sub-stage */
+  /* «معاینه» / «پیگیری» sub-stage */
   try{const sb=((((j||{}).data||{}).arc)||{}).sub;if(sb&&M29_SUB[sb.k]){S.open=true;S.stage=sb.k;S.dueJ=jDay(sb.due);S.dueTouched=true;S.m29due0=sb.due}}catch(e){}
-  /* m43d (owner, 2026-11-17): Essix / denture lines keep their jaw; «مراحل پروتز» amounts stay as saved */
+  /* Essix / denture lines keep their jaw; «مراحل پروتز» amounts stay as saved */
   {const isJ=m43dIsJ,jn=m43dJn,JW=M43D_JW;try{(S.lines||[]).forEach(l=>{if(isJ(l)){l.scan=JW[l.scan]?l.scan:(num(l.n)>=2?'B':'U');l.n=jn(l)}if(l.k==='pros')l.pm=1})}catch(e){}}
   return S}

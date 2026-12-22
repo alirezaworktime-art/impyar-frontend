@@ -15,8 +15,8 @@ async function openFileWithSavedOrder(id,name,tab,lab){
   if(d&&PF&&PF.id===id&&!LO&&Date.now()-d.at<3*3600e3){BD.lo.delete(id);LO=d.LO;if(typeof LOF!=='undefined')LOF=d.LOF;PF.tab='pros';renderPatientFile();toast('دستور کار نیمه‌کاره‌ی لابراتوار برگردانده شد.')}}
 async function loadPatientFile(id,name,tab,lab){EVF='all';setTimeout(()=>{if(PF&&PF.id===id){PF.ev=null;loadFileHistory()}},50);if(['consultant','staff','manager','accountant'].includes(ROLE))loadCardReaders();LO=null;PYF={kind:'cash',part:'s'};const sh=$('pfSheet');$('pfTitle').textContent='پرونده‌ی '+(name||'بیمار');$('pfBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';$('pfActs').innerHTML='';sh.hidden=false;
   try{const j=await api('get',{id},{timeout:12000});PF={id,j,tab:tab||'tl'};if(lab&&canLab()&&j.pros&&j.pros.stage==='impr')initLabOrderForm(j);renderPatientFile()}catch(e){$('pfBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* renderPatientFile layer 0: the base (called only from renderPatientFile below) */
-function renderPatientFileBase(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
+/* writes the patient file sheet: head, path bar, tabs with the open tab, and the action buttons (called from renderPatientFile) */
+function drawPatientFileSheet(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.data||{}),h=r.h||{},sg=j.surg||{},ses=sg.sessions||[],tasks=j.tasks||[],price=ROLE==='consultant'||ROLE==='staff'||ROLE==='manager'||ROLE==='accountant';
   $('pfTitle').textContent='پرونده‌ی '+(h.name||'بیمار');
   const head=`<div class="pf-head">${j.photo?`<img class="sgphoto" src="${esc(j.photo)}" alt="">`:'<div class="sgphoto pf-noimg">بدون عکس</div>'}<div class="kv">
     ${h.nid?`<span>کد ملی</span><span>${esc(faD(h.nid))}</span>`:''}${h.phone?`<span>موبایل</span><span>${esc(faD(h.phone))}</span>`:''}${h.age?`<span>سن</span><span>${esc(faD(h.age))}</span>`:''}${h.city?`<span>شهر</span><span>${esc(h.city)}</span>`:''}${h.ref?`<span>معرف</span><span>${esc(h.ref)}</span>`:''}${h.asst?`<span>پذیرنده</span><span>${esc(h.asst)}</span>`:''}${h.doc?`<span>پزشک</span><span>${esc(h.doc)}</span>`:''}
@@ -42,8 +42,11 @@ function renderPatientFileBase(){if(!PF)return;const {id,j}=PF,r=fromDoc(id,j.da
   if(h.phone){A.push(`<a class="btn sm ghost" href="tel:${esc(toEn(h.phone))}">تماس</a>`);const w=waLink(h.phone,'');if(w)A.push(`<a class="btn sm ghost" href="${w}" target="_blank" rel="noopener">واتس‌اپ</a>`)}
   if(CF_ON&&(ROLE==='consultant'||ROLE==='staff')&&(j.status==='confirmed'||j.status==='modified'))A.push(`<button class="btn sm ghost" id="pfLink" type="button">${j.link?'لینک بیمار':'ساخت لینک بیمار'}</button>`);
   if(CF_ON&&['staff','accountant','consultant','surgery'].includes(ROLE))A.unshift(`<button class="btn sm ghost" data-xlwork="${esc(id)}" data-xwn="${esc(h.name||'')}" type="button">کار امروز</button>`);if(CF_ON&&['staff','accountant','consultant'].includes(ROLE))A.unshift(`<button class="btn sm" data-finv="${esc(id)}" type="button">فرم ثبت</button>`);$('pfActs').innerHTML=A.join('')+`<button class="btn ghost sm" id="pfClose" type="button">بستن</button>`}
-/* renderPatientFile helpers moved from their layer IIFEs (one shared instance; the IIFEs alias them) */
+/* m42b: who sees the money comments */
 const m42bFIN=()=>['manager','consultant','staff'].includes(ROLE);
+/* m43g (owner, 2026-11-17): the patient file shows the implant cost split by brand — «count × tariff» for every brand group — in «سیر درمان»:
+   under «تأیید طرح درمان» (the plan: plan brand + the special teeth of other brands) and under every surgery session (the fixtures that were really
+   placed). Before, only one brand name stood beside the total. Only for the roles that see prices. The totals themselves are not changed. */
 const m43gGN=g=>{const b=BRANDS.find(x=>x.k===g);return b?b.n:g};
 const m43gCanSee=()=>['consultant','staff','manager','accountant'].includes(ROLE);
 const m43gTxt=G=>{const K=Object.keys(G).filter(g=>G[g].n>0).sort((a,b)=>BRANDS.findIndex(x=>x.k===a)-BRANDS.findIndex(x=>x.k===b));if(!K.length)return '';const sum=K.reduce((a,g)=>a+G[g].n*G[g].p,0);
@@ -53,3 +56,4 @@ function splitPlanImplantsByBrand(r){try{const s=r&&r.s&&r.s.imp;if(!s||!r.brand
 function splitSessionImplantsByBrand(r,ss){try{const b=effBrand(r),P=r.s,S=sectionsFromDoc(ss.s||{}),im=ss.imp||{},G={};let redo=0;
   Object.keys(S.imp.sel).filter(k=>S.imp.sel[k]&&isTooth(k)).forEach(k=>{const m=im[k]||{};if(m.rs==='redo'){redo++;return}const g=m.g&&num(P.imp.bp[m.g])?m.g:b;G[g]=G[g]||{n:0,p:num(P.imp.bp[g])};G[g].n++});
   const jc=['U','L'].reduce((a,j)=>a+num(S.imp.jc[j]),0);if(jc){G[b]=G[b]||{n:0,p:num(P.imp.bp[b])};G[b].n+=jc}return {G,redo}}catch(e){return null}}
+window.m43g={planSplit:splitPlanImplantsByBrand,sesSplit:splitSessionImplantsByBrand,txt:m43gTxt};

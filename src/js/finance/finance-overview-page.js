@@ -14,7 +14,6 @@ function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_
   return L }
 
 function financeOverviewPeriod() { if (!M1.per) { M1.per = inventoryDateRange('m'); M1.pk = 'm' } return M1.per }
-/* loadFinanceOverview: layers folded ( replacement, js/finance/payment-requests-petty-cash.js); the first body here was replaced by m49a, dead at run time */
 let m1LoadSeq = 0;
 async function loadFinanceOverview() { /* dm6: the count on the finance menu comes with the first look at the finance section */ try { if (dm6Fin() && !DM6.d && !DM6.busy) loadPaymentRequests() } catch (e) { }
   /* m49a (owner, 2026-11-18): a new period chosen while the report was still loading — the last request wins */ const my = ++m1LoadSeq, p = financeOverviewPeriod(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1LoadSeq) return; M1.d = j } catch (e) { if (my !== m1LoadSeq) return; M1.d = { error: e.message } } finally { if (my === m1LoadSeq) M1.busy = false } renderFinanceOverview() }

@@ -7,15 +7,16 @@ function splitCashByPart(r){const C=cashTot(r);if(C===null)return null;const S=p
 const fracS=r=>{const c=splitCashByPart(r);if(!c)return pctS(r)/100;return c.cS<=1?0:c.cS};
 const fracP=r=>{const c=splitCashByPart(r);if(!c)return pctP(r)/100;return c.cP<=1?0:c.cP};
 function planChequeDates(r,n){const iso=parseJalaliDate(((r&&r.pay)||{}).chq1||'');if(!iso)return [];const out=[];for(let i=0;i<n;i++)out.push(addMonthsKeepJalaliDay(iso,i));return out}
-function cashNoteRenderCore(){const el=$('cashNote');if(!el)return;const cp=splitCashByPart(F),p=F.pay||{},L=[];
+/* the note under the cash amount: how the cash splits over the surgery and prosthesis parts, and the cheque dates;
+   with the full-cash discount the note says what the typed amount means instead */
+function cashNoteRender(){const el=$('cashNote');if(!el)return;const cp=splitCashByPart(F),p=F.pay||{},L=[];
   if(cp){L.push(`نقد ${fa(cp.C)} تومان: پارت جراحی ${fa(cp.cS)} (${fa(pctS(F))}٪)${cp.P?' · پارت پروتز '+fa(cp.cP)+' ('+fa(pctP(F))+'٪)':''}${cp.extra?' · <b>'+fa(cp.extra)+' تومان بیشتر از جمع طرح</b>':''}`);
     const a=$('p_cs'),b=$('p_cp');if(a)a.value=String(Math.round(pctS(F)));if(b)b.value=String(Math.round(pctP(F)))}
   const iso=parseJalaliDate(p.chq1||'');if(String(p.chq1||'').trim()&&!iso)L.push('<b>تاریخ اولین چک درست نیست (مثال: ۱۴۰۵/۰۹/۰۱).</b>');
   else if(iso){try{const c=planCashAndCheques(F),n=c.chq.length;if(n){const D=planChequeDates(F,n);L.push(`سررسید ${fa(n)} چک: `+D.map((d,i)=>`${jDay(d)} (${fa(c.chq[i].amount)})`).join('، '))}}catch(e){}}
-  el.innerHTML=L.join('<br>');el.hidden=!L.length}
-/* cashNoteRender layer (, fix6b A9): the cash note says what the typed amount means */
-function cashNoteRender(){const r=cashNoteRenderCore.apply(this,arguments);try{const el=$('cashNote'),p=F.pay||{},raw=String(p.cash==null?'':p.cash).trim();
-  if(el&&raw!==''&&isCashDiscountOn(F)){const C=num(raw),net=planTotal(F),G=partS(F)+partP(F),ex=C-net;el.hidden=false;el.innerHTML='نقد '+fa(C)+' تومان = <b>۱۰۰٪ نقد با '+fa(cashDiscountPercent(F))+'٪ تخفیف</b> (جمع طرح '+fa(G)+' تومان، با تخفیف '+fa(net)+' تومان)'+(ex>0?' · <b>'+fa(ex)+' تومان بیشتر از جمع با تخفیف</b>':'')}}catch(e){}return r}
+  el.innerHTML=L.join('<br>');el.hidden=!L.length;
+  try{const raw=String(p.cash==null?'':p.cash).trim();
+  if(raw!==''&&isCashDiscountOn(F)){const C=num(raw),net=planTotal(F),G=partS(F)+partP(F),ex=C-net;el.hidden=false;el.innerHTML='نقد '+fa(C)+' تومان = <b>۱۰۰٪ نقد با '+fa(cashDiscountPercent(F))+'٪ تخفیف</b> (جمع طرح '+fa(G)+' تومان، با تخفیف '+fa(net)+' تومان)'+(ex>0?' · <b>'+fa(ex)+' تومان بیشتر از جمع با تخفیف</b>':'')}}catch(e){}}
 function payBlockDates(r){try{const iso=parseJalaliDate(((r&&r.pay)||{}).chq1||'');if(!iso)return '';const n=planCashAndCheques(r).chq.length;if(!n)return '';return 'سررسید چک‌ها: '+planChequeDates(r,n).map(d=>jDay(d)).join('، ')}catch(e){return ''}}
 /* ---- surgery-difference settlement when the clinic owes the patient ---- */
 function refundChoiceFormHtml(c){return `<div class="payform" id="stForm"><b>تعیین تکلیف ${fa(c)} تومان بستانکاری بیمار</b><div class="chips" id="stKind" style="margin-top:6px"><button type="button" class="chip" data-stk="refund" aria-pressed="false">پرداخت به بیمار (ارجاع به حسابداری)</button><button type="button" class="chip" data-stk="reduce" aria-pressed="false">از مانده / چک‌های بعدی کم شود</button></div><div id="stF" style="margin-top:8px"></div></div>`}

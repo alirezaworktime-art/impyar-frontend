@@ -10,7 +10,7 @@ const APPT_K_OK=['visit','postop','surg','uncover','impr','tryin','deliv','sutur
 let QPAST=[],QPIDLE=[],QLAB=[],QLABN=[];
 const PR_AK={impr:'impr',tryin:'tryin',rabt:'rabt',deliv:'deliv',lab:'tryin',heal:'uncover',tmpx:'deliv',tmpd:'uncover',jig:'tryin',frame:'tryin',bite:'tryin',repair:'rpr',fail:'rmv',reimp:'surg'};
 const f3Days=d=>{const n=dDiff(tDay(),String(d||'').slice(0,10));return isFinite(n)?n:0};
-/* staff «صف من»: past visits, prosthesis without an appointment, late lab work (live version; the earlier declaration here was dead) */
+/* staff «صف من»: past visits, prosthesis without an appointment, late lab work */
 function addOverdueQueueItems(R,td){
   QPAST.forEach(a=>R.push({pid:a.plan,c:SG_K.includes(a.kind)?'surg':kGrp(a.kind)==='pr'?'pros':'chk',name:a.name,why:`نوبت ${esc(AKL[a.kind]||a.kind)} ${esc(jDay(a.day))}${a.time?' '+faD(a.time):' · بدون ساعت'} · <b class="late">نتیجه ثبت نشده (${fa(f3Days(a.day))} روز پیش)</b>`,w:50,
     act:`<button class="btn sm main" type="button" data-ast="done" data-aid="${esc(a.id)}">انجام شد</button>`,extra:tel(a.phone)+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`}));

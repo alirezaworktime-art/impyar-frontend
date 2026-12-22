@@ -14,10 +14,10 @@ const m11Unc = (r, x) => { try { if (!r || !r.pay || !M11_UX.includes(x.id)) ret
 const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری (پارت جراحی): ${fa(qty(r.s[x.id], x))} × ${fa(num(r.pay.unc))} = ${fa(v)}` : '' };
 /* 9 */
 
-/* 4: consultant — only the chosen treatments */
-/* updateUnselectedTreatments: base + layer folded; before js/plan/money-input-general-visit.js has run updateUnselectedTreatmentsButton does not exist and the try below swallows that, as when the layer was not there yet */
-function updateUnselectedTreatments(init) { const r = updateUnselectedTreatmentsCore.apply(this, arguments); /* m48a (3): the «درمان‌های انتخاب نشده» button is large and also in the bar */ try { updateUnselectedTreatmentsButton() } catch (e) { } return r }
-function updateUnselectedTreatmentsCore(init) { if (ROLE !== 'consultant' || SURG || !F) return; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) return;
+/* consultant: only the chosen treatments, with the «درمان‌های انتخاب نشده» button */
+function updateUnselectedTreatments(init) { hideUnselectedTreatmentCards(init); /* the button is also in the bar */ try { updateUnselectedTreatmentsButton() } catch (e) { } }
+/* hides the cards without a treatment (init: on opening) and writes the button that shows them; a plan with no treatment shows every card */
+function hideUnselectedTreatmentCards(init) { if (ROLE !== 'consultant' || SURG || !F) return; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) return;
   const used = c => { try { return !!rowUsed(pv, SEC[c.dataset.sec]) } catch (e) { return true } };
   if (init) cards.forEach(c => c.classList.toggle('m11hide', !used(c)));
   else cards.forEach(c => { if (used(c)) c.classList.remove('m11hide') });

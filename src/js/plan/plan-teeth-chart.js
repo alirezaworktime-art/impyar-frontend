@@ -51,7 +51,7 @@ function chipsHTML(x){try{if(x&&x.id==='tmp'&&x.groups&&x.groups.length===3){con
     const h=chipGroupsHTML(x),i=h.indexOf('<div class="grp">',5);return '<p class="note">PMMA: دندان‌ها را روی شکل بزنید (دندان‌به‌دندان). Essix و دنچر: فک را انتخاب کنید.</p>'+(i>0?h.slice(i):h)}
   }catch(e){console.error('m43d chips',e)}
   return chipGroupsHTML(x)}
-/* m43d: a plan on the new temporary-crown prices (moved from js/plan/temporary-prosthesis-tariffs.js; used there too) */
+/* m43d: a plan on the new temporary-crown prices */
 const m43dNewm=s=>!!(s&&s.ip&&s.ip.m43d);
 /* surgery day: where the All on X / overdenture fixtures went */
 function surgeryTeethChartHTML(x){return `<p class="note">شماره‌ی دندانِ محل هر پایه را بزنید و برند و سایز را ثبت کنید.</p>`+chartHTML(Object.assign({},x,{n:x.sgt,cnt:''}))+`<p class="need" data-need="${x.id}"></p>`}

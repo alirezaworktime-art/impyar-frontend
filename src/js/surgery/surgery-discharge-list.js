@@ -39,5 +39,3 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.sdrx){openPostOpSheet(t.dataset.sdrx,t.dataset.sdn);return}
   if(t.dataset.sdbk){openAppointmentForm({plan:t.dataset.sdbk,name:t.dataset.sdn,phone:t.dataset.sdp,kind:'suture',day:dAdd(tDay(),10),lock:1});return}
   if(t.dataset.sdgo){t.disabled=true;try{const c=SDC[t.dataset.sdgo]||{};await api('discharge',{id:t.dataset.sdgo,care:c.care!==false,note:c.note||'',by:$('rc_asst').value||''});toast('بیمار ترخیص شد.');delete SDC[t.dataset.sdgo];pollQueue(true)}catch(err){toast(err.message);t.disabled=false}return}});});
-/* after a prescription is printed from the discharge list, refresh so the row turns green */
-const _rxOpen=openRxSheet;

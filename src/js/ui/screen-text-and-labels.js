@@ -1,6 +1,5 @@
-/* A16: «ذخیره شد» only for a few seconds after something was really saved */
+/* A16: «ذخیره شد» only for a few seconds after something was really saved (renderConnectionStatus, js/ui/notifications-hints-status.js) */
 var UX_NP={last:'',until:0};
-/* renderConnectionStatus (A16 version) is declared once at «7. save / connection status» */
 
 /* A14: every field has a name for screen readers; scroll boxes can be reached with the keyboard */
 function addFieldAriaLabels(root){try{(root||document).querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])').forEach(e=>{

@@ -2,7 +2,7 @@
    every row has the name of the service, the amount, and now the teeth (tooth chart), a count and the doctor who did it. Kept with the session
    (session.othx beside session.oth); shown in the review and in the patient file. ---------- */
 (function(){
-const X=m46cX; /* X, rows, stash (with XK, docs, rename, extras): moved next to m46cLBL in js/core/001-perf1.js */
+const X=m46cX; /* the rows of «سایر خدمات» and their teeth / count / doctor are in js/surgery/session-suture-second-fixture.js */
 const rows=m46cRows;
 const xTxt=m46cXTxt;
 const stash=m46cStash;

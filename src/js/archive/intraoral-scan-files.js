@@ -3,7 +3,6 @@
    (۳) در دستور کار لابراتوار اسکن‌های پرونده تیک می‌خورند و بدون بارگذاری دوباره به سفارش می‌روند. ---------- */
 const UP2_RX = /\.(stl|ply|obj|zip|rar|7z|dcm|3oxz|constructioninfo)$/i, UP2_ACC = '.stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo';
 const UP2 = { c: {}, busy: '', sel: new Set() };
-/* (1) uploadLabFile (lab8 wrapper) showed a failed file only in its panel and returned as if it worked */
 
 
 /* (2) scans in the patient file */

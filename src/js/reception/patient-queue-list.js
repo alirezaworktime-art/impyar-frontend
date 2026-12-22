@@ -53,8 +53,8 @@ function renderSurgeryQueue(){const now=QITEMS.filter(x=>x.queue==='surgery'),wa
   $('qWaitW').hidden=!wait.length;const q=toEn($('qS').value.trim()).toLowerCase();
   const rows=wait.filter(x=>!q||String(x.name||'').toLowerCase().includes(q)||toEn(x.nid||'').includes(q)||toEn(x.phone||'').includes(q)).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
   $('qWait').innerHTML=rows.length?rows.slice(0,q?60:30).map(x=>card(x,null,true)).join('')+(rows.length>(q?60:30)?`<p class="note">${fa(rows.length-(q?60:30))} بیمار دیگر؛ برای پیدا کردن، نام را جستجو کنید.</p>`:''):'<div class="empty">بیماری با این مشخصات پیدا نشد.</div>'}
-/* renderQueue: the base (several return points), kept as one helper for renderQueue below */
-function renderQueueBase(){try{renderOverviewStrip()}catch(e){}try{renderDueChequesUndecided();renderSurgeonAppointments();renderReceptionAppointments()}catch(e){console.error(e)}
+/* the queue list, its badge and the page title, for the role that is logged in */
+function drawRoleQueue(){try{renderOverviewStrip()}catch(e){}try{renderDueChequesUndecided();renderSurgeonAppointments();renderReceptionAppointments()}catch(e){console.error(e)}
   if(ROLE==='surgery'){const b=$('qBadge'),w=QITEMS.filter(x=>x.queue==='surgery').length;b.hidden=!w;b.textContent=fa(w);renderSurgeryQueue();document.title=(w?`(${fa(w)}) `:'')+'کارتابل جراحی · ایمپ‌یار';return}
   $('qWaitW').hidden=true;
   const active=QITEMS.filter(x=>x.queue!=='done'&&!SENDING.has(x.id));
@@ -75,8 +75,8 @@ function renderQueueBase(){try{renderOverviewStrip()}catch(e){}try{renderDueCheq
     $('rList').innerHTML=QV.length?QV.map((x,i)=>`<div class="item"><div class="row1"><div><span class="qn">${fa(i+1)}</span><span class="nm">${esc(x.name)}</span>${pdfIco(x.id,x.name)}
       <div class="meta">${queueMetaHTML(x)}</div>${x.note?`<div class="meta">${esc(x.note)}</div>`:''}</div>${queuePillHTML(x)}</div>
       ${['waiting','reviewing','consult','consulting'].includes(x.queue)?`<div class="acts">${x.queue==='waiting'?`<button class="btn sm ghost" data-qedit="${esc(x.id)}" type="button">ویرایش</button><button class="btn sm ghost" data-qdel="${esc(x.id)}" type="button">حذف از صف</button>`:''}<button class="btn sm ghost" data-fx7left="${esc(x.id)}" type="button">بیمار رفت</button></div>`:''}</div>`).join(''):'<div class="empty">امروز بیماری در مرحله‌ی طرح درمان نیست. بیماران جراحی‌شده و صف نوبت‌دهی در کاشی‌های خودشان هستند.</div>'}}
-/* renderQueue: final version — tiles (2 layers) and m12 «مغایرت» pills (owner, 2026-11-11) */
-function renderQueue(){renderQueueBase();
+/* redraws the queue and everything that follows it: tiles, discharge and checkup lists, the work queue and the «مغایرت» pills */
+function renderQueue(){drawRoleQueue();
   /* tiles stay in sync */try{renderTiles();if(ROLE==='staff')renderDischargeList();if(ROLE==='surgery')renderSurgeonCheckups();tileEmpty()}catch(e){console.error(e)}
   /* home tile + rail */try{initWorkQueue();if(document.body.dataset.tile==='q')renderWorkQueue();renderTiles()}catch(e){console.error(e)}
-  /* m12 */markChequeMismatchCards()}
+  markChequeMismatchCards()}

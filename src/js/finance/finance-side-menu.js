@@ -4,7 +4,7 @@ const DM4 = { chq: false };
 const DM4_HIDE = ['fin', 'acc', 'xl', 'chq', 'dr', 'm43', 'm1more'];
 const DM4_VIEWS = ['viewM1', 'viewDr', 'viewFin', 'viewAcc', 'viewDm6'];
 const dm4On = () => ROLE === 'manager' || ROLE === 'accountant';
-/* financeMenuGroups: base + layer folded (, js/start-guide/role-start-guide.js); dm9Grp exists only once js/start-guide/role-start-guide.js has run */
+/* the groups of the finance side menu. dm9Grp (js/start-guide/role-start-guide.js) joins repeated pages under one item; that script loads later */
 function financeMenuGroups() { const mg = ROLE === 'manager';
   const M = { main: [
     ['مرور', [['m1:rcv', 'خلاصه و دریافتی‌ها'], ['f:dash', 'داشبورد مالی']]],
@@ -18,9 +18,10 @@ function financeMenuGroups() { const mg = ROLE === 'manager';
   /* dm9 (owner, 2026-11-25): each group is ONE menu item */ if (typeof dm9Grp === 'function') { const fix = L => L.filter(([k]) => { const g = dm9Grp(k); return !g || g[0] === k }).map(([k, l]) => { const g = dm9Grp(k); return g ? [k, g[1]] : [k, l] });
     M.main = M.main.map(([t, L]) => [t, fix(L)]) } return M }
 function findOpenFinanceView() { if (!dm4On()) return null; for (const id of DM4_VIEWS) { const e = $(id); if (e && !e.hidden) return e } return null }
-/* currentFinanceMenuKey: base + layer folded (, js/start-guide/role-start-guide.js); the raw base stays as currentFinanceMenuKeyBase (dm9Raw in js/start-guide/role-start-guide.js is it); dm9Grp exists only once that file has run */
-function currentFinanceMenuKey() { const k = currentFinanceMenuKeyBase.apply(this, arguments), g = k && typeof dm9Grp === 'function' && dm9Grp(k); return g ? g[0] : k }
-function currentFinanceMenuKeyBase() { const v = findOpenFinanceView(); if (!v) return '';
+/* the menu item to mark: a page inside a group marks the first page of its group (dm9Grp comes from js/start-guide/role-start-guide.js, which loads later) */
+function currentFinanceMenuKey() { const k = getOpenFinancePageKey(), g = k && typeof dm9Grp === 'function' && dm9Grp(k); return g ? g[0] : k }
+/* the key of the finance page that is open ('' when none is) */
+function getOpenFinancePageKey() { const v = findOpenFinanceView(); if (!v) return '';
   if (v.id === 'viewM1') return 'm1:' + (M1.sec || 'rcv'); if (v.id === 'viewDr') return 'dr'; if (v.id === 'viewAcc') return 'acc'; if (v.id === 'viewDm6') return 'x:' + DM6.sec;
   return DM4.chq && FIN.sec === 'rcv' ? 'chq7' : 'f:' + FIN.sec }
 /* The finance pages: the menu at the side and the tabs of the open group. */

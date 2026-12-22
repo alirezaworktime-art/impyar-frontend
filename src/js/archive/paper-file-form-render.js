@@ -16,21 +16,21 @@ function defaultPaperFileDueDate(){const last=A6.lines.map(l=>l.day).filter(Bool
   /* impression: two weeks after the last uncovering, when there was one */
   try{if(st==='imprw'){const u=A6.lines.filter(l=>l.k==='unc'&&l.day).map(l=>l.day).sort().pop();if(u){let d=dAdd(u,14);const clamp=d<tDay();if(clamp)d=tDay();return {d,clamp}}}}catch(e){}
   return {d,clamp}}
-/* renderPaperFile: base + layers folded */
+/* the paper-file form: bring its lines up to date, draw it, then add the parts that attach to the drawn form */
 function renderPaperFile(){
-  /* m43d (owner, 2026-11-17): a new step follows the tariff until an amount is typed */try{fillPaperProsthesisPrices()}catch(e){}
-  /* m34 (owner, 2026-11-16): deleting the shown tab shows another tab of the same session */try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
-  /* m2 (owner, 2026-11-10): keep the All on X / overdenture companions in step */try { syncFullArchImplantLines() } catch (e) {}
-  /* arc11 (2): the re-implant lines live in the «پایه ایمپلنت» card */if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
-  const r=renderPaperFileBase.apply(this,arguments);
-  /* arc10 (5): notes for the next departments, at the end of the form */try { mountPaperNotesForm() } catch (e) { }
-  /* arc11 (1): uncover 1…7 months after the last treatment */try{mountUncoverMonthChips()}catch(e){}
-  /* arc13: abutment / pontic marks on the prosthesis chart */try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}
-  /* m2 (owner, 2026-11-10): «کامل / فقط ایمپلنت / فقط پروتز» under the patient details */try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = m2Only();
+  /* a new step follows the tariff until an amount is typed */try{fillPaperProsthesisPrices()}catch(e){}
+  /* deleting the shown tab shows another tab of the same session */try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
+  /* keep the All on X / overdenture companions in step */try { syncFullArchImplantLines() } catch (e) {}
+  /* the re-implant lines live in the «پایه ایمپلنت» card */if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
+  drawPaperFileForm();
+  /* notes for the next departments, at the end of the form */try { mountPaperNotesForm() } catch (e) { }
+  /* uncover 1…7 months after the last treatment */try{mountUncoverMonthChips()}catch(e){}
+  /* abutment / pontic marks on the prosthesis chart */try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}
+  /* «کامل / فقط ایمپلنت / فقط پروتز» under the patient details */try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = m2Only();
       g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}
-  /* m51a (owner, 2026-11-18): a repeated file number / national id is announced again after a redraw */try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { }
-  return r}
-function renderPaperFileBase(){const R=$('a6Root');if(!R||!A6)return;const S=A6,keys=[];
+  /* a repeated file number / national id is announced again after a redraw */try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { }}
+/* writes the whole paper-file form (nothing when the form is not open) */
+function drawPaperFileForm(){const R=$('a6Root');if(!R||!A6)return;const S=A6,keys=[];
   A6CAT.forEach(x=>{const key=x.g||x.k;if(!keys.includes(key)&&S.op.has(key))keys.push(key)});
   const docs=paperFileDoctorOptions(S.doc),mo=a6Money0(),cat=[...new Set((SET.catalog||[]).map(c=>c.b).filter(Boolean))];
   R.innerHTML=`<datalist id="a6Br">${cat.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>

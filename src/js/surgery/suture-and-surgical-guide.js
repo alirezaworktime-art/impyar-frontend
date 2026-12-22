@@ -5,9 +5,9 @@
    (4) before a surgery is finished: a cost far from the plan (more than 30% and more than 5,000,000) asks for a confirmation. ---------- */
 (function(){
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT=m45aSUT,GT=M45A_GT;
-const SK=m45aSK; /* moved next to m45aSUT in js/core/001-perf1.js */
+const SK=m45aSK;
 /* ---- (1) suture ---- */
-const sutUI=renderSutureChoice; /* moved next to m45aSUT in js/core/001-perf1.js */
+const sutUI=renderSutureChoice;
 /* ---- (2) surgical guide ---- */
 const gdRow=m45aGdRow;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
@@ -22,7 +22,7 @@ function gdOpen(){const o=gdRow();GD={j:o?gdJaw(o):'U',amt:o?num(o.amt||''):(gdT
 function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().startsWith(GT)&&(String(o.t||'').trim()||String(o.amt||'').trim()));
   if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{saveOtherTreatmentsDraft()}catch(e){}$('m45Gd').hidden=true;renderSurgeryDay()}
 /* ---- (3) the same tooth again ---- */
-const dups=repeatedImplantTeeth; /* moved next to m45aSUT in js/core/001-perf1.js */
+const dups=repeatedImplantTeeth;
 /* ---- (4) cost far from the plan ---- */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
   if(d.m45sut){SURG.sut=SURG.sut===d.m45sut?'':d.m45sut;SURG.dirty=true;try{if(SURG.sut)localStorage.setItem(SK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,sut:SURG.sut}));else localStorage.removeItem(SK(SURG.id))}catch(x){}

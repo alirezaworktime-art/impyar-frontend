@@ -36,7 +36,7 @@ const PK3_Q=[['UR',[8,7,6,5,4,3,2,1]],['UL',[1,2,3,4,5,6,7,8]],['LR',[8,7,6,5,4,
 const pk3Tag=f=>{const m=/\[st=([a-z]*);t=([A-Z0-9,]*)\]/.exec(String(f&&f.note||''));return m?{st:m[1],t:m[2]?m[2].split(','):[]}:{st:'',t:[]}};
 const pk3TagStr=t=>t&&(t.st||(t.t||[]).length)?`[st=${t.st||''};t=${(t.t||[]).join(',')}]`:'';
 const pk3TagTxt=t=>[t.st?FXST[t.st]||'':'',t.t&&t.t.length?toothTxt(t.t):''].filter(Boolean).join(' · ');
-/* imageTagFormHtml layer 1 (; a18 owner 2026-11-10): no per-image stage/tooth tagging — images are only grouped before/after implant (q6); the «مرحله‌ی این تصویر / دندان» block is gone */
+/* a18 (owner, 2026-11-10): no stage / tooth tag per image; images are only grouped before / after implant (q6) */
 function imageTagFormHtml() { return '' }
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk3t],[data-pk3f]');if(!t)return;e.preventDefault();e.stopPropagation();

@@ -1,4 +1,4 @@
-/* calcPaperFileTotals: base replaced by js/archive/paper-implant-tooth-picker.js + layers folded */
+/* the totals of a paper file, with the same arithmetic as the server */
 function calcPaperFileTotals(){/* arc8: the per-line discounts are summed into the file discount first */try{syncPaperDiscounts()}catch(e){}
   /* arcb1 (owner, 2026-11-05): totals use the per-group tariffs */
   const S=A6,cost=S.lines.reduce((s,l)=>s+arbAmt(l),0),pa=p=>{const v=p.m==='p'?Math.round(cost*Math.min(100,Number(toEn(String(p.v)).replace(/[^\d.]/g,''))||0)/100):num(p.v);return v};

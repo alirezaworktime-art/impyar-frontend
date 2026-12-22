@@ -3,11 +3,11 @@
 //   contract/api.json is a PINNED, byte-identical copy of the backend's generated contract (the backend repo owns it and
 //   regenerates it with its tools/contract-gen.mjs; after an API change copy it here unchanged). This tool reads only this repo.
 // What counts as "sent" (src/**/*.js|html and public/**/*.html, line based, literal names only):
-//   - api('x', ..), and inside a file that wraps api (`const _a = api`): _a('x', ..), _a.call(this, 'x', ..)
+//   - api('x', ..), and next('x', ..) inside a step of api() (API_STEPS, src/js/core/server-api-call.js)
 //   - every literal a dynamic first argument can take: api(k === 'consult' ? 'toConsult' : 'confirm', ..)
 //     (literals only compared against, like k === 'consult', are not names)
-//   - forwarding helpers: a function whose first parameter is passed as the action to api/_a; its literal calls count
-//   - `action = 'x'` rewrites inside an api wrapper (surgSave -> surgEdit) and `action: 'x'` request bodies (p.html, f.html)
+//   - forwarding helpers: a function whose first parameter is passed as the action to api; its literal calls count
+//   - `action = 'x'` rewrites inside a step of api() (surgSave -> surgEdit) and `action: 'x'` request bodies (p.html, f.html)
 //   - ops: api('x', { op: 'y' ..}) on the same line, op helpers (function h(body) { .. api('x', body) ..} called as
 //     h({ op: 'y' ..})), and data-* op attributes: `op: t.dataset.k` in such a call takes every data-k="y" value of that file.
 //     An op is checked only when api.json lists ops for that action.
@@ -24,7 +24,7 @@ const KNOWN = [
   { name: 'surgFix', file: 'src/js/core/server-api-call.js', how: "next('surgFix', ..) in a step of api()" },
   { name: 'surgEdit', file: 'src/js/core/server-api-call.js', how: "a step of api() sends surgSave as surgEdit while a session is edited" },
   { op: 'drRep', of: 'm1Rep', file: 'src/js/finance/doctors-work-report.js', how: "api('m1Rep', { op: 'drRep', .. })" },
-  { op: 'pettyGive', of: 'dm6', file: 'src/js/finance/payment-requests-petty-cash.js', how: 'data-dm6g="pettyGive" -> dm6Do({ op: t.dataset.dm6g }) -> api(\'dm6\', body)' },
+  { op: 'pettyGive', of: 'dm6', file: 'src/js/finance/payment-requests-petty-cash.js', how: 'data-dm6g="pettyGive" -> submitPaymentRequestAction({ op: t.dataset.dm6g }) -> api(\'dm6\', body)' },
   { op: 'pettyBack', of: 'dm6', file: 'src/js/finance/payment-requests-petty-cash.js', how: 'data-dm6g="pettyBack", same path' }];
 const ALLOW = {
   resend: 'legacy Google Apps Script relay (core/server-api-call.js api(): routed to gasDirect/gasApi, never to this backend\'s router; GAS_URL is empty in this product, so the call stops in the page)',

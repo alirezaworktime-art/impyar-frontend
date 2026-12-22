@@ -18,10 +18,10 @@ const NEWM=m43dNewm;
 const isJ=m43dIsJ;
 const jn=m43dJn;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
-const stepN=m43dStepN;   /* moved to js/core/001-perf1.js (shared with renderPaperFile) */
+const stepN=m43dStepN;
 const stepDef=m43dStepDef;
 
-/* a new step follows the tariff until an amount is typed: fill is fillPaperProsthesisPrices (js/core/001-perf1.js), called by renderPaperFile */
+/* a new step follows the tariff until an amount is typed: fillPaperProsthesisPrices, called by renderPaperFile */
 const re=()=>{const sc=window.scrollY;renderPaperFile();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
   if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}

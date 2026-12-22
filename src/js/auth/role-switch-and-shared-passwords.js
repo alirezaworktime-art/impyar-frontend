@@ -4,8 +4,7 @@ const M42H=(function(){
 const ALL=['staff','doctor','consultant','surgery','lab','inventory','manager','accountant'];
 const L=r=>r==='surgery'?'پزشک (جراحی، چکاپ، پروتز)':(ROLE_LBL[r]||r);
 const M={save:null};
-/* every request says which cartable this person is working in */
-/* load-time requests queued before this point went out without `as` (the wrapper was not installed yet): keep that */let asOn=false;__onReady(()=>{asOn=true});
+/* every request says which cartable this person is working in (`as`, added by api()). Requests queued before this point of the page load go out without it: keep that */let asOn=false;__onReady(()=>{asOn=true});
 const MULTI=()=>{try{return JSON.parse(localStorage.getItem('implantMulti')||'{}')}catch(e){return {}}};
 const mark=(h,on)=>{if(!h)return;try{const m=MULTI();if(on)m[h]=1;else delete m[h];localStorage.setItem('implantMulti',JSON.stringify(m))}catch(e){}};
 const setTile=r=>{LROLE=r;document.querySelectorAll('[data-lrole]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lrole===r));try{$('lgPwLbl').textContent='رمز ورود '+(ROLE_LBL[r]||'')}catch(e){}};
@@ -14,7 +13,7 @@ function choose(roles,title,cb){const s=mkSheet('m42Ch',`<h3>${esc(title)}</h3><
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42pick]');if(!t)return;const s=$('m42Ch');if(s)s.hidden=true;const cb=M.cb;M.cb=null;if(cb)cb(t.dataset.m42pick||'')});});
 const swBtn=()=>{let b=$('m42Sw');if(!b){const o=$('tabOut');if(!o)return null;b=document.createElement('button');b.type='button';b.className='tab';b.id='m42Sw';b.title='تغییر کارتابل';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>تغییر کارتابل</span>';b.hidden=true;o.parentNode.insertBefore(b,o)}return b};
 const swShow=()=>{const b=swBtn();if(b)b.hidden=!(ROLE&&Array.isArray(API.roles)&&API.roles.length>1)};
-/* login (m42): folded into login (js/core/001-perf1.js); the earlier login is loginCore */
+/* the login itself: login in js/auth/login-and-session.js */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m42Sw');if(!t)return;
   if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}
   const roles=API.roles||[];choose(roles,'تغییر کارتابل',async r=>{if(!r||r===ROLE)return;const pw=API.pw;logout();API.pw=pw;API.roles=roles;API.as=r;setTile(r);const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
@@ -41,5 +40,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(off){const y=await askInDialog({title:'خاموش کردن رمز مشترک «'+L(r)+'»',msg:n?'از این به بعد فقط با رمز شخصی می‌شود وارد این کارتابل شد ('+fa(n)+' حساب شخصی فعال). کسانی که با رمز مشترک وارد شده‌اند بیرون می‌افتند.':'هیچ حساب شخصی فعالی با این نقش نیست. اگر خاموش کنید، تا ساختن حساب شخصی هیچ‌کس نمی‌تواند وارد این کارتابل شود. مطمئن هستید؟',ok:'خاموش کن',danger:true});if(!y)return}
   t.disabled=true;try{SH=await api('pwShared',{role:r,off:off?1:0,ack:off&&!n?1:0});SHT=Date.now();sharedDraw()}catch(err){t.disabled=false;const m=$('m42ShM');if(m){m.className='msg err';m.textContent=err.message}}});});
 window.m42={choose,sharedLoad};
-/* shared with applyRole / logout / login / renderStaffAccounts (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api (js/core/001-perf1.js) */};
+/* used by applyRole, logout, login, renderStaffAccounts and api() */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn};
 })();

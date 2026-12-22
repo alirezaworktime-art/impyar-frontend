@@ -2,10 +2,11 @@
    no «پزشک پرونده», past payment dates kept on edit, next-stage box on edit, extraction 1/2/3, «نسج سخت» hidden ---------- */
 /* (1) discount per treatment line */
 const A8_K = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
-const a8Base = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));
+/* the amount of a line before its discount */
+const calcPaperLineGross = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));
 const a8V = (p, base) => { if (!p || p.v === '' || p.v == null) return 0; const v = Number(toEn(String(p.v)).replace(/[^\d.]/g, '')) || 0; return p.m === 'p' ? Math.round(base * Math.min(100, v) / 100) : Math.round(v) };
 /* total, when given, is the whole discount of the line; the doctor share stays as typed and the clinic takes the rest */
-function paperLineDiscount(l) { const base = a8Base(l), ds = l.ds || {}; const d = Math.min(base, a8V(ds.d, base)); let c, t = a8V(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, a8V(ds.c, base)); t = c + d } return { base, c, d, t } }
+function paperLineDiscount(l) { const base = calcPaperLineGross(l), ds = l.ds || {}; const d = Math.min(base, a8V(ds.d, base)); let c, t = a8V(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, a8V(ds.c, base)); t = c + d } return { base, c, d, t } }
 const a8Any = () => (A6 && A6.lines || []).some(l => l.ds && ['c', 'd', 't'].some(k => l.ds[k] && String(l.ds[k].v || '') !== '' && Number(toEn(String(l.ds[k].v)).replace(/[^\d.]/g, ''))));
 // Total discount = the sum of the line discounts, plus the guide discount on the clinic's part.
 function syncPaperDiscounts(){

@@ -5,7 +5,7 @@ function blankForm(){return emptyFormWith(blankSections)}
 function firstBlankForm(){return emptyFormWith(blankSectionsFromPrices)}
 
 function emptyFormWith(makeSections){return {id:null,med:blankMed(),h:{date:jalali(new Date()).slash,doc:''},s:makeSections(),s2:null,alt:{mode:'none',text:''},brand:'ref',pay:{opt:'1',n1:'',m2:'',n3:'',disc:''},status:'new'}}
-/* blankForm: blankForm with the perf1-level sections (blankSections) — only for the first F built at load, exactly as before the folds */
+/* the first form, built while the page loads: its sections come straight from the prices, without the marks that blankSections adds */
 let F=firstBlankForm();
 let CUR=1; // which plan is on screen (1 or 2)
 let ARCHIVE=[];

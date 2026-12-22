@@ -25,5 +25,5 @@ async function startEdit(id,n){if(M.busy)return;M.busy=true;try{
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m42de]');if(!t)return;e.preventDefault();startEdit(t.dataset.m42de,Number(t.dataset.n))});});
 __onReady(()=>{try{if(ROLE==='surgery')setTimeout(()=>load(true),1500)}catch(e){}});
 window.m42d={load,startEdit,state:()=>M};
-/* shared with show / logout (js/core/001-perf1.js) */return {M,load,draw};
+/* used by show, logout and api() */return {M,load,draw};
 })();

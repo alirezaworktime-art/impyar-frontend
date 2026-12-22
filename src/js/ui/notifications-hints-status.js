@@ -4,7 +4,7 @@ function notifyNewWork(n){if(MQ_N>=0&&n>MQ_N&&SND()){try{beep()}catch(e){}try{if
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sndBtn');if(!t)return;const on=!SND();try{localStorage.setItem('implantSnd',on?'1':'0')}catch(x){}
   if(on&&'Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(x){}}t.textContent=on?'🔔':'🔕';t.title=on?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';if(on)try{beep()}catch(x){}});});
 /* 7. save / connection status */
-/* A16: «ذخیره شد» only for a few seconds after something was really saved (A16 version of renderConnectionStatus; UX_NP is declared at A16) */
+/* A16: «ذخیره شد» only for a few seconds after something was really saved (UX_NP, js/ui/screen-text-and-labels.js) */
 function renderConnectionStatus(){const p=$('netPill');if(!p||!ROLE)return;const n=(typeof OUTBOX!=='undefined'?OUTBOX.filter(o=>(o.role||'doctor')===ROLE).length:0);
   let c='ok',t='';if(!navigator.onLine){c='bad';t='بدون اینترنت'}else if(n){c='warn';t='در حال ارسال '+fa(n)}else if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden){c='warn';t='تغییر ذخیره‌نشده'}
   if(c==='ok'){if(UX_NP.last==='warn')UX_NP.until=Date.now()+4000;if(Date.now()<UX_NP.until)t='ذخیره شد'}

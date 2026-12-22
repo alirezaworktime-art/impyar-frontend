@@ -12,7 +12,7 @@ function renderSurgeryPicker(){
   renderExtraSurgeryChips();
   /* «سرجیکال گاید» chip */renderSurgicalGuideChip();
   /* «فیل اولیه» at the top of the out-of-plan list */moveEarlyFailureChip()}
-/* m45a (2) surgical guide: chip helpers (the m45a IIFE uses the same GT / gdRow) */
+/* m45a (2) (owner, 2026-11-17): the «سرجیکال گاید» chip and its row; js/surgery/suture-and-surgical-guide.js uses them too */
 const M45A_GT='سرجیکال گاید';
 const m45aGdRow=()=>((SURG&&SURG.oth)||[]).find(o=>String(o.t||'').trim().startsWith(M45A_GT))||null;
 function renderSurgicalGuideChip(){try{if(!SURG||SURG.arc)return;const B=$('sgPick2');if(!B)return;B.querySelectorAll('[data-m45gd]').forEach(e=>e.remove());const on=!!m45aGdRow(),o=B.querySelector('[data-m31oth]'),h=`<button type="button" class="chip sgc${on?' marked':''}" data-m45gd="1" aria-pressed="${on}">${M45A_GT}${on?' ✓':''}</button>`;if(o)o.insertAdjacentHTML('beforebegin',h);else B.insertAdjacentHTML('beforeend',h)}catch(e){}}

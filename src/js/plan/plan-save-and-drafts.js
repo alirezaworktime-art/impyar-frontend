@@ -39,8 +39,8 @@ function toDoc(r){const o={h:{...r.h},med:normalizeMedHistory(r.med),s:sectionsT
 function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.med=normalizeMedHistory(d.med);r.brand=d.brand||(d.s?'ko':'ref');Object.assign(r.pay,d.pay||{});r.status=d.status||'draft';
   r.s=sectionsFromDoc(d.s);r.alt=Object.assign({mode:'none',text:''},d.alt||{});r.sx=r.alt.mode==='full'?(Array.isArray(d.sx)&&d.sx.length?d.sx:(d.s2?[d.s2]:[])).map(sectionsFromDoc):[];r.s2=r.sx[0]||null;if(r.alt.mode==='full'&&!r.sx.length)r.alt.mode='none';
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
-  /* fix3 (2): price quote travels with the record (was further down in this file) */if(d&&d.quote)r.quote=d.quote;
-  /* fix6b A4: the version the form was opened with travels with every save / confirm (was further down in this file) */if(d&&typeof d._v==='string')r._v=d._v;
+  /* fix3 (2): price quote travels with the record */if(d&&d.quote)r.quote=d.quote;
+  /* fix6b A4: the version the form was opened with travels with every save / confirm */if(d&&typeof d._v==='string')r._v=d._v;
   /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark */try { pl11MarkAll(r) } catch (e) { }
   /* q7: the archived plans travel with the record */try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:sectionsFromDoc(p.s)}))})}catch(e){}
   /* m43a (owner, 2026-11-17): a plan not finally approved uses the new rule */try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}

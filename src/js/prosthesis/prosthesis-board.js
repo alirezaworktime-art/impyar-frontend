@@ -1,6 +1,6 @@
 /* ---------- prosthesis board ---------- */
 const PR={items:[],f:'all',loaded:false,t:0,m:(()=>{try{return localStorage.getItem('implantPrMode')||'b'}catch(e){return 'b'}})()};
-/* prosthesisBoardCardHtml: live version (was the second declaration under «prosthesis board / list cards»); the earlier one was dead (hoisting) */
+/* one card of the prosthesis board */
 function prosthesisBoardCardHtml(x){const td=tDay(),days=x.at?Math.max(0,dDiff(td,x.at.slice(0,10))):0,l=x.lab,late=l&&l.due&&l.due<td&&l.st!=='ready',rd=['heal','tmpd'].includes(x.stage)&&x.ready&&x.ready<=td,rn=x.redo&&x.redo[x.stage==='lab'?x.after:x.stage];
   return `<div class="bcard${days>=30?' d2':days>=14?' d1':''}"><button type="button" class="bnm" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">${esc(x.name)}</button>
     <div class="meta"><span class="bd">${days?fa(days)+' روز':'امروز'}</span>${x.type&&x.type!=='fix'?' · '+esc(PR2.TL[x.type]):''}${x.doc?' · '+esc(x.doc):''}</div>${prosthesisFlagHtml(x)}${rn?`<div class="meta"><span class="p2redo">اصلاح ${fa(rn)}</span></div>`:''}
@@ -9,12 +9,12 @@ function prosthesisBoardCardHtml(x){const td=tDay(),days=x.at?Math.max(0,dDiff(t
 async function loadProsthesisBoard(){try{const j=await api('prosList');PR.items=j.items||[];PR.loaded=true;$('prLive').classList.remove('off');renderProsthesisBoard()}catch(e){$('prLive').classList.add('off');if(!PR.loaded)$('prList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 const NEXT_ST={heal:'impr',deliv:'done',tmpd:'impr',tmpx:'heal'};
 const NEXT_LBL={heal:'آنکاوری انجام شد؛ آماده‌ی قالب‌گیری',tryin:'تست رزین انجام شد؛ دستور کار بعدی',rabt:'تست رزین اباتمنت انجام شد؛ دستور کار روکش نهایی',deliv:'روکش نهایی تحویل بیمار شد',tmpd:'آنکاوری / ترمیم تمام شد؛ آماده‌ی قالب‌گیری',tmpx:'موقت فوری تحویل شد؛ دوره‌ی جوش خوردن'};
-/* prosthesisListCardHtml: live version (was the second declaration under «prosthesis board / list cards»); the earlier one was dead (hoisting) */
+/* one row of the prosthesis list */
 function prosthesisListCardHtml(x){const td=tDay(),days=x.at?Math.max(0,dDiff(td,x.at.slice(0,10))):0,l=x.lab,late=l&&l.due&&l.due<td&&!['ready'].includes(l.st),bk=PR2.BK[x.repair?'repair':x.stage],clin=['tmpx','impr','jig','rabt','frame','bite','tryin','deliv'].includes(x.stage)||x.repair;
   const sub=['heal','tmpd'].includes(x.stage)&&x.ready?(x.ready<=td?'<b class="late">زمان آنکاوری رسیده</b>':'آماده‌ی آنکاوری از '+esc(jDay(x.ready))):l?`لابراتوار: ${esc(LST[l.st]||l.st)} · تحویل ${l.due?`<span class="${late?'late':''}">${esc(jDay(l.due))}</span>`:'—'}`:'';
   return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span><div class="meta">${days?fa(days)+' روز در این مرحله':'امروز'}${x.type?' · '+esc(PR2.TL[x.type]||''):''}${x.doc?' · '+esc(x.doc):''}${x.phone&&ROLE!=='manager'?' · '+esc(faD(x.phone)):''}</div>${sub?`<div class="meta">${sub}</div>`:''}${prosthesisFlagHtml(x)}</div><span class="pill ${x.stage==='done'?'done':x.stage==='lab'?'surg':['fail','pause'].includes(x.stage)?'settle':'rev'}">${esc(pr2Lbl(x.stage,x.type))}</span></div>
     <div class="acts"><button class="btn sm" type="button" data-file="${esc(x.id)}" data-fname="${esc(x.name)}" data-ftab="pros">پرونده و مراحل</button>${canAppt()&&clin&&bk?`<button class="btn sm" type="button" data-pbook="${esc(x.id)}" data-pbn="${esc(x.name)}" data-pbp="${esc(x.phone||'')}" data-pbk="${bk[0]}" data-pbnote="${esc(bk[1])}">نوبت ${esc(bk[1])}</button>`:''}${canPros()&&NEXT_ST[x.stage]?`<button class="btn sm ghost" type="button" data-pnext="${esc(x.id)}" data-pst="${NEXT_ST[x.stage]}">${NEXT_LBL[x.stage]}</button>`:''}</div></div>`}
-/* renderProsthesisBoard: live version (was the second declaration under «prosthesis board / list cards»); the earlier one was dead (hoisting) */
+/* the prosthesis page: stage filter, then the board or the list */
 function renderProsthesisBoard(){const n={all:0};PR.items.forEach(x=>{n[x.stage]=(n[x.stage]||0)+1;if(x.stage!=='done'||x.repair)n.all++});
   $('prFilt').innerHTML=[['all','همه‌ی در جریان'],...PST].filter(([k])=>k==='all'||n[k]).map(([k,l])=>`<button type="button" class="chip" data-prf="${k}" aria-pressed="${PR.f===k}">${l} <span class="cnt">${fa(n[k]||0)}</span></button>`).join('');
   const q=toEn($('prQ').value.trim()).toLowerCase(),order=Object.fromEntries(PST.map((s,i)=>[s[0],i]));

@@ -19,5 +19,5 @@ async function pick(id){if(MM.busy)return;MM.busy=true;try{
   }catch(e){toast(e.message,1)}finally{MM.busy=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m43bfix]');if(!t)return;e.preventDefault();pick(t.dataset.m43bfix)});});
 window.m43b={pick,state:()=>MM};
-/* shared with show / logout (js/core/001-perf1.js) */return {MM};
+/* used by show, logout and api() */return {MM};
 })();

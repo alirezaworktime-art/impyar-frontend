@@ -1,6 +1,6 @@
 /* every fixture of this session: implant, All on X and overdenture teeth */
 function sessionImplantTeeth(){return IMPSECS.flatMap(id=>Object.keys(SURG.s[id].sel).filter(k=>SURG.s[id].sel[k]&&isTooth(k)).sort().map(k=>({k,id})))}
-/* renderSessionImplants: final version, layers folded in run order — the base (when a session is open), then the post-steps, which always ran */
+/* the list of the fixtures of this session (when a session is open), then the parts that are updated every time */
 function renderSessionImplants(){if(SURG){try{renderSurgeryPicker()}catch(e){}const keys=sessionImplantTeeth();
   $('sgImpW').hidden=!keys.length;
   if(!SURG.uncT){const cov=keys.some(({k})=>SURG.imp[k]&&SURG.imp[k].ht==='cover');$('sg_unc').checked=cov;$('sgUncM').hidden=!cov}
@@ -23,8 +23,8 @@ function renderImplantStockHint(){showImplantStock();try{renderImplantExceptionF
 function showImplantStock(){const el=$('impStock');if(!el)return;const ci=$('imp_cat').value,c=mergedImplantCatalog()[ci];const b=c?c.b:$('imp_b').value,sys=c?c.sys:$('imp_sys').value,d=implantFieldValue($('imp_dS'),$('imp_d')),l=implantFieldValue($('imp_lS'),$('imp_l'));
   if(!INV.loaded||!b||!d||!l){el.hidden=true;return}const i=INV.items.find(x=>x.kind==='fix'&&sysKey(x.b,x.sys)===sysKey(b,sys)&&nk(x.d)===nk(d)&&nk(x.l)===nk(l));const q=i?Number(i.qty)||0:0;
   el.hidden=false;el.style.color=q>0?'':'var(--bad)';el.textContent=q>0?`موجودی انبار برای این سایز: ${fa(q)} عدد (با ثبت جلسه یکی کم می‌شود)`:'این سایز در انبار موجود نیست؛ با ثبت جلسه موجودی منفی می‌شود و انباردار باخبر می‌شود.'}
-/* openImplantForm: final version, layers folded in run order — m50e lends the last brand to a tooth without one while the window opens, the base and the
-   post-steps of ex1, pk2, m44a run, then m50e takes the loan back (finally) */
+/* opens the implant window of a tooth. A tooth without a brand borrows the last brand of this session while the window opens (m50e);
+   the loan is always taken back at the end (finally) */
 function openImplantForm(k,sid){/* m50e (owner, 2026-11-18): a tooth without a brand opens on the last brand picked in this session */let tmp = false, had = false, old;
   try { if (SURG && !(SURG.imp[k] && SURG.imp[k].b)) { const c = lastUsedImplantBrand(); if (c && ((sid || 'imp') !== 'aox' || c.g === 'it')) { had = Object.prototype.hasOwnProperty.call(SURG.imp, k); old = SURG.imp[k]; SURG.imp[k] = Object.assign({}, old || {}, { b: c.b, sys: c.sys }); tmp = true } } } catch (e) { tmp = false }
   try {
@@ -45,17 +45,17 @@ function openImplantForm(k,sid){/* m50e (owner, 2026-11-18): a tooth without a b
   if(f&&f.b){const i=m44aCat().findIndex(c=>c.b===f.b&&(c.sys||'')===(f.sys||''));M44A.ci=i>=0?String(i):'m';M44A.b=f.b;M44A.sys=f.sys||'';M44A.d=f.d||'';M44A.l=f.l||''}renderSecondFixtureForm()}catch(e){console.error('m44a open',e)}
   } finally { if (tmp) { if (had) SURG.imp[k] = old; else delete SURG.imp[k] } } }
 function implantFieldValue(S,I){return S.hidden||S.value==='__'?toEn(I.value).trim():S.value}
-/* saveSessionImplantBase: the base of saveSessionImplant (it returns early on a missing brand / size; the post-steps below still run, as before) */
-function saveSessionImplantBase(){const ci=$('imp_cat').value,c=mergedImplantCatalog()[ci];
+/* stores the implant form on its tooth and closes the form; a missing brand or size shows a message and stores nothing */
+function storeImplantFormValues(){const ci=$('imp_cat').value,c=mergedImplantCatalog()[ci];
   const m={b:c?c.b:$('imp_b').value.trim(),sys:c?c.sys:$('imp_sys').value.trim(),g:c?c.g:'',d:implantFieldValue($('imp_dS'),$('imp_d')),l:implantFieldValue($('imp_lS'),$('imp_l')),ht:IMPH,hs:'',rs:IMPRS||'new'};
   if(!m.b){$('impMsg').className='msg err';$('impMsg').textContent='برند را انتخاب کنید.';return}
   if(!m.d||!m.l){$('impMsg').className='msg err';$('impMsg').textContent='قطر و طول فیکسچر را وارد کنید.';return}
   if(c)SURG.lastCat=Number(ci);
   SURG.imp[IMPK]=m;SURG.s[IMPSID].sel[IMPK]=true;$('impSheet').hidden=true;if(IMPSID!=='imp')refreshPlanSection(IMPSID);renderSessionImplants();refreshLinkedSections(IMPSID)}
-/* saveSessionImplant: final version, layers folded in run order — m44a's check of the second fixture, the base (saveSessionImplantBase), then the post-steps of ex1, pk2, m44a */
-function saveSessionImplant(){/* m44a (owner, 2026-11-17): the second fixture must have a brand and a size */let f=null;try{if(SURG&&IMPRS==='fail'&&Number(EX1_IMP.rep)===1){f=m44aSpec();if(f&&(!f.b||!f.d||!f.l)){const m=$('impMsg');m.className='msg err';m.textContent=!f.b?'برند فیکسچر دوم را بنویسید.':'قطر و طول فیکسچر دوم را وارد کنید (یا «همان برند و سایز فیکسچر اول»).';return}}}catch(e){f=null}
-  const k=IMPK,r=saveSessionImplantBase.apply(this,arguments);
-  /* ex1 e, f: loan fixture / second fixture of an early failure */try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderSessionImplants() } } catch (e) { }
-  /* pk2: «کاشت مجدد» first / second and its tariff */try{if(SURG&&$('impSheet').hidden&&SURG.imp[IMPK]){const m=SURG.imp[IMPK];if(m.rs==='redo'){m.ri=PK2.ri===2?2:1;m.rp=pk2N(PK2.rp)}else{delete m.ri;delete m.rp}renderSessionImplants()}}catch(e){}
-  /* m44a */try{const m=SURG&&SURG.imp[k];if(m&&$('impSheet').hidden){if(f&&m.rs==='fail'&&Number(m.rep)){m.f2=f;if(f.g){m.g1=m.g||'';m.g=f.g}}else{delete m.f2;delete m.g1}renderSessionImplants()}}catch(e){console.error('m44a save',e)}return r}
+/* the save button of the implant form: check the second fixture, store the form, then (once the form is closed) add the loan / second fixture and re-implant details */
+function saveSessionImplant(){/* the second fixture must have a brand and a size */let f=null;try{if(SURG&&IMPRS==='fail'&&Number(EX1_IMP.rep)===1){f=m44aSpec();if(f&&(!f.b||!f.d||!f.l)){const m=$('impMsg');m.className='msg err';m.textContent=!f.b?'برند فیکسچر دوم را بنویسید.':'قطر و طول فیکسچر دوم را وارد کنید (یا «همان برند و سایز فیکسچر اول»).';return}}}catch(e){f=null}
+  const k=IMPK;storeImplantFormValues();
+  /* loan fixture / second fixture of an early failure */try { if (SURG && $('impSheet').hidden && SURG.imp[IMPK]) { const m = SURG.imp[IMPK]; if (EX1_IMP.loan) m.src = 'loan'; else delete m.src; if (m.rs === 'fail') m.rep = EX1_IMP.rep ? 1 : 0; else delete m.rep; renderSessionImplants() } } catch (e) { }
+  /* «کاشت مجدد» first / second and its tariff */try{if(SURG&&$('impSheet').hidden&&SURG.imp[IMPK]){const m=SURG.imp[IMPK];if(m.rs==='redo'){m.ri=PK2.ri===2?2:1;m.rp=pk2N(PK2.rp)}else{delete m.ri;delete m.rp}renderSessionImplants()}}catch(e){}
+  /* the second fixture of an early failure: its brand group is the one that is priced */try{const m=SURG&&SURG.imp[k];if(m&&$('impSheet').hidden){if(f&&m.rs==='fail'&&Number(m.rep)){m.f2=f;if(f.g){m.g1=m.g||'';m.g=f.g}}else{delete m.f2;delete m.g1}renderSessionImplants()}}catch(e){console.error('m44a save',e)}}
 function deleteSessionImplant(){delete SURG.imp[IMPK];SURG.s[IMPSID].sel[IMPK]=false;$('impSheet').hidden=true;if(IMPSID!=='imp')refreshPlanSection(IMPSID);renderSessionImplants();refreshLinkedSections(IMPSID)}

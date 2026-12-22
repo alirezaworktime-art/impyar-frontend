@@ -17,9 +17,9 @@ function fit(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const la
 function after(){fit();if(!USERS&&!asked&&ROLE==='manager'){asked=true;api('userList',{}).then(j=>{USERS=(j&&(j.items||j.users||j.rows))||[];const s=$('m43fSel');if(s){s.remove();fit()}}).catch(()=>{USERS=[];const s=$('m43fSel');if(s){s.remove();fit()}})}}
 return {cand,after,reset:()=>{USERS=null;asked=false}};
 })();
-/* renderShareSettings: base + layer folded */
-function renderShareSettings() { const r = renderShareSettingsCore.apply(this, arguments); /* m43f: name chooser */try{M43F.after()}catch(e){console.error('m43f',e)}return r }
-function renderShareSettingsCore() { const b = ensureShareSettingsBox(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
+/* the names, shares and tariffs box of the settings, then the name chooser on it */
+function renderShareSettings() { drawShareSettingsTable(); try{M43F.after()}catch(e){console.error('m43f',e)} }
+function drawShareSettingsTable() { const b = ensureShareSettingsBox(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
   if (M14_WHO && !PY.some(p => p.id === M14_WHO)) M14_WHO = ''; const who = PY.find(p => p.id === M14_WHO), CAT = { s: 'جراحی', p: 'پروتز', o: 'سایر' };
   b.innerHTML = `<h3>پزشکان، کارکنان، سهم پزشک و تعرفه‌ی حسابداری</h3><p class="note">نامی که این‌جا اضافه شود هم در فهرست‌های تنظیمات (نوبت‌دهی، لابراتوار، پروتز، روز جراحی) و هم در حسابداری می‌آید. تعرفه‌های بالای همین صفحه با «ذخیره تنظیمات» در تعرفه‌ی حسابداری هم ثبت می‌شوند.</p>
     <div class="m14row"><label class="f">نام تازه<input id="m14Name" placeholder="مثلاً دکتر رضایی"></label><label class="f">نقش<select id="m14Kind">${Object.entries(M14K).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label><button type="button" class="btn sm" id="m14Add">افزودن</button></div>

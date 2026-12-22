@@ -38,18 +38,19 @@ function workQueueItems(){const td=tDay(),R=[],inQ=new Set(QITEMS.filter(x=>['su
     A.filter(a=>!SG_K.includes(a.kind)&&a.kind!=='visit'&&a.kind!=='other').sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:1).forEach(a=>{const pr=AGRP.pr.includes(a.kind);R.push({pid:a.plan,c:pr?'pros':'chk',name:a.name,why:`${a.time?faD(a.time)+' · ':''}${AKL[a.kind]||a.kind}${a.doc?' · '+esc(a.doc):''}${mqLate(a)>15?' · <b class="late">'+fa(mqLate(a))+' دقیقه گذشته</b>':''}`,w:pr?30:35,act:pr?`<button class="btn sm main" type="button" data-file="${esc(a.plan)}" data-fname="${esc(a.name)}" data-ftab="pros">پرونده و مراحل</button>`:`<button class="btn sm main" type="button" data-adoc="${esc(a.id)}" data-adn="${esc(a.name)}" data-adp="${esc(a.plan||'')}" data-adk="${esc(a.kind||'')}">ثبت انجام</button>`,extra:(pr&&a.plan?`<button class="btn sm ghost" type="button" data-pmap="${esc(a.plan)}" data-pmn="${esc(a.name)}">پایه و پونتیک</button>`:'')+`<button class="btn sm ghost" type="button" data-ast="noshow" data-aid="${esc(a.id)}">نیامد</button>`})});
   }
   R.sort((a,b)=>b.w-a.w);
-  /* ---- reception «صف من»: the re-implant date is within a week ---- (was an IIFE further down this file) */
+  /* ---- reception «صف من»: the re-implant date is within a week ---- */
   if(ROLE==='staff'){const td=tDay();
   TASKS.filter(t=>!t.done&&t.kind==='book'&&t.info==='reimp'&&dDiff(t.due,td)>0&&dDiff(t.due,td)<=7).forEach(t=>R.push({pid:t.plan,c:'surg',name:t.name,why:`کاشت دوباره‌ی ایمپلنت ${esc(jDay(t.due))} (${fa(dDiff(t.due,td))} روز دیگر)؛ تماس بگیرید و نوبت جراحی بدهید${t.note?' · '+esc(t.note):''}`,w:60,act:`<button class="btn sm main" type="button" data-tbook="${esc(t.id)}">تعیین نوبت</button>`,extra:tel(t.phone)+fileBtn(t.plan,t.name,'pros')}))}
-  /* perf1: capped work lists (was further down this file) */
+  /* perf1: capped work lists */
   if(!MQ_ON)return R;MQ_TOT=R.length;return R.slice(0,MQCAP)}
 function laterTodayAppointments(){const td=tDay(),now=tehranMinutesNow();return QAPPT.filter(a=>a.day===td&&a.st==='set'&&a.time&&(+a.time.slice(0,2)*60+ +a.time.slice(3))>now-15).sort((a,b)=>a.time<b.time?-1:1).slice(0,12)}
-/* renderWorkQueue: perf1 capped list (MQ_ON/MQ_TOT) around the base + «6. sound / 8. first-run hints» layer */
-function renderWorkQueue(){MQ_ON=true;MQ_TOT=0;try{renderWorkQueueCore();const el=$('myq');if(!el||ROLE==='manager')return;
+/* «صف من»: while MQ_ON is set workQueueItems returns at most MQCAP rows and keeps the full count in MQ_TOT; then the new-work sound, its button, the first-run hint and «more» */
+function renderWorkQueue(){MQ_ON=true;MQ_TOT=0;try{drawWorkQueue();const el=$('myq');if(!el||ROLE==='manager')return;
   const n=MQ_TOT||el.querySelectorAll('.mqi').length;notifyNewWork(n);
   const h=el.querySelector('.mqh');if(h&&!h.querySelector('#sndBtn')){const b=document.createElement('button');b.type='button';b.id='sndBtn';b.className='sndb';b.textContent=SND()?'🔔':'🔕';b.title=SND()?'صدای کار تازه روشن است':'صدای کار تازه خاموش است';h.appendChild(b)}
   const hi=firstRunHintHtml();if(hi&&!el.querySelector('.hintc'))el.insertAdjacentHTML('afterbegin',hi)}finally{MQ_ON=false;const el=$('myq');if(el&&MQ_TOT>MQCAP&&!el.querySelector('.capmore')){const s=el.querySelector('.mqsep');const b=document.createElement('div');b.innerHTML=capBtn('mq',MQ_TOT,MQCAP);if(s)el.insertBefore(b.firstChild,s);else el.appendChild(b.firstChild)}}}
-function renderWorkQueueCore(){const el=$('myq');if(!el||!MQ_HOME[ROLE])return;if(ROLE==='manager'){renderManagerBoard(el);return}
+/* the list itself; the manager gets the clinic board */
+function drawWorkQueue(){const el=$('myq');if(!el||!MQ_HOME[ROLE])return;if(ROLE==='manager'){renderManagerBoard(el);return}
   const R=workQueueItems(),L=laterTodayAppointments(),done=QAPPT.filter(a=>a.day===tDay()&&a.st==='done').length;
   el.innerHTML=`<div class="mqh"><h2>صف من</h2><small>${R.length?fa(R.length)+' کار منتظر شماست':'کاری منتظر شما نیست'}${done?' · '+fa(done)+' نوبت امروز انجام شد':''}</small></div>`+
     (R.length?R.map((x,i)=>`<div class="mqi ${MQC[x.c]||''}${i===0?' first':''}"><span class="no">${fa(i+1)}</span><div class="bd"><div class="nm">${esc(x.name||'')}${pdfIco(x.pid,x.name)}</div><div class="why">${x.why}</div></div><div class="acts">${x.extra||''}${x.act}</div></div>`).join(''):`<div class="mqe"><b>صف خالی</b>${ROLE==='staff'?'بیمار تازه را با «پذیرش بیمار» ثبت کنید.':'بیماری برای شما ارجاع نشده.'}</div>`)+
@@ -73,11 +74,8 @@ function renderManagerBoard(el){const td=tDay(),A=QAPPT.filter(a=>a.day===td&&a.
     <div class="mbk"><div><small>نوبت‌های امروز</small><b>${fa(A.length)}</b></div><div><small>انجام‌شده</small><b>${fa(A.filter(a=>a.st==='done').length)}</b></div><div><small>نیامده</small><b>${fa(A.filter(a=>a.st==='noshow').length)}</b></div><div><small>در کلینیک الان</small><b>${fa(QITEMS.filter(x=>['waiting','reviewing','consult','consulting','surgery'].includes(x.queue)).length)}</b></div></div>
     <p class="note">جزئیات مالی در «داشبورد» و «حسابداری کامل».</p>`}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mbc .c[data-file]');if(t&&t.dataset.file)openPatientFile(t.dataset.file,t.dataset.fname)});});
-/* home tile + rail */
-const _tileList=roleTiles;
-const _goTile=openStandardTile;
+/* the «صف من» box on the home page */
 function initWorkQueue(){if($('myq'))return;const d=document.createElement('div');d.id='myq';d.dataset.tile='q';const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;host.insertBefore(d,host.firstChild)}
-const _home2=openRoleViewAndTile;
-/* the tile head text for the home tile */
+/* redrawn every minute while it is open (waiting times) */
 __onReady(()=>{setInterval(()=>{try{if(document.body.dataset.tile==='q'&&!document.hidden&&ROLE)renderWorkQueue()}catch(e){}},60000);});
 

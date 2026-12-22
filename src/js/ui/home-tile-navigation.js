@@ -1,10 +1,12 @@
 let TILE_HIDE=false;
-function tileHead(){tileHeadCore();
-  /* bkd: big «نوبت‌دهی» button on the booking tile, refresh on the booked tile */if(ROLE==='staff'){const h=document.querySelector('.tilehd');if(h){
+/* the head of the open tile, then its booking buttons and calendar switch */
+function tileHead(){drawTileHead();
+  /* big «نوبت‌دهی» button on the booking tile, refresh on the booked tile */if(ROLE==='staff'){const h=document.querySelector('.tilehd');if(h){
   if(TILE==='surg'){const a=h.querySelector('.acts');if(a)a.innerHTML='<button class="btn main bkbig" type="button" data-rfab="book">📅 نوبت‌دهی</button>'}
   if(TILE==='bkd'){const a=h.querySelector('.acts');if(a)a.innerHTML='<button class="btn sm" type="button" data-rfab="book">📅 نوبت‌دهی</button><button class="btn sm ghost" type="button" data-bkdre="1">به‌روزرسانی</button>'}}}
-  /* fx2 (3. each section has its own week / month calendar): view switch in the tile head */try{renderSectionCalendarHead()}catch(e){console.error('fx2',e)}}
-function tileHeadCore(){const L=tileList(),t=L.find(x=>x.k===TILE);document.querySelectorAll('.tilehd').forEach(h=>h.remove());if(!t)return;
+  /* view switch in the tile head */try{renderSectionCalendarHead()}catch(e){console.error('fx2',e)}}
+/* title, count and buttons of the open tile (none for a tile without a title) */
+function drawTileHead(){const L=tileList(),t=L.find(x=>x.k===TILE);document.querySelectorAll('.tilehd').forEach(h=>h.remove());if(!t)return;
   const H=(TILE_HD[ROLE]||{})[TILE];if(!H)return;
   const host=ROLE==='staff'?$('rAll'):$('viewQueue');if(!host)return;
   const acts={staff:{surg:'<button class="btn sm" type="button" data-rfab="book">+ اخذ نوبت جراحی</button>',chk:'<button class="btn sm" type="button" data-tnew="chks">+ نوبت چکاپ</button>',unc:'<button class="btn sm" type="button" data-tnew="uncover">+ نوبت انکاوری</button>',pros:'<button class="btn sm" type="button" data-tnew="impr">+ نوبت پروتز</button>'}}[ROLE]||{};
@@ -65,8 +67,6 @@ function tileEmpty(){const host=ROLE==='staff'?$('rAll'):null;document.querySele
   if(!vis){const d=document.createElement('div');d.className='empty tileEmpty';d.textContent='در این بخش فعلاً کاری نیست.';host.appendChild(d)}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tile].htile');if(t){goTile(t.dataset.tile);return}
   const n=e.target.closest&&e.target.closest('[data-tnew]');if(n&&ROLE==='staff'){openAppointmentForm({kind:n.dataset.tnew,grp:'all'});return}});});
-/* wrap the existing navigation so the tiles stay in sync */
-const _home=openRoleView;
 /* staff: flatten the reception panes into one column and tag every section with its tile */
 function tileInitStaff(){const v=$('viewRecep');if(!v||$('rAll'))return;
   const all=document.createElement('div');all.id='rAll';$('rTabs').insertAdjacentElement('afterend',all);

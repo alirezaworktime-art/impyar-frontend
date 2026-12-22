@@ -3,7 +3,9 @@ const EXPC=[['salary','حقوق و دستمزد'],['rent','اجاره'],['supply
 const PAYM={cash:'نقد',card:'کارت',bank:'واریز بانکی',chq:'چک',arc:'پرداخت قبلی',petty:'تنخواه'};
 const ACC={day:'',from:'',to:''};
 function initCashAccounting(){if(!$('ac_day').value)$('ac_day').value=todayJ();if(!$('ae_day').value)$('ae_day').value=todayJ();$('ae_cat').innerHTML=EXPC.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');loadDailyCash();loadIncomeExpenseReport()}
-async function loadDailyCashBase(){const day=parseJalaliDate($('ac_day').value.trim())||tDay();
+/* the cash box of one day. UX8.cashDay keeps the day whose totals are on the screen: only that day may be closed */
+async function loadDailyCash(){try{const v=$('ac_day').value.trim();UX8.cashDay=v?parseJalaliDate(v):tDay()}catch(e){}
+  const day=parseJalaliDate($('ac_day').value.trim())||tDay();
   try{await loadCardReaders();const j=await api('cashDay',{day}),c=j.closed;ACC.cash=j;
     $('acBox').innerHTML=`<div class="kpis"><div class="kpi"><b>${fa(j.cashIn)}</b><span>دریافت نقدی</span></div><div class="kpi"><b>${fa(j.cardIn)}</b><span>کارتخوان</span></div><div class="kpi"><b>${fa(j.chqSum)}</b><span>${fa(j.chqN)} چک دریافتی</span></div><div class="kpi"><b>${fa(j.cashOut)}</b><span>هزینه‌ی نقدی</span></div></div>
       ${cardReaderTotalsHtml(j.pays)}<div class="diffbox" style="margin-top:10px">نقد مورد انتظار در صندوق: <b>${money(j.expected)}</b>${c?`<br>صندوق بسته شد: شمرده‌شده <b>${money(c.counted)}</b> · ${c.diff===0?'<b>بدون اختلاف</b>':c.diff>0?'<b>'+money(c.diff)+' بیشتر</b>':'<b class="late">'+money(-c.diff)+' کمتر</b>'} · ${esc(c.by||'')} ${esc(jt(c.at))}${c.note?' · «'+esc(c.note)+'»':''}`:''}</div>
@@ -12,8 +14,6 @@ async function loadDailyCashBase(){const day=parseJalaliDate($('ac_day').value.t
       <h3 class="pf-h">دریافت‌های این روز <small class="note">${fa(j.pays.length)}</small></h3><div class="list">${j.pays.map(p=>`<div class="item"><div class="row1"><span><b>${esc(p.name||'')}</b> · ${esc(PAYM[p.kind]||p.kind)}${p.pos?' · '+esc(posName(p.pos)||'؟'):''}${p.st==='del'?' <span class="pill bad">حذف‌شده</span>':''}</span><span>${money(p.amount)} <small class="note">${esc(tmF(p.at))}${p.by?' · '+esc(p.by):''}</small></span></div></div>`).join('')||'<div class="empty">دریافتی ثبت نشده.</div>'}</div>
       <h3 class="pf-h">هزینه‌های این روز</h3><div class="list">${j.exps.map(x=>`<div class="item"><div class="row1"><span><b>${esc(EXPCL[x.cat]||x.cat)}</b> · ${esc(PAYM[x.pay]||x.pay)}${x.note?' · '+esc(x.note):''}<br><small class="note">${esc(x.by||'')}</small></span><span>${money(x.amount)} <button class="btn sm ghost" type="button" data-expdel="${esc(x.id)}">حذف</button></span></div></div>`).join('')||'<div class="empty">هزینه‌ای ثبت نشده.</div>'}</div>`}
   catch(e){$('acBox').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-/* loadDailyCash layer (, ux8 owner 2026-11-05): the cash box closes only the day whose totals are on the screen */
-function loadDailyCash(){try{const v=$('ac_day').value.trim();UX8.cashDay=v?parseJalaliDate(v):tDay()}catch(e){}return loadDailyCashBase.apply(this,arguments)}
 async function loadIncomeExpenseReport(){const p={},f=parseJalaliDate($('ar_from').value.trim()),to=parseJalaliDate($('ar_to').value.trim());if(f)p.from=f;if(to)p.to=to;
   try{await loadCardReaders();const j=await api('accReport',p),I=j.inc,ex=Object.values(j.exp).reduce((a,b)=>a+b,0),got=I.cash+I.card+I.chq;
     $('arBox').innerHTML=`<p class="note">از ${esc(jDay(j.from))} تا ${esc(jDay(j.to))}</p><div class="kpis"><div class="kpi"><b>${fa(got)}</b><span>درآمد وصول‌شده</span></div><div class="kpi"><b>${fa(ex)}</b><span>هزینه‌ها</span></div><div class="kpi"><b class="${got-ex<0?'late':''}">${fa(got-ex)}</b><span>مانده (درآمد − هزینه)</span></div><div class="kpi"><b>${fa(I.chqWait)}</b><span>چک‌های سررسید این بازه، وصول‌نشده</span></div></div>

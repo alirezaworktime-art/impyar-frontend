@@ -8,6 +8,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   askInDialog({title:'ارجاع مستقیم به جراحی',msg:`${t.dataset.m46n||'این بیمار'} همین حالا، بدون ثبت نوبت، به کارتابل جراحی فرستاده شود؟ اگر برند یا طرح بیمار هنوز انتخاب نشده یا پرداخت پارت جراحی کامل نیست، همان‌جا پرسیده می‌شود.`,ok:'بله، بفرست',cancel:'نه'}).then(y=>{if(!y||!t.isConnected)return;t.dataset.m46ok='1';t.click();setTimeout(()=>{try{delete t.dataset.m46ok}catch(x){}},0)})},true);});
 /* a patient whose brand the consultant left to reception: the refusal opens «تعیین تکلیف مالی», where the brand is asked */
 /* ---- (2) the brand of the patient ---- */
-const brandLine=implantBrandLineHtml; /* moved next to renderPatientFile in js/core/001-perf1.js */
+const brandLine=implantBrandLineHtml;
 window.m46a={brandLine};
 })();

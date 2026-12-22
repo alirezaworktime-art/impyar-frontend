@@ -9,9 +9,9 @@ if(CF_ON)API.url=CF_URL;
 const saveApi=()=>{try{localStorage.setItem('implantApi',JSON.stringify(API))}catch(e){}};
 const IN_GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 function fsErrMsg(e){const c=e&&e.code||'';if(c==='permission-denied')return 'auth';if(c==='unavailable'||c==='deadline-exceeded'||/network|fetch|offline/i.test(String(e&&e.message)))return 'اتصال به سرور برقرار نشد. اینترنت را چک کنید.';return String(e&&e.message||e)}
-/* api layer 19: the shared counter of the «oc» requests */
+/* «سایر کلینیک‌ها» requests that are still running (the thin bar «در حال دریافت») */
 const API_OC4N={n:0};
-/* the queue, save, NET and role live in the m38 IIFE (js/surgery/offline-surgery-sessions.js): window.m38 */
+/* surgery sessions kept on this device while offline: window.m38 (js/surgery/offline-surgery-sessions.js) */
 /* api(action, payload, opt): the page's one call to the server. The request goes through API_STEPS from top to bottom, then callServer sends it.
    A step gets next(action, payload, opt) = "go on with the steps below me". It may change the request before next, act on the answer after it,
    or call next again (the server asked something, or an extra request is needed). Everything up to the first question runs synchronously, so the

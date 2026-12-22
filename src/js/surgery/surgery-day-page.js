@@ -1,5 +1,5 @@
-/* openSurgeryDay: final version, layers folded in run order — m50d's check of a same-day draft, m38's gate, the base and the post-steps of
-   arc9, arc10, pk3, q5, q6, m10, m31 (skipped when m38 stops the opening, as before), then m45a, m46c, m50d, m54a (these always run) */
+/* opens the surgery day of a patient. No new session opens while one of this patient still waits on this device (m38);
+   the last steps (m45a, m46c, m50d, m54a) run even then */
 function openSurgeryDay(x){/* m50d (owner, 2026-11-18): was a draft of this patient kept today? */const draft0 = (() => { try { return !!localStorage.getItem(SGDK(x && x.id)) } catch (e) { return false } })();
   /* m38 (owner, 2026-11-17): a session of this patient still waits on this device to be sent → no new session */
   if(x&&m38.q().some(o=>o.id===x.id)){try{alertMsg('جلسه‌ی جراحی این بیمار روی همین دستگاه منتظر ارسال است. تا ثبت نشده، جلسه‌ی تازه باز نمی‌شود.')}catch(e){}}else{
@@ -57,7 +57,7 @@ try{new IntersectionObserver(es=>{$('sgGo').hidden=es[0].isIntersecting}).observ
 document.addEventListener('click',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true);
 document.addEventListener('change',e=>{if(SURG&&e.target.closest&&e.target.closest('#viewSurg,#impSheet'))SURG.dirty=true},true);});
 const SURG_SECS=()=>SECTIONS.filter(x=>(x.price||x.kind!=='none')&&x.id!=='cons'&&!(x.id==='crw'&&SURG&&!SURG.arc));
-/* renderSurgeryDay: final version, layers folded in run order — the base (when a session is open), then the post-steps, which always ran */
+/* the surgery-day page (when a session is open), then the parts that are updated every time */
 function renderSurgeryDay(){if(SURG){SURG.openSecs=SURG.openSecs||new Set();renderSurgeryPicker();
   $('surgSecs').innerHTML=SURG_SECS().filter(x=>SURG.openSecs.has(x.id)).map(sectionHTML).join('');renderSessionImplants()}
   /* surgery-day lists */placeSurgeryPickLists();

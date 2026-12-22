@@ -19,8 +19,8 @@ function prefillSavedPassword(){const sv=PWS();$('lg_user').value=LROLE;$('lg_pw
 function rememberPassword(role,pw){const sv=PWS(),on=$('lgSave').checked;if(on&&pw)sv[role]=pw;else delete sv[role];
   try{localStorage.setItem('implantPw',JSON.stringify(sv));localStorage.setItem('implantPwOn',on?'1':'0')}catch(e){}
   if(on&&pw&&window.PasswordCredential&&navigator.credentials&&!IN_APP){try{navigator.credentials.store(new PasswordCredential({id:role,password:pw,name:ROLE_LBL[role]||role})).catch(()=>{})}catch(e){}}}
-/* login: the base version (shared password / this device), kept as one helper for login below */
-async function loginCore(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
+/* login to the chosen cartable only: a password already known on this device goes straight in, any other is checked by the server */
+async function loginWithSingleRole(){const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
   if(!API_URL_DEFAULT&&!IN_GAS)API.url=$('lg_url').value.trim();API.pw=$('lg_pw').value;
   // a password that worked on this device before: go straight in with the cached inbox, verify in the background
   const h=await hashPassword(API.pw);
@@ -32,11 +32,11 @@ async function loginCore(){const m=$('lgMsg');m.className='msg';m.textContent='�
     if(h){const c=AUTHC();c[j.role]=h;try{localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}
     rememberPassword(j.role,API.pw);startUserSession(j)}
   catch(e){m.className='msg err';m.textContent=e.message}}
-/* login (m42, owner, 2026-11-17): every request says which cartable; a person with several roles picks one after login. loginCore is the earlier login, kept as one helper */
+/* the login button: every request says which cartable; a person with several roles picks one after login */
 async function login(){const {MULTI,mark,swShow,setTile,choose}=M42H;const m=$('lgMsg'),pw=$('lg_pw').value;API.as='';API.roles=null;
-  if(LROLE==='lf'||LROLE==='oclin'||!CF_ON||FS_ON||IN_GAS)return loginCore.apply(this,arguments);
+  if(LROLE==='lf'||LROLE==='oclin'||!CF_ON||FS_ON||IN_GAS)return loginWithSingleRole();
   let h=null;try{h=await hashPassword(pw)}catch(e){}
-  if(h&&AUTHC()[LROLE]===h&&!MULTI()[h]){API.as=LROLE;const r=loginCore.apply(this,arguments);   // known on this device: straight in, roles learnt in the background
+  if(h&&AUTHC()[LROLE]===h&&!MULTI()[h]){API.as=LROLE;const r=loginWithSingleRole();   // known on this device: straight in, roles learnt in the background
     api('ping').then(j=>{if(Array.isArray(j.roles)){API.roles=j.roles;saveApi();if(j.roles.length>1){mark(h,true);try{const c=AUTHC();delete c[LROLE];localStorage.setItem('implantAuth',JSON.stringify(c))}catch(e){}}swShow()}}).catch(()=>{});return r}
   m.className='msg';m.textContent='در حال ورود…';API.pw=pw;let j;
   try{j=await api('ping')}catch(e){m.className='msg err';m.textContent=e.message;return}

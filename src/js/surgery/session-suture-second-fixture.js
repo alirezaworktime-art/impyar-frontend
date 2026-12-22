@@ -22,7 +22,8 @@ function renameOtherTreatments(){try{const c=document.querySelector('#sgPick2 [d
 function renderOtherTreatmentDetails(){try{if(!SURG||!SURG.oth)return;const D=m46cDocs();document.querySelectorAll('#m31Oth .m31or').forEach((r,i)=>{const o=SURG.oth[i];if(!o||(r.nextElementSibling&&r.nextElementSibling.classList.contains('m46x')))return;const x=m46cX(o);
     r.insertAdjacentHTML('afterend',`<div class="m46x"><button type="button" class="btn sm ghost" data-m46t="${i}">${x.teeth.length?'دندان‌ها: '+esc(toothTxt(x.teeth)):'انتخاب دندان‌ها (اختیاری)'}</button><input data-m46n="${i}" inputmode="numeric" placeholder="تعداد" value="${esc(x.n?fa(Number(x.n)):'')}" aria-label="تعداد ${fa(i+1)}"><select data-m46d="${i}" aria-label="پزشک انجام‌دهنده ${fa(i+1)}"><option value="">پزشک انجام‌دهنده…</option>${D.concat(x.doc&&!D.includes(x.doc)?[x.doc]:[]).map(d=>`<option${d===x.doc?' selected':''}>${esc(d)}</option>`).join('')}</select></div>`)})}catch(e){console.error('m46c',e)}}
 const m46cStash=()=>{try{if(!SURG)return;const m={};m46cRows().forEach(o=>{const x=o.x||{};if((x.teeth&&x.teeth.length)||x.n||x.doc)m[String(o.t).trim()]={teeth:(x.teeth||[]).slice(),n:x.n||'',doc:x.doc||''}});if(Object.keys(m).length)localStorage.setItem(m46cXK(SURG.id),JSON.stringify({d:jalali(new Date()).slash,m}));else localStorage.removeItem(m46cXK(SURG.id))}catch(e){}};
-/* m44a: state and helpers of the second fixture (openImplantForm, saveSessionImplant, renderSessionImplants, renderImplantExceptionFields and the m44a IIFE share them) */
+/* m44a: state and helpers of the second fixture (openImplantForm, saveSessionImplant, renderSessionImplants, renderImplantExceptionFields and
+   js/surgery/second-fixture-events.js share them) */
 const M44A={ci:'',b:'',sys:'',d:'',l:''};
 const m44aCat=()=>{try{return mergedImplantCatalog()}catch(e){return []}};
 const m44aCur=()=>{const c=m44aCat()[M44A.ci];return c||null};

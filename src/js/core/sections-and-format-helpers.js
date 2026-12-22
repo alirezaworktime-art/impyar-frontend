@@ -1,4 +1,4 @@
-/* load-time work queue: every script queues its load-time calls with __onReady(fn); js/core/run-ready-queue.js runs them in order after the last script, so each function runs in its final form */var __ready=[];function __onReady(f){__ready.push(f)}
+/* load-time work queue: every script queues its load-time calls with __onReady(fn); js/core/run-ready-queue.js runs them in order after the last script, when every function and table is there */var __ready=[];function __onReady(f){__ready.push(f)}
 
 /* perf1: cached Intl formatters */
 (function(){for(const K of ['DateTimeFormat','NumberFormat']){const D=Intl[K],C=new Map();const W=function(l,o){const k=JSON.stringify([l,o]);let f=C.get(k);if(!f){f=new D(l,o);C.set(k,f)}return f};W.prototype=D.prototype;W.supportedLocalesOf=D.supportedLocalesOf.bind(D);Intl[K]=W}})();
@@ -9,6 +9,9 @@ const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
 const M11_OVD=0;   /* default overdenture prosthesis price per jaw */
+/* the treatment sections. Two things are set later in the page load, not here:
+   SEC.anes.items (js/plan/plan-calc-payment-mode.js) — the first empty form is built before it, without these items;
+   the order of «پایه پونتیک» and «ایمپلنت ساب‌پریوستئال» (js/plan/full-arch-implant-kinds.js) */
 const SECTIONS=[
  {id:'ext',t:'کشیدن دندان',kind:'teeth',n:8,price:'unit',cnt:'jaw',jmax:16},
  {id:'imp',t:'پایه ایمپلنت',kind:'teeth',n:7,price:'brandUnit',cnt:'jaws',jmax:14,text:'توضیحات'},
@@ -41,7 +44,6 @@ const faD=s=>String(s??'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const JFMT=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),JMEMO=new Map();
 function jalali(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=k===k?JMEMO.get(k):null;if(c)return {dash:c.dash,slash:c.slash};const p={};JFMT.formatToParts(d).forEach(x=>p[x.type]=x.value);const r={dash:`${p.year}-${p.month}-${p.day}`,slash:`${p.year}/${p.month}/${p.day}`};if(k===k){if(JMEMO.size>20000)JMEMO.clear();JMEMO.set(k,r)}return {dash:r.dash,slash:r.slash}}
-/* blankSections: the perf1-level version (base); the first F, built at load below, still comes from it (blankForm) */
 /* the treatment sections of an empty form, at the prices of the settings (the first form, built while the page loads, comes straight from here) */
 function blankSectionsFromPrices(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));

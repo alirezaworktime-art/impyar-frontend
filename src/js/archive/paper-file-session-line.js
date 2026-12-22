@@ -2,7 +2,7 @@ function paperLineTeethHTML(l){const q=(p,o)=>`<div class="a6q"><span>${p==='UR'
   const R=[8,7,6,5,4,3,2,1],F=[1,2,3,4,5,6,7,8];return `<div class="a6tc" dir="ltr">${q('UR',R)}${q('UL',F)}${q('LR',R)}${q('LL',F)}</div>`}
 /* m43d (owner, 2026-11-17) jaw chips for the Essix / denture line */
 const m43dChips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<button type="button" class="chip" data-m43scan="${s}" data-l="${l.id}" aria-pressed="${v===s}">${M43D_JW[s]}</button>`).join('')}</div>`;
-/* m44b (owner, 2026-11-17) helpers (were local in js/archive/paper-second-fixture-choice.js; that file uses the same instances) */
+/* m44b (owner, 2026-11-17): helpers of the second fixture; js/archive/paper-second-fixture-choice.js uses them too */
 const m44bSame=(a,b)=>a.day===b.day&&a.doc===b.doc;
 /* the row that holds the fixture placed after the failed one of row l, tooth t */
 const m44bComp=(l,t)=>(A6&&A6.lines||[]).find(x=>x!==l&&x.k==='imp'&&m44bSame(x,l)&&!(+x.ri>0)&&((x.teeth||[]).includes(t)||x.m44of===t+'|'+l.id)&&!(((x.imp||{})[t]||{}).f))||null;

@@ -18,7 +18,7 @@ function prosthesisPatientInfoHTML(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{
 /* ---------- lab3: one-click «انجام شد» uses the existing data-l2step handler ---------- */
 
 /* ---------- psess: «جلسه‌ی پروتز» — full read-only file for the prosthesis doctor + work of this session + lab order ---------- */
-/* L5: one var; its value at load is the lab5 state object (was set by a second «var L5» at lab5, 2026-10-30; nothing reads L5 in between) */
+/* L5: the state of the lab sections (lab5, 2026-10-30) */
 var L5={sec:'bench',mine:0,boot:null,list:{},led:{},rep:null,fm:{},seenNf:null,notified:{},open:{}},QPSESS=[];
 /* Opens the prosthesis session of a patient. */
 async function openProsthesisSession(id,name,aid){await startProsthesisSession(id,name,aid);

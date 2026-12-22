@@ -8,7 +8,7 @@ let SECC=(()=>{try{return JSON.parse(localStorage.getItem('implantSecC')||'{}')}
 function tidyReceptionSections(){if(ROLE==='staff'){document.querySelectorAll('#viewRecep .rpane, #rAll').forEach(pn=>{let vis=0;pn.querySelectorAll('.rsec').forEach(sec=>{const L=sec.querySelector('.list');if(!L||sec.dataset.tile==='plan'||!sec.dataset.tile)return;const k=L.id,n=L.dataset.n!==undefined?+L.dataset.n:L.querySelectorAll(':scope>.item').length;
     const has=n||!!L.querySelector('[data-tall]');sec.hidden=!has;if(has)vis++;sec.classList.toggle('col',!!SECC[k]);const h=sec.querySelector('.rsh');if(h){h.dataset.sec=k;let b=h.querySelector('.rsc');if(!b){b=document.createElement('b');b.className='rsc';h.appendChild(b)}b.textContent=fa(n)}});
     let em=pn.querySelector('.rpEmpty');if(!em){em=document.createElement('div');em.className='empty rpEmpty';em.textContent='در این بخش فعلاً کاری نیست.';pn.appendChild(em)}em.hidden=!!vis||pn.dataset.rpane==='ex'||pn.id==='rAll'})}
-  /* tiles: empty-tile note after tidying (was «wrap the existing navigation so the tiles stay in sync») */try{tileEmpty()}catch(e){}}
+  /* the note of an empty tile */try{tileEmpty()}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rsec>.rsh[data-sec]');if(!h||e.target.closest('button,a'))return;const k=h.dataset.sec;SECC[k]=!SECC[k];if(!SECC[k])delete SECC[k];try{localStorage.setItem('implantSecC',JSON.stringify(SECC))}catch(x){}h.parentNode.classList.toggle('col',!!SECC[k])});});
 function renderReceptionAppointments(){if(ROLE==='staff'&&$('raSg')){const day=raDayISO(RAD),dl=RAD==='t'?'امروز':'فردا',A=QAPPT.filter(a=>a.st==='set'&&a.day===day).sort(apSort);
   document.querySelectorAll('[data-rad]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rad===RAD));
@@ -28,10 +28,8 @@ function renderReceptionTabBar(){if(ROLE!=='staff'||!$('rTabs'))return;const td=
   renderNow()}
 let NOW_ALL=false;
 function tehranMinutesNow(){try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return (+p.hour)*60+(+p.minute)}catch(e){const d=new Date();return d.getHours()*60+d.getMinutes()}}
-/* ux6 (3) reception «کارهای الان»: only in «صف من», without the late-appointment rows that «صف من» already lists */
-function renderNow(){const r=renderNowCore.apply(this,arguments);try{const el=$('rNow');if(el&&!el.hidden){el.querySelectorAll('.rn').forEach(x=>{if(x.querySelector('[data-ast]'))x.remove()});
-  const n=el.querySelectorAll('.rn').length;if(!n){el.hidden=true;el.innerHTML=''}else{const b=el.querySelector('.rnh b');if(b)b.textContent=fa(n);const m=el.querySelector('[data-nowall]');if(m&&n<=4&&!NOW_ALL)m.remove()}}}catch(e){}return r}
-function renderNowCore(){const el=$('rNow');if(!el)return;const td=tDay(),now=tehranMinutesNow(),R=[],mins=iso=>Math.round((Date.now()-Date.parse(iso))/60000);
+/* reception «کارهای الان»: the urgent jobs of the moment. Late appointments are left out (they are listed in «صف من»); the box is hidden when nothing remains */
+function renderNow(){const el=$('rNow');if(!el)return;const td=tDay(),now=tehranMinutesNow(),R=[],mins=iso=>Math.round((Date.now()-Date.parse(iso))/60000);
   QITEMS.forEach(x=>{if((x.queue==='waiting'||x.queue==='consult')&&x.queuedAt){const m=mins(x.queuedAt);if(m>=20)R.push({w:m>=40?2:1,o:-m,t:`<b>${esc(x.name)}</b> — ${fa(m)} دقیقه ${x.queue==='waiting'?'منتظر پزشک':'منتظر مشاور'}`,a:`<button class="btn sm ghost" type="button" data-rtab="ex">دیدن صف</button>`})}});
   const here=new Set(QITEMS.map(x=>x.id));
   QAPPT.filter(a=>a.day===td&&a.st==='set').forEach(a=>{const g=kGrp(a.kind);
@@ -43,9 +41,12 @@ function renderNowCore(){const el=$('rNow');if(!el)return;const td=tDay(),now=te
   const tm=QAPPT.filter(a=>a.day===dAdd(td,1)&&a.st==='set'),un=tm.filter(a=>!a.sms&&a.phone);
   if(un.length)R.push({w:1,o:3,t:`فردا ${fa(tm.length)} نوبت؛ <b>${fa(un.length)} پیامک یادآوری</b> فرستاده نشده`,a:`<button class="btn sm" type="button" data-remgo>فرستادن یادآوری‌ها</button>`});
   R.sort((a,b)=>b.w-a.w||a.o-b.o);el.hidden=false;
-  if(!R.length){el.innerHTML='<div class="rnh ok">✓ کار فوری ندارید</div>';return}
-  const V=NOW_ALL?R:R.slice(0,4);
+  if(!R.length)el.innerHTML='<div class="rnh ok">✓ کار فوری ندارید</div>';
+  else{const V=NOW_ALL?R:R.slice(0,4);
   el.innerHTML=`<div class="rnh">کارهای الان <b>${fa(R.length)}</b></div>${V.map(r=>`<div class="rn${r.w>1?' bad':''}"><div class="tx">${r.t}</div><div class="acts">${r.a}</div></div>`).join('')}${R.length>4?`<button class="btn sm ghost" type="button" data-nowall>${NOW_ALL?'کمتر':'نمایش '+fa(R.length-4)+' مورد دیگر'}</button>`:''}`}
+  try{el.querySelectorAll('.rn').forEach(x=>{if(x.querySelector('[data-ast]'))x.remove()});
+    const n=el.querySelectorAll('.rn').length;if(!n){el.hidden=true;el.innerHTML=''}
+    else{const b=el.querySelector('.rnh b');if(b)b.textContent=fa(n);const m=el.querySelector('[data-nowall]');if(m&&n<=4&&!NOW_ALL)m.remove()}}catch(e){}}
 __onReady(()=>{setInterval(()=>{try{if(ROLE==='staff'&&!$('viewRecep').hidden&&!document.hidden)renderNow()}catch(e){}},60000);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nowall]');if(t){NOW_ALL=!NOW_ALL;renderNow()}});});
 function renderCheckupSheet(){const g=CKM,day=raDayISO(CKD),A=QAPPT.filter(a=>a.st!=='cancel'&&a.day===day&&AGRP[g].includes(a.kind)).sort(apSort);

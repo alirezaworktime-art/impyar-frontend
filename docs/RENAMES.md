@@ -18,7 +18,7 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/archive/023-arc11.js` | `js/archive/paper-uncover-due-months.js` |
 | `js/archive/024-arc12.js` | `js/archive/paper-reimplant-tooth-click.js` |
 | `js/archive/025-arc13.js` | `js/archive/paper-prosthesis-steps.js` |
-| `js/archive/026-arc14.js` | `js/archive/paper-crown-impression-step.js` |
+| `js/archive/026-arc14.js` | `js/archive/paper-prosthesis-steps.js` |
 | `js/archive/029-arc15.js` | `js/archive/paper-prosthesis-step-note.js` |
 | `js/archive/051-m2.js` | `js/archive/paper-full-arch-implants.js` |
 | `js/archive/064-m16.js` | `js/archive/paper-saved-tariff-rows.js` |
@@ -27,7 +27,7 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/archive/082-m34.js` | `js/archive/paper-implant-session-tabs.js` |
 | `js/archive/102-m44b.js` | `js/archive/paper-second-fixture-choice.js` |
 | `js/archive/117-m51a.js` | `js/archive/paper-file-duplicate-check.js` |
-| `js/archive/123-m54c.js` | `js/archive/patient-extras-startup.js` |
+| `js/archive/123-m54c.js` | `js/reception/file-close-and-followup-result.js` |
 | `js/consultant/011-pl10.js` | `js/consultant/payment-terms-deposit.js` |
 | `js/consultant/031-pk1.js` | `js/consultant/plan-discount-surgical-guide.js` |
 | `js/consultant/055-m7.js` | `js/finance/cheque-print-layout.js` |
@@ -72,9 +72,9 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/plan/044-q7.js` | `js/plan/alternative-plans-choice.js` |
 | `js/plan/059-m11.js` | `js/plan/consultant-treatment-visibility.js` |
 | `js/plan/063-m15.js` | `js/plan/full-arch-implant-kinds.js` |
-| `js/plan/095-m43a.js` | `js/plan/special-implant-split-export.js` |
+| `js/plan/095-m43a.js` | `js/plan/plan-price-totals.js` |
 | `js/plan/098-m43d.js` | `js/plan/temporary-prosthesis-tariffs.js` |
-| `js/plan/103-m43g.js` | `js/plan/implant-brand-split-export.js` |
+| `js/plan/103-m43g.js` | `js/archive/patient-file-timeline.js` |
 | `js/plan/110-m48a.js` | `js/plan/money-input-general-visit.js` |
 | `js/plan/124-m55a.js` | `js/plan/special-implant-tariffs.js` |
 | `js/prosthesis/034-pk4.js` | `js/prosthesis/prosthesis-session-steps.js` |
@@ -83,7 +83,7 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/reception/010-id1.js` | `js/reception/patient-id-cheque-checks.js` |
 | `js/reception/012-pl11.js` | `js/reception/implant-or-overdenture-only.js` |
 | `js/reception/043-q6.js` | `js/archive/patient-image-groups.js` |
-| `js/reception/091-m42b.js` | `js/archive/patient-file-comments-access.js` |
+| `js/reception/091-m42b.js` | `js/archive/patient-file-tabs.js`, `js/archive/patient-path-bar.js` |
 | `js/reception/106-m46a.js` | `js/reception/direct-surgery-referral.js` |
 | `js/reception/121-m54a.js` | `js/reception/file-close-and-followup-result.js` |
 | `js/security/090-m42.js` | `js/auth/role-switch-and-shared-passwords.js` |
@@ -103,7 +103,7 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/surgery/116-m50e.js` | `js/surgery/last-used-implant-brand.js` |
 | `js/tasks/033-pk3.js` | `js/archive/stage-notes-panel.js` |
 | `js/tasks/066-m18.js` | `js/tasks/booking-task-outcome-sheet.js` |
-| `js/tasks/119-m53a.js` | `js/tasks/reception-task-labels.js` |
+| `js/tasks/119-m53a.js` | `js/tasks/task-list-render.js` |
 | `js/tasks/130-dm8.js` | `js/finance/daily-summary-and-recurring-costs.js` |
 | `js/ui/000-zoom1.js` | `js/ui/wide-screen-zoom.js` |
 | `js/ui/003-ux8.js` | `js/ui/action-confirm-and-input-guards.js` |
@@ -116,7 +116,7 @@ For reading older documents, commits and reports. Paths are under `src/`. Behavi
 | `js/ui/088-m41.js` | `js/ui/floating-save-bar.js` |
 | `js/ui/125-dm1.js` | `js/ui/product-brand-name.js` |
 | `js/ui/127-dm3.js` | `js/ui/role-home-and-site-update.js` |
-| `js/core/001-perf1.js` | `js/core/sections-and-format-helpers.js`, `js/plan/medical-history-fields.js`, `js/plan/plan-form-state.js`, `js/plan/plan-price-totals.js`, `js/plan/plan-teeth-chart.js`, `js/plan/plan-item-options.js`, `js/plan/plan-section-cards.js`, `js/plan/plan-form-render.js`, `js/plan/plan-form-recalc.js`, `js/plan/plan-save-and-drafts.js`, `js/pdf/pdf-draw-helpers.js`, `js/pdf/pdf-price-lines.js`, `js/pdf/pdf-section-row.js`, `js/pdf/pdf-page-blocks.js`, `js/pdf/pdf-file-builder.js`, `js/core/server-api-call.js`, `js/core/firestore-backend.js`, `js/core/server-request-queue.js`, `js/plan/plan-confirm-preview.js`, `js/core/background-send-queue.js`, `js/plan/plan-submit-finalize.js`, `js/archive/plan-archive-list.js`, `js/manager/price-settings-form.js`, `js/core/role-home-and-polling.js`, `js/tasks/task-list-render.js`, `js/reception/patient-queue-list.js`, `js/reception/patient-intake-form.js`, `js/core/view-switching.js`, `js/consultant/plan-patient-photo.js`, `js/auth/login-and-session.js`, `js/core/main-click-actions.js`, `js/plan/plan-form-input-events.js`, `js/surgery/surgery-plan-and-cost.js`, `js/surgery/surgery-day-page.js`, `js/surgery/surgery-treatment-picker.js`, `js/surgery/session-implant-form.js`, `js/surgery/surgery-session-save.js`, `js/surgery/surgery-reports-download.js`, `js/surgery/surgery-day-events.js`, `js/inventory/implant-stock-list.js`, `js/inventory/stock-item-sheets.js`, `js/ui/theme-and-patient-messages.js`, `js/archive/patient-file-timeline.js`, `js/surgery/session-suture-second-fixture.js`, `js/archive/patient-file-render.js`, `js/archive/archive-filters-patient-summary.js`, `js/core/treatment-labels-jalali-dates.js`, `js/appointments/appointment-calendar.js`, `js/appointments/appointment-form.js`, `js/prosthesis/prosthesis-board.js`, `js/lab/lab-panel-render.js`, `js/archive/patient-file-tabs.js`, `js/finance/patient-file-payments.js`, `js/finance/installment-cheque-plan.js`, `js/finance/cheque-print-form.js`, `js/lab/lab-order-send.js`, `js/archive/file-appointments-patient-link.js`, `js/consultant/undecided-plans-due-cheques.js`, `js/consultant/consent-signature-sheet.js`, `js/manager/manager-dashboard.js`, `js/core/browser-back-navigation.js`, `js/consultant/plan-patient-summary-card.js`, `js/finance/surgery-difference-settlement.js`, `js/prosthesis/prosthesis-day-list.js`, `js/prosthesis/abutment-pontic-map.js`, `js/finance/patient-cheque-list-print.js`, `js/archive/patient-images.js`, `js/manager/staff-accounts-change-log.js`, `js/reception/online-intake-form.js`, `js/surgery/post-op-instructions.js`, `js/tasks/win-back-patients.js`, `js/manager/staff-attendance-performance.js`, `js/finance/daily-cash-expenses.js`, `js/core/excel-file-writer.js`, `js/finance/finance-table-export.js`, `js/finance/finance-panel-dashboard.js`, `js/finance/finance-invoices.js`, `js/finance/finance-receipts-payments.js`, `js/finance/finance-cheques-banks-shares.js`, `js/finance/finance-payroll.js`, `js/finance/finance-journal-ledgers.js`, `js/finance/finance-statements-budget-tax.js`, `js/finance/finance-settings-form.js`, `js/finance/accounting-form-events.js`, `js/core/section-view-switch.js`, `js/appointments/today-appointment-lists.js`, `js/core/calendar-file-click-events.js`, `js/finance/patient-payment-add.js`, `js/core/form-input-app-install.js`, `js/ui/home-tile-lists.js`, `js/ui/home-tile-navigation.js`, `js/surgery/surgery-discharge-list.js`, `js/surgery/surgery-queue-checkups.js`, `js/finance/plan-discount-cheques.js`, `js/consultant/payment-collection-sheet.js`, `js/plan/extra-plan-picker.js`, `js/tasks/my-work-queue.js`, `js/pdf/patient-file-pdf.js`, `js/finance/cash-refund-settlement.js`, `js/tasks/missed-visit-tasks.js`, `js/ui/tile-icons.js`, `js/archive/patient-path-bar.js`, `js/appointments/appointment-status-undo.js`, `js/appointments/tomorrow-reminder-sheet.js`, `js/ui/notifications-hints-status.js`, `js/finance/card-reader-tracking.js`, `js/consultant/previous-payments-loader.js`, `js/surgery/partial-surgery-stop.js`, `js/archive/patient-history-tab.js`, `js/reception/reception-booking-lists.js`, `js/prosthesis/prosthesis-workflow-rules.js`, `js/prosthesis/patient-prosthesis-tab.js`, `js/prosthesis/prosthesis-action-forms.js`, `js/lab/prosthesis-lab-order-form.js`, `js/inventory/inventory-report-filters.js`, `js/inventory/inventory-report-view.js`, `js/inventory/inventory-report-tables.js`, `js/inventory/inventory-report-export.js`, `js/inventory/purchase-receipt-form.js`, `js/inventory/stock-count-session.js`, `js/inventory/purchase-order-list.js`, `js/inventory/inventory-screen-events.js`, `js/manager/management-report-view.js`, `js/manager/management-report-tables.js`, `js/manager/management-report-export.js`, `js/consultant/deposit-only-payment.js`, `js/surgery/assistant-tooth-split.js`, `js/surgery/implant-failure-form.js`, `js/ui/role-update-notice.js`, `js/manager/assistant-work-report.js`, `js/plan/duplicate-crown-check.js`, `js/inventory/storekeeper-purchase-costs.js`, `js/lab/lab-workflow-helpers.js`, `js/lab/lab-workbench-list.js`, `js/lab/lab-order-sheet-open.js`, `js/lab/lab-order-detail-sheet.js`, `js/lab/lab-file-transfer.js`, `js/lab/lab-order-start-sheet.js`, `js/lab/lab-step-actions.js`, `js/lab/lab-order-print-label.js`, `js/lab/lab-returns-and-definitions.js`, `js/lab/lab-scan-viewer.js`, `js/manager/lab-staff-account-fields.js`, `js/lab/lab-order-click-actions.js`, `js/prosthesis/prosthesis-referral.js`, `js/ui/sheet-close-and-drafts.js`, `js/prosthesis/prosthesis-session.js`, `js/lab/work-order-sheet-form.js`, `js/lab/work-order-sheet-image.js`, `js/lab/work-order-sheet-actions.js`, `js/lab/work-order-voice-notes.js`, `js/lab/lab-stage-cards-and-search.js`, `js/lab/lab-new-order-form.js`, `js/lab/work-order-sheet-choices.js`, `js/finance/excel-reports-menu.js`, `js/finance/excel-entry-form.js`, `js/finance/day-works-sheet.js`, `js/finance/excel-sheet-reports.js`, `js/finance/tariff-tables.js`, `js/inventory/implant-chart-and-consignment.js`, `js/inventory/fixed-assets.js`, `js/inventory/kits-and-consumables.js`, `js/inventory/inventory-extra-actions.js`, `js/lab/lab-side-menu.js`, `js/lab/lab-order-badges-and-notices.js`, `js/lab/lab-orders-list.js`, `js/lab/lab-order-edit-form.js`, `js/lab/lab-invoice-form.js`, `js/lab/lab-staff-definitions.js`, `js/lab/lab-account-definitions.js`, `js/lab/lab-boxes-and-price-lists.js`, `js/lab/lab-ledger-and-reports.js`, `js/lab/lab-settings-and-files.js`, `js/lab/lab-menu-click-actions.js`, `js/appointments/appointment-modes-and-list.js`, `js/reception/send-to-doctor-sheet.js`, `js/ui/show-more-lists.js`, `js/surgery/consent-extra-clauses.js`, `js/archive/patient-file-number.js`, `js/archive/patient-stage-notes.js`, `js/archive/paper-file-form.js`, `js/archive/patient-file-extras.js`, `js/archive/paper-file-visits.js`, `js/reception/section-calendars.js`, `js/ui/jalali-date-picker.js`, `js/finance/payment-warning-reason.js`, `js/consultant/price-quote.js`, `js/archive/before-after-photos.js`, `js/finance/refunds-and-approvals.js`, `js/surgery/surgery-not-done.js`, `js/lab/lab-tooth-cross-and-brands.js`, `js/lab/lab-orders-filters-and-columns.js`, `js/lab/lab-order-row-menu.js`, `js/lab/lab-workbench-view.js`, `js/lab/lab-workbench-step-actions.js`, `js/lab/lab-account-ledger.js`, `js/lab/lab-invoices-and-receipts.js`, `js/lab/lab-screen-click-events.js`, `js/prosthesis/missing-lab-order-list.js`, `js/plan/stale-plan-copy-recovery.js`, `js/inventory/inventory-catalog-matching.js`, `js/ui/confirm-dialog.js`, `js/manager/staff-action-labels.js`, `js/ui/screen-text-and-labels.js`, `js/ui/tile-strip-and-form-fold.js`, `js/other-clinics/other-clinic-data-and-tabs.js`, `js/other-clinics/other-clinic-work-form.js`, `js/other-clinics/other-clinic-income-report.js`, `js/other-clinics/other-clinic-receipts.js`, `js/other-clinics/other-clinic-tariff-form.js`, `js/other-clinics/other-clinic-screen-events.js`, `js/archive/paper-surgery-page.js`, `js/archive/paper-surgery-save.js`, `js/finance/payment-account-cheque-kind.js`, `js/archive/paper-surgery-cost.js`, `js/ui/screen-title-and-sticky-lists.js`, `js/archive/paper-treatment-dates.js`, `js/archive/paper-file-treatment-catalog.js`, `js/archive/paper-file-load.js`, `js/archive/paper-file-open-and-menu.js`, `js/archive/paper-file-session-line.js`, `js/archive/paper-file-treatment-panels.js`, `js/archive/paper-file-money.js`, `js/archive/paper-file-form-render.js`, `js/archive/paper-file-form-events.js`, `js/archive/paper-file-save.js`, `js/pdf/paper-file-pdf.js`, `js/ui/date-picker-year-month.js`, `js/reception/patient-left-and-send-back.js`, `js/prosthesis/lab-purpose-and-decision-doctor.js`, `js/finance/money-input-checks.js`, `js/ui/role-tile-adjustments.js`, `js/finance/payment-entry-box.js`, `js/ui/searchable-select-picker.js`, `js/lab/lab-centers-and-doctors.js`, `js/lab/lab-order-center-and-required.js`, `js/lab/lab-file-upload-progress.js`, `js/lab/lab-step-department-change.js`, `js/lab/lab-box-contents.js`, `js/lab/lab-definition-process-delete.js`, `js/lab/lab-activity-log.js`, `js/other-clinics/other-clinic-patient-page.js`, `js/other-clinics/other-clinic-session-form.js`, `js/other-clinics/other-clinic-patient-events.js`, `js/core/app-startup.js` |
+| `js/core/001-perf1.js` | `js/core/sections-and-format-helpers.js`, `js/plan/medical-history-fields.js`, `js/plan/plan-form-state.js`, `js/plan/plan-price-totals.js`, `js/plan/plan-teeth-chart.js`, `js/plan/plan-item-options.js`, `js/plan/plan-section-cards.js`, `js/plan/plan-form-render.js`, `js/plan/plan-form-recalc.js`, `js/plan/plan-save-and-drafts.js`, `js/pdf/pdf-draw-helpers.js`, `js/pdf/pdf-price-lines.js`, `js/pdf/pdf-section-row.js`, `js/pdf/pdf-page-blocks.js`, `js/pdf/pdf-file-builder.js`, `js/core/server-api-call.js`, `js/core/firestore-backend.js`, `js/core/server-request-queue.js`, `js/plan/plan-confirm-preview.js`, `js/core/background-send-queue.js`, `js/plan/plan-submit-finalize.js`, `js/archive/plan-archive-list.js`, `js/manager/price-settings-form.js`, `js/core/role-home-and-polling.js`, `js/tasks/task-list-render.js`, `js/reception/patient-queue-list.js`, `js/reception/patient-intake-form.js`, `js/core/view-switching.js`, `js/consultant/plan-patient-photo.js`, `js/auth/login-and-session.js`, `js/core/main-click-actions.js`, `js/plan/plan-form-input-events.js`, `js/surgery/surgery-plan-and-cost.js`, `js/surgery/surgery-day-page.js`, `js/surgery/surgery-treatment-picker.js`, `js/surgery/session-implant-form.js`, `js/surgery/surgery-session-save.js`, `js/surgery/surgery-reports-download.js`, `js/surgery/surgery-day-events.js`, `js/inventory/implant-stock-list.js`, `js/inventory/stock-item-sheets.js`, `js/ui/theme-and-patient-messages.js`, `js/archive/patient-file-timeline.js`, `js/surgery/session-suture-second-fixture.js`, `js/archive/patient-file-render.js`, `js/archive/archive-filters-patient-summary.js`, `js/core/treatment-labels-jalali-dates.js`, `js/appointments/appointment-calendar.js`, `js/appointments/appointment-form.js`, `js/prosthesis/prosthesis-board.js`, `js/lab/lab-panel-render.js`, `js/archive/patient-file-tabs.js`, `js/finance/patient-file-payments.js`, `js/finance/installment-cheque-plan.js`, `js/finance/cheque-print-form.js`, `js/lab/lab-order-send.js`, `js/archive/file-appointments-patient-link.js`, `js/consultant/undecided-plans-due-cheques.js`, `js/consultant/consent-signature-sheet.js`, `js/manager/manager-dashboard.js`, `js/core/browser-back-navigation.js`, `js/consultant/plan-patient-summary-card.js`, `js/finance/surgery-difference-settlement.js`, `js/prosthesis/prosthesis-day-list.js`, `js/prosthesis/abutment-pontic-map.js`, `js/finance/patient-cheque-list-print.js`, `js/archive/patient-images.js`, `js/manager/staff-accounts-change-log.js`, `js/reception/online-intake-form.js`, `js/surgery/post-op-instructions.js`, `js/tasks/win-back-patients.js`, `js/manager/staff-attendance-performance.js`, `js/finance/daily-cash-expenses.js`, `js/core/excel-file-writer.js`, `js/finance/finance-table-export.js`, `js/finance/finance-panel-dashboard.js`, `js/finance/finance-invoices.js`, `js/finance/finance-receipts-payments.js`, `js/finance/finance-cheques-banks-shares.js`, `js/finance/finance-payroll.js`, `js/finance/finance-journal-ledgers.js`, `js/finance/finance-statements-budget-tax.js`, `js/finance/finance-settings-form.js`, `js/finance/accounting-form-events.js`, `js/core/section-view-switch.js`, `js/appointments/today-appointment-lists.js`, `js/core/calendar-file-click-events.js`, `js/finance/patient-payment-add.js`, `js/core/form-input-app-install.js`, `js/ui/home-tile-lists.js`, `js/ui/home-tile-navigation.js`, `js/surgery/surgery-discharge-list.js`, `js/surgery/surgery-queue-checkups.js`, `js/finance/plan-discount-cheques.js`, `js/consultant/payment-collection-sheet.js`, `js/plan/extra-plan-picker.js`, `js/tasks/my-work-queue.js`, `js/pdf/patient-file-pdf.js`, `js/finance/cash-refund-settlement.js`, `js/tasks/missed-visit-tasks.js`, `js/ui/tile-icons.js`, `js/archive/patient-path-bar.js`, `js/appointments/appointment-status-undo.js`, `js/appointments/tomorrow-reminder-sheet.js`, `js/ui/notifications-hints-status.js`, `js/finance/card-reader-tracking.js`, `js/consultant/previous-payments-loader.js`, `js/surgery/partial-surgery-stop.js`, `js/archive/patient-history-tab.js`, `js/reception/reception-booking-lists.js`, `js/auth/shared-password-settings.js`, `js/prosthesis/prosthesis-workflow-rules.js`, `js/prosthesis/patient-prosthesis-tab.js`, `js/prosthesis/prosthesis-action-forms.js`, `js/lab/prosthesis-lab-order-form.js`, `js/inventory/inventory-report-filters.js`, `js/inventory/inventory-report-view.js`, `js/inventory/inventory-report-tables.js`, `js/inventory/inventory-report-export.js`, `js/inventory/purchase-receipt-form.js`, `js/inventory/stock-count-session.js`, `js/inventory/purchase-order-list.js`, `js/inventory/inventory-screen-events.js`, `js/manager/management-report-view.js`, `js/manager/management-report-tables.js`, `js/manager/management-report-export.js`, `js/consultant/deposit-only-payment.js`, `js/surgery/assistant-tooth-split.js`, `js/surgery/implant-failure-form.js`, `js/ui/role-update-notice.js`, `js/plan/duplicate-crown-check.js`, `js/inventory/storekeeper-purchase-costs.js`, `js/lab/lab-workflow-helpers.js`, `js/lab/lab-workbench-list.js`, `js/lab/lab-order-sheet-open.js`, `js/lab/lab-order-detail-sheet.js`, `js/lab/lab-file-transfer.js`, `js/lab/lab-order-start-sheet.js`, `js/lab/lab-step-actions.js`, `js/lab/lab-order-print-label.js`, `js/lab/lab-returns-and-definitions.js`, `js/lab/lab-scan-viewer.js`, `js/manager/lab-staff-account-fields.js`, `js/lab/lab-order-click-actions.js`, `js/prosthesis/prosthesis-referral.js`, `js/ui/sheet-close-and-drafts.js`, `js/prosthesis/prosthesis-session.js`, `js/lab/work-order-sheet-form.js`, `js/lab/work-order-sheet-image.js`, `js/lab/work-order-sheet-actions.js`, `js/lab/work-order-voice-notes.js`, `js/lab/lab-stage-cards-and-search.js`, `js/lab/lab-new-order-form.js`, `js/lab/work-order-sheet-choices.js`, `js/finance/excel-reports-menu.js`, `js/finance/excel-entry-form.js`, `js/finance/day-works-sheet.js`, `js/finance/excel-sheet-reports.js`, `js/finance/tariff-tables.js`, `js/inventory/implant-chart-and-consignment.js`, `js/inventory/fixed-assets.js`, `js/inventory/kits-and-consumables.js`, `js/inventory/inventory-extra-actions.js`, `js/lab/lab-side-menu.js`, `js/lab/lab-order-badges-and-notices.js`, `js/lab/lab-orders-list.js`, `js/lab/lab-order-edit-form.js`, `js/lab/lab-invoice-form.js`, `js/lab/lab-staff-definitions.js`, `js/lab/lab-account-definitions.js`, `js/lab/lab-boxes-and-price-lists.js`, `js/lab/lab-ledger-and-reports.js`, `js/lab/lab-settings-and-files.js`, `js/lab/lab-menu-click-actions.js`, `js/appointments/appointment-modes-and-list.js`, `js/reception/send-to-doctor-sheet.js`, `js/ui/show-more-lists.js`, `js/surgery/consent-extra-clauses.js`, `js/archive/patient-file-number.js`, `js/archive/patient-stage-notes.js`, `js/archive/paper-file-form.js`, `js/archive/patient-file-extras.js`, `js/archive/paper-file-visits.js`, `js/reception/section-calendars.js`, `js/ui/jalali-date-picker.js`, `js/finance/payment-warning-reason.js`, `js/consultant/price-quote.js`, `js/archive/before-after-photos.js`, `js/finance/refunds-and-approvals.js`, `js/surgery/surgery-not-done.js`, `js/lab/lab-tooth-cross-and-brands.js`, `js/lab/lab-orders-filters-and-columns.js`, `js/lab/lab-order-row-menu.js`, `js/lab/lab-workbench-view.js`, `js/lab/lab-workbench-step-actions.js`, `js/lab/lab-account-ledger.js`, `js/lab/lab-invoices-and-receipts.js`, `js/lab/lab-screen-click-events.js`, `js/prosthesis/missing-lab-order-list.js`, `js/plan/stale-plan-copy-recovery.js`, `js/inventory/inventory-catalog-matching.js`, `js/ui/confirm-dialog.js`, `js/ui/screen-text-and-labels.js`, `js/ui/tile-strip-and-form-fold.js`, `js/other-clinics/other-clinic-data-and-tabs.js`, `js/other-clinics/other-clinic-work-form.js`, `js/other-clinics/other-clinic-income-report.js`, `js/other-clinics/other-clinic-receipts.js`, `js/other-clinics/other-clinic-tariff-form.js`, `js/other-clinics/other-clinic-screen-events.js`, `js/archive/paper-surgery-page.js`, `js/archive/paper-surgery-save.js`, `js/finance/payment-account-cheque-kind.js`, `js/archive/paper-surgery-cost.js`, `js/ui/screen-title-and-sticky-lists.js`, `js/archive/paper-treatment-dates.js`, `js/archive/paper-file-treatment-catalog.js`, `js/archive/paper-file-load.js`, `js/archive/paper-file-open-and-menu.js`, `js/archive/paper-file-session-line.js`, `js/archive/paper-file-treatment-panels.js`, `js/archive/paper-file-money.js`, `js/archive/paper-file-form-render.js`, `js/archive/paper-file-form-events.js`, `js/archive/paper-file-save.js`, `js/pdf/paper-file-pdf.js`, `js/ui/date-picker-year-month.js`, `js/reception/patient-left-and-send-back.js`, `js/prosthesis/lab-purpose-and-decision-doctor.js`, `js/finance/money-input-checks.js`, `js/ui/role-tile-adjustments.js`, `js/finance/payment-entry-box.js`, `js/ui/searchable-select-picker.js`, `js/lab/lab-centers-and-doctors.js`, `js/lab/lab-order-center-and-required.js`, `js/lab/lab-file-upload-progress.js`, `js/lab/lab-step-department-change.js`, `js/lab/lab-box-contents.js`, `js/lab/lab-definition-process-delete.js`, `js/lab/lab-activity-log.js`, `js/other-clinics/other-clinic-patient-page.js`, `js/other-clinics/other-clinic-session-form.js`, `js/other-clinics/other-clinic-patient-events.js`, `js/core/app-startup.js` |
 
 Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.js`, `js/archive/030-arc16.js`, `js/archive/078-m30.js`, `js/consultant/056-m8.js`, `js/consultant/065-m17.js`, `js/consultant/122-m54b.js`, `js/finance/100-m43e.js`, `js/inventory/048-a17.js`, `js/lab/036-pk6.js`, `js/plan/038-q1.js`, `js/plan/040-q3.js`, `js/surgery/094-m42e.js`, `js/surgery/105-m45b.js`, `js/tasks/120-m53b.js`, `js/ui/035-pk5.js`, `js/ui/037-pk7.js`, `js/ui/061-m13.js`, `js/ui/092-m42c.js`
 
@@ -142,7 +142,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `a6DueDef` | `defaultPaperFileDueDate` |
 | `a6DueUpd` | `updatePaperFileDueDate` |
 | `a6From` | `paperFileFromRecord` |
-| `a6FromCore` | `paperFileFromRecordBase` |
+| `a6FromCore` | `buildPaperFileState` |
 | `a6Group` | `paperTreatmentGroupHTML` |
 | `a6Input` | `handlePaperFileInput` |
 | `a6Legacy` | `convertLegacyPaperLines` |
@@ -159,9 +159,9 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `a6PayRow` | `paperFilePaymentRowHTML` |
 | `a6Pdf` | `buildPaperFilePdf` |
 | `a6Render` | `renderPaperFile` |
-| `a6RenderCore` | `renderPaperFileBase` |
+| `a6RenderCore` | `drawPaperFileForm` |
 | `a6Save` | `savePaperFileForm` |
-| `a6SaveCore` | `savePaperFileFormBase` |
+| `a6SaveCore` | `validateAndSendPaperFile` |
 | `a6StOpts` | `paperFileStageOptionsHTML` |
 | `a6TabHTML` | `paperFileCostTableHTML` |
 | `a6Teeth` | `paperLineTeethHTML` |
@@ -253,7 +253,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `discPct` | `cashDiscountPercent` |
 | `dm3Home` | `showRoleHomeTiles` |
 | `dm4Cur` | `currentFinanceMenuKey` |
-| `dm4CurBase` | `currentFinanceMenuKeyBase` |
+| `dm4CurBase` | `getOpenFinancePageKey` |
 | `dm4Draw` | `renderFinanceSideMenu` |
 | `dm4Go` | `goToFinanceSection` |
 | `dm4Menu` | `financeMenuGroups` |
@@ -484,7 +484,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `impDel` | `deleteSessionImplant` |
 | `impKeys` | `sessionImplantTeeth` |
 | `impSave` | `saveSessionImplant` |
-| `impSaveCore` | `saveSessionImplantBase` |
+| `impSaveCore` | `storeImplantFormValues` |
 | `impStock` | `renderImplantStockHint` |
 | `impSync` | `syncImplantForm` |
 | `impTable` | `implantTablePdfBlock` |
@@ -694,7 +694,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `loadAttPerf` | `loadAttendanceReport` |
 | `loadCal` | `loadCalendar` |
 | `loadCash` | `loadDailyCash` |
-| `loadCashCore` | `loadDailyCashBase` |
+| `loadCashCore` | `loadDailyCash` |
 | `loadDash` | `loadManagerDashboard` |
 | `loadFin` | `loadFinancePanel` |
 | `loadPday` | `loadProsthesisDayBoard` |
@@ -709,13 +709,13 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `m11Mode` | `renderTreatmentScopeChips` |
 | `m11Prep` | `fillConsultantPlanDefaults` |
 | `m11Vis` | `updateUnselectedTreatments` |
-| `m11VisCore` | `updateUnselectedTreatmentsCore` |
+| `m11VisCore` | `hideUnselectedTreatmentCards` |
 | `m12Deco` | `markChequeMismatchCards` |
 | `m12SumUI` | `updateCollectionChequeSum` |
 | `m14Box` | `ensureShareSettingsBox` |
 | `m14Load` | `loadShareSettings` |
 | `m14Render` | `renderShareSettings` |
-| `m14RenderCore` | `renderShareSettingsCore` |
+| `m14RenderCore` | `drawShareSettingsTable` |
 | `m15Amt` | `fullArchImplantAmount` |
 | `m18Sheet` | `ensureTaskOutcomeSheet` |
 | `m19Pdf` | `downloadOtherClinicPlanPdf` |
@@ -745,9 +745,9 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `m2Sync` | `syncFullArchImplantLines` |
 | `m2Tot` | `updateFullArchTotals` |
 | `m31Cards` | `renderExtraSurgeryCards` |
-| `m31CardsCore` | `renderExtraSurgeryCardsBase` |
+| `m31CardsCore` | `renderExtraSurgeryCards` |
 | `m31Chips` | `renderExtraSurgeryChips` |
-| `m31ChipsCore` | `renderExtraSurgeryChipsBase` |
+| `m31ChipsCore` | `renderExtraSurgeryChips` |
 | `m31Keep` | `saveOtherTreatmentsDraft` |
 | `m31OthCard` | `otherTreatmentsCardHtml` |
 | `m31PfCard` | `earlyFailureCardHtml` |
@@ -791,7 +791,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `m48File` | `addFileBannerAndPenNotes` |
 | `m48GenCan` | `canRequestGeneralVisit` |
 | `m48GenMount` | `mountGeneralVisitCard` |
-| `m48GenMountCore` | `mountGeneralVisitCardCore` |
+| `m48GenMountCore` | `drawGeneralVisitCard` |
 | `m48Hint` | `showMoneyInWords` |
 | `m48More` | `updateUnselectedTreatmentsButton` |
 | `m48NoteBlocks` | `buildPdfNoteBlocks` |
@@ -841,7 +841,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `mqLater` | `laterTodayAppointments` |
 | `mqNotify` | `notifyNewWork` |
 | `mrApply` | `applyManagementReports` |
-| `mrApplyCore` | `applyManagementReportsCore` |
+| `mrApplyCore` | `showReportsOrDashboard` |
 | `mrByMon` | `groupRowsByMonth` |
 | `mrExcel` | `exportManagementExcel` |
 | `mrFiltHTML` | `managementFilterHtml` |
@@ -1094,7 +1094,7 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `renderConx` | `renderDueChequesUndecided` |
 | `renderDash` | `renderManagerDashboard` |
 | `renderFile` | `renderPatientFile` |
-| `renderFileCore` | `renderPatientFileBase` |
+| `renderFileCore` | `drawPatientFileSheet` |
 | `renderFilt` | `renderArchiveFilters` |
 | `renderImps` | `renderSessionImplants` |
 | `renderIntake` | `renderOnlineIntakes` |
@@ -1102,14 +1102,14 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `renderKpi` | `renderOverviewStrip` |
 | `renderLab` | `renderLabPanel` |
 | `renderMyQ` | `renderWorkQueue` |
-| `renderMyQCore` | `renderWorkQueueCore` |
+| `renderMyQCore` | `drawWorkQueue` |
 | `renderPday` | `renderProsthesisDay` |
 | `renderPi` | `renderIdleProsthesisList` |
 | `renderPick` | `renderSurgeryPicker` |
 | `renderPlanSw` | `renderPlanSwitch` |
 | `renderPros` | `renderProsthesisBoard` |
 | `renderQ` | `renderQueue` |
-| `renderQCore` | `renderQueueBase` |
+| `renderQCore` | `drawRoleQueue` |
 | `renderRecepAppts` | `renderReceptionAppointments` |
 | `renderRecepBar` | `renderReceptionTabBar` |
 | `renderRx` | `renderPostOpTemplates` |
@@ -1157,13 +1157,13 @@ Removed (comments only, no code): `js/archive/019-msg2.js`, `js/archive/020-gd2.
 | `surgActual` | `surgeryActualCost` |
 | `surgBlocks` | `surgeryReportPdfBlocks` |
 | `surgCommit` | `commitSurgerySession` |
-| `surgCommitCore` | `commitSurgerySessionBase` |
+| `surgCommitCore` | `commitSurgerySession` |
 | `surgDownload` | `downloadSurgeryDocument` |
 | `surgPlanned` | `surgeryPlannedCost` |
 | `surgRecord` | `loadSurgeryRecord` |
 | `surgReportPDF` | `buildSurgeryReportPdf` |
 | `surgSave` | `reviewSurgerySession` |
-| `surgSaveCore` | `reviewSurgerySessionBase` |
+| `surgSaveCore` | `buildSurgerySessionReview` |
 | `tehNow` | `tehranMinutesNow` |
 | `tidySecs` | `tidyReceptionSections` |
 | `tnTeeth` | `itemToothList` |

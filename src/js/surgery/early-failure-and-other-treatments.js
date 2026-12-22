@@ -17,15 +17,17 @@ function otherTreatmentsCardHtml(){const L=SURG.oth&&SURG.oth.length?SURG.oth:(S
   ${L.map((o,i)=>`<div class="m31or"><input data-m31on="${i}" maxlength="80" placeholder="نام درمان" value="${esc(o.t||'')}" aria-label="نام درمان ${fa(i+1)}"><input data-m31oa="${i}" inputmode="numeric" class="price" placeholder="مبلغ (تومان)" value="${esc(o.amt?fmtInput(String(num(o.amt))):'')}" aria-label="مبلغ ${fa(i+1)}"><button type="button" class="btn sm ghost" data-m31ox="${i}" aria-label="حذف ردیف ${fa(i+1)}">×</button></div>`).join('')}
   <div class="acts"><button type="button" class="btn sm ghost" data-m31oadd="1"${L.length>=20?' disabled':''}>+ ردیف دیگر</button><span class="note" id="m31OSum">${m31OthSum()}</span></div></section>`}
 const m31OthSum=()=>{const s=m31OthList().reduce((a,o)=>a+o.amt,0);return s?'جمع: '+fa(s)+' تومان':''};
-/* renderExtraSurgeryCardsBase, renderExtraSurgeryChipsBase: the bases of renderExtraSurgeryCards / renderExtraSurgeryChips (they return early); m46c's label «سایر خدمات» (and the extras of each row) always ran after them */
-function renderExtraSurgeryCardsBase(){try{if(!SURG)return;const W=$('surgSecs');if(!W)return;W.querySelectorAll('.m31c').forEach(e=>e.remove());if(SURG.m31pf)W.insertAdjacentHTML('afterbegin',earlyFailureCardHtml());if(SURG.m31oth)W.insertAdjacentHTML('beforeend',otherTreatmentsCardHtml())}catch(e){}}
-function renderExtraSurgeryChipsBase(){try{if(!SURG)return;const A=$('sgPick'),B=$('sgPick2');if(!A||!B)return;document.querySelectorAll('#sgPick [data-m31pf],#sgPick2 [data-m31pf],#sgPick2 [data-m31oth]').forEach(e=>e.remove());
+/* the «فیل اولیه» and «سایر خدمات» cards of the surgery day, with the teeth / count / doctor of each row */
+function renderExtraSurgeryCards(){
+  try{const W=SURG&&$('surgSecs');if(W){W.querySelectorAll('.m31c').forEach(e=>e.remove());if(SURG.m31pf)W.insertAdjacentHTML('afterbegin',earlyFailureCardHtml());if(SURG.m31oth)W.insertAdjacentHTML('beforeend',otherTreatmentsCardHtml())}}catch(e){}
+  renameOtherTreatments();renderOtherTreatmentDetails()}
+/* the buttons that open those two cards, in the treatment lists of the surgery day */
+function renderExtraSurgeryChips(){
+  try{const A=SURG&&$('sgPick'),B=SURG&&$('sgPick2');if(A&&B){document.querySelectorAll('#sgPick [data-m31pf],#sgPick2 [data-m31pf],#sgPick2 [data-m31oth]').forEach(e=>e.remove());
   const nf=m31Fails().length,pf=`<button type="button" class="chip sgc${nf?' marked':''}" data-m31pf="1" aria-pressed="${!!SURG.m31pf}">فیل اولیه${nf?' ✓':''}</button>`,imp=document.querySelector('#sgPick [data-sgsec="imp"],#sgPick2 [data-sgsec="imp"]');
   if(imp)imp.insertAdjacentHTML('afterend',pf);else B.insertAdjacentHTML('beforeend',pf);
-  B.insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${m31OthAny()?' marked':''}" data-m31oth="1" aria-pressed="${!!SURG.m31oth}">سایر درمان‌ها${m31OthAny()?' ✓':''}</button>`)}catch(e){}}
-/* renderExtraSurgeryCards, renderExtraSurgeryChips: final versions — m46c (owner, 2026-11-17): the label «سایر خدمات» and the teeth / count / doctor of each row */
-function renderExtraSurgeryCards(){const r=renderExtraSurgeryCardsBase.apply(this,arguments);renameOtherTreatments();renderOtherTreatmentDetails();return r}
-function renderExtraSurgeryChips(){const r=renderExtraSurgeryChipsBase.apply(this,arguments);renameOtherTreatments();return r}
+  B.insertAdjacentHTML('beforeend',`<button type="button" class="chip sgc${m31OthAny()?' marked':''}" data-m31oth="1" aria-pressed="${!!SURG.m31oth}">سایر درمان‌ها${m31OthAny()?' ✓':''}</button>`)}}catch(e){}
+  renameOtherTreatments()}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m31pf],[data-m31oth],[data-m31t],[data-m31ox],[data-m31oadd]');if(!t||!SURG||t.disabled)return;
   if(t.dataset.m31pf){SURG.m31pf=!SURG.m31pf;renderSurgeryDay();const c=$('m31Pf');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(t.dataset.m31oth){SURG.m31oth=!SURG.m31oth;renderSurgeryDay();const c=$('m31Oth');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});const f=c.querySelector('[data-m31on]');if(f&&!f.value)try{f.focus({preventScroll:true})}catch(x){}}return}

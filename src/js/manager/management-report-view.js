@@ -17,9 +17,10 @@ const mrOn=()=>ROLE==='manager'&&TILE==='mrep';
 const mrPct=(a,b)=>b?Math.round(a/b*1000)/10:null;
 const mrDy=v=>v===null||v===undefined||v===''?'—':faD(String(v));
 const mrHM=m=>m===null||m===undefined?'—':faD(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
-/* ux6 (4): the manager dashboard «گزارش‌های مدیریتی» segment */
-function applyManagementReports(){let r;if(ROLE==='manager'&&TILE==='dash'&&UX6.mr){const t0=TILE;TILE='mrep';try{r=applyManagementReportsCore.apply(this,arguments)}finally{TILE=t0}}else r=applyManagementReportsCore.apply(this,arguments);try{renderDashboardReportSwitch()}catch(e){}return r}
-function applyManagementReportsCore(){const v=$('viewDash');if(!v||v.hidden)return;const on=mrOn();let B=$('mrBody');if(!B){B=document.createElement('div');B.id='mrBody';B.hidden=true;$('dBody').after(B)}
+/* the manager dashboard page; its «گزارش‌های مدیریتی» segment shows the reports as if their own tile were open */
+function applyManagementReports(){if(ROLE==='manager'&&TILE==='dash'&&UX6.mr){const t0=TILE;TILE='mrep';try{showReportsOrDashboard()}finally{TILE=t0}}else showReportsOrDashboard();try{renderDashboardReportSwitch()}catch(e){}}
+/* shows the reports or the dashboard, as the open tile (TILE) says */
+function showReportsOrDashboard(){const v=$('viewDash');if(!v||v.hidden)return;const on=mrOn();let B=$('mrBody');if(!B){B=document.createElement('div');B.id='mrBody';B.hidden=true;$('dBody').after(B)}
   $('dPer').hidden=on;$('dBody').hidden=on;$('dAt').hidden=on;B.hidden=!on;const h=v.querySelector('.dhead h2');if(h)h.textContent=on?'گزارش‌های مدیریتی':'داشبورد مدیریت';if(on)renderManagementReports()}
 function managementReportMonths(from,to){return jalaliMonthsBetween(from,to)}
 /* days → Jalali months (all months of the range, empty ones included) */

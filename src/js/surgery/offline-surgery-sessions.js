@@ -8,7 +8,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(Q));return true}catch(
 let RUN=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
 const tday=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
-/* commitSurgerySession (keep the session on this device) and openSurgeryDay (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
+/* commitSurgerySession (keeps the session on this device) and openSurgeryDay (no new session while one waits) reach Q, JUST, save and bar through window.m38 */
 async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
     try{await sendKeptSurgery('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
@@ -42,5 +42,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));
 setInterval(()=>{if(Q.some(o=>!o.err))run(false);else bar()},20000);
 setTimeout(()=>run(false),4000);});
-window.m38={q:()=>Q,run,bar,save,just:()=>JUST,setJust:v=>{JUST=v},setQ:v=>{Q=v},net:NET,role}; /* setQ, net, role: for api (js/core/001-perf1.js) */
+window.m38={q:()=>Q,run,bar,save,just:()=>JUST,setJust:v=>{JUST=v},setQ:v=>{Q=v},net:NET,role}; /* setQ, net, role: used by api() */
 })();

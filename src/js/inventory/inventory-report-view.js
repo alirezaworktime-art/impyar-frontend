@@ -1,9 +1,9 @@
 /* ---- view ---- */
 function updateInventorySegments(){const r=i2Read();document.querySelectorAll('[data-iseg="rep"],[data-iseg="po"]').forEach(b=>b.hidden=!r);document.querySelectorAll('[data-iseg="cnt"]').forEach(b=>b.hidden=!i2Write());
   if((!r&&['rep','po'].includes(INV.seg))||(!i2Write()&&INV.seg==='cnt'))INV.seg='fix';
-  /* i9 (was further down this file): the «ifin» segment only for the inventory role */
+  /* i9: the «ifin» segment only for the inventory role */
   document.querySelectorAll('[data-iseg="ifin"]').forEach(b=>b.hidden=!i9On());if(!i9On()&&INV.seg==='ifin')INV.seg='fix';
-  /* icat (was further down this file): the «icat» segment only for the inventory role */
+  /* the «icat» segment only for the inventory role */
   document.querySelectorAll('[data-iseg="icat"]').forEach(b=>b.hidden=ROLE!=='inventory');if(ROLE!=='inventory'&&INV.seg==='icat')INV.seg='fix'}
 /* the inventory page: draws the open segment (finance and catalogue draw themselves again on every call) */
 function renderInventoryView(B,force){const v=INV.seg;$('invTools').hidden=true;

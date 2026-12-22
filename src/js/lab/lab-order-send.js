@@ -2,7 +2,7 @@
 let LO=null;
 function placedImplantsOf(j){const out={};((j.surg||{}).sessions||[]).forEach(s=>Object.keys(s.imp||{}).forEach(k=>out[k]=s.imp[k]));return out}
 const LO_OPT={type:['روکش تک','بریج','اوردنچر','All-on-X','موقت'],mat:['زیرکونیا','PFM','E.max','PMMA'],abut:['آماده','سفارشی','مولتی‌یونیت','لوکیتور','بار'],ret:['پیچی','سمانی']};
-/* initLabOrderForm: lab order form: impression details and the work types' steps (live version; the earlier declaration here was dead) */
+/* the lab order form: impression details and the work types' steps */
 function initLabOrderForm(j){const imp=placedImplantsOf(j),teeth=Object.keys(imp),sys=[...new Set(teeth.map(k=>[imp[k].b,imp[k].sys].filter(Boolean).join(' ')).filter(Boolean))].join('، ');
   const r=fromDoc(PF.id,j.data||{}),pr=j.pros||{},t=pr2T(pr),st0=pr.stage||'impr',im=pr.imp||{},F=prosthesisLabStages(t);let fr=pr.after&&F.includes(pr.after)?pr.after:'';
   if(!fr){const n=nextProsthesisStage(t,PR2.TEST.includes(st0)||st0==='impr'?st0:'impr');fr=n&&n.st==='lab'&&F.includes(n.for)?n.for:(F.includes(LFOR_DEF[st0])?LFOR_DEF[st0]:F[0])}
@@ -16,9 +16,9 @@ function readLabOrderForm(){
   if(LO){const g=id=>($(id)||{}).value;['shade','sys','doc','note'].forEach(k=>{const v=g('lo_'+k);if(v!==undefined)LO[k]=v});
     const d=g('lo_due');if(d!==undefined){const iso=parseJalaliDate(d);LO.dueTxt=d;if(iso)LO.due=iso;else LO.due=''}}
   try{readWorkOrderSheet();applyWorkOrderSheet()}catch(e){}}
-/* sendLabOrder: checks in run order (the last-added layer first), then the send:
-   l8 required sheet fields; the prosthesis doctor must pick the stage; voice files go with the order (v9); h9 base teeth required;
-   map → order → the sheet image as an order file (h9); ponly abutment/pontic required (l4); the lab order form send: order + scans upload (l3) */
+/* sends the lab order. Checks in this order: required sheet fields (l8); the prosthesis doctor must pick the stage; a voice recording must be finished
+   and its files go with the order (v9); base teeth (h9); the tooth map is saved and the sheet image is added as an order file (h9);
+   abutment / pontic (l4); then the order and the scans are sent (l3) */
 async function sendLabOrder(t){if(LO&&LO.h9&&!checkLabOrderRequired('loMsg'))return;
   if(LO&&!LFOR[LO.for]){const m=$('loMsg');if(m){m.className='msg err';m.textContent='«ساخت برای» را انتخاب کنید: رزین پیچ‌شونده، رزین اباتمنت، کار نهایی یا اباتمنت.'}return}
   if(V9&&V9.on){alertMsg('اول ضبط صدا را تمام کنید.');return}if(LO&&LO.h9){const V=listVoiceFiles();LOF=LOF.filter(f=>!V9EXT.test(f.name)).concat(V)}

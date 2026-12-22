@@ -14,24 +14,8 @@ function renderIdleProsthesisList() { const L = $('piList'); if (L && ROLE === '
   L.innerHTML = R.length ? R.map(r => `<div class="item task kg-pr"><div class="row1"><div><div class="nm">${esc(r.name || '')}</div><div class="meta">${r.why}</div></div></div><div class="acts">${r.phone ? tel(r.phone) : ''}${r.act}</div></div>`).join('') : '<div class="empty">موردی نیست.</div>'; }
   /* psess (reception: today's prosthesis sessions) */try{renderTodayProsthesisSessions()}catch(e){}
   /* fix6a: «سفارش لاب ثبت نشده» on the prosthesis tile */try{renderMissingLabOrdersReception()}catch(e){} }
-const _pwRT = drawTiles; 
 /* «برگرداندن انصراف» on a booking task that was closed by bookLost */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('button[data-bkundo]'); if (!t || t.disabled) return; e.preventDefault(); e.stopImmediatePropagation();
   t.disabled = true; try { await api('bookUndo', { id: t.dataset.bkundo }); toast('انصراف برگردانده شد؛ بیمار دوباره در صف نوبت‌دهی است.'); pollQueue(true); } catch (err) { toast(err.message); } finally { t.disabled = false; } }, true);
 /* after a referral from a card, refresh the open file / calendar too */
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tosurg]'); if (!t) return; setTimeout(() => { try { if (PF && !$('pfSheet').hidden) refreshPatientFile(); } catch (x) { } try { if (!$('viewCal').hidden) loadCalendar(); } catch (x) { } }, 1200); });
-
-/* ---- sec6: the doctor sees settings read-only (only the prescription template, in «نسخه‌ها», is editable by the doctor) ---- */
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||t.id!=='tabSet')return;
-  const sh=$('sSheet');if(!sh)return;const ro=ROLE==='doctor';
-  sh.querySelectorAll('input,textarea,select').forEach(i=>{i.disabled=ro});
-  ['set_surgpw','set_invpw','set_labpw','set_mgrpw'].forEach(id=>{const i=$(id);if(!i)return;const h8=ro||id!=='set_mgrpw';const l=i.closest('label');if(l)l.hidden=h8;const n=$(id+'N');if(n)n.hidden=h8});
-  const sv=$('sSave');if(sv)sv.hidden=ro;
-  let n=$('sRoNote');if(!n){n=document.createElement('p');n.id='sRoNote';n.className='msg';sh.querySelector('.in h3').after(n)}
-  n.hidden=!ro;n.textContent=ro?'تنظیمات برای پزشک فقط خواندنی است. قالب نسخه و دستورات بعد از جراحی را از بخش «نسخه‌ها» ویرایش کنید.':''});
-
-/* ---------- sec7: manager changes the shared staff / doctor / consultant passwords from «کاربران» (the old password stops working) ---------- */
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-rolepw]');if(!t)return;const f=t.dataset.rolepw,i=$(t.dataset.rpin),m=$('uaRoleMsg'),v=i?i.value:'',L={staffPw:'منشی',docPw:'پزشک',consPw:'مشاور',surgPw:'دستیار جراحی',invPw:'انباردار',labPw:'لابراتوار',ocPw:'سایر کلینیک‌ها'}[f]||'';
-  if(v.length<8){m.className='msg err';m.textContent=`رمز ${L} حداقل ۸ حرف باشد.`;return}
-  t.disabled=true;try{await api('settings',{settings:{[f]:v}});i.value='';m.className='msg ok';m.textContent=`رمز مشترک ${L} عوض شد؛ رمز قبلی ${L} از همین حالا کار نمی‌کند.`}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}},true);});
-
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-tosurg]'); if (!t) return; setTimeout(() => { try { if (PF && !$('pfSheet').hidden) refreshPatientFile(); } catch (x) { } try { if (!$('viewCal').hidden) loadCalendar(); } catch (x) { } }, 1200); });});

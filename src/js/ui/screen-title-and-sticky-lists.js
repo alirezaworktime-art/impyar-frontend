@@ -5,7 +5,7 @@ function placeSurgeryPickLists(){const v=$('viewSurg');if(!v||v.hidden)return;co
 __onReady(()=>{addEventListener('scroll',()=>requestAnimationFrame(placeSurgeryPickLists),{passive:true});addEventListener('resize',placeSurgeryPickLists);});
 
 /* ---------- ttl1: the app-bar title names the section the user is in (not always «طرح درمان ایمپلنت») ---------- */
-/* currentScreenTitle: base + layers folded; the views' sections are created by those files, so the checks below are inert until each file has run */
+/* some of these pages and helpers belong to scripts that load later, so each is looked up before it is used */
 function currentScreenTitle(){
    { const el = $('viewDm6'); if (el && !el.hidden && !dm6Fin()) return DM6_ROLES[ROLE] || 'درخواست پرداخت' }
    if (typeof findOpenFinanceView === 'function' && findOpenFinanceView()) return 'مالی';

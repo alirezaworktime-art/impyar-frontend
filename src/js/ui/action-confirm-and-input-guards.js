@@ -15,7 +15,12 @@ const UX8_ASK=[
   {s:'button[data-p2op="skip"]',t:'رد شدن از مرحله',m:'از این مرحله‌ی پروتز رد شوید؟',ok:'بله، رد شو',danger:false},
   {s:'#photoDel',t:'حذف عکس بیمار',m:'عکس بیمار حذف شود؟',ok:'بله، حذف شود'},
   {s:'button[data-uact]',t:'غیرفعال کردن کاربر',m:'این کاربر غیرفعال شود؟ دیگر نمی‌تواند وارد شود.',ok:'بله، غیرفعال شود',when:t=>{try{const u=UA.users.find(x=>x.id===t.dataset.uact);return !!(u&&u.active)}catch(e){return false}}},
-  {s:'#tabOut',t:'خروج',m:'',ok:'خروج',when:t=>{try{const o=(OUTBOX||[]).filter(x=>!x.role||x.role===ROLE).length;t._ux8m=o?fa(o)+' مورد هنوز به سرور نرسیده و تا ورود دوباره‌ی همین نقش روی همین دستگاه ارسال نمی‌شود. خارج می‌شوید؟':(UX8.dirty?'چیزهایی که نوشته‌اید هنوز ثبت نشده و پاک می‌شود. خارج می‌شوید؟':'');return !!t._ux8m}catch(e){return false}}}
+  {s:'#tabOut',t:'خروج',m:'',ok:'خروج',when:t=>{try{const o=(OUTBOX||[]).filter(x=>!x.role||x.role===ROLE).length;t._ux8m=o?fa(o)+' مورد هنوز به سرور نرسیده و تا ورود دوباره‌ی همین نقش روی همین دستگاه ارسال نمی‌شود. خارج می‌شوید؟':(UX8.dirty?'چیزهایی که نوشته‌اید هنوز ثبت نشده و پاک می‌شود. خارج می‌شوید؟':'');return !!t._ux8m}catch(e){return false}}},
+  /* the cash box closes only the day whose totals are on the screen, and asks with expected vs counted */
+  {s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJalaliDate(v):tDay();
+    if(v&&!d){m.className='msg err';m.textContent='تاریخ صندوق درست نیست (مثل ۱۴۰۵/۰۸/۱۵).';t._ux8block=1;return true}
+    if(UX8.cashDay&&d!==UX8.cashDay){m.className='msg err';m.textContent='تاریخ عوض شده؛ اول «نمایش» را بزنید تا جمع همان روز دیده شود، بعد ببندید.';t._ux8block=1;return true}
+    t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(mnum($('ac_cnt').value))+'. بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}}
 ];
 __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.target.closest&&e.target;if(!el)return;let hit=null,t=null;
   for(const a of UX8_ASK){const x=el.closest(a.s);if(x&&!x.disabled&&(!a.when||a.when(x))){hit=a;t=x;break}}
@@ -30,11 +35,6 @@ __onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.ma
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn,button[id$="Go"],button[data-mvgo]');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
   const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(UX8_AMT)].find(i=>!i.disabled&&i.offsetParent&&fx7AmtBad(i.value));if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);});
-/* the cash box closes only the day whose totals are on the screen, and asks with expected vs counted */
-UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJalaliDate(v):tDay();
-  if(v&&!d){m.className='msg err';m.textContent='تاریخ صندوق درست نیست (مثل ۱۴۰۵/۰۸/۱۵).';t._ux8block=1;return true}
-  if(UX8.cashDay&&d!==UX8.cashDay){m.className='msg err';m.textContent='تاریخ عوض شده؛ اول «نمایش» را بزنید تا جمع همان روز دیده شود، بعد ببندید.';t._ux8block=1;return true}
-  t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(mnum($('ac_cnt').value))+'. بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});
 /* api guard: dates typed but not understood, tiny payments, past appointments / lab dates; stable ids for a retry after an error */
 const UX8_RAW={rcv:'mv_day',buy:'by_day',xfer:'xf_day'};
 const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};

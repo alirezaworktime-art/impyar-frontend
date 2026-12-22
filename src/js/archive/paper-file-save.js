@@ -1,25 +1,26 @@
 /* ---- save ---- */
-/* savePaperFileForm before js/ui/unsaved-changes-dialog.js wrapped it: checks of the later layers (m2 … ux7), then the base save */
-async function savePaperFileFormBase(btn,ack){
-  /* m2: save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
+/* checks every line, the money and the dates, sends the file and opens it; the first problem is shown and nothing is sent.
+   ack holds the answers to the server questions (same patient, same file number, changed total) */
+async function validateAndSendPaperFile(btn,ack){
+  /* save: rules of the kind; every base has brand and size (unless «فقط پروتز») */
   try { syncFullArchImplantLines(); const S = A6, o = m2Only(), m = $('a6Msg'), err = (t, sel) => { m.className = 'msg err'; m.textContent = t; const n = sel && document.querySelector(sel); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
     if (o) { const N = o === 'i' ? M2_NO_I : M2_NO_P, bad = S.lines.filter(l => !l.ax && N[l.k]); if (bad.length) return err(M2_ONLY[o] + ': «' + a6Lab(bad[0]) + '» در این نوع درمان نیست؛ آن را حذف کنید یا نوع درمان را عوض کنید.', `.a6l[data-l="${bad[0].id}"]`) }
     for (const l of S.lines.filter(x => M2_AX[x.k])) { if (!l.teeth.length && !num(l.n)) return err(a6Lab(l) + ': دندان‌های پایه را بزنید.', `.a6l[data-l="${l.id}"]`);
       if (o !== 'p') { const miss = arbMiss(l); if (miss.length) return err(a6Lab(l) + ': برای پایه‌ی ' + toothTxt(miss) + ' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).', `[data-arbt="${miss[0]}"][data-l="${l.id}"]`) } } } catch (e) {}
-  /* arc13: «مراحل پروتز» checks */
+  /* «مراحل پروتز» checks */
   try{const m=$('a6Msg'),bad=(t,l)=>{m.className='msg err';m.textContent=t;const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'})};
   for(const l of (A6&&A6.lines||[])){if(l.k!=='pros')continue;if(!A13_TN[l.ty])return bad('مراحل پروتز: نوع کار را انتخاب کنید.',l);
     if(A13_TEETH[l.ty]&&!l.teeth.length)return bad('مراحل پروتز ('+A13_TN[l.ty]+'): شماره‌ی پایه و پونتیک را روی شکل دندان‌ها بزنید.',l);
     if(l.ty==='cem'&&!A13_CEM[l.cem])return bad('مراحل پروتز (چسب مجدد): نوع چسب را انتخاب کنید.',l)}}catch(e){}
-  /* arc12: every re-implanted tooth needs brand and size */
+  /* every re-implanted tooth needs brand and size */
   try{for(const l of (A6&&A6.lines||[])){if(l.k!=='reimp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='ایمپلنت مجدد: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}
-  /* arc8 (3): no «پزشک پرونده»: the file doctor is the doctor of the first treatment */
+  /* no «پزشک پرونده»: the file doctor is the doctor of the first treatment */
   try { if (A6) { const f = A6.lines.slice().sort((a, b) => String(a.day).localeCompare(String(b.day)))[0]; A6.doc = (f && f.doc) || A6.doc || '' } } catch (e) { }
-  /* arc7: the type is chosen for the stage */
+  /* the type is chosen for the stage */
   try{if(A6)A6.type=A7_TYPE[A6.stage]||'fix'}catch(e){}
-  /* arcb1 (owner, 2026-11-05): every implant tooth needs brand and size */
+  /* every implant tooth needs brand and size */
   try{for(const l of (A6&&A6.lines||[])){if(l.k!=='imp')continue;const miss=arbMiss(l);if(miss.length){const m=$('a6Msg');m.className='msg err';m.textContent='پایه ایمپلنت: برای دندان '+toothTxt(miss)+' برند، قطر و طول را انتخاب کنید (روی دندان بزنید).';const n=document.querySelector(`[data-arbt="${miss[0]}"][data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}
-  /* ux7: one suture field for the paper file */
+  /* one suture field for the paper file */
   try{if(A6)A6.lines.forEach(l=>{l.sut=A6.sut||''})}catch(e){}
   const S=A6,m=$('a6Msg'),td=tDay();ack=ack||{};
   const err=(t,sel)=>{m.className='msg err';m.textContent=t;if(sel){const n=document.querySelector(sel);if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}}};
@@ -51,20 +52,20 @@ async function savePaperFileFormBase(btn,ack){
     if(s.startsWith('A6FILE|')){const p=s.split('|');if(await askInDialog({title:'شماره پرونده‌ی تکراری',msg:'شماره پرونده‌ی کاغذی '+faD(p[1])+' قبلاً برای «'+(p[2]||'بیمار دیگر')+'» ثبت شده است. باز هم ثبت شود؟',ok:'بله، ثبت شود',cancel:'نه، اصلاح می‌کنم'}))return savePaperFileForm(btn,Object.assign(ack,{ackFile:1}));return}
     if(s.startsWith('A6TOT|')){const p=s.split('|');if(await askInDialog({title:'تغییر مبلغ بیمار',msg:'با این تغییرها هزینه‌ی خالص بیمار از '+fa(num(p[1]))+' به '+fa(num(p[2]))+' تومان تغییر می‌کند. ذخیره شود؟',ok:'بله، ذخیره شود',cancel:'نه'}))return savePaperFileForm(btn,Object.assign(ack,{ackTotal:num(p[2])}));return}
     m.className='msg err';m.textContent=s}}
-/* savePaperFileForm: m43d / m34 / m29 checks, then savePaperFileFormBase; m4 drops the device draft after */
-async function savePaperFileForm(btn){
-  /* m43d (owner, 2026-11-17): the Essix step needs its jaw */
+/* the save button: the checks that change or redraw the form, then validateAndSendPaperFile, then the device draft is dropped if the file was saved */
+async function savePaperFileForm(btn,ack){
+  /* the Essix step needs its jaw */
   {const JW=M43D_JW;try{const m=$('a6Msg');for(const l of (A6&&A6.lines||[])){if(l.k==='pros'&&l.ty==='essix'&&l.m43new&&!JW[l.scan]){m.className='msg err';m.textContent='مراحل پروتز (قالب‌گیری Essix): فک را انتخاب کنید.';const n=document.querySelector(`.a6l[data-l="${l.id}"]`);if(n)n.scrollIntoView({behavior:'smooth',block:'center'});return}}}catch(e){}}
-  /* m34 (owner, 2026-11-16): an empty tab next to a filled one is dropped; the error for an empty tab opens that tab */
+  /* an empty tab next to a filled one is dropped; the error for an empty tab opens that tab */
   try { if (A6) { const G = {}; A6.lines.filter(x => x.k === 'imp' && !x.ax).forEach(x => (G[m34G(x)] = G[m34G(x)] || []).push(x));
     for (const g of Object.keys(G)) { const L = G[g]; if (L.length > 1 && L.some(x => (x.teeth || []).length)) { const drop = L.filter(x => !(x.teeth || []).length); if (drop.length) { A6.lines = A6.lines.filter(x => !drop.includes(x)); if (drop.some(x => (+x.ri || 0) === M34A[g])) delete M34A[g] } }
       const empty = (G[g] || []).find(x => A6.lines.includes(x) && !(x.teeth || []).length); if (empty) M34A[g] = +empty.ri || 0 }
     renderPaperFile() } } catch (e) {}
-  /* m29 (owner, 2026-11-14): the date of «معاینه» / «پیگیری» */
+  /* the date of «معاینه» / «پیگیری» */
   try{const S=A6;if(S){S.m29due=undefined;if(S.open&&M29_SUB[S.stage]){const m=$('a6Msg'),nm=M29_SUB[S.stage],due=parseJalaliDate(S.dueJ||''),bad=t=>{m.className='msg err';m.textContent=t;const n=$('a6Due');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});try{n.focus({preventScroll:true})}catch(x){}}};
   if(!due)return bad('تاریخ '+nm+' را درست بزنید.');if(due<tDay()&&due!==S.m29due0)return bad('تاریخ '+nm+' نمی‌تواند گذشته باشد.');S.m29due=due}}}catch(e){}
-  /* m4: paper file: the device draft goes once the file is saved */
-  const S = A6; const r = await savePaperFileFormBase.apply(this, arguments); try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) deletePaperFileDraft(S) } catch (e) {} return r }
+  /* paper file: the device draft goes once the file is saved */
+  const S = A6; const r = await validateAndSendPaperFile(btn, ack); try { if (S && (!A6 || A6 !== S || !m4Vis('viewArc6'))) deletePaperFileDraft(S) } catch (e) {} return r }
 /* ---- patient file: the paper-file box ---- */
 
 /* the accountant edits the money of a paper file from its file too */
