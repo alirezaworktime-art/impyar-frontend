@@ -14,7 +14,7 @@ function buildSurgerySessionReview(t){if(!SURG)return;const m=$('sgMsg');m.class
     else if(want&&got>want)bad.push(`${x.t} ${jl}: در طرح ${fa(want)} عدد، ولی ${fa(got)} دندان زده شده`)})});
   if(bad.length){m.innerHTML='تعداد دندان‌ها با طرح نمی‌خواند:<br>'+bad.map(esc).join('<br>');return}
   const used=SECTIONS.some(x=>rowUsed({s:SURG.s,brand:'ko',pay:{}},x));
-  if(!used&&!(typeof m31OthAny==='function'&&m31OthAny())){m.textContent='هیچ کاری برای این جلسه علامت نخورده. از فهرست‌های کناری درمان انجام‌شده را باز کنید و علامت بزنید.';return}
+  if(!used&&!(typeof hasOtherTreatment==='function'&&hasOtherTreatment())){m.textContent='هیچ کاری برای این جلسه علامت نخورده. از فهرست‌های کناری درمان انجام‌شده را باز کنید و علامت بزنید.';return}
   m.textContent='';
   const imp={};sel.forEach(k=>imp[k]=SURG.imp[k]);
   const fu=[...document.querySelectorAll('[data-fu]')].filter(c=>c.checked).map(c=>c.dataset.fu);
@@ -39,13 +39,13 @@ function reviewSurgerySession(t){let r;
   m45a:{ /* a tooth that already got an implant in an earlier session and is recorded as «جدید» again asks for a confirmation */
   try{if(SURG&&!SURG.arc){const D=repeatedImplantTeeth(),key=D.map(d=>d.k).sort().join();
     if(D.length&&SURG.m45ack!==key){askInDialog({title:'این دندان قبلاً ایمپلنت گرفته است',msg:D.map(d=>toothTxt([d.k])+' در جلسه‌ی '+fa(d.n)).join('؛ ')+' ایمپلنت گرفته و حالا دوباره «جدید» ثبت شده است. اگر ایمپلنت قبلی فیل شده، روی دندان بزنید و دلیل را «کاشت مجدد» بگذارید (فیکسچر رایگان حساب می‌شود). همین‌طور «جدید» ثبت شود؟',ok:'بله، «جدید» ثبت شود',cancel:'برمی‌گردم و اصلاح می‌کنم'}).then(y=>{if(y&&SURG){SURG.m45ack=key;reviewSurgerySession(t)}});break m45a}}}catch(e){console.error('m45a dup',e)}
-  m31:{ /* the session, the review and the money of «سایر درمان‌ها» */const m=$('sgMsg');try{if(SURG){const bad=m31OthList().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurgeryDay();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break m31}}}catch(e){}
-  r=buildSurgerySessionReview(t);try{if(SURG&&SGP&&SGP.ses){const L=m31OthList().filter(o=>o.t);if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map(o=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+fa(o.amt)+' تومان':' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){} }
+  m31:{ /* the session, the review and the money of «سایر درمان‌ها» */const m=$('sgMsg');try{if(SURG){const bad=listOtherTreatments().find(o=>!o.t);if(bad){m.className='msg err';m.textContent='در «سایر درمان‌ها» برای مبلغ '+fa(bad.amt)+' نام درمان نوشته نشده است.';SURG.m31oth=true;renderSurgeryDay();const c=$('m31Oth');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});break m31}}}catch(e){}
+  r=buildSurgerySessionReview(t);try{if(SURG&&SGP&&SGP.ses){const L=listOtherTreatments().filter(o=>o.t);if(L.length){SGP.ses.oth=L;const b=$('srBody');if(b)b.insertAdjacentHTML('beforeend',`<h4 style="margin:6px 0 2px">سایر درمان‌ها</h4><ul class="rvl">${L.map(o=>`<li><b>${esc(o.t)}</b>${o.amt?' — '+fa(o.amt)+' تومان':' — بدون مبلغ'}</li>`).join('')}</ul>`)}else delete SGP.ses.oth}}catch(e){} }
   /* the suture goes with the session and the review */try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){if(m45aSUT[SURG.sut]){SGP.ses.sut=SURG.sut;const b=$('srBody');if(b&&!b.querySelector('.m45r'))b.insertAdjacentHTML('beforeend',`<p class="m45r" style="margin:6px 0 0"><b>بخیه:</b> ${m45aSUT[SURG.sut]}</p>`)}else delete SGP.ses.sut}}catch(e){} }
   /* teeth, count and doctor of «سایر خدمات» go with the session and the review */
-  try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=m46cRows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
-    if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;m46cStash();
-      const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=m46cLBL;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=m46cXTxt(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
+  try{if(SURG&&typeof SGP!=='undefined'&&SGP&&SGP.ses){const R=listNamedTreatmentRows(),L=R.map(o=>{const x=o.x||{};return {teeth:(x.teeth||[]).slice(),n:Number(x.n)||0,doc:x.doc||''}});
+    if(Array.isArray(SGP.ses.oth)&&SGP.ses.oth.length===L.length&&L.some(x=>x.teeth.length||x.n||x.doc)){SGP.ses.othx=L;saveTreatmentDetailsDraft();
+      const b=$('srBody');if(b){const h4=[...b.querySelectorAll('h4')].find(h=>/سایر درمان‌ها|سایر خدمات/.test(h.textContent));if(h4){h4.textContent=m46cLBL;const ul=h4.nextElementSibling;if(ul)[...ul.querySelectorAll('li')].forEach((li,i)=>{const tx=formatOtherTreatmentDetails(L[i]);if(tx&&!li.querySelector('.m46r'))li.insertAdjacentHTML('beforeend',` <small class="m46r">(${esc(tx)})</small>`)})}}}
     else delete SGP.ses.othx}}catch(e){console.error('m46c save',e)}return r}
 /* saves the reviewed session. When there is no internet, api keeps the session on this device (window.m38, js/surgery/offline-surgery-sessions.js)
    and it is sent when the connection is back; the page then closes the review as after a normal save */
@@ -60,7 +60,7 @@ async function commitSurgerySession(t){m38.setJust(null);const id=SURG&&SURG.id,
     show('queue');pollQueue(true);if(fin){openSurgeryDoneSheet(rec,sg,false);SD.pid=RXID}}
   catch(e){m.className='msg err';m.textContent=e.message}finally{t.disabled=false}
   if(!m38.just())return;const o=m38.just();m38.setJust(null);o.name=nm;m38.save();
-  try{localStorage.removeItem(SGDK(id))}catch(e){}try{localStorage.removeItem(M31K(id))}catch(e){}
+  try{localStorage.removeItem(SGDK(id))}catch(e){}try{localStorage.removeItem(getOtherTreatmentsDraftKey(id))}catch(e){}
   try{if(SURG)SURG.dirty=false;SGP=null;$('sgRev').hidden=true;$('srMsg').textContent=''}catch(e){}
   try{show('queue')}catch(e){}m38.bar();
   try{toast('اینترنت قطع است. جلسه‌ی جراحی '+nm+' روی این دستگاه نگه داشته شد و با وصل شدن اینترنت خودکار ثبت می‌شود.',true)}catch(e){}}

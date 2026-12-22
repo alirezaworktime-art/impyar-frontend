@@ -17,7 +17,7 @@ function goTile(k,opt={}){
   const find=()=>(tileList()||[]).find(x=>x.k===k);let t=find();
   if(t&&t.dm8){openPaymentRequests('auto',opt);return}
   t=find();
-  if(t&&t.dm6){openPaymentRequests(dm6Secs().includes(DM6.sec)?DM6.sec:'req',opt);return}
+  if(t&&t.dm6){openPaymentRequests(getPaymentRequestSections().includes(DM6.sec)?DM6.sec:'req',opt);return}
   document.body.classList.remove('dm3home');
   t=tileList().find(x=>x.k===k);
   if(t&&t.lb){if(hasUnsavedForm())return;

@@ -3,7 +3,7 @@ const RX={tpl:null,edit:null};
 const rxKL={post:'دستور بعد از جراحی',rx:'نسخه'};
 async function loadPostOpTemplates(){try{const j=await api('rxGet');RX.tpl=j.tpl;RX.edit=JSON.parse(JSON.stringify(j.tpl.items||[]));renderPostOpTemplates()}catch(e){$('rxEd').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 function renderPostOpTemplates(){const T=RX.tpl||{},E=RX.edit||[];
-  $('rxSt').innerHTML=T.approved?`<span class="pill done">تأیید پزشک</span> <span class="note">آخرین ذخیره ${T.at?esc(jt(T.at)):''}${T.by?' · '+esc(T.by):''}</span>`:`<span class="pill wait">در انتظار تأیید پزشک</span> <span class="note">تا پزشک قالب‌ها را بازبینی و ذخیره نکند، دستیار جراحی نمی‌تواند آن‌ها را چاپ کند.${ROLE==='consultant'?' (ذخیره با ورود مشاور، تأیید پزشک را برمی‌دارد.)':''}</span>`;
+  $('rxSt').innerHTML=T.approved?`<span class="pill done">تأیید پزشک</span> <span class="note">آخرین ذخیره ${T.at?esc(formatJalaliDateTime(T.at)):''}${T.by?' · '+esc(T.by):''}</span>`:`<span class="pill wait">در انتظار تأیید پزشک</span> <span class="note">تا پزشک قالب‌ها را بازبینی و ذخیره نکند، دستیار جراحی نمی‌تواند آن‌ها را چاپ کند.${ROLE==='consultant'?' (ذخیره با ورود مشاور، تأیید پزشک را برمی‌دارد.)':''}</span>`;
   $('rxEd').innerHTML=E.map((x,i)=>`<div class="card rxc"><div class="fields"><label class="f">عنوان<input data-rxf="title" data-rxi="${i}" value="${esc(x.title)}"></label><label class="f">نوع<select data-rxf="kind" data-rxi="${i}"><option value="post"${x.kind==='post'?' selected':''}>دستور بعد از جراحی</option><option value="rx"${x.kind==='rx'?' selected':''}>نسخه (دارو)</option></select></label></div>
     <label class="f full">متن <small class="note">${x.kind==='rx'?'هر دارو در یک خط: نام دارو — دوز — دفعات — مدت':'هر دستور در یک خط'}</small><textarea rows="${Math.min(12,Math.max(4,(x.text||'').split('\n').length+1))}" data-rxf="text" data-rxi="${i}">${esc(x.text)}</textarea></label>
     <div class="btns"><button class="btn sm ghost danger" type="button" data-rxdel="${i}">حذف این قالب</button></div></div>`).join('')||'<div class="empty">قالبی نیست؛ یکی اضافه کنید.</div>'}
@@ -27,9 +27,9 @@ async function openRxSheet(pid,name){const s=mkSheet('rxSheet',`<h3>دستور �
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabRx'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('rx');return}
   if(t.id==='rxAdd'){RX.edit.push({id:'',kind:'post',title:'',text:''});renderPostOpTemplates();return}
-  if(t.dataset.rxdel!==undefined){if(!arm2(t))return;RX.edit.splice(+t.dataset.rxdel,1);renderPostOpTemplates();return}
+  if(t.dataset.rxdel!==undefined){if(!confirmBySecondClick(t))return;RX.edit.splice(+t.dataset.rxdel,1);renderPostOpTemplates();return}
   if(t.id==='rxSave'){const m=$('rxSMsg');t.disabled=true;try{const j=await api('rxSave',{items:RX.edit});RX.tpl=j.tpl;RX.edit=JSON.parse(JSON.stringify(j.tpl.items));renderPostOpTemplates();m.className='msg ok';m.textContent=j.tpl.approved?'ذخیره و تأیید شد؛ دستیار جراحی از روز جراحی می‌تواند چاپ کند.':'ذخیره شد؛ برای استفاده باید پزشک تأیید کند.'}catch(err){m.className='msg err';m.textContent=err.message}finally{t.disabled=false}return}
-  if(t.id==='rxReset'){if(!arm2(t))return;RX.edit=JSON.parse(JSON.stringify((RX.tpl&&RX.tpl.items)||[]));renderPostOpTemplates();return}
+  if(t.id==='rxReset'){if(!confirmBySecondClick(t))return;RX.edit=JSON.parse(JSON.stringify((RX.tpl&&RX.tpl.items)||[]));renderPostOpTemplates();return}
   if(t.id==='sdRx'&&SD){openPostOpSheet(SD.pid||SD.rec.id,SD.rec.h&&SD.rec.h.name);return}
   if(t.id==='rxClose'){$('rxSheet').hidden=true;return}
   if(t.id==='rxGo'&&RX.give){const m=$('rxMsg'),ids=[...document.querySelectorAll('[data-rxpick]:checked')].map(i=>i.dataset.rxpick);if(!ids.length){m.className='msg err';m.textContent='دست‌کم یک مورد را انتخاب کنید.';return}

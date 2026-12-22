@@ -5,18 +5,18 @@
    (3) plan form: «ارجاع به پزشک دیگر» with the name of the doctor typed (h.rdoc, h.rdocN) in the card of m48a; banner in the form and in the patient file;
        reception gets the same kind of task as for the general-dentist visit (server). ---------- */
 const M50_K = ['cs', 'cp', 'cash', 'n1', 'n3', 'disc', 'opt', 'mode'];
-const m50Cash = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(num(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
-const m50Clone = (r, pay) => Object.assign({}, r, { pay });
-const m50Nums = r => { const T = totals(PV(r, 1)), b = effBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
+const buildFullCashPayment = r => { const p = Object.assign({}, r.pay || {}); p.cs = '100'; p.cp = '100'; p.cash = ''; p.n1 = ''; p.n3 = ''; p.mode = 'cash'; if (!(num(p.disc) > 0)) p.disc = String(DISC_DEF); if (String(p.opt) === '3') p.opt = '2'; return p };
+const withPaymentTerms = (r, pay) => Object.assign({}, r, { pay });
+const getPlanPaymentTotals = r => { const T = totals(getPlanView(r, 1)), b = effBrand(r); return { total: planTotal(r), S: T.surg[b] || 0, P: T.pros || 0 } };
 function mountPaymentModeSwitch(snap) { if (ROLE !== 'staff' || !PC || !snap || !snap.pay) return; const sh = $('pcSheet'); if (!sh || $('m50Pm')) return; const h3 = sh.querySelector('h3'); if (!h3) return;
   PC.m50r = snap; const cashOn = !!snap.pay.m50o, own = !cashOn && (() => { try { return isCashDiscountOn(snap) } catch (e) { return false } })();
-  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(cashDiscountPercent(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = m50Nums(m50Clone(snap, m50Cash(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
+  let note = ''; try { if (cashOn) note = `نقدی کامل با ${fa(cashDiscountPercent(snap))}٪ تخفیف — جمع طرح ${fa(planTotal(snap))} تومان.`; else if (own) note = 'طرح مشاور خودش ۱۰۰٪ نقد با تخفیف است.'; else { const n = getPlanPaymentTotals(withPaymentTerms(snap, buildFullCashPayment(snap))); note = `اگر بیمار همه را نقد بدهد: ${fa(n.total)} تومان به‌جای ${fa(planTotal(snap))} تومان.` } } catch (e) { }
   h3.insertAdjacentHTML('afterend', `<div class="m50pm" id="m50Pm"><span>روش پرداخت بیمار</span><div class="chips"><button type="button" class="chip" data-m50pm="plan" aria-pressed="${!cashOn}">طبق طرح مشاور</button><button type="button" class="chip" data-m50pm="cash" aria-pressed="${cashOn}"${own ? ' disabled' : ''}>نقدی کامل با ۵٪ تخفیف</button></div><small id="m50PmN">${esc(note)}</small></div>`) }
 
 __onReady(()=>{window.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m50pm]'); if (!t || !PC || !PC.m50r) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled) return;
   const r = PC.m50r, id = PC.id, mode = t.dataset.m50pm, cashOn = !!r.pay.m50o; if ((mode === 'cash') === cashOn) return;
-  let r2; if (mode === 'cash') r2 = m50Clone(r, m50Cash(r)); else { const p = Object.assign({}, r.pay), k0 = r.pay.m50o || {}; M50_K.forEach(k => { if (k0[k] !== undefined) p[k] = k0[k]; else delete p[k] }); delete p.m50o; r2 = m50Clone(r, p) }
-  const n = m50Nums(r2), old = planTotal(r);
+  let r2; if (mode === 'cash') r2 = withPaymentTerms(r, buildFullCashPayment(r)); else { const p = Object.assign({}, r.pay), k0 = r.pay.m50o || {}; M50_K.forEach(k => { if (k0[k] !== undefined) p[k] = k0[k]; else delete p[k] }); delete p.m50o; r2 = withPaymentTerms(r, p) }
+  const n = getPlanPaymentTotals(r2), old = planTotal(r);
   const y = await askInDialog({ title: mode === 'cash' ? 'نقدی کامل با تخفیف' : 'برگشت به شرایط طرح مشاور', msg: mode === 'cash' ? `جمع طرح از ${fa(old)} به ${fa(n.total)} تومان می‌شود (${fa(cashDiscountPercent(r2))}٪ تخفیف پرداخت نقدی) و چکی در کار نیست؛ بیمار باید همه را نقد بدهد.` : `تخفیف نقدی برداشته می‌شود و جمع طرح از ${fa(old)} به ${fa(n.total)} تومان برمی‌گردد؛ نقد و چک‌ها طبق شرایط مشاور.`, ok: 'ثبت', no: 'انصراف' });
   if (!y) return; t.disabled = true;
   try { await api('m50PayMode', { id, mode, total: n.total, parts: { S: n.S, P: n.P }, by: (($('rc_asst') || {}).value || ROLE_LBL[ROLE]) }); toast(mode === 'cash' ? 'روش پرداخت: نقدی کامل با تخفیف.' : 'روش پرداخت: طبق طرح مشاور.');

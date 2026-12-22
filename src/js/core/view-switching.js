@@ -44,12 +44,12 @@ function show(v){{const el=$('viewDm6');if(el)el.hidden=v!=='dm6'}
   /* m42d (owner, 2026-11-17) */try{const M=M42DH.M;if(v!=='surg'&&M.edit){M.edit=null;const b=$('m42dBan');if(b)b.remove()}if(v==='queue'&&ROLE==='surgery')setTimeout(()=>M42DH.load(true),400)}catch(e){}
   /* m43b (owner, 2026-11-17) */try{const MM=M43BH.MM;if(v!=='surg'&&MM.edit){MM.edit=null;const b=$('m43bBan');if(b)b.remove();const f=$('sg_fin');if(f)f.disabled=false;document.querySelectorAll('[data-fu]').forEach(c=>{c.disabled=false})}}catch(e){}
   try { $('viewLb').hidden = v !== 'lb' } catch (e) { }
-  try { renderFinanceSideMenu(); if (dm4On()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
+  try { renderFinanceSideMenu(); if (usesFinanceSideMenu()) renderTiles() } catch (e) { console.error('dm4 show', e) }}
 function openForm(r){
   try{fillConsultantPlanDefaults(r)}catch(e){}
   M11_SHOW=false;UXCF.all=false;
   F=r;CUR=1;dirty=false;PK.undo=null;renderForm();show('form');loadPhoto();
   try{renderStalePlanBar()}catch(e){}
   // the doctor's surgical-guide choice becomes the consultant's payment line (only while it is still empty)
-  try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=A6P('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}
+  try{if(ROLE==='consultant'&&F&&F.h&&F.pay){const g=F.h.sgd;if(g&&Q5_J[g.j]&&!F.pay.sgdj){F.pay.sgdj=g.j;if(!(Number(toEn(String(F.pay.sgda||''))))){const d=getTariffPrice('arc_sgd');if(d)F.pay.sgda=String(d)}recalc()}}}catch(e){}
 }

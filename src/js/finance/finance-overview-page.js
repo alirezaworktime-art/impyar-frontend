@@ -3,7 +3,7 @@ const M1 = { pk: 'm', per: null, sec: 'rcv', d: null, busy: false, more: false, 
 const M1_PRE = [['t', 'امروز'], ['w', 'این هفته'], ['m', 'این ماه'], ['pm', 'ماه قبل'], ['q3', 'سه ماه اخیر'], ['yr', 'امسال'], ['c', 'دلخواه']];
 const M1_HIDE = { manager: ['dash', 'mrep', 'fin', 'acc'], accountant: ['xl', 'chq', 'fin'] };
 const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: 'پرونده‌ی کاغذی', bank: 'بانک', petty: 'تنخواه' };
-const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
+const expenseCategoryLabel = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 (function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
 /* The «مالی» tile stands for the advanced finance tiles of the role (M1_HIDE); «بیشتر» shows them. `beside`: tiles right after it. */
 function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_HIDE[role].includes(t.k);
@@ -15,7 +15,7 @@ function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_
 
 function financeOverviewPeriod() { if (!M1.per) { M1.per = inventoryDateRange('m'); M1.pk = 'm' } return M1.per }
 let m1LoadSeq = 0;
-async function loadFinanceOverview() { /* dm6: the count on the finance menu comes with the first look at the finance section */ try { if (dm6Fin() && !DM6.d && !DM6.busy) loadPaymentRequests() } catch (e) { }
+async function loadFinanceOverview() { /* dm6: the count on the finance menu comes with the first look at the finance section */ try { if (canManagePaymentRequests() && !DM6.d && !DM6.busy) loadPaymentRequests() } catch (e) { }
   /* m49a (owner, 2026-11-18): a new period chosen while the report was still loading — the last request wins */ const my = ++m1LoadSeq, p = financeOverviewPeriod(); M1.busy = true; try { const j = await api('m1Rep', { from: p.from, to: p.to }); if (my !== m1LoadSeq) return; M1.d = j } catch (e) { if (my !== m1LoadSeq) return; M1.d = { error: e.message } } finally { if (my === m1LoadSeq) M1.busy = false } renderFinanceOverview() }
 function financeOverviewHeadHtml() { const p = financeOverviewPeriod(), c = M1.pk === 'c';
   return `<div class="card m1top"><div class="m1per"><span class="chips">${M1_PRE.map(([k, l]) => `<button type="button" class="chip" data-m1pre="${k}" aria-pressed="${M1.pk === k}">${l}</button>`).join('')}</span>
@@ -23,11 +23,11 @@ function financeOverviewHeadHtml() { const p = financeOverviewPeriod(), c = M1.p
     <small class="note">بازه: ${esc(jDay(p.from))} تا ${esc(jDay(p.to))}</small></div>
     <div class="m1links">${ROLE === 'manager' ? '<button type="button" class="btn sm ghost" data-m1go="acc">ثبت هزینه / صندوق</button><button type="button" class="btn sm ghost" data-m1go="dash">داشبورد</button>' : '<button type="button" class="btn sm ghost" data-m1go="xl">دفتر اکسل</button><button type="button" class="btn sm ghost" data-m1go="chq">چک‌های سررسید</button>'}<button type="button" class="btn sm ghost" data-m1go="fin">حسابداری کامل</button></div></div>` }
 /* The number cards on top of the finance page */
-function financeOverviewCardsHtml() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? nf(x) : '—';
-  const C = [['rcv', 'دریافتی از بیماران', ok ? d.rcv.total : 0, ok ? `نقد ${nf(d.rcv.by.cash)} · کارت ${nf(d.rcv.by.card)} · چک ${nf(d.rcv.by.chq)}` : 'در حال بارگذاری…'],
+function financeOverviewCardsHtml() { const d = M1.d || {}, ok = d && d.ok, v = x => ok ? formatAccountingAmount(x) : '—';
+  const C = [['rcv', 'دریافتی از بیماران', ok ? d.rcv.total : 0, ok ? `نقد ${formatAccountingAmount(d.rcv.by.cash)} · کارت ${formatAccountingAmount(d.rcv.by.card)} · چک ${formatAccountingAmount(d.rcv.by.chq)}` : 'در حال بارگذاری…'],
     ['debt', 'بدهی بیماران (تا امروز)', ok ? d.debt.total : 0, ok ? `${fa(d.debt.n)} بیمار` : ''],
     ['docs', 'سهم پزشکان', ok ? d.docs.total : 0, ok ? `${fa(d.docs.by.length)} پزشک / همکار` : ''],
-    ['pl', 'سود', ok ? d.profit : 0, ok ? `هزینه‌ها ${nf(d.exp.total)} · مواد ${nf(d.mat.total)}` : '']];
+    ['pl', 'سود', ok ? d.profit : 0, ok ? `هزینه‌ها ${formatAccountingAmount(d.exp.total)} · مواد ${formatAccountingAmount(d.mat.total)}` : '']];
   const h = `<div class="kpis m1k">${C.map(([k, l, n, s]) => `<button type="button" class="kpi${k === 'pl' && ok && n < 0 ? ' out' : ''}" data-m1sec="${k}" aria-pressed="${M1.sec === k}"><span>${l}</span><b>${v(n)}</b><span>${esc(s)}</span></button>`).join('')}</div>`;
   const imp = d && d.ok && d.imp;
   return h.replace(/<\/div>$/, `<button type="button" class="kpi" data-m1sec="imp" aria-pressed="${M1.sec === 'imp'}"><span>ایمپلنت‌های مصرفی</span><b>${imp ? fa(d.imp.n) : '—'}</b><span>${imp ? 'به تفکیک سایز و بیمار' : ''}</span></button></div>`) }
@@ -53,8 +53,8 @@ function patientDebtSection(d) {
 }
 function costsAndProfitSection(d, sub) {
   return `<div class="card"><h3>هزینه‌ها و سود</h3><div class="kv"><span>دریافتی از بیماران</span><span>${money(d.rcv.total)}</span><span>− سهم پزشکان</span><span>${money(d.docs.total)}</span><span>− هزینه‌ها</span><span>${money(d.exp.total)}</span><span>− بهای ایمپلنت و مواد مصرف‌شده</span><span>${money(d.mat.total)}${d.mat.noCost ? ` <small class="note">(${fa(d.mat.noCost)} قلم بدون قیمت خرید)</small>` : ''}</span><span><b>= سود</b></span><span><b class="${d.profit < 0 ? 'bad' : ''}">${money(d.profit)}</b></span></div>
-    ${financeTableHtml('m1exp', 'هزینه‌ها به تفکیک', [{ k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'amount', l: 'مبلغ', t: 'm' }], d.exp.by, { sum: ['amount'], sub })}
-    ${financeTableHtml('m1expr', 'ریز هزینه‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'cat', l: 'دسته', v: r => m1Cat(r.cat) }, { k: 'note', l: 'شرح' }, { k: 'pay', l: 'پرداخت', v: r => M1_KIND[r.pay] || r.pay }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.exp.rows, { sum: ['amount'], sub, cap: 500 })}
+    ${financeTableHtml('m1exp', 'هزینه‌ها به تفکیک', [{ k: 'cat', l: 'دسته', v: r => expenseCategoryLabel(r.cat) }, { k: 'amount', l: 'مبلغ', t: 'm' }], d.exp.by, { sum: ['amount'], sub })}
+    ${financeTableHtml('m1expr', 'ریز هزینه‌ها', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'cat', l: 'دسته', v: r => expenseCategoryLabel(r.cat) }, { k: 'note', l: 'شرح' }, { k: 'pay', l: 'پرداخت', v: r => M1_KIND[r.pay] || r.pay }, { k: 'amount', l: 'مبلغ', t: 'm' }, { k: 'by', l: 'ثبت' }], d.exp.rows, { sum: ['amount'], sub, cap: 500 })}
     ${financeTableHtml('m1mat', 'ایمپلنت و مواد مصرف‌شده', [{ k: 'day', l: 'تاریخ', t: 'd' }, { k: 'item', l: 'قلم' }, { k: 'pat', l: 'بیمار' }, { k: 'n', l: 'تعداد', t: 'n' }, { k: 'cost', l: 'بها', t: 'm' }], d.mat.rows, { sum: ['n', 'cost'], sub, cap: 500 })}</div>`
 }
 /* shares of all doctors and colleagues: total per doctor + every service */
@@ -73,7 +73,7 @@ function doctorShareSection(d) {
   let h = allDoctorSharesCard(d);
   h = h.replace('<h3>سهم پزشکان و همکاران</h3>', '<h3>سهم پزشکان و همکاران</h3>' + bar);
   if (!M1.doc) return h;
-  const R = m5Rows(d, M1.doc), S = m5Svc(R), tot = R.reduce((a, r) => a + (Number(r.fee) || 0), 0);
+  const R = getDoctorShareRows(d, M1.doc), S = summarizeSharesByService(R), tot = R.reduce((a, r) => a + (Number(r.fee) || 0), 0);
   const one = `<div class="m5one"><div class="kv"><span>پزشک / همکار</span><span><b>${esc(M1.doc)}</b></span><span>بازه</span><span>${esc(sub)}</span><span>تعداد خدمت</span><span>${fa(R.length)}</span><span>جمع سهم</span><span><b>${money(tot)}</b></span></div>
     ${financeTableHtml('m5svc', 'سهم ' + M1.doc + ' به تفکیک خدمت', M5_SCOLS, S, { sum: ['qty', 'amt', 'fee'], sub })}
     ${financeTableHtml('m5det', 'ریز سهم ' + M1.doc, M5_COLS, R, { sum: ['amt', 'fee'], sub, cap: 1000, land: 1 })}
@@ -84,13 +84,13 @@ function doctorShareSection(d) {
 /* implants taken from stock in the range, by brand and size, with the files that got them */
 function implantUseSection(d, sub) {
   const I = d.imp || { rows: [] };
-  const agg = (rows, keyf) => { const S = {}; rows.forEach(r => { const k = keyf(r) || '—', x = S[k] || (S[k] = { k, b: r.b, d: r.d, l: r.l, n: 0, ok: 0, redo: 0, fail: 0, p: new Set() }); x.n += r.n; x[m49K(r)] += r.n; x.p.add(r.id || (r.pat + '|' + r.file)) }); return Object.values(S).map(x => { x.pc = x.p.size; return x }) };
+  const agg = (rows, keyf) => { const S = {}; rows.forEach(r => { const k = keyf(r) || '—', x = S[k] || (S[k] = { k, b: r.b, d: r.d, l: r.l, n: 0, ok: 0, redo: 0, fail: 0, p: new Set() }); x.n += r.n; x[getImplantResultKey(r)] += r.n; x.p.add(r.id || (r.pat + '|' + r.file)) }); return Object.values(S).map(x => { x.pc = x.p.size; return x }) };
   const brands = agg(I.rows, r => r.b).sort((a, b) => String(a.k).localeCompare(String(b.k), 'fa'));
   if (M1.ibr && !brands.some(x => x.k === M1.ibr)) M1.ibr = '';
   const RB = M1.ibr ? I.rows.filter(r => (r.b || '—') === M1.ibr) : I.rows;
-  const sizes = agg(RB, m5Sz).sort((a, b) => String(a.b).localeCompare(String(b.b), 'fa') || (parseFloat(a.d) || 0) - (parseFloat(b.d) || 0) || (parseFloat(a.l) || 0) - (parseFloat(b.l) || 0));
+  const sizes = agg(RB, implantSizeLabel).sort((a, b) => String(a.b).localeCompare(String(b.b), 'fa') || (parseFloat(a.d) || 0) - (parseFloat(b.d) || 0) || (parseFloat(a.l) || 0) - (parseFloat(b.l) || 0));
   if (M1.isz && !sizes.some(x => x.k === M1.isz)) M1.isz = '';
-  const R = M1.isz ? RB.filter(r => (m5Sz(r) || '—') === M1.isz) : RB;
+  const R = M1.isz ? RB.filter(r => (implantSizeLabel(r) || '—') === M1.isz) : RB;
   const C3 = [{ k: 'n', l: 'تعداد', t: 'n' }, { k: 'ok', l: 'کاشت موفق', t: 'n' }, { k: 'redo', l: 'کاشت مجدد', t: 'n' }, { k: 'fail', l: 'فیل اولیه', t: 'n' }, { k: 'pc', l: 'تعداد بیمار', t: 'n' }], S3 = ['n', 'ok', 'redo', 'fail'];
   const flt = [M1.ibr ? 'برند ' + M1.ibr : '', M1.isz ? 'سایز ' + M1.isz : ''].filter(Boolean).join(' · ');
   return `<div class="card"><h3>ایمپلنت‌های مصرفی</h3>${I.err ? '<p class="msg err">خواندن مصرف انبار ممکن نشد.</p>' : ''}<p class="note">هر فیکسچری که در این بازه در جراحی یا پرونده‌ی کاغذی از انبار کم شده؛ برگشتی‌ها کم شده‌اند. روی یک برند یا یک سایز بزنید تا پرونده‌هایی که همان را گرفته‌اند پایین بیایند.</p>

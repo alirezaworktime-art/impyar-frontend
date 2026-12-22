@@ -25,10 +25,10 @@ function openFinanceSettingForm(kind,id){const C=FIN.cat;let x={},f='';const sel
   if(kind==='acc'){const p=C.accs.find(a=>a.code===id)||{},isNew=p.code&&p.code.length<4;x=isNew?{parent:p.code}:p;f=`<label class="f">حساب والد<select id="se_par">${C.accs.filter(a=>a.code.length<=4).map(a=>`<option value="${a.code}"${a.code===(x.parent||'')?' selected':''}>${a.code} — ${esc(a.name)}</option>`).join('')}</select></label><label class="f">کد<input id="se_code" class="ltr" value="${esc(isNew?'':x.code||'')}"${isNew?'':' disabled'}></label><label class="f">نام<input id="se_name" value="${esc(isNew?'':x.name||'')}"></label>${act(x.active)}`}
   const s=mkSheet('fsSheet',`<h3>${id?'ویرایش':'افزودن'}</h3><div class="fields">${f}</div><div class="msg" id="seMsg"></div><div class="btns"><button class="btn" type="button" data-sesave="${kind}:${esc(id||'')}">ذخیره</button><button class="btn ghost" type="button" id="seClose">بستن</button></div>`);s.hidden=false}
 async function saveFinanceSetting(kind,id){const v=k=>($(k)||{}).value,ck=k=>!!($(k)&&$(k).checked);let x={};
-  if(kind==='svc')x={id,name:v('se_name'),cat:v('se_cat'),price:mv('se_price'),rule:v('se_rule'),ord:Number(toEn(v('se_ord')))||0,active:ck('se_act')};
+  if(kind==='svc')x={id,name:v('se_name'),cat:v('se_cat'),price:readAmountInput('se_price'),rule:v('se_rule'),ord:Number(toEn(v('se_ord')))||0,active:ck('se_act')};
   if(kind==='payee')x={id,name:v('se_name'),kind:v('se_kind'),active:ck('se_act')};
   if(kind==='bank')x={id,name:v('se_name'),kind:v('se_kind'),accno:v('se_accno'),active:ck('se_act')};
-  if(kind==='emp')x={id,name:v('se_name'),uid:v('se_uid'),base:mv('se_base'),allow:mv('se_allow'),hourly:mv('se_hourly'),insured:ck('se_ins'),active:ck('se_act')};
+  if(kind==='emp')x={id,name:v('se_name'),uid:v('se_uid'),base:readAmountInput('se_base'),allow:readAmountInput('se_allow'),hourly:readAmountInput('se_hourly'),insured:ck('se_ins'),active:ck('se_act')};
   if(kind==='acc')x={code:toEn(v('se_code')||id),parent:v('se_par'),name:v('se_name'),active:ck('se_act')};
   try{await api('finCatSave',{t:kind,x});$('fsSheet').hidden=true;toast('ذخیره شد.');await loadFinanceCatalog(true);renderFinanceSection()}catch(e){$('seMsg').className='msg err';$('seMsg').textContent=e.message}}
 

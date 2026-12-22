@@ -5,7 +5,7 @@
 const M={d:null,tab:'exc',who:'',busy:false};/* m43e: per-doctor first */
 const CAT={s:'جراحی',p:'پروتز',o:'سایر'};
 (function(){const b=document.createElement('button');b.type='button';b.id='m43Open';b.hidden=true;document.body.appendChild(b)})();
-const fromSet=n=>{try{return typeof m14Map==='function'&&m14Map(n)}catch(e){return false}};
+const fromSet=n=>{try{return typeof isSettingsMappedService==='function'&&isSettingsMappedService(n)}catch(e){return false}};
 const rule=(svc,payee)=>(M.d.shares||[]).find(r=>r.svc===svc&&r.payee===payee)||null;
 const feeOf=(svc,payee)=>{const f=(M.d.fees||[]).find(x=>x.svc===svc&&x.payee===payee);return f?Number(f.amount)||0:0};
 const amtOf=(r,price)=>r?(r.mode==='p'?Math.round((Number(price)||0)*(Number(r.val)||0)/100):Math.round(Number(r.val)||0)):0;

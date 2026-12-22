@@ -15,13 +15,13 @@ async function pollLabOrders(force){
   await loadLabSettingsOnce();
   try{if(ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='tbl'&&!L6.statsBusy){L6.statsBusy=1;loadLabStats().finally(()=>{L6.statsBusy=0})}}catch(e){}
 }
-function labOrderLogHtml(log){return (log||[]).length?`<ul class="llog">${log.slice(-6).map(g=>`<li class="${g.lab?'lab':''}"><b>${esc(g.st?LST[g.st]||g.st:'پیام')}</b>${g.note?' — '+esc(g.note):''}<small>${esc(jt(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`:''}
+function labOrderLogHtml(log){return (log||[]).length?`<ul class="llog">${log.slice(-6).map(g=>`<li class="${g.lab?'lab':''}"><b>${esc(g.st?LST[g.st]||g.st:'پیام')}</b>${g.note?' — '+esc(g.note):''}<small>${esc(formatJalaliDateTime(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`:''}
 /* workbench cards of one stage */
-function renderLabStageCards(){if(!/^s_/.test(LB.seg)||!l4Lbl(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
+function renderLabStageCards(){if(!/^s_/.test(LB.seg)||!getLabStageLabel(LB.seg.slice(2)))LB.seg='s_tryin';const k=LB.seg.slice(2);
   const nw=LB.items.filter(x=>x.st==='new'||x.st==='redo').length,b=$('labBadge');if(b){b.hidden=!nw;b.textContent=fa(nw)}document.title=(nw?`(${fa(nw)}) `:'')+'سفارش‌های لابراتوار';
   try{renderTiles()}catch(e){}renderLabQuickButtons();
-  const rows=LB.items.filter(x=>l4Act(x)&&l4F(x)===k).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  $('lbList').innerHTML=`<h3 class="pf-h l4h">${esc(l4Lbl(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(labStageCardHTML).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}
+  const rows=LB.items.filter(x=>isLabOrderActive(x)&&getOrderStage(x)===k).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
+  $('lbList').innerHTML=`<h3 class="pf-h l4h">${esc(getLabStageLabel(k))} <small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></h3>`+(rows.length?rows.map(labStageCardHTML).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}
 /* the section picked in the side menu */
 function renderLabSection(){if(ROLE!=='lab')return;
   showLabNotices();renderLabSideMenu();const h=document.querySelector('#viewLab .qhead h2');if(h)h.textContent=L5T[L5.sec]||'سفارش‌های لابراتوار';
@@ -35,7 +35,7 @@ function renderLabSection(){if(ROLE!=='lab')return;
   if(s==='a/ledger')return renderLabLedger(L);if(s==='rep')return renderLabReport(L);if(s==='set')return renderLabSettings(L);if(s==='files')return renderLabFileManager(L)}
 function renderLabPanel(){
   // owner 2026-11-17: a plain lab employee stays on the workbench
-  let p=false;try{p=m40Plain();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
+  let p=false;try{p=isPlainLabWorker();document.body.classList.toggle('m40plain',p);if(p&&L5.sec!=='bench')L5.sec='bench'}catch(e){}
   try{if(p){const v=String((typeof LB!=='undefined'&&LB&&LB.ver)||'');if(M40.ver&&v!==M40.ver&&M40.done!==null&&!M40.busy)setTimeout(()=>loadMyDoneLabSteps(M40.days),0);M40.ver=v}else if(M40.done){M40.done=null;M40.tile=''}}catch(e){}
   // owner 2026-11-16: the workbench is the table view
   try { const on = ROLE === 'lab' && L5.sec === 'bench'; if (on) L6.bv = 'tbl'; document.body.classList.toggle('m36bench', !!on) } catch (e) { }
@@ -46,13 +46,13 @@ function renderLabPanel(){
   if(L6.bv==='tbl'){L.innerHTML=labWorkbenchSegmentsHTML()+labWorkbenchHTML()}else{const s=L.querySelector('.l5mine');if(s)s.outerHTML=labWorkbenchSegmentsHTML();else L.insertAdjacentHTML('afterbegin',labWorkbenchSegmentsHTML())}
   if(aid){const e=$(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}}}}catch(e){}
   try{if(ROLE==='lab'&&L5.sec==='bench'&&L6.bv==='cards'){const L=$('lbList');if(L){
-  const rows=LB.items.filter(x=>l4Act(x)&&(L7.stage==='all'||l4F(x)===L7.stage)).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
-  const cnt=k=>LB.items.filter(x=>l4Act(x)&&(k==='all'||l4F(x)===k)).length;
+  const rows=LB.items.filter(x=>isLabOrderActive(x)&&(L7.stage==='all'||getOrderStage(x)===L7.stage)).sort((a,b)=>((b.st==='redo')-(a.st==='redo'))||(((b.data||{}).prio==='urgent')-((a.data||{}).prio==='urgent'))||String(a.due).localeCompare(String(b.due)));
+  const cnt=k=>LB.items.filter(x=>isLabOrderActive(x)&&(k==='all'||getOrderStage(x)===k)).length;
   L.innerHTML=labWorkbenchSegmentsHTML()+`<div class="l7st"><label class="f">مرحله<select id="l7stage"><option value="all">همه‌ی مراحل (${fa(cnt('all'))})</option>${L4T.map(([k,l])=>`<option value="${k}"${L7.stage===k?' selected':''}>${esc(l)} (${fa(cnt(k))})</option>`).join('')}</select></label><small class="meta">${rows.length?fa(rows.length)+' کار':''}</small></div>`+(rows.length?rows.map(labStageCardHTML).join(''):'<div class="empty">کاری در این مرحله نیست.</div>')}}}catch(e){}
   if(watch){const L=$('lbList');if(L)renderLabActivityLog(L)} // «نظارت»
   try{Promise.resolve(r).then(()=>{setTimeout(addLabAccountDetails,60);setTimeout(addLabAccountDetails,700)})}catch(e){} // accounts table: extra numbers
   try{Promise.resolve(r).then(()=>{setTimeout(addOutsourcedLabBadges,40);setTimeout(addOutsourcedLabBadges,600)})}catch(e){} // outsourcing badge on the workbench
-  try{m28SS();Promise.resolve(r).then(()=>{m28SS();setTimeout(m28SS,300)})}catch(e){} // close a stale searchable dropdown
+  try{closeDetachedSearchSelect();Promise.resolve(r).then(()=>{closeDetachedSearchSelect();setTimeout(closeDetachedSearchSelect,300)})}catch(e){} // close a stale searchable dropdown
   return r
 }
 async function setLabOrderStatus(lid,st,note,btn){if(btn)btn.disabled=true;try{await api('labSet',{lid,st:st||'',note:note||'',by:ROLE==='lab'?'لابراتوار':ROLE_LBL[ROLE]});if(ROLE==='lab')pollLabOrders(true);else{if(PF&&!$('pfSheet').hidden)refreshPatientFile();if(!$('viewPros').hidden)loadProsthesisBoard()}toast(st?'وضعیت سفارش: '+(LST[st]||st):'پیام ارسال شد.')}catch(e){alertMsg(e.message)}finally{if(btn)btn.disabled=false}}

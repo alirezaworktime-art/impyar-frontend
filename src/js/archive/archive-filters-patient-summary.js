@@ -26,13 +26,13 @@ function renderOverviewStrip(){const el=ROLE==='staff'?$('kpiStripR'):$('kpiStri
   el.hidden=!K.length;el.innerHTML=K.map(([l,n,c])=>`<div class="kpi mini${c&&n?' '+c:''}"><b>${fa(n)}</b><span>${l}</span></div>`).join('')}
 
 /* ---------- consultant: plain-language summary for the patient ---------- */
-function patientSummary(){const r=F,pv=PV(r,1),T=totals(pv),b=effBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'',lines=describeUsedSections(r.s);const pt=payText(pv,b);
+function patientSummary(){const r=F,pv=getPlanView(r,1),T=totals(pv),b=effBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'',lines=describeUsedSections(r.s);const pt=payText(pv,b);
   const L=[`${r.h.name?r.h.name+' عزیز':'بیمار عزیز'}، سلام. خلاصه‌ی طرح درمان شما در ${SET.clinic||'کلینیک'}:`];
   lines.forEach(l=>L.push('• '+l.t+': '+l.d));
   L.push(`جمع کل${bn?' (برند '+bn+')':''}: ${fa(T.surg[b]+T.pros)} تومان`+(T.pros?` (جراحی ${fa(T.surg[b])} + پروتز ${fa(T.pros)})`:''));
   if(pt.surg)L.push('پرداخت پارت جراحی: '+pt.surg);if(pt.pros)L.push('پرداخت پارت پروتز: '+pt.pros);
   L.push('قیمت‌ها تقریبی است.');if(SET.phone)L.push('هماهنگی: '+SET.phone);let t=L.join('\n');
-  /* m43g (owner, 2026-11-17): implant cost split by brand on its own line before «جمع کل» */try{const G=splitPlanImplantsByBrand(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+m43gTxt(G));t=L.join('\n')}}}catch(e){}return t}
+  /* m43g (owner, 2026-11-17): implant cost split by brand on its own line before «جمع کل» */try{const G=splitPlanImplantsByBrand(F);if(G&&Object.keys(G).filter(g=>G[g].n>0).length>1){const L=t.split('\n'),i=L.findIndex(x=>x.startsWith('جمع کل'));if(i>=0){L.splice(i,0,'ایمپلنت به تفکیک برند: '+formatBrandBreakdownText(G));t=L.join('\n')}}}catch(e){}return t}
 
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.id==='themeBtn'){nextTheme();return}

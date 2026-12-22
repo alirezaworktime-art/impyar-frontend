@@ -1,4 +1,4 @@
-function itemsHTML(x){const s=AS()[x.id];
+function itemsHTML(x){const s=getActiveSections()[x.id];
   return `<div class="items${x.two?' two':''}${x.three?' three':''}">${x.items.map(it=>`<div class="item-box"><b>${it.l}</b>
     ${it.type==='quad'?`<div class="quad">${IQUADS.map(([q,t])=>`<button type="button" class="qd" data-isid="${x.id}" data-ik="${it.k}:${q}" title="${t}" aria-pressed="${!!s.isel[it.k+':'+q]}">${q}</button>`).join('')}</div><div class="sides quad-sides"><span>راست بیمار</span><span>چپ بیمار</span></div>`+
       (it.qn?`<div class="qcnt">${['UR','UL','LR','LL'].filter(q=>s.isel[it.k+':'+q]).map(q=>`<div class="f"><span>تعداد ${q}</span>${pickHTML(`data-icnt="${x.id}" data-ik="${it.k}:${q}"`,it.qn,s.icnt[it.k+':'+q]||'1',it.l+'، تعداد ناحیه‌ی '+QNAME[q])}</div>`).join('')}</div>`:'')+
@@ -7,7 +7,7 @@ function itemsHTML(x){const s=AS()[x.id];
       :`<div class="f"><span>تعداد</span>${pickHTML(`data-icnt="${x.id}" data-ik="${it.k}"`,it.max,s.icnt[it.k],x.t+'، '+it.l)}</div>`}
     ${SURG?'':regP(x,it)&&RQD.some(q=>s.isel[it.k+':'+q])?`<div class="qprice">${RQD.filter(q=>s.isel[it.k+':'+q]).map(q=>{const v=s.ip[it.k+'@'+q];return `<label class="f pz">قیمت هر دندان ${q}<small class="dr-only"> (میلیون تومان)</small><input class="price" inputmode="decimal" data-ip="${x.id}" data-ik="${it.k}@${q}" value="${esc(v!==undefined&&v!==''?v:s.ip[it.k])}"></label>`}).join('')}</div>`:`<label class="f pz">قیمت ${it.ul||(it.type==='chips'?'هر طرف':'هر واحد')}${x.id==='surg'?'<small class="dr-only"> (میلیون تومان)</small>':''}<input class="price" inputmode="decimal" data-ip="${x.id}" data-ik="${it.k}" value="${esc(s.ip[it.k])}"></label>`}
     <div class="calc" id="icalc_${x.id}_${it.k}"></div></div>`).join('')}</div>`}
-function aoxTypeHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];return `<div class="grp aot"><span>نوع All on X</span><div class="chips"><button type="button" class="chip" data-aot="" aria-pressed="${!L}">کلاسیک</button><button type="button" class="chip" data-aot="long" aria-pressed="${L}">لانگ</button></div></div>`}
+function aoxTypeHTML(x){const s=getActiveSections()[x.id],L=!!s.isel['t:long'];return `<div class="grp aot"><span>نوع All on X</span><div class="chips"><button type="button" class="chip" data-aot="" aria-pressed="${!L}">کلاسیک</button><button type="button" class="chip" data-aot="long" aria-pressed="${L}">لانگ</button></div></div>`}
 const MXT=[['z','زایگوما','mz'],['t','تریگوئید','mt'],['n','نازال','mn']];
 const jawN=(s,j)=>Object.keys(s.sel).filter(k=>s.sel[k]&&!isTooth(k)&&k.split(':')[0]===(j==='U'?'0':'1')).reduce((a,k)=>a+num(k.split(':')[1]),0);
 function aoxMix(s,j){
@@ -20,26 +20,26 @@ function aoxCost(s){return ['U','L'].reduce((a,j)=>{const m=aoxMix(s,j);return a
 function aoxMixTxt(s,j){const m=aoxMix(s,j);if(!m.N)return '';return [m.p?fa(m.p)+' پلاس':''].concat(MXT.map(([k,l])=>m[k]?fa(m[k])+' '+l:'')).filter(Boolean).join('، ')}
 /* All on X: how many of each jaw's implants are plus / zygoma / pterygoid / nasal; the lower jaw has plus only */
 function aoxMixHTML(x){
-  const s=AS()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
+  const s=getActiveSections()[x.id];const J=['U','L'].filter(j=>jawN(s,j));if(!J.length)return '';
   return `<div class="mixw">${J.map(j=>{const m=aoxMix(s,j);return `<div class="mix"><b>فک ${j==='U'?'بالا':'پایین'} · ${fa(m.N)} پایه</b><div class="mixr"><span>پلاس</span><span class="mxv">${fa(m.p)}</span></div>${j==='L'?'<p class="note pl10lo">فک پایین فقط پایه‌ی پلاس.</p>':MXT.map(([k,l])=>`<div class="mixr"><span>${l}</span><span class="mxc"><button type="button" class="btn sm ghost" data-mx="${j}:${k}:-1"${m[k]?'':' disabled'} aria-label="کم کردن ${l}">−</button><span class="mxv">${fa(m[k])}</span><button type="button" class="btn sm ghost" data-mx="${j}:${k}:1"${m.p?'':' disabled'} aria-label="افزودن ${l}">+</button></span></div>`).join('')}</div>`}).join('')}<p class="note">هر پایه‌ای که زایگوما، تریگوئید یا نازال نباشد «پلاس» حساب می‌شود.</p></div>`}
-__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mx]');if(!t||t.disabled)return;const [j,k,d]=t.dataset.mx.split(':'),s=AS().aox,m=aoxMix(s,j),v=m[k]+Number(d);if(v<0||(Number(d)>0&&!m.p))return;s.icnt['mx:'+j+':'+k]=String(v);refreshPlanSection('aox');touch();recalc()});});
-function aoxHTML(x){const s=AS()[x.id],L=!!s.isel['t:long'];
+__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mx]');if(!t||t.disabled)return;const [j,k,d]=t.dataset.mx.split(':'),s=getActiveSections().aox,m=aoxMix(s,j),v=m[k]+Number(d);if(v<0||(Number(d)>0&&!m.p))return;s.icnt['mx:'+j+':'+k]=String(v);refreshPlanSection('aox');touch();recalc()});});
+function aoxHTML(x){const s=getActiveSections()[x.id],L=!!s.isel['t:long'];
   if(L)return aoxTypeHTML(x)+`<div class="fields dr"><label class="f full">توضیحات All on X لانگ<input data-aoxn value="${esc(s.ip.ln||'')}" placeholder="مثلاً نوع پایه‌ها، ناحیه، …"></label>
       ${SURG?'':`<label class="f">قیمت پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lt" value="${esc(s.ip.lt)}"></label><label class="f">قیمت پروتز روی پایه‌ها (کل<span class="dr-only">، میلیون تومان</span>)<input class="price mil" inputmode="decimal" data-ip="aox" data-ik="lq" value="${esc(s.ip.lq)}"></label>`}</div><div class="calc dr" id="pcalc_aox"></div>`;
   return aoxTypeHTML(x)+(SURG?'':aoxMixHTML(x)+`<div class="fields pz"><label class="f">قیمت هر پایه پلاس<input class="price" inputmode="numeric" data-ip="aox" data-ik="cb" value="${esc(s.ip.cb)}"></label>${MXT.map(([k,l,pk])=>`<label class="f">قیمت هر پایه ${l}<input class="price" inputmode="numeric" data-ip="aox" data-ik="${pk}" value="${esc(s.ip[pk]||'')}"></label>`).join('')}
       <label class="f">پروتز هر پایه (کلاسیک)<input id="pr_aox" class="price" inputmode="numeric" data-pr="aox" value="${esc(s.price)}"></label></div><div class="calc" id="pcalc_aox"></div>`)}
 const CTTXT='سی‌تی اسکن صورت و سینوس دو جهت بدون کنتراست';
-function cbctHTML(x){const s=AS()[x.id],ct=!!s.isel['m:ct'],sp=!!(s.isel['zx:1']||s.isel['z:1']||s.isel['zs:1']);
+function cbctHTML(x){const s=getActiveSections()[x.id],ct=!!s.isel['m:ct'],sp=!!(s.isel['zx:1']||s.isel['z:1']||s.isel['zs:1']);
   return `<div class="chips"><button type="button" class="chip" data-cmode="" aria-pressed="${!ct}">CBCT</button><button type="button" class="chip" data-cmode="ct" aria-pressed="${ct}">CT scan</button>
     <label class="pwshow" style="margin-inline-start:auto"><input type="checkbox" data-cspec ${sp?'checked':''}> خاص</label></div>`+(ct?`<p class="ctx">${CTTXT}</p>`:'')+
     (sp?`<div class="item-box"><div class="chips"><button type="button" class="chip" data-isid="cbct" data-ik="zs:1" aria-pressed="${!!s.isel['zs:1']}">CBCT ساب‌پریوستئال</button><button type="button" class="chip" data-isid="cbct" data-ik="z:1" aria-pressed="${!!s.isel['z:1']}">CBCT زایگوما، تریگوئید و نازال</button></div></div>`:'')}
 /* the «موارد خاص» box (owner, 2026-11-18): the kind is picked from the list (روت، اشترومن، زایگوما، نازال، تریگوئید) */
-function specialCasesHTML(x) { const s = AS()[x.id], rows = s.sp || []; if (SURG && !rows.length) return '';
+function specialCasesHTML(x) { const s = getActiveSections()[x.id], rows = s.sp || []; if (SURG && !rows.length) return '';
   const teeth = []; ['UR', 'UL', 'LR', 'LL'].forEach(q => { for (let i = 1; i <= 7; i++) teeth.push(q + i) }); const selT = teeth.filter(k => s.sel[k]);
   const opt = v => `<option value="">دندان</option>` + (selT.length ? `<optgroup label="دندان‌های انتخاب‌شده">${selT.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>` : '') +
     `<optgroup label="ناحیه">${['UR', 'UL', 'LR', 'LL'].map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${QNAME[q]}</option>`).join('')}</optgroup><optgroup label="همه‌ی دندان‌ها">${teeth.filter(k => !s.sel[k]).map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(toothTxt([k]))}</option>`).join('')}</optgroup>`;
   const kind = v => { const known = M55_T.some(([l]) => l === v); return `<option value="">نوع ایمپلنت</option>` + M55_T.map(([l]) => `<option value="${l}" ${v === l ? 'selected' : ''}>${l}</option>`).join('') + (v && !known ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : '') };
-  const used = ['z', 'n', 't'].filter(k => rows.some(r => m55Ty(r.b) === k));
+  const used = ['z', 'n', 't'].filter(k => rows.some(r => getSpecialImplantKind(r.b) === k));
   return `<div class="sp"><div class="sp-h"><b>موارد خاص</b>${SURG ? '' : `<button type="button" class="btn sm ghost" data-spadd>+ افزودن مورد خاص</button>`}</div>` +
     (rows.length ? rows.map((r, i) => `<div class="sp-row"><select data-sp="${i}" data-spf="k">${opt(r.k)}</select><select data-sp="${i}" data-spf="b" class="m55k">${kind(r.b)}</select><input data-sp="${i}" data-spf="d" class="ltr" inputmode="decimal" placeholder="قطر Ø" value="${esc(r.d)}"><input data-sp="${i}" data-spf="l" class="ltr" inputmode="decimal" placeholder="طول" value="${esc(r.l)}">${SURG ? '' : `<button type="button" class="btn sm danger" data-spdel="${i}" aria-label="حذف">×</button>`}</div>`).join('')
       : '<p class="note">برای ایمپلنت روت، اشترومن، زایگوما، نازال یا تریگوئید روی یک دندان، «افزودن مورد خاص» را بزنید. دندان باید در «پایه ایمپلنت» هم انتخاب شده باشد.</p>') +

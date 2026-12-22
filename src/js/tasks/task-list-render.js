@@ -37,7 +37,7 @@ function taskCardButtonsHTML(t){
     !t.done&&(t.kind==='fol1'||t.kind==='fol4'||t.kind==='fol3')?`<button class="btn sm" data-undto="back" data-uid="${esc(t.plan)}" type="button">پذیرفت؛ نوبت جراحی</button><button class="btn sm ghost" data-undto="lost" data-uid="${esc(t.plan)}" type="button">انصراف قطعی</button>`:''}${
     !t.done&&t.kind==='book'&&t.owe>0&&ROLE==='staff'?`<b class="late pl9owe">پرداخت پارت جراحی کامل نیست: ${fa(t.owe)} تومان مانده</b><button class="btn sm main" type="button" data-p4rest="${esc(t.plan||'')}">تعیین تکلیف مالی</button>`:''}${
     !t.done&&t.kind==='book'&&t.info!=='cont'&&t.info!=='reimp'?`<button class="btn sm ghost" data-booklost="${esc(t.plan)}" data-tid="${esc(t.id)}" type="button">انصراف داد؛ بایگانی</button>`:''}${
-    !t.done&&t.kind==='pcall'?pr2CallBtns(t):''}${
+    !t.done&&t.kind==='pcall'?patientContinuesButtonsHtml(t):''}${
     !t.done&&ROLE==='staff'&&['numb','week','pweek','afup'].includes(t.kind)?`<button class="btn sm ghost" data-bk1v="${esc(t.id)}" type="button">نوبت ویزیت</button>`:''}${
     !t.done&&['uncover','recall','labready','suture','book','reno','impr','pfail','repair','aexam'].includes(t.kind)&&CF_ON?`<button class="btn sm" data-tbook="${esc(t.id)}" type="button">تعیین نوبت</button>`:''}${
     !t.done&&t.kind==='payok'&&ROLE==='staff'?`<button class="btn sm main" type="button" data-fx4allow="${esc(t.plan||'')}" data-fx4step="${esc(t.info||'')}">تأیید ادامه با ثبت دلیل</button>`:''}${

@@ -3,7 +3,7 @@ function refreshPatientFile(){if(!PF)return;const {id}=PF;api('get',{id},{timeou
 /* m42b (owner, 2026-11-17): the list of the tab «همه‌ی توضیح‌ها» — every comment of the file (who, when, which part), for every role;
    money comments only for the manager, the consultant and reception */
 const M42B_CM=(function(){
-const FIN=m42bFIN;
+const FIN=canSeePatientFinance;
 const T=v=>String(v==null?'':v).trim();
 const secT=k=>{try{const x=SECTIONS.find(s=>s.id===k);return x?x.t:k}catch(e){return k}};
 function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=>{text=T(text);if(!text)return;out.push({at:at||'',sec,by:T(by),text,fin:!!fin})};
@@ -29,7 +29,7 @@ function cmList(j){const out=[],d=j.data||{},h=d.h||{},add=(at,sec,by,text,fin)=
   const fin=FIN(),L=out.filter(x=>fin||!x.fin);L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L}
 function cmHTML(j){const L=cmList(j);
   return `<h3 class="pf-h">همه‌ی توضیح‌ها</h3><p class="note">هر توضیحی که در طرح، مشاوره، جراحی، پروتز، نوبت‌ها، پیگیری‌ها و لابراتوار برای این بیمار نوشته شده — تازه‌ترین بالا.${FIN()?' توضیح‌های مالی فقط برای مدیر، مشاور و پذیرش دیده می‌شود.':''}</p>`+
-    (L.length?`<div class="m42bl">${L.map(x=>`<div class="m42bc${x.fin?' fin':''}"><div class="m42bh"><b>${esc(x.sec)}</b><small>${esc(x.at?jt(x.at):'')}${x.by?' · '+esc(x.by):''}</small></div><p>${esc(x.text)}</p></div>`).join('')}</div>`:'<div class="empty">برای این بیمار توضیحی نوشته نشده است.</div>')}
+    (L.length?`<div class="m42bl">${L.map(x=>`<div class="m42bc${x.fin?' fin':''}"><div class="m42bh"><b>${esc(x.sec)}</b><small>${esc(x.at?formatJalaliDateTime(x.at):'')}${x.by?' · '+esc(x.by):''}</small></div><p>${esc(x.text)}</p></div>`).join('')}</div>`:'<div class="empty">برای این بیمار توضیحی نوشته نشده است.</div>')}
 return {cmList,cmHTML}})();
 window.m42b={cmList:M42B_CM.cmList};
 function fileTabsBarHtml(j){/* m42b (owner, 2026-11-17): tab «همه‌ی توضیح‌ها» */const was=PF&&PF.tab;if(was==='cm')PF.tab='tl';

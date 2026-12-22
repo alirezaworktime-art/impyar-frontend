@@ -41,7 +41,7 @@ function workOrderSheetBaseHTML(j){const H=initWorkOrderSheet(j);
       <span>روش قالب‌گیری:</span>${Object.keys(PR2.METH||{}).map(k=>`<button type="button" class="chip" data-lometh="${k}" aria-pressed="${LO.meth===k}">${PR2.METH[k]}</button>`).join('')}</div></div>`;
   /* v9: voice notes block */h=h.replace('<div class="h9sch">',voiceNotesHTML()+'<div class="h9sch">');
   /* work-order sheet: typed notes next to the pen, brand per tooth */{const H=LO&&LO.h9;if(!H)return h;
-  h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${l6Esc(H.txt||'')}</textarea>`);
+  h=h.replace('<div class="h9notes"><span>توضیحات :</span>',`<div class="h9notes h6n"><span>توضیحات :</span><textarea class="h6txt" data-h9f="txt" rows="4" placeholder="توضیحات را اینجا تایپ کنید">${escapeHtmlOrBlank(H.txt||'')}</textarea>`);
   return h.replace('<div class="h9notes',toothBrandsHTML(H)+'<div class="h9notes')}}
 /* the whole order form = the sheet + scans (drop zone) + the existing message / buttons */
 /* sheet → order fields the lab system already understands */
@@ -60,7 +60,7 @@ function addVoiceNoteCount(){
 /* brand of every tooth and the free text of the sheet */
 function addToothBrandsAndText(){
   const H=LO&&LO.h9;if(!H)return;const X=readWorkOrderExtras(H),k=Object.keys(X.tbrand),ex=[];LO.tbrand=X.tbrand;LO.txt=X.txt;
-    if(k.length){LO.sys=[...new Set(Object.values(X.tbrand))].join('، ');ex.push('برند هر دندان: '+k.map(t=>l6Fdi(t)+' '+X.tbrand[t]).join('، '))}
+    if(k.length){LO.sys=[...new Set(Object.values(X.tbrand))].join('، ');ex.push('برند هر دندان: '+k.map(t=>convertToothKeyToFdi(t)+' '+X.tbrand[t]).join('، '))}
     if(X.txt)ex.push('توضیحات: '+X.txt);if(ex.length)LO.note=(String(LO.note||'')+' · '+ex.join(' · ')).slice(0,1000)}
 
 function applyWorkOrderSheet(){

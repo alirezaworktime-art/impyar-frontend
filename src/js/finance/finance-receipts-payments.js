@@ -33,7 +33,7 @@ FREND.pay=async B=>{const p=FIN.per.pay||(FIN.per.pay=financePeriodRange('m'));c
     <section class="card">${financeTableHtml('fpD','پرداخت‌ها، هزینه‌ها و خریدها',[{k:'no',l:'سند',t:'n'},{k:'day',l:'تاریخ',t:'d'},{k:'desc',l:'شرح'},{k:'src',l:'نوع'},{k:'amount',l:'مبلغ',t:'m'},{k:'by',l:'ثبت'}],D,{sum:['amount'],sub:perSub('pay')})}</section>
     <section class="card">${financeTableHtml('fpV','مانده‌ی تأمین‌کنندگان',[{k:'pname',l:'تأمین‌کننده'},{k:'cr',l:'خرید',t:'m'},{k:'dr',l:'پرداخت',t:'m'},{k:'bal',l:'بدهی ما',t:'m',v:r=>-r.bal},{k:'last',l:'آخرین گردش',t:'d'}],v.rows,{sum:['cr','dr','bal']})}</section>`;toggleChequePaymentFields()};
 function toggleChequePaymentFields(){const c=$('py_how')&&$('py_how').value==='chq';document.querySelectorAll('.chqf').forEach(x=>x.hidden=!c)}
-async function saveFinancePayment(t){const day=parseJalaliDate($('py_day').value.trim()),amount=mv('py_amt'),{acc,party,pname}=financePaymentTarget(),desc=$('py_desc').value.trim();
+async function saveFinancePayment(t){const day=parseJalaliDate($('py_day').value.trim()),amount=readAmountInput('py_amt'),{acc,party,pname}=financePaymentTarget(),desc=$('py_desc').value.trim();
   if(!day)return showFinanceMessage('تاریخ را درست بنویسید.',1);if(!amount)return showFinanceMessage('مبلغ را وارد کنید.',1);if(FIN.pay.t==='vendor'&&!pname)return showFinanceMessage('نام تأمین‌کننده را بنویسید.',1);
   t.disabled=true;try{if($('py_how').value==='chq'){const due=parseJalaliDate($('py_due').value.trim());if(!due)throw new Error('سررسید چک را درست بنویسید.');const bk=moneyAccs().find(b=>b.acc===$('py_from').value);
       await api('finChqo',{op:'new',c:{no:$('py_cno').value.trim(),bank:bk?bk.id:'',amount,day,due,acc,party,pname:pname||accN(acc),note:desc}})}

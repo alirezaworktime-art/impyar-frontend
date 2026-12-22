@@ -1,9 +1,9 @@
 /* ---------- m22 (owner, 2026-11-13): (1) implant «Root» = a fifth price group (default 21,000,000) · (2) «تحویل مجدد روکش نهایی» in the prosthesis session and in the paper file, «بستن هیلینگ مجدد» in the paper file — amount optional · (3) «واگذاری پروتز به پزشک دیگر» in the prosthesis file · (4) lab order: a second open order for the same step asks first ---------- */
-const m22NoRedo = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجدد بوده؟<\/span><div class="chips">[\s\S]*?<\/div><\/div>/, '');
+const removeRedoQuestionHtml = h => String(h).replace(/<div class="(?:grp|a13g)"><span>مجدد بوده؟<\/span><div class="chips">[\s\S]*?<\/div><\/div>/, '');
 
 /* 3: hand the prosthesis over to another doctor */
-const m22Doc = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };
-function openProsthesisHandoverSheet() { if (!PF || !PF.j) return; const cur = m22Doc(PF.j); let L = []; try { L = paperFileDoctorNames() } catch (e) { L = (SET.docs || []).slice() } L = [...new Set(L.filter(x => x && x !== cur && x !== (typeof ARC_DOC !== 'undefined' ? ARC_DOC : '')))];
+const getProsthesisDoctorName = j => { const pr = (j && j.pros) || {}; return (pr.pdoc && pr.pdoc.name) || ((j && j.data && j.data.h) || (j && j.h) || {}).doc || '' };
+function openProsthesisHandoverSheet() { if (!PF || !PF.j) return; const cur = getProsthesisDoctorName(PF.j); let L = []; try { L = paperFileDoctorNames() } catch (e) { L = (SET.docs || []).slice() } L = [...new Set(L.filter(x => x && x !== cur && x !== (typeof ARC_DOC !== 'undefined' ? ARC_DOC : '')))];
   openHtmlSheet('m22DocSh', `<h3>واگذاری ادامه‌ی پروتز به پزشک دیگر</h3><p class="note">بیمار: <b>${esc(PF.name || '')}</b> · پزشک فعلی پروتز: <b>${esc(cur || '—')}</b>. جلسه‌ها و مرحله‌های قبلی به نام پزشک قبلی می‌ماند؛ از این به بعد بیمار در فهرست پروتز با نام پزشک تازه دیده می‌شود.</p>
   <label class="f">پزشک تازه *<select id="m22DocSel"><option value="">انتخاب کنید</option>${L.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__o">پزشک دیگر (نام را بنویسید)</option></select></label>
   <label class="f" id="m22DocOW" hidden>نام پزشک<input id="m22DocO" maxlength="80"></label>

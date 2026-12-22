@@ -58,7 +58,7 @@ function surgeryActualCost(rec,sessions){let t;
   try{const sg=planSurgicalGuideCost((rec&&rec.pay)||{});t+=sg.amt;const T=totals(rec);if(T.gd)t-=T.gd.dS}catch(e){}
   t=Math.max(0,Math.round(t));
   /* other work written in the sessions */
-  try{(sessions||[]).forEach(ss=>{t+=m31SesOth(ss)})}catch(e){}
+  try{(sessions||[]).forEach(ss=>{t+=sumSessionOtherTreatments(ss)})}catch(e){}
   /* implants with a tariff of their own: the difference to the group tariff */
   try { const P = rec && rec.s && rec.s.imp; if (P && P.ip && P.ip.m43) {
     const b = effBrand(rec), T = specialImplantTypes(P);
@@ -74,6 +74,6 @@ function sessionsAtPlanTariff(rec,sessions){const b=effBrand(rec),P=rec.s;let to
     tot+=t-impRow+imp});
   return tot}
 /* tooth → 'z' | 'n' | 't' (zygoma, nasal, pterygoid) or '' for another special implant; the first line of a tooth counts */
-function specialImplantTypes(P) { const T = {}; (P.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || T[r.k] !== undefined) return; const ty = m55Ty(r.b); if (!ty) return; T[r.k] = (ty === 'z' || ty === 'n' || ty === 't') ? ty : '' }); return T }
-function surgeryPlannedCost(rec){const T0=totals(PV(rec,1));return (rec.brand==='ref'?Math.min(...BRANDS.map(x=>T0.surg[x.k])):T0.surg[rec.brand])+T0.pros}
+function specialImplantTypes(P) { const T = {}; (P.sp || []).forEach(r => { if (!r || !r.k || !isTooth(r.k) || T[r.k] !== undefined) return; const ty = getSpecialImplantKind(r.b); if (!ty) return; T[r.k] = (ty === 'z' || ty === 'n' || ty === 't') ? ty : '' }); return T }
+function surgeryPlannedCost(rec){const T0=totals(getPlanView(rec,1));return (rec.brand==='ref'?Math.min(...BRANDS.map(x=>T0.surg[x.k])):T0.surg[rec.brand])+T0.pros}
 

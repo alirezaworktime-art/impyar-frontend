@@ -1,6 +1,6 @@
 async function runLabStepAction(b){const lid=b.dataset.lid,sid=b.dataset.sid,op=b.dataset.l2step;const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&Object.assign({},L2.ord.order,{steps:L2.ord.steps}));const s=x&&(x.steps||[]).find(v=>v.id===sid);if(!s)return;
   const p={lid,sid,op};
-  if(op==='done'){const r=await askLabForm('تکمیل «'+s.dname+'» — #'+l2No(x.no),[{k:'text',l:'یادداشت (اختیاری)',type:'textarea',full:1}],'تکمیل');if(!r)return;p.text=r.text}
+  if(op==='done'){const r=await askLabForm('تکمیل «'+s.dname+'» — #'+formatLabOrderNumber(x.no),[{k:'text',l:'یادداشت (اختیاری)',type:'textarea',full:1}],'تکمیل');if(!r)return;p.text=r.text}
   if(op==='note'){const r=await askLabForm('یادداشت مرحله‌ی «'+s.dname+'»',[{k:'text',l:'یادداشت',type:'textarea',full:1,req:1,v:s.note||''}]);if(!r)return;p.text=r.text}
   if(op==='reopen'){const r=await askLabForm('برگشت به مرحله‌ی «'+s.dname+'»',[{type:'html',html:'<p class="note full">این مرحله و همه‌ی مراحل بعد از آن دوباره باز می‌شوند و برگشت به نام طراح و کارمند مرحله ثبت می‌شود.</p>'},{k:'text',l:'دلیل برگشت',type:'textarea',full:1,req:1}],'برگشت');if(!r)return;p.text=r.text}
   if(op==='skip'){const r=await askLabForm('رد شدن از «'+s.dname+'»',[{k:'text',l:'دلیل (اختیاری)',type:'textarea',full:1}],'رد شدن');if(!r)return;p.text=r.text}

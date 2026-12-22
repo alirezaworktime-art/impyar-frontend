@@ -4,7 +4,7 @@ const INV_SUG=['پودر استخوان','ممبران','نخ بخیه','تگ','
 const KLBL={fix:'فیکسچر',heal:'هیلینگ',cover:'کاور',other:'مواد مصرفی'};
 const invCanEdit=()=>ROLE==='inventory';
 const invNote=t=>esc(t||'').replace(/دندان (UR|UL|LR|LL)(\d)/g,(m,q,n)=>'دندان '+toothTxt([q+n]));
-const nk=v=>{const t=toEn(v).trim().replace(/[\/٫,]/g,'.');const f=parseFloat(t);return isFinite(f)&&/^[\d.]+$/.test(t)?String(f):t.toLowerCase().replace(/[×*]/g,'x').replace(/\s/g,'')};
+const normalizeImplantSize=v=>{const t=toEn(v).trim().replace(/[\/٫,]/g,'.');const f=parseFloat(t);return isFinite(f)&&/^[\d.]+$/.test(t)?String(f):t.toLowerCase().replace(/[×*]/g,'x').replace(/\s/g,'')};
 const sysKey=(b,s)=>String(b||'').trim().toLowerCase()+'|'+String(s||'').trim().toLowerCase();
 /* settings catalog merged by brand + system (a system may span several rows, e.g. JD Plus Ø6 has an extra 6 mm length); dl = lengths of each diameter */
 let CATM_SRC=null,CATM_V=[];
@@ -22,9 +22,9 @@ async function pollInventory(force){if(!ROLE||INV.busy||!CF_ON)return;if(!force&
   catch(e){if(e.message!=='aborted')showInventoryLive(false)}finally{INV.busy=false}}
 function showInventoryLive(ok){const el=$('iLive');if(!el)return;el.classList.toggle('off',!ok);el.textContent=ok?'زنده':'اتصال قطع است؛ دوباره تلاش می‌شود…'}
 function renderInventoryBadge(){const n=INV.items.filter(i=>{const s=stockItemState(i);return s==='low'||s==='out'||s==='neg'}).filter(i=>Number(i.min)||Number(i.qty)<0).length;const b=$('invBadge');b.hidden=!n||!['inventory','consultant','manager'].includes(ROLE);b.textContent=fa(n)}
-function inventoryImplantSystems(){const map=new Map();const add=(M,v)=>{const k=nk(v);if(k&&!M.has(k))M.set(k,toEn(v).trim())};
-  (SET.catalog||[]).forEach(c=>{const k=sysKey(c.b,c.sys);if(!map.has(k))map.set(k,{b:c.b,sys:c.sys,d:new Map(),l:new Map(),items:{},ok:new Set()});const s=map.get(k);(c.d||[]).forEach(v=>add(s.d,v));(c.l||[]).forEach(v=>add(s.l,v));(c.d||[]).forEach(d=>(c.l||[]).forEach(l=>s.ok.add(nk(d)+'x'+nk(l))))});
-  INV.items.filter(i=>i.kind==='fix').forEach(i=>{const k=sysKey(i.b,i.sys);if(!map.has(k))map.set(k,{b:i.b,sys:i.sys,d:new Map(),l:new Map(),items:{}});const s=map.get(k);add(s.d,i.d);add(s.l,i.l);s.items[nk(i.d)+'x'+nk(i.l)]=i});
+function inventoryImplantSystems(){const map=new Map();const add=(M,v)=>{const k=normalizeImplantSize(v);if(k&&!M.has(k))M.set(k,toEn(v).trim())};
+  (SET.catalog||[]).forEach(c=>{const k=sysKey(c.b,c.sys);if(!map.has(k))map.set(k,{b:c.b,sys:c.sys,d:new Map(),l:new Map(),items:{},ok:new Set()});const s=map.get(k);(c.d||[]).forEach(v=>add(s.d,v));(c.l||[]).forEach(v=>add(s.l,v));(c.d||[]).forEach(d=>(c.l||[]).forEach(l=>s.ok.add(normalizeImplantSize(d)+'x'+normalizeImplantSize(l))))});
+  INV.items.filter(i=>i.kind==='fix').forEach(i=>{const k=sysKey(i.b,i.sys);if(!map.has(k))map.set(k,{b:i.b,sys:i.sys,d:new Map(),l:new Map(),items:{}});const s=map.get(k);add(s.d,i.d);add(s.l,i.l);s.items[normalizeImplantSize(i.d)+'x'+normalizeImplantSize(i.l)]=i});
   const srt=M=>[...M.values()].sort((x,y)=>parseFloat(x)-parseFloat(y)||String(x).localeCompare(y));
   return [...map.values()].map(s=>({...s,d:srt(s.d),l:srt(s.l)}))}
 function renderInventoryPage(){if($('viewInv').hidden&&ROLE!=='inventory'){renderInventoryBadge();return}renderInventoryBadge();updateInventorySegments();
@@ -46,7 +46,7 @@ function renderInventoryPage(){if($('viewInv').hidden&&ROLE!=='inventory'){rende
     if(!sys.length){B.innerHTML=`<div class="empty">${q?'نتیجه‌ای پیدا نشد.':'هنوز فیکسچری ثبت نشده.'+(invCanEdit()?' با «ورود کالا» اولین فیکسچرها را وارد کنید.':'')}${!(SET.catalog||[]).length?'<br>برای دیدن جدول کامل سایزها، برندها و سایزها را در «تنظیمات» وارد کنید.':''}</div>`;return}
     const top=it.filter(i=>U[i.id]).sort((a,b)=>U[b.id]-U[a.id]).slice(0,8),mx=top.length?U[top[0].id]:1;
     B.innerHTML=sys.map(s=>{const tot=Object.values(s.items).reduce((a,i)=>a+(Number(i.qty)||0),0);
-      let rows=s.d.map(d=>{const cells=s.l.map(l=>{const i=s.items[nk(d)+'x'+nk(l)];if(!i&&s.ok&&s.ok.size&&!s.ok.has(nk(d)+'x'+nk(l)))return '<td></td>';if(INV.low&&!(i&&['low','out','neg'].includes(stockItemState(i))))return `<td><span class="cell none" aria-hidden="true"></span></td>`;
+      let rows=s.d.map(d=>{const cells=s.l.map(l=>{const i=s.items[normalizeImplantSize(d)+'x'+normalizeImplantSize(l)];if(!i&&s.ok&&s.ok.size&&!s.ok.has(normalizeImplantSize(d)+'x'+normalizeImplantSize(l)))return '<td></td>';if(INV.low&&!(i&&['low','out','neg'].includes(stockItemState(i))))return `<td><span class="cell none" aria-hidden="true"></span></td>`;
         const st=i?stockItemState(i):'none';return `<td><button type="button" class="cell ${st}" data-icell="${esc(s.b)}|${esc(s.sys)}|${esc(d)}|${esc(l)}" title="Ø${esc(d)} × ${esc(l)}">${i?fa(Number(i.qty)||0):'·'}</button></td>`}).join('');
         return `<tr><th class="r">Ø${esc(d)}</th>${cells}</tr>`}).join('');
       return `<section class="sys"><div class="sys-h"><div><b>${esc(s.b)}</b> <small>${esc(s.sys||'')}</small></div><span class="tot">${fa(tot)} عدد</span></div>
@@ -63,7 +63,7 @@ function renderInventoryPage(){if($('viewInv').hidden&&ROLE!=='inventory'){rende
   const byId=Object.fromEntries(it.map(i=>[i.id,i]));
   B.innerHTML=INV.moves.length?`<section class="sys">${INV.moves.slice(0,200).map(m=>{const i=byId[m.item],d=Number(m.delta)||0;
     const ic=m.type==='in'?['in','+']:m.type==='adj'?['adj','≈']:m.type==='use'?['use','−']:['out','−'];
-    const what=(I2T[m.type]||'خروج')+(INV.price&&m.type==='in'&&m.price!=null?' · '+fa(m.price)+' تومان':'')+(INV.price&&m.sup?' · '+i2SupN(m.sup):'')+(INV.price&&m.inv?' · فاکتور '+m.inv:'');
+    const what=(I2T[m.type]||'خروج')+(INV.price&&m.type==='in'&&m.price!=null?' · '+fa(m.price)+' تومان':'')+(INV.price&&m.sup?' · '+getSupplierName(m.sup):'')+(INV.price&&m.inv?' · فاکتور '+m.inv:'');
     return `<div class="mv"><span class="ic ${ic[0]}">${ic[1]}</span><div><b>${esc(stockItemLabel(i)||'قلم حذف‌شده')}</b><small>${what}${m.refName?'، '+esc(m.refName):''}${m.note?'، '+invNote(m.note):''}${m.by?'، '+esc(m.by):''}</small><small>${esc(stockMoveTime(m.at))}، موجودی بعد: ${fa(Number(m.qty)||0)}</small></div><span class="d ${d>0?'p':'m'}">${d>0?'+':'−'}${fa(Math.abs(d))}</span></div>`}).join('')}</section>`
     :'<div class="empty">هنوز ورود یا خروجی ثبت نشده.</div>'}
 function stockMoveTime(iso){try{const d=new Date(iso);return d.toLocaleDateString('fa-IR-u-ca-persian',{month:'long',day:'numeric'})+' ساعت '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}

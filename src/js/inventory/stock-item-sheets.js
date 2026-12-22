@@ -1,6 +1,6 @@
 /* item sheet: one existing item (or an empty fixture size from the catalog) */
 function openStockItemSheet(item,spec){INV.cur=item?{id:item.id}:{spec};try{$('ivBy').value=localStorage.getItem('implantInvBy')||''}catch(e){}INV.mvType='in';$('ivN').value='1';$('ivNote').value='';$('ivMsg').textContent='';refreshStockItemSheet();$('invSheet').hidden=false}
-function refreshStockItemSheet(){const c=INV.cur;if(!c)return;const i=c.id?INV.items.find(x=>x.id===c.id):INV.items.find(x=>x.kind==='fix'&&c.spec&&sysKey(x.b,x.sys)===sysKey(c.spec.b,c.spec.sys)&&nk(x.d)===nk(c.spec.d)&&nk(x.l)===nk(c.spec.l));
+function refreshStockItemSheet(){const c=INV.cur;if(!c)return;const i=c.id?INV.items.find(x=>x.id===c.id):INV.items.find(x=>x.kind==='fix'&&c.spec&&sysKey(x.b,x.sys)===sysKey(c.spec.b,c.spec.sys)&&normalizeImplantSize(x.d)===normalizeImplantSize(c.spec.d)&&normalizeImplantSize(x.l)===normalizeImplantSize(c.spec.l));
   if(i){c.id=i.id}const lbl=i?stockItemLabel(i):stockItemLabel(Object.assign({kind:'fix'},c.spec));const q=i?Number(i.qty)||0:0,st=i?stockItemState(i):'out';
   $('ivTitle').textContent=lbl;$('ivQty').textContent=fa(q);$('ivQty').style.color=st==='ok'?'var(--ok)':st==='low'?'var(--warn)':'var(--bad)';
   $('ivUnit').textContent=(i&&i.unit)||'عدد';$('ivState').textContent=st==='ok'?'موجود':st==='low'?'رو به اتمام':q<0?'کسری (بیشتر از موجودی مصرف شده)':'تمام شده';
@@ -42,7 +42,7 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest('b
   if(t.id==='tabInv'){if(dirty&&!t.dataset.armed){t.dataset.armed='1';alertMsg('تغییرات این فرم ذخیره نشده. برای رفتن به انبار دوباره بزنید.');setTimeout(()=>delete t.dataset.armed,4000);return}delete t.dataset.armed;show('inv');renderInventoryPage();pollInventory(true);return}
   if(t.dataset.iseg){INV.seg=t.dataset.iseg;renderInventoryPage();return}
   if(t.id==='invLow'||t.dataset.ikpi){INV.low=!INV.low;if(INV.low&&INV.seg==='log')INV.seg='fix';renderInventoryPage();return}
-  if(t.dataset.icell){const [b,sys,d,l]=t.dataset.icell.split('|');const s=inventoryImplantSystems().find(x=>sysKey(x.b,x.sys)===sysKey(b,sys));const i=s&&s.items[nk(d)+'x'+nk(l)];openStockItemSheet(i||null,i?null:{b,sys,d,l});return}
+  if(t.dataset.icell){const [b,sys,d,l]=t.dataset.icell.split('|');const s=inventoryImplantSystems().find(x=>sysKey(x.b,x.sys)===sysKey(b,sys));const i=s&&s.items[normalizeImplantSize(d)+'x'+normalizeImplantSize(l)];openStockItemSheet(i||null,i?null:{b,sys,d,l});return}
   if(t.dataset.iitem){openStockItemSheet(INV.items.find(x=>x.id===t.dataset.iitem),null);return}
   if(t.dataset.ivt){INV.mvType=t.dataset.ivt;if(INV.mvType==='adj'){const i=INV.items.find(x=>INV.cur&&x.id===INV.cur.id);$('ivN').value=i?Math.max(0,Number(i.qty)||0):0}else $('ivN').value='1';refreshStockItemSheet();return}
   if(t.dataset.ivs){const v=(parseInt(toEn($('ivN').value),10)||0)+Number(t.dataset.ivs);$('ivN').value=Math.max(0,v);return}

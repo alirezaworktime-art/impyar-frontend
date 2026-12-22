@@ -5,13 +5,13 @@ const PL11_K = ['rc_ponly', 'rc_ionly', 'rc_oonly'];
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || !PL11_K.includes(t.id) || !t.checked) return; PL11_K.forEach(id => { if (id !== t.id && $(id)) $(id).checked = false }) }, true);});
 
 /* «فقط ایمپلنت»: no prosthesis part in the plan (crowns on implants, crowns, All on X / overdenture prosthesis) */
-const pl11Mark = (S, on) => { if (S && typeof S === 'object') try { Object.defineProperty(S, '_io', { value: !!on, enumerable: false, configurable: true, writable: true }) } catch (e) { } };
-const pl11MarkAll = r => { if (!r || !r.h) return; const on = !!r.h.iOnly; pl11Mark(r.s, on); (r.sx || []).forEach(s => pl11Mark(s, on)); if (r.s2) pl11Mark(r.s2, on) };
+const markSectionsImplantOnly = (S, on) => { if (S && typeof S === 'object') try { Object.defineProperty(S, '_io', { value: !!on, enumerable: false, configurable: true, writable: true }) } catch (e) { } };
+const markRecordImplantOnly = r => { if (!r || !r.h) return; const on = !!r.h.iOnly; markSectionsImplantOnly(r.s, on); (r.sx || []).forEach(s => markSectionsImplantOnly(s, on)); if (r.s2) markSectionsImplantOnly(r.s2, on) };
 let PL11_IOG = false;
 
 /* tag + «فقط اوردنچر» layout in the plan form */
 let PL11_SHOW = false;
-function applySingleTreatmentLayout() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.iOnly, oo = !!F.h.oOnly, sn = $('staffNote'); let t = $('pl11Tag');
+function applySingleTreatmentLayout() { if (!F || !F.h) return; markRecordImplantOnly(F); const io = !!F.h.iOnly, oo = !!F.h.oOnly, sn = $('staffNote'); let t = $('pl11Tag');
   if (!io && !oo) { if (t) t.remove(); document.querySelectorAll('.pl11hide').forEach(c => c.classList.remove('pl11hide')); const b = $('pl11More'); if (b) b.remove(); return }
   if (!t && sn) { sn.insertAdjacentHTML('afterend', '<div class="banner info" id="pl11Tag"></div>'); t = $('pl11Tag') } if (t) t.textContent = io ? 'فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود؛ پارت پروتز در این طرح حساب نمی‌شود.' : 'فقط اوردنچر — بخش اوردنچر بالای فرم است.';
   if (oo && !SURG) { const ov = document.querySelector('[data-sec="ovd"]'); if (!ov) return; const par = ov.parentElement, first = par.querySelector('[data-sec]'); if (first && first !== ov) par.insertBefore(ov, first);

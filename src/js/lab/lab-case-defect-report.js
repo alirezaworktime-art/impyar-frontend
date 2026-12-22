@@ -11,31 +11,31 @@ __onReady(()=>{try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catc
 
 
 /* ===== report ===== */
-const m20Day = iso => { try { return new Date(Date.parse(iso) + 3.5 * 3600e3).toISOString().slice(0, 10) } catch (e) { return '' } };
-const m20Key = c => String(c.clinic || '') + '|' + toEn(String(c.patient || '')).replace(/\s+/g, ' ').trim();
-function filterLabDefectCases() { const r = LF.r; return lfCases().filter(c => { const d = m20Day(c.at); return (!r.from || d >= r.from) && (!r.to || d <= r.to) && (!r.cl || c.clinic === r.cl) && (!r.dir || (r.dir === 'lab' ? c.from === 'lab' : c.from !== 'lab')) }) }
+const getTehranIsoDay = iso => { try { return new Date(Date.parse(iso) + 3.5 * 3600e3).toISOString().slice(0, 10) } catch (e) { return '' } };
+const buildCasePatientKey = c => String(c.clinic || '') + '|' + toEn(String(c.patient || '')).replace(/\s+/g, ' ').trim();
+function filterLabDefectCases() { const r = LF.r; return getLabCases().filter(c => { const d = getTehranIsoDay(c.at); return (!r.from || d >= r.from) && (!r.to || d <= r.to) && (!r.cl || c.clinic === r.cl) && (!r.dir || (r.dir === 'lab' ? c.from === 'lab' : c.from !== 'lab')) }) }
 function collectLabDefectReport() { const L = filterLabDefectCases(), cl = [...new Set(L.map(c => c.clinic || '—'))].sort(), tot = {}, M = {}; const U = (o, k, v) => (o[k] = o[k] || new Set()).add(v);
-  L.forEach(c => { const k = c.clinic || '—', i = c.issue || '—'; M[k] = M[k] || {}; U(M[k], i, m20Key(c)); U(M[k], '*', m20Key(c)); U(tot, i, m20Key(c)); U(tot, '*', m20Key(c)) });
+  L.forEach(c => { const k = c.clinic || '—', i = c.issue || '—'; M[k] = M[k] || {}; U(M[k], i, buildCasePatientKey(c)); U(M[k], '*', buildCasePatientKey(c)); U(tot, i, buildCasePatientKey(c)); U(tot, '*', buildCasePatientKey(c)) });
   const iss = Object.keys(tot).filter(k => k !== '*').sort((a, b) => tot[b].size - tot[a].size || a.localeCompare(b));
-  const days = [...new Set(L.map(c => m20Day(c.at)))].sort(), span = days.length ? (Date.parse(days[days.length - 1]) - Date.parse(days[0])) / 864e5 : 0, byMonth = span > 45, G = {}, gk = d => byMonth ? jDay(d).slice(0, 7) : d;
-  L.forEach(c => { const g = gk(m20Day(c.at)); G[g] = G[g] || {}; U(G[g], c.clinic || '—', m20Key(c)); U(G[g], '*', m20Key(c)) });
+  const days = [...new Set(L.map(c => getTehranIsoDay(c.at)))].sort(), span = days.length ? (Date.parse(days[days.length - 1]) - Date.parse(days[0])) / 864e5 : 0, byMonth = span > 45, G = {}, gk = d => byMonth ? jDay(d).slice(0, 7) : d;
+  L.forEach(c => { const g = gk(getTehranIsoDay(c.at)); G[g] = G[g] || {}; U(G[g], c.clinic || '—', buildCasePatientKey(c)); U(G[g], '*', buildCasePatientKey(c)) });
   return { L, cl, iss, M, tot, G, gs: Object.keys(G).sort(), byMonth } }
 function labDefectReportTables(D) { const n = s => s ? s.size : 0;
   const t1 = { head: ['کلینیک', ...D.iss, 'جمع بیمار'], rows: D.cl.map(k => [k, ...D.iss.map(i => n(D.M[k][i])), n(D.M[k]['*'])]).concat([['جمع', ...D.iss.map(i => n(D.tot[i])), n(D.tot['*'])]]) };
   const t2 = { head: [D.byMonth ? 'ماه' : 'تاریخ', ...D.cl, 'جمع بیمار'], rows: D.gs.map(g => [D.byMonth ? g : jDay(g), ...D.cl.map(k => n(D.G[g][k])), n(D.G[g]['*'])]) };
   return { t1, t2 } }
-function labDefectReportHTML() { const r = LF.r, D = collectLabDefectReport(), T = labDefectReportTables(D), ls = lfL(), tb = (t, lastRowBold) => `<div class="m20w"><table class="m20t"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((R, ri) => `<tr${lastRowBold && ri === t.rows.length - 1 ? ' class="m20s"' : ''}>${R.map((v, i) => i ? `<td>${v ? fa(v) : '—'}</td>` : `<th>${esc(faD(String(v)))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function labDefectReportHTML() { const r = LF.r, D = collectLabDefectReport(), T = labDefectReportTables(D), ls = getLabCaseLists(), tb = (t, lastRowBold) => `<div class="m20w"><table class="m20t"><thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((R, ri) => `<tr${lastRowBold && ri === t.rows.length - 1 ? ' class="m20s"' : ''}>${R.map((v, i) => i ? `<td>${v ? fa(v) : '—'}</td>` : `<th>${esc(faD(String(v)))}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const P = [['all', 'همه'], ['today', 'امروز'], ['7', '۷ روز اخیر'], ['30', '۳۰ روز اخیر'], ['month', 'این ماه']];
   return `<div class="card lfcard"><div class="lfhd"><h2>گزارش ایرادها</h2><small>تعداد بیمار (هر بیمار در هر کلینیک یک بار)</small></div>
    <div class="chips" role="group" aria-label="بازه">${P.map(([k, l]) => `<button class="chip" type="button" data-m20p="${k}" aria-pressed="${r.p === k}">${l}</button>`).join('')}</div>
    <div class="fields lff"><label class="f">از تاریخ<input id="m20From" class="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۱" value="${r.from ? esc(jDay(r.from)) : ''}" autocomplete="off"></label><label class="f">تا تاریخ<input id="m20To" class="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۳۰" value="${r.to ? esc(jDay(r.to)) : ''}" autocomplete="off"></label>
-    <label class="f">کلینیک<select id="m20Cl">${lfOpt(ls.clinics, r.cl, 'همه')}</select></label><label class="f">ثبت‌کننده<select id="m20Dir"><option value="">همه</option><option value="doc"${r.dir === 'doc' ? ' selected' : ''}>پزشک (ایراد کار لابراتوار)</option><option value="lab"${r.dir === 'lab' ? ' selected' : ''}>لابراتوار (ایراد کار پزشک)</option></select></label></div>
+    <label class="f">کلینیک<select id="m20Cl">${labCaseOptionsHTML(ls.clinics, r.cl, 'همه')}</select></label><label class="f">ثبت‌کننده<select id="m20Dir"><option value="">همه</option><option value="doc"${r.dir === 'doc' ? ' selected' : ''}>پزشک (ایراد کار لابراتوار)</option><option value="lab"${r.dir === 'lab' ? ' selected' : ''}>لابراتوار (ایراد کار پزشک)</option></select></label></div>
    <div class="msg" id="m20Msg"></div>
    <div class="lfkp"><span><b>${fa(D.tot['*'] ? D.tot['*'].size : 0)}</b>بیمار</span><span><b>${fa(D.L.length)}</b>پرونده</span><span><b>${fa(D.cl.length)}</b>کلینیک</span><span><b>${fa(D.L.filter(c => c.st !== 'closed').length)}</b>باز</span></div>
    ${D.L.length ? `<h3>کلینیک × نوع ایراد</h3>${tb(T.t1, true)}<h3>${D.byMonth ? 'ماه' : 'تاریخ'} × کلینیک</h3>${tb(T.t2)}<div class="btns"><button class="btn sm ghost" type="button" id="m20Xl">خروجی اکسل گزارش</button></div>` : '<p class="empty">در این بازه پرونده‌ای نیست.</p>'}</div>` }
 function exportLabDefectReport() { const D = collectLabDefectReport(), T = labDefectReportTables(D), r = LF.r, sub = (r.from || r.to ? 'از ' + (r.from ? jDay(r.from) : 'ابتدا') + ' تا ' + (r.to ? jDay(r.to) : 'امروز') : 'همه‌ی تاریخ‌ها') + (r.cl ? ' · ' + r.cl : '') + (r.dir ? ' · ثبت‌کننده: ' + (r.dir === 'lab' ? 'لابراتوار' : 'پزشک') : '');
   exportExcelFile([{ title: 'تعداد بیمار — کلینیک × نوع ایراد', sub, head: T.t1.head, rows: T.t1.rows }, { title: 'تعداد بیمار — ' + (D.byMonth ? 'ماه' : 'تاریخ') + ' × کلینیک', sub, head: T.t2.head, rows: T.t2.rows },
-    { title: 'پرونده‌ها', sub, head: ['شماره', 'تاریخ ثبت', 'ثبت‌کننده', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'وضعیت', 'علت اصلی', 'نتیجه'], rows: D.L.map(c => [c.no, jDay(m20Day(c.at)), c.from === 'lab' ? 'لابراتوار' : 'پزشک', c.clinic, c.patient, c.part, c.issue, LF_ST[c.st] || '', c.cause || '', c.outcome || '']) }], 'lab-feedback-report-' + tDay() + '.xlsx') }
+    { title: 'پرونده‌ها', sub, head: ['شماره', 'تاریخ ثبت', 'ثبت‌کننده', 'کلینیک', 'بیمار', 'نوع کار', 'نوع ایراد', 'وضعیت', 'علت اصلی', 'نتیجه'], rows: D.L.map(c => [c.no, jDay(getTehranIsoDay(c.at)), c.from === 'lab' ? 'لابراتوار' : 'پزشک', c.clinic, c.patient, c.part, c.issue, LF_ST[c.st] || '', c.cause || '', c.outcome || '']) }], 'lab-feedback-report-' + tDay() + '.xlsx') }
 
 __onReady(()=>{document.addEventListener('click', e => { const root = $('lfRoot'); if (!root || !root.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.m20p) { const r = LF.r, td = tDay(), back = n => new Date(Date.parse(td) - n * 864e5).toISOString().slice(0, 10); r.p = t.dataset.m20p;

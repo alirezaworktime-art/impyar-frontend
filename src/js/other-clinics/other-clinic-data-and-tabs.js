@@ -1,11 +1,11 @@
 /* ---------- oc1: «سایر کلینیک‌ها» — the surgeon's work at other clinics (own books in rial; login «oclin», the accountant sees the same view) ---------- */
 const OC={seg:'add',d:null,busy:false,per:'m0',from:'',to:'',cl:'all',f:null,p:null,edit:{}};
-const ocR=n=>fa(Math.round(Number(n)||0))+' ریال';
-const ocN=v=>{const s=toEn(String(v??'')).replace(/[,\s٬،]/g,'');if(s==='')return 0;const n=Number(s);return Number.isFinite(n)?Math.round(n):NaN};
-const ocCl=id=>((OC.d&&OC.d.clinics)||[]).find(c=>c.id===id)||{name:'—',svc:[]};
-const ocMine=()=>{const d=OC.d;if(!d)return [];const act=d.clinics.filter(c=>c.active);return d.sel&&d.sel.length?act.filter(c=>d.sel.includes(c.id)):act};
-const ocItemsTxt=it=>(it||[]).map(x=>`${x.n}${x.q>1?' ×'+fa(x.q):''}`).join('، ');
-const ocNewId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const formatRialAmount=n=>fa(Math.round(Number(n)||0))+' ریال';
+const parseRialAmount=v=>{const s=toEn(String(v??'')).replace(/[,\s٬،]/g,'');if(s==='')return 0;const n=Number(s);return Number.isFinite(n)?Math.round(n):NaN};
+const findOtherClinic=id=>((OC.d&&OC.d.clinics)||[]).find(c=>c.id===id)||{name:'—',svc:[]};
+const listMyOtherClinics=()=>{const d=OC.d;if(!d)return [];const act=d.clinics.filter(c=>c.active);return d.sel&&d.sel.length?act.filter(c=>d.sel.includes(c.id)):act};
+const formatWorkItems=it=>(it||[]).map(x=>`${x.n}${x.q>1?' ×'+fa(x.q):''}`).join('، ');
+const createPrefixedId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function otherClinicDateRange(per){const td=tDay();if(per==='d0')return [td,td];if(per==='d1'){const y=dAdd(td,-1);return [y,y]}if(per==='m0')return [jalaliMonthBounds(td)[0],td];
   if(per==='m1'){const f=jalaliMonthBounds(td)[0],p=jalaliMonthBounds(dAdd(f,-1));return [p[0],p[1]]}if(per==='m3'){let f=jalaliMonthBounds(td)[0];for(let i=0;i<2;i++)f=jalaliMonthBounds(dAdd(f,-1))[0];return [f,td]}
   if(per==='y0'){const P=jParts(td);const s=jalaliToGregorian(P[0],1,1);return [`${s[0]}-${String(s[1]).padStart(2,'0')}-${String(s[2]).padStart(2,'0')}`,td]}return [OC.from||jalaliMonthBounds(td)[0],OC.to||td]}

@@ -15,18 +15,18 @@ function drawNewOrderForm(fresh){const body=$('l4nBody');if(!body||!L4N||!LO)ret
       :`<input id="l4pq" autocomplete="off" placeholder="نام یا کد ملی بیمار را بنویسید" value="${esc(N.pq)}"><div class="l4pr" id="l4pr">${newLabOrderPatientsHTML()}</div>`)
     :`<label class="f">نام کلینیک<input id="l4cl" value="${esc(N.clinic)}" placeholder="نام کلینیک"></label><small class="note">نام بیمار و پزشک را در برگه‌ی پایین بنویسید.</small>`;
   let sheet=workOrderSheetHTML({data:{},pros:{},surg:{}}).replace(/<span>ساخت برای:<\/span>[\s\S]*?(?=<span>روش قالب‌گیری:)/,'');
-  const files=`<div class="h9drop" id="h9Drop" role="button" tabindex="0" aria-label="انتخاب فایل اسکن یا عکس" data-l8d="1"><b>بارگذاری فایل اسکن / عکس</b><span>برای انتخاب فایل اینجا بزنید، یا فایل را بکشید و اینجا رها کنید</span></div><div class="grp l3files"><span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span><label class="btn sm ghost" style="width:fit-content">📎 انتخاب فایل یا عکس<input type="file" id="lo_files" multiple hidden accept=".stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov"></label>${LOF.length?`<ul class="l3fl">${LOF.map((f,i)=>`<li><span dir="ltr">${esc(f.name)}</span> <small>${l2Size(f.size)}</small><button class="btn sm ghost" type="button" data-lofx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>`:''}</div>`;
+  const files=`<div class="h9drop" id="h9Drop" role="button" tabindex="0" aria-label="انتخاب فایل اسکن یا عکس" data-l8d="1"><b>بارگذاری فایل اسکن / عکس</b><span>برای انتخاب فایل اینجا بزنید، یا فایل را بکشید و اینجا رها کنید</span></div><div class="grp l3files"><span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span><label class="btn sm ghost" style="width:fit-content">📎 انتخاب فایل یا عکس<input type="file" id="lo_files" multiple hidden accept=".stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov"></label>${LOF.length?`<ul class="l3fl">${LOF.map((f,i)=>`<li><span dir="ltr">${esc(f.name)}</span> <small>${formatFileSize(f.size)}</small><button class="btn sm ghost" type="button" data-lofx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>`:''}</div>`;
   body.innerHTML=`<div class="grp l4stage"><span>مرحله‌ی کار <small class="note">(کار در همین تب می‌نشیند)</small></span><div class="chips">${L4T.map(([k,l])=>`<button type="button" class="chip" data-lofor="${k}" aria-pressed="${LO.for===k}">${l}</button>`).join('')}</div></div>
     <div class="grp"><span>بیمار</span><div class="seg l4mode"><button type="button" data-l4m="site" aria-pressed="${N.mode==='site'}">بیمار پرونده‌دار سایت</button><button type="button" data-l4m="ext" aria-pressed="${N.mode==='ext'}">بیمار کلینیک دیگر</button></div>${pat}</div>
     <div class="payform h9form">${sheet}${files}</div>`;
-  const q=$('l4pq');if(q)q.oninput=()=>{N.pq=q.value;clearTimeout(N.t);N.t=setTimeout(async()=>{const n=++N.n,v=l4Num(N.pq).trim();if(v.length<2){N.res=[];const r=$('l4pr');if(r)r.innerHTML='';return}
+  const q=$('l4pq');if(q)q.oninput=()=>{N.pq=q.value;clearTimeout(N.t);N.t=setTimeout(async()=>{const n=++N.n,v=convertDigitsToLatin(N.pq).trim();if(v.length<2){N.res=[];const r=$('l4pr');if(r)r.innerHTML='';return}
     try{const j=await api('lab4Pats',{q:v});if(n!==N.n||!L4N)return;N.res=j.items||[];const r=$('l4pr');if(r)r.innerHTML=newLabOrderPatientsHTML()}catch(e){}},300)};
   if(sc)sc.scrollTop=top}
 
 /* lab only: which account the order is charged to */
 function addNewOrderAccount(){try{if(!L4N||ROLE!=='lab')return;const body=$('l4nBody');if(!body||body.querySelector('#l5nac'))return;
-  const g=body.querySelector('.l4mode');if(g)g.closest('.grp').insertAdjacentHTML('afterend',`<div class="grp"><span>طرف حساب</span><select id="l5nac"><option value="">${L4N.mode==='site'?'— طرف حساب کلینیک خودمان —':'— انتخاب طرف حساب —'}</option>${l5AcctOpts(L4N.acct||'')}</select></div>`);
-  const s=$('l5nac');if(s)s.onchange=()=>{L4N.acct=s.value;const a=l5Acct(s.value);const c=$('l4cl');if(a&&c&&!c.value)c.value=a.clinic||a.name}}catch(e){}}
+  const g=body.querySelector('.l4mode');if(g)g.closest('.grp').insertAdjacentHTML('afterend',`<div class="grp"><span>طرف حساب</span><select id="l5nac"><option value="">${L4N.mode==='site'?'— طرف حساب کلینیک خودمان —':'— انتخاب طرف حساب —'}</option>${labAccountOptionsHTML(L4N.acct||'')}</select></div>`);
+  const s=$('l5nac');if(s)s.onchange=()=>{L4N.acct=s.value;const a=findLabAccount(s.value);const c=$('l4cl');if(a&&c&&!c.value)c.value=a.clinic||a.name}}catch(e){}}
 
 /* stage chips move into the order sheet; the due date is hidden for another clinic's patient; photo kind; note that nothing is required */
 function arrangeNewOrderForm() {
@@ -49,12 +49,12 @@ function renderNewLabOrder(fresh) {
 function pickNewLabOrderPatient(p){const H=LO.h9,M=p.map||{},K=Object.keys(M);L4N.pid=p.id;H.name=p.name||'';H.age=p.age||'';if(p.doc&&!H.doc)H.doc=p.doc;if(p.brand)H.brand=p.brand;
   H.base=(K.length?K.filter(k=>M[k]==='a'):(p.imp||[])).filter(isTooth);H.pon=K.filter(k=>M[k]==='p').filter(isTooth);try{applyWorkOrderSheet()}catch(e){}renderNewLabOrder(true)}
 async function registerLabOrder(b){
-  const S=(L5.boot||{}).set||{};if(L4N){const s=$('l5nac');if(s)L4N.acct=s.value;if(L4N.mode==='ext'&&L4N.acct&&!String(L4N.clinic||'').trim()){const a=l5Acct(L4N.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
+  const S=(L5.boot||{}).set||{};if(L4N){const s=$('l5nac');if(s)L4N.acct=s.value;if(L4N.mode==='ext'&&L4N.acct&&!String(L4N.clinic||'').trim()){const a=findLabAccount(L4N.acct),c=$('l4cl');if(a&&c){c.value=a.clinic||a.name}}}
   if(Number(S.color_required)&&LO&&LO.h9){try{readWorkOrderSheet()}catch(e){}if(!String(LO.h9.shade||'').trim()){const m=$('l4nMsg');if(m){m.className='msg err';m.textContent='رنگ کار را انتخاب کنید (در تنظیمات الزامی است).'}return}}
   const m=$('l4nMsg'),err=t=>{m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center'})};if(!L4N||!LO)return;
   if(V9&&V9.on)return err('اول ضبط صدا را تمام کنید.');
   readNewLabOrder();try{readWorkOrderSheet();applyWorkOrderSheet()}catch(e){}const H=LO.h9,N=L4N;
-  if(!LFOR[LO.for]||!l4Lbl(LO.for))return err('مرحله‌ی کار را انتخاب کنید.');
+  if(!LFOR[LO.for]||!getLabStageLabel(LO.for))return err('مرحله‌ی کار را انتخاب کنید.');
   if(N.mode==='site'&&!N.pid)return err('بیمار را جست‌وجو و انتخاب کنید، یا «بیمار کلینیک دیگر» را بزنید.');
   if(N.mode==='ext'){if(!String(H.name||'').trim())return err('نام بیمار را در برگه بنویسید.');if(!String(N.clinic||'').trim())return err('نام کلینیک را بنویسید.')}
   if(!LO.due)return err('تاریخ تحویل را درست وارد کنید.');
@@ -67,7 +67,7 @@ async function registerLabOrder(b){
     let bad='';for(let i=0;i<files.length;i++){const f=files[i];try{await uploadLabFile(lid,f,/\.(jpe?g|png|webp|heic)$/i.test(f.name)?'photo':'scan',q=>{m.textContent=`بارگذاری فایل ${fa(i+1)} از ${fa(files.length)}: ${f.name} — ${fa(Math.round(q*100))}٪`})}catch(e){bad=f.name+': '+e.message;break}}
     $('l4nSheet').hidden=true;L4N=null;LO=null;LOF=[];LB.seg='s_'+f0;TILE='s_'+f0;
     if(bad)alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد ('+bad+'). از «جزئیات و فایل‌ها» دوباره بگذارید.');
-    toast(`کار #${l2No(r.no)} در تب «${l4Lbl(f0)}» ثبت شد.`);pollLabOrders(true)}
+    toast(`کار #${formatLabOrderNumber(r.no)} در تب «${getLabStageLabel(f0)}» ثبت شد.`);pollLabOrders(true)}
   catch(e){err(e.message);b.disabled=false}}
 /* check, register, then let the stage filter follow the new order */
 async function submitLabOrder(b){

@@ -5,8 +5,8 @@ const DM9_G = [
   ['m1:docs', 'سهم پزشکان', [['m1:docs', 'سهم این دوره', 'سهم هر پزشک از خدمت‌های انجام‌شده در بازه‌ی انتخابی؛ با انتخاب پزشک، ریز خدمت‌ها می‌آید.'], ['f:doc', 'مانده و پرداخت', 'جمع سهم، پرداخت‌ها و مانده‌ی طلب هر پزشک در دفتر حسابداری (کل دوره‌ها)؛ پرداخت به پزشک از همین‌جا ثبت می‌شود.'], ['dr', 'کارکرد و تسویه', 'کارکرد روزانه، ریز، تجمیعی و قابل پرداخت هر پزشک.']]],
   ['f:rcv', 'دریافت‌ها و چک‌ها', [['f:rcv', 'همه‌ی دریافت‌ها و چک‌ها', ''], ['chq7', 'چک‌های سررسید', '']]],
   ['m1:pl', 'سود و زیان', [['m1:pl', 'سود و زیان دوره', 'دریافتی منهای سهم پزشکان، هزینه‌ها و مواد مصرفی در بازه‌ی انتخابی.'], ['f:prof', 'سود هر بیمار و پزشک', '']]]];
-const dm9Has = k => k !== 'dr' || ROLE === 'manager';
-const dm9Grp = k => DM9_G.find(g => g[2].some(t => t[0] === k && dm9Has(k)));
+const canSeeFinanceTab = k => k !== 'dr' || ROLE === 'manager';
+const findFinanceTabGroup = k => DM9_G.find(g => g[2].some(t => t[0] === k && canSeeFinanceTab(k)));
 const dm9Raw = getOpenFinancePageKey;
 
 
@@ -21,13 +21,13 @@ const DM9_S = {
   inventory: [['fix', 'موجودی فیکسچرها را وارد کنید.'], ['acc', 'هیلینگ، کاور و مواد مصرفی.'], ['po', 'سفارش خرید، دریافت کالا و تطبیق.'], ['cnt', 'شمارش دوره‌ای انبار و ثبت اختلاف.'], ['dm6', 'برای خریدها درخواست پرداخت بدهید.']] };
 function roleGuideSteps() { const S = DM9_S[ROLE]; if (!S) return []; let T = []; try { T = tileList() || [] } catch (e) { }
   return S.map(s => { if (s[0].slice(0, 3) === 'd4:') return { k: s[0], l: s[1], t: s[2] }; const t = T.find(x => x.k === s[0]); return t ? { k: s[0], l: String(t.l || '').replace(/^\+\s*/, ''), t: s[1] } : null }).filter(Boolean) }
-const dm9Seen = () => { try { return !!(JSON.parse(localStorage.getItem('implantGuide') || '{}'))[ROLE] } catch (e) { return false } };
-const dm9Mark = () => { try { const o = JSON.parse(localStorage.getItem('implantGuide') || '{}'); o[ROLE] = 1; localStorage.setItem('implantGuide', JSON.stringify(o)) } catch (e) { } const b = $('dm9Ban'); if (b) b.remove() };
+const hasSeenRoleGuide = () => { try { return !!(JSON.parse(localStorage.getItem('implantGuide') || '{}'))[ROLE] } catch (e) { return false } };
+const markRoleGuideSeen = () => { try { const o = JSON.parse(localStorage.getItem('implantGuide') || '{}'); o[ROLE] = 1; localStorage.setItem('implantGuide', JSON.stringify(o)) } catch (e) { } const b = $('dm9Ban'); if (b) b.remove() };
 function openRoleStartGuide() { const S = roleGuideSteps(); if (!S.length) return;
   const s = mkSheet('dm9Sheet', `<h3 id="dm9GT">شروع کار · ${esc(ROLE_LBL[ROLE] || '')}</h3><p class="note">کارهای این کارتابل به ترتیب. با «باز کن» به همان بخش می‌روید؛ این راهنما همیشه از دکمه‌ی «راهنما» بالای صفحه در دسترس است.</p><ol class="dm9g">${S.map(x => `<li><div><b>${esc(x.l)}</b><small>${esc(x.t)}</small></div><button type="button" class="btn sm" data-dm9go="${esc(x.k)}">باز کن</button></li>`).join('')}</ol><div class="btns"><button class="btn ghost" type="button" id="dm9GClose">بستن</button></div>`);
-  s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'dm9GT'); s.hidden = false; dm9Mark() }
+  s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'dm9GT'); s.hidden = false; markRoleGuideSeen() }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#dm9Help,#dm9BanGo,#dm9BanNo,#dm9GClose,[data-dm9go]'); if (!t) return;
-  if (t.id === 'dm9Help' || t.id === 'dm9BanGo') { openRoleStartGuide(); return } if (t.id === 'dm9BanNo') { dm9Mark(); return }
+  if (t.id === 'dm9Help' || t.id === 'dm9BanGo') { openRoleStartGuide(); return } if (t.id === 'dm9BanNo') { markRoleGuideSeen(); return }
   const s = $('dm9Sheet'); if (s) s.hidden = true; if (t.id === 'dm9GClose') return;
   const k = t.dataset.dm9go; try { if (k.slice(0, 3) === 'd4:') goToFinanceSection(k.slice(3)); else goTile(k) } catch (er) { toast(er.message, 1) } });});
 /* the «راهنما» button beside «نمایش», and a one-time line above the tiles until the guide is opened or dismissed */

@@ -6,16 +6,16 @@
    (5) the file comments (typed and pen) are printed in «PDF طرح» and in the PDF of paper files; pen comments show their image in «همه‌ی توضیح‌ها», which can be printed;
    (7) bug: after an error in «ثبت نهایی» (brand not chosen …) the next press skipped the four «نتیجه‌ی مشاوره» choices and used the old one. ---------- */
 /* (1) */
-const m48Grp=v=>toEn(String(v)).replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const groupMoneyDigits=v=>toEn(String(v)).replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
 function moneyInWords(n){n=Math.floor(Number(n)||0);if(n<1000)return n?fa(n)+' تومان':'';const P=[];const b=Math.floor(n/1e9),m=Math.floor(n%1e9/1e6),k=Math.floor(n%1e6/1e3),r=n%1e3;if(b)P.push(fa(b)+' میلیارد');if(m)P.push(fa(m)+' میلیون');if(k)P.push(fa(k)+' هزار');if(r)P.push(fa(r));return P.join(' و ')+' تومان'}
-const m48IsMoney=i=>!!i&&i.tagName==='INPUT'&&i.matches&&i.matches('input.price,input.mny,#pc_cash,#py_amount,[data-m12a]')&&!i.readOnly&&!i.disabled;
-const m48HasW=i=>i.matches('#pc_cash,#py_amount,[data-m12a],#pl9_rcv');
-function showMoneyInWords(i){try{if(!i||!m48HasW(i))return;let w=i.nextElementSibling;if(!w||!w.classList||!w.classList.contains('m48w')){w=document.createElement('small');w.className='m48w';i.insertAdjacentElement('afterend',w)}w.textContent=moneyInWords(num(i.value))}catch(e){}}
-__onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!m48IsMoney(i))return;try{const raw=i.value,en=toEn(raw);
-  if(!/[.\/٫%]/.test(en)&&en.replace(/[^\d]/g,'').length>=4){const f=m48Grp(raw);if(f!==raw){let pos=null;try{pos=i.selectionStart}catch(x){}const right=pos==null?0:toEn(raw.slice(pos)).replace(/[^\d]/g,'').length;i.value=f;
+const isEditableMoneyInput=i=>!!i&&i.tagName==='INPUT'&&i.matches&&i.matches('input.price,input.mny,#pc_cash,#py_amount,[data-m12a]')&&!i.readOnly&&!i.disabled;
+const hasMoneyWordsHint=i=>i.matches('#pc_cash,#py_amount,[data-m12a],#pl9_rcv');
+function showMoneyInWords(i){try{if(!i||!hasMoneyWordsHint(i))return;let w=i.nextElementSibling;if(!w||!w.classList||!w.classList.contains('m48w')){w=document.createElement('small');w.className='m48w';i.insertAdjacentElement('afterend',w)}w.textContent=moneyInWords(num(i.value))}catch(e){}}
+__onReady(()=>{document.addEventListener('input',e=>{const i=e.target;if(!isEditableMoneyInput(i))return;try{const raw=i.value,en=toEn(raw);
+  if(!/[.\/٫%]/.test(en)&&en.replace(/[^\d]/g,'').length>=4){const f=groupMoneyDigits(raw);if(f!==raw){let pos=null;try{pos=i.selectionStart}catch(x){}const right=pos==null?0:toEn(raw.slice(pos)).replace(/[^\d]/g,'').length;i.value=f;
       if(pos!=null&&document.activeElement===i){let c=f.length,d=0;while(c>0&&d<right){c--;if(/\d/.test(f[c]))d++}try{i.setSelectionRange(c,c)}catch(x){}}}}
   showMoneyInWords(i)}catch(x){}});
-document.addEventListener('focusin',e=>{const i=e.target;if(m48IsMoney(i))showMoneyInWords(i)});
+document.addEventListener('focusin',e=>{const i=e.target;if(isEditableMoneyInput(i))showMoneyInWords(i)});
 
 /* (7) a real press on the button always asks the result again */
 window.addEventListener('click',e=>{try{if(!e.isTrusted||!e.target.closest||!e.target.closest('#confirmBtn'))return;if(ROLE!=='consultant'||!F||!F._next)return;const open=id=>{const s=$(id);return !!s&&!s.hidden};if(open('pkSheet')||open('sgnSheet'))return;delete F._next}catch(x){}},true);});
@@ -55,7 +55,7 @@ function addFileBannerAndPenNotes(){if(!PF||!PF.j||PF.sess)return;const B=$('pfB
 // Handwritten comments show their picture; one button prints all comments.
 function addCommentTools(B,L,j){
   const pens=(j.notes||[]).filter(n=>n.kind==='pen'&&n.img),used=new Set();
-  L.querySelectorAll('.m42bc').forEach(c=>{const p=c.querySelector('p'),sm=c.querySelector('small');if(!p||!/^\(نوشته‌ی دستی\)/.test(p.textContent||'')||c.querySelector('img'))return;const n=pens.find(n=>!used.has(n.id)&&sm&&(sm.textContent||'').indexOf(jt(n.at))===0);if(!n)return;used.add(n.id);const im=document.createElement('img');im.className='fxn-img';im.alt='نوشته‌ی دستی';im.src=n.img;c.appendChild(im)});
+  L.querySelectorAll('.m42bc').forEach(c=>{const p=c.querySelector('p'),sm=c.querySelector('small');if(!p||!/^\(نوشته‌ی دستی\)/.test(p.textContent||'')||c.querySelector('img'))return;const n=pens.find(n=>!used.has(n.id)&&sm&&(sm.textContent||'').indexOf(formatJalaliDateTime(n.at))===0);if(!n)return;used.add(n.id);const im=document.createElement('img');im.className='fxn-img';im.alt='نوشته‌ی دستی';im.src=n.img;c.appendChild(im)});
   if(!B.querySelector('#m48CmPrint'))L.insertAdjacentHTML('beforebegin','<div class="btns m48cmp"><button class="btn sm" type="button" id="m48CmPrint">🖨 چاپ همه‌ی توضیح‌ها</button></div>')}
 const M48_PCSS='body{font-family:Vazirmatn,Tahoma,sans-serif;font-size:12pt;color:#111;margin:14mm}h1{font-size:15pt;margin:0 0 4mm}.m42bc{border:1px solid #999;border-radius:6px;padding:3mm 4mm;margin:0 0 3mm;break-inside:avoid}.m42bh{display:flex;justify-content:space-between;gap:6mm;font-size:10.5pt}.m42bh small{color:#444}p{margin:2mm 0 0;white-space:pre-wrap}img{max-width:100%;margin-top:2mm;border:1px solid #bbb}';
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m48CmPrint');if(!t||!PF||!PF.j)return;e.preventDefault();const L=document.querySelector('#pfBody .m42bl');if(!L)return;const h=(PF.j.data||{}).h||{};

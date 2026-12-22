@@ -3,7 +3,7 @@
    c) دوره‌ی درمان تازه برای بیمار تمام‌شده   e) فیکسچر امانی/شخصی وقتی انبار صفر است   f) «فیل اولیه» با/بی کاشت دوباره، قیمت «کاشت مجدد»
    g) جایگزین چک شماره‌ی …   h) تعطیلات رسمی در تنظیمات؛ امضاکننده‌ی رضایت‌نامه (ولی/قیم) */
 let RC_PREV = null;
-const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
+const isTreatmentFinished = j => { try { const pr = j.pros || null, sg = j.surg || null; return !!((pr && pr.stage === 'done') || (sg && sg.finished && !pr)); } catch (e) { return false } };
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
 function askStoppedPatientBalance(owe, name) { return new Promise(res => {
@@ -35,7 +35,7 @@ function renderImplantExceptionFields() { const st = $('impStock'); if (st) { le
 
 function bindEarlyFailureChoice() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); renderImplantExceptionFields() } }) }
 __onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });});
-const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
+const formatImplantExceptionTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule) */
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule);
    what the patient pays for the re-implant (rp) is taken off the adjustment */
@@ -49,7 +49,7 @@ function reimplantCostAdjustment(rec,sessions){
   try{
     (sessions||[]).forEach(ss=>{
       const S=sectionsFromDoc(ss.s||{}),im=ss.imp||{};
-      Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}
+      Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=parseReimplantTariff(m.rp)})})}catch(e){}
   return Math.round(adj)}
 
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */

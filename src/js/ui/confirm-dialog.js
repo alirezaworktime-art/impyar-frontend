@@ -1,5 +1,5 @@
 /* ---------- ux5: usability round (owner, 2026-11-04) ---------- */
-/* (2) one in-app confirmation dialog: askInDialog / uxConfirm / uxPrompt; askLabForm and every «دوباره بزنید» button use it */
+/* (2) one in-app confirmation dialog: askInDialog / confirmInDialog / promptInDialog; askLabForm and every «دوباره بزنید» button use it */
 var UXA=null;
 /* the common question sheet. Resolves to null (cancel), true (OK, no fields) or the field values {k:value} */
 function askInDialog(o){
@@ -29,10 +29,10 @@ function askUnsavedExit() {
 function similarPatientQuestion(o) { const m = o.msg.match(/ثبت شده است: ([\s\S]*?)\. اگر همان بیمار/); const who = m ? m[1] : '';
     const L = who.split(' ؛ ').map(x => x.trim()).filter(Boolean);
     return Object.assign({}, o, { title: 'بیمار با مشخصات مشابه پیدا شد', msg: '',
-      fields: [{ type: 'html', html: `<div class="m33dup"><p>${L.length > 1 ? 'این بیماران' : 'این بیمار'} قبلاً در بایگانی هست${L.length > 1 ? 'ند' : ''}:</p><ul>${L.map(x => `<li>${esc(faD(x.replace(/ثبت (\d{4}-\d\d-\d\d)/, (m, d) => 'ثبت ' + m33Day(d))))}</li>`).join('')}</ul><p class="note">اگر بیمار شما <b>شخص دیگری</b> است (فقط هم‌نام یا شبیه)، «بیمار دیگری است، ثبت شود» را بزنید.<br>اگر <b>همان بیمار</b> است، «نه» را بزنید و پرونده‌ی قبلی را از بایگانی باز کنید.</p></div>` }],
+      fields: [{ type: 'html', html: `<div class="m33dup"><p>${L.length > 1 ? 'این بیماران' : 'این بیمار'} قبلاً در بایگانی هست${L.length > 1 ? 'ند' : ''}:</p><ul>${L.map(x => `<li>${esc(faD(x.replace(/ثبت (\d{4}-\d\d-\d\d)/, (m, d) => 'ثبت ' + formatDayOrEmpty(d))))}</li>`).join('')}</ul><p class="note">اگر بیمار شما <b>شخص دیگری</b> است (فقط هم‌نام یا شبیه)، «بیمار دیگری است، ثبت شود» را بزنید.<br>اگر <b>همان بیمار</b> است، «نه» را بزنید و پرونده‌ی قبلی را از بایگانی باز کنید.</p></div>` }],
       ok: 'بیمار دیگری است، ثبت شود', cancel: 'نه، همان بیمار است' }) }
-const uxConfirm=(msg,ok,danger,title)=>askInDialog({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
-const uxPrompt=(label,def,type,ok,title)=>askInDialog({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
+const confirmInDialog=(msg,ok,danger,title)=>askInDialog({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
+const promptInDialog=(label,def,type,ok,title)=>askInDialog({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
 /* Esc and a click on the dark backdrop cancel the dialog */
 __onReady(()=>{window.addEventListener('keydown',e=>{if(e.key==='Escape'&&UXA){e.preventDefault();e.stopImmediatePropagation();UXA.done(null)}},true);
 document.addEventListener('pointerdown',e=>{if(UXA&&e.target===UXA.s){e.stopImmediatePropagation();UXA.done(null)}},true);

@@ -1,6 +1,6 @@
 /* ---------- pros2: cheques of this patient, amounts and dates from the file ---------- */
 let CQ=null;
-function buildPatientCheques(){const j=PF.j||{},r=fromDoc(PF.id,j.data||{}),pv=PV(r,1),T=totals(pv),b=effBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
+function buildPatientCheques(){const j=PF.j||{},r=fromDoc(PF.id,j.data||{}),pv=getPlanView(r,1),T=totals(pv),b=effBrand(r),S=T.surg[b]||0,P=T.pros||0,p=r.pay||{},out=[];
   if(S){if(p.opt==='1'){const n=num(p.n1);if(n){const x=splitPay(S,fracS(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'s',amount:x.am[i]})}}else{const x=splitPay(S,fracS(r),1);if(x.rest)out.push({part:'s',amount:x.rest})}}
   if(P){const n=num(p.n3);if(n){const x=splitPay(P,fracP(r),n);for(let i=0;i<n;i++)if(x.am[i]>0)out.push({part:'p',amount:x.am[i]})}}
   return {r,out}}

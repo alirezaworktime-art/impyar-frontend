@@ -11,10 +11,10 @@ function fileImagesTabHtml(j){const F=j.files||[];let h='';
   else{h+=photoCompareHTML(F);h+=patientImageGroupsHtml(F)} /* grouped before / after surgery, delete per file */
   try{
   if(canImg())h=h.replace('<div class="fx3up">',imageTagFormHtml(j)+'<div class="fx3up">');
-  const sts=[...new Set(F.map(f=>pk3Tag(f).st).filter(Boolean))];
+  const sts=[...new Set(F.map(f=>parseImageTag(f).st).filter(Boolean))];
   if(sts.length){const ch=`<div class="chips pk3filt"><button type="button" class="chip" data-pk3f="" aria-pressed="${!PK3.filt}">همه</button>${sts.map(k=>`<button type="button" class="chip" data-pk3f="${k}" aria-pressed="${PK3.filt===k}">${FXST[k]||k}</button>`).join('')}</div>`;const i=h.indexOf('<h3 class="pf-h">');h=i>=0?h.slice(0,i)+ch+h.slice(i):h+ch}
-  F.forEach(f=>{const t=pk3Tag(f);if(!t.st&&!t.t.length)return;const tx=pk3TagTxt(t);h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" data-pk3st="${t.st}"${PK3.filt&&t.st!==PK3.filt?' hidden':''}><small class="pk3lbl">${esc(tx)}</small>`)});
-  if(PK3.filt)F.forEach(f=>{const t=pk3Tag(f);if(!t.st)h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" hidden>`)})}catch(e){}return h}
+  F.forEach(f=>{const t=parseImageTag(f);if(!t.st&&!t.t.length)return;const tx=imageTagLabel(t);h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" data-pk3st="${t.st}"${PK3.filt&&t.st!==PK3.filt?' hidden':''}><small class="pk3lbl">${esc(tx)}</small>`)});
+  if(PK3.filt)F.forEach(f=>{const t=parseImageTag(f);if(!t.st)h=h.replace(`data-imv="${esc(f.id)}" title="${esc(f.name||'')}">`,`data-imv="${esc(f.id)}" title="${esc(f.name||'')}" hidden>`)})}catch(e){}return h}
 async function prepareImageUpload(file){
   if(file.type==='application/pdf'){if(file.size>1.4e6)throw new Error(file.name+': فایل PDF بزرگ‌تر از ۱٫۴ مگابایت است.');
     const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('خواندن فایل ممکن نشد.'));r.readAsDataURL(file)});return {mime:'application/pdf',data:d,thumb:''}}
@@ -34,7 +34,7 @@ async function uploadPatientImages(files){const S=[...files].filter(f=>UP2_RX.te
 async function openImageViewer(fid){IMV={fid};const s=mkSheet('imgSheet',`<h3 id="imvT">در حال باز کردن…</h3><div id="imvB" class="imvb"><div class="empty">در حال بارگذاری…</div></div><div class="msg" id="imvMsg"></div>
   <div class="btns" style="flex-wrap:wrap"><a class="btn ghost" id="imvDl" href="#" download>دانلود</a>${canImg()?'<button class="btn ghost danger" type="button" id="imvDel">حذف از پرونده</button>':''}<button class="btn ghost" type="button" id="imvClose">بستن</button></div>`);s.hidden=false;
   try{const j=await api('fileGet',{fid},{timeout:90000}),f=j.file;if(!IMV||IMV.fid!==fid)return;
-    $('imvT').textContent=(IMKL[f.kind]||'فایل')+' · '+jd(f.at)+(f.by?' · '+f.by:'');const nm=(f.name||'file').replace(/[\\/:*?"<>|]/g,'_');
+    $('imvT').textContent=(IMKL[f.kind]||'فایل')+' · '+formatJalaliDate(f.at)+(f.by?' · '+f.by:'');const nm=(f.name||'file').replace(/[\\/:*?"<>|]/g,'_');
     if(f.mime==='application/pdf'){const b=new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:'application/pdf'}),u=URL.createObjectURL(b);IMV.url=u;
       $('imvB').innerHTML=`<iframe src="${u}" title="PDF" style="width:100%;height:calc(70vh / var(--zm,1));border:0;border-radius:10px;background:#fff"></iframe>`;$('imvDl').href=u;$('imvDl').download=/\.pdf$/i.test(nm)?nm:nm+'.pdf'}
     else{const u='data:'+f.mime+';base64,'+f.data;$('imvB').innerHTML=`<img src="${u}" alt="" style="max-width:100%;height:auto;display:block;margin:auto;border-radius:10px">`;$('imvDl').href=u;$('imvDl').download=nm.replace(/\.[a-z0-9]+$/i,'')+'.jpg'}}

@@ -4,9 +4,9 @@
    the PDF and (server) the day's auto invoice in accounting. ---------- */
 const PK1_W={c:'سهم کلینیک',d:'سهم پزشک',t:'کل (به نسبت سهم‌ها)'},PK1_J={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 var PK1={off:false};
-const pk1N=v=>{const n=Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,''));return isFinite(n)?n:0};
-function planSurgicalGuideCost(p){p=p||{};const j=PK1_J[p.sgdj]?p.sgdj:'';const a=Math.round(pk1N(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
-function readPlanDiscount(p){p=p||{};const v=pk1N(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:PK1_W[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
+const parseDecimalInput=v=>{const n=Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+function planSurgicalGuideCost(p){p=p||{};const j=PK1_J[p.sgdj]?p.sgdj:'';const a=Math.round(parseDecimalInput(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
+function readPlanDiscount(p){p=p||{};const v=parseDecimalInput(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:PK1_W[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
 function planDiscountAmount(p,gross){const g=readPlanDiscount(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
 /* the recorded sessions' actual cost: sessions priced without the file-level items, then the guide once and the surgery share of the discount once */
 
@@ -20,16 +20,16 @@ function planDiscountGuideHtml(){const p=(F&&F.pay)||{},sg=planSurgicalGuideCost
 function mountPlanDiscountGuide(){const a=document.querySelector('#payCard p.note[data-pk1a]');if(!a||$('pk1Box'))return;a.insertAdjacentHTML('beforebegin',planDiscountGuideHtml())}
 function refreshPlanDiscountGuide(){const b=$('pk1Box');if(!b||!F)return;const p=F.pay||{},keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pk1Box')?document.activeElement.id:'';
   b.outerHTML=planDiscountGuideHtml();if(keep){const i=$(keep);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
-  try{const T=totals({s:AS(),brand:F.brand,pay:p}),c=$('pk1GdC');if(c){if(T.gd){const bn=(BRANDS.find(x=>x.k===T.gd.brand)||{}).n||'';c.innerHTML=`تخفیف کلی <b>${fa(T.gd.d)}</b> تومان از ${esc(PK1_W[T.gd.w])}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${bn&&needBrand(F)?' · برند '+esc(bn):''}${T.gd.why?'':' — <b class="late">دلیل تخفیف را بنویسید</b>'}`}else c.textContent=''}}catch(e){}}
+  try{const T=totals({s:getActiveSections(),brand:F.brand,pay:p}),c=$('pk1GdC');if(c){if(T.gd){const bn=(BRANDS.find(x=>x.k===T.gd.brand)||{}).n||'';c.innerHTML=`تخفیف کلی <b>${fa(T.gd.d)}</b> تومان از ${esc(PK1_W[T.gd.w])}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${bn&&needBrand(F)?' · برند '+esc(bn):''}${T.gd.why?'':' — <b class="late">دلیل تخفیف را بنویسید</b>'}`}else c.textContent=''}}catch(e){}}
 /* totals card: two extra rows */
 function renderPlanDiscountRows(){const el=$('t_all');if(!el||!F)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
-  try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=fa(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+fa(T.gd.d)+' · '+PK1_W[T.gd.w]}catch(e){}}
+  try{const T=totals({s:getActiveSections(),brand:F.brand,pay:F.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=fa(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+fa(T.gd.d)+' · '+PK1_W[T.gd.w]}catch(e){}}
 
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pk1j],[data-pk1m],[data-pk1w]');if(!t||!F||!F.pay)return;e.preventDefault();const p=F.pay;
-  if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!pk1N(p.sgda)){const d=A6P('arc_sgd');if(d)p.sgda=String(d)}}
+  if(t.dataset.pk1j!==undefined){p.sgdj=t.dataset.pk1j;if(!p.sgdj)p.sgda='';else if(!parseDecimalInput(p.sgda)){const d=getTariffPrice('arc_sgd');if(d)p.sgda=String(d)}}
   else if(t.dataset.pk1m){p.gdm=t.dataset.pk1m}else{p.gdw=t.dataset.pk1w}
-  touch();recalc();if(t.dataset.pk1j&&!pk1N(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);});
+  touch();recalc();if(t.dataset.pk1j&&!parseDecimalInput(p.sgda))setTimeout(()=>{try{$('p_sgda').focus()}catch(e){}},30)},true);});
 /* reason required before the final confirmation */
 
 /* PDF: the guide and the discount under «شرایط پرداخت» */

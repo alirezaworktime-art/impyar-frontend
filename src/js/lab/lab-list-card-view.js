@@ -7,7 +7,7 @@ const wide=()=>{try{return matchMedia('(min-width:1000px)').matches}catch(e){ret
 const grp=sec=>{try{return (L5MENU.find(g=>g.items.length>1&&g.items.some(i=>i[0]===sec))||null)}catch(e){return null}};
 function tabs(){const v=document.getElementById('viewLab'),list=document.getElementById('lbList');if(!v||!list)return;
   const sec=(typeof L5!=='undefined'&&L5&&L5.sec)||'bench',g=sec==='bench'?null:grp(sec);let el=document.getElementById('m39tabs');
-  const sup=(()=>{try{return l5Sup()}catch(e){return false}})();
+  const sup=(()=>{try{return isLabSupervisor()}catch(e){return false}})();
   if(!g||(g.sup&&!sup)){if(el)el.remove();return}
   const h=g.items.filter(i=>i[0]!=='o/new').map(i=>`<button type="button" class="m39tab" data-l5sec="${esc(i[0])}" aria-current="${i[0]===sec}">${esc((L5T[i[0]]||i[1]))}</button>`).join('');
   if(!el){el=document.createElement('div');el.id='m39tabs';el.className='m39tabs';el.setAttribute('role','navigation');el.setAttribute('aria-label',g.g||'بخش‌ها')}

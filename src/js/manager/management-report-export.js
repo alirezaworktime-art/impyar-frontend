@@ -1,9 +1,9 @@
 /* exports */
 function managementReportInfo(){const j=MRS.res;return ['بازه: '+managementRangeText(j),'فیلترها: '+managementFilterSummary(),'تهیه: '+(USERNAME||ROLE_LBL[ROLE]||'')+' · '+jalali(new Date()).slash+' '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})]}
-function exportManagementExcel(){const S=MRTB.map(id=>financeTableExcelSheet('mr'+id)).filter(Boolean);if(!S.length)return;const inf=managementReportInfo();S.forEach(s=>{s.sub=inf.join(' · ')});exportExcelFile(S,i2Fn(MRD[MRS.rep].t+' '+toEn(jalali(new Date()).dash)))}
+function exportManagementExcel(){const S=MRTB.map(id=>financeTableExcelSheet('mr'+id)).filter(Boolean);if(!S.length)return;const inf=managementReportInfo();S.forEach(s=>{s.sub=inf.join(' · ')});exportExcelFile(S,cleanReportFileName(MRD[MRS.rep].t+' '+toEn(jalali(new Date()).dash)))}
 function printManagementReport(){if(MRTB.length)printHtmlDocument(financeTablePrintDocument(MRTB.map(id=>'mr'+id),MRD[MRS.rep].t))}
 async function exportManagementPdf(){if(!MRTB.length)return;const tabs=MRTB.map(id=>FTD['mr'+id]).filter(Boolean).map(d=>({title:d.title,sub:'',cols:d.cols,rows:d.rows,sum:d.sum}));const t=MRD[MRS.rep].t;
-  const b=await buildReportPdf(t,managementReportInfo(),tabs,MRS.chart);downloadBlob(b,i2Fn(t+' '+toEn(jalali(new Date()).dash))+'.pdf')}
+  const b=await buildReportPdf(t,managementReportInfo(),tabs,MRS.chart);downloadBlob(b,cleanReportFileName(t+' '+toEn(jalali(new Date()).dash))+'.pdf')}
 
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!t.closest('#mrBody'))return;
   if(t.dataset.mrrep){readManagementFilter();selectManagementReport(t.dataset.mrrep);return}

@@ -41,10 +41,10 @@ function fromDoc(id,d){const r=blankForm();r.id=id;Object.assign(r.h,d.h||{});r.
   ['jalali','confirmedAt','pdfName','emailStatus','emailTo','emailError','emailedAt','edits','createdAt','note'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k]});
   /* fix3 (2): price quote travels with the record */if(d&&d.quote)r.quote=d.quote;
   /* fix6b A4: the version the form was opened with travels with every save / confirm */if(d&&typeof d._v==='string')r._v=d._v;
-  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark */try { pl11MarkAll(r) } catch (e) { }
+  /* pl11 (owner, 2026-11-05): «فقط ایمپلنت» mark */try { markRecordImplantOnly(r) } catch (e) { }
   /* q7: the archived plans travel with the record */try{if(d&&d.alts&&Array.isArray(d.alts.plans))r.alts=Object.assign({},d.alts,{plans:d.alts.plans.map(p=>({no:p.no,s:sectionsFromDoc(p.s)}))})}catch(e){}
   /* m43a (owner, 2026-11-17): a plan not finally approved uses the new rule */try{if(r&&r.status!=='confirmed'&&r.status!=='modified'){if(r.s&&r.s.imp)r.s.imp.ip.m43='1';if(r.s2&&r.s2.imp&&r.s2.imp.ip)r.s2.imp.ip.m43='1'}}catch(e){}
-  /* m43d (owner, 2026-11-17): a plan not finally approved with nothing in «روکش موقت» moves to the new way */try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!m43dNewm(S.tmp)&&!M43D.used(S.tmp))M43D.mark(S)})}catch(e){}
+  /* m43d (owner, 2026-11-17): a plan not finally approved with nothing in «روکش موقت» moves to the new way */try{if(r&&r.status!=='confirmed'&&r.status!=='modified')[r.s,r.s2].concat(r.sx||[]).forEach(S=>{if(S&&S.tmp&&!usesNewTemporaryTariff(S.tmp)&&!M43D.used(S.tmp))M43D.mark(S)})}catch(e){}
   return r}
 /* local safety copy of the open patient (survives reloads, flaky internet, re-opening) */
 const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now()+Math.random().toString(16).slice(2));
@@ -64,10 +64,10 @@ function newestDoc(id,serverDoc){
   const l=getLocalDraft(id);if(l&&(l.updatedAt||'')>bt){best=l;bt=l.updatedAt}
   return best===serverDoc?null:best}
 const BRAND_SEC=['imp','ovd'];
-const needBrand=r=>[PV(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>PV(r,i+2)):[]).some(p=>BRAND_SEC.some(id=>rowUsed(p,SEC[id])));
-const dm1Br=r=>{try{const bp=((r.s||{}).imp||{}).bp||{},L=BRANDS.map(b=>b.k).filter(k=>num(bp[k])>0);return L.length?L:BRANDS.map(b=>b.k)}catch(e){return BRANDS.map(b=>b.k)}};
-const effBrand=r=>r.brand&&r.brand!=='ref'?r.brand:(()=>{const T0=totals(r),L=dm1Br(r);return L.reduce((a,k)=>T0.surg[k]<T0.surg[a]?k:a,L[0])})();
-const planTotal=r=>{const T0=totals(PV(r,1)),g=(r.brand==='ref'?Math.min(...dm1Br(r).map(k=>T0.surg[k])):T0.surg[r.brand])+T0.pros;let d=0;try{d=discAmt(r,g)}catch(e){}return g-d};
+const needBrand=r=>[getPlanView(r,1)].concat(r.alt&&r.alt.mode==='full'?(r.sx||(r.s2?[r.s2]:[])).map((s,i)=>getPlanView(r,i+2)):[]).some(p=>BRAND_SEC.some(id=>rowUsed(p,SEC[id])));
+const listPricedImplantBrands=r=>{try{const bp=((r.s||{}).imp||{}).bp||{},L=BRANDS.map(b=>b.k).filter(k=>num(bp[k])>0);return L.length?L:BRANDS.map(b=>b.k)}catch(e){return BRANDS.map(b=>b.k)}};
+const effBrand=r=>r.brand&&r.brand!=='ref'?r.brand:(()=>{const T0=totals(r),L=listPricedImplantBrands(r);return L.reduce((a,k)=>T0.surg[k]<T0.surg[a]?k:a,L[0])})();
+const planTotal=r=>{const T0=totals(getPlanView(r,1)),g=(r.brand==='ref'?Math.min(...listPricedImplantBrands(r).map(k=>T0.surg[k])):T0.surg[r.brand])+T0.pros;let d=0;try{d=discAmt(r,g)}catch(e){}return g-d};
 async function saveRecord(r){const d=toDoc(r);d.updatedAt=new Date().toISOString();
   const j=await api('save',{record:{id:r.id,data:d,name:(r.h.name||'').trim(),nid:r.h.nid||'',status:d.status,total:planTotal(r)}});
   r.id=j.id;dirty=false;deleteLocalDraft(r.id);const q=QITEMS.find(v=>v.id===r.id);if(q){if(q.status==='queued')q.status='draft';q.data=d}

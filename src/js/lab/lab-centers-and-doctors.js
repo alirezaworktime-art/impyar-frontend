@@ -1,14 +1,14 @@
 /* ===== centers (طرف حساب) and their doctors ===== */
-const l8Acc=()=>((L5.boot||{}).accts||[]);
-const l8On=a=>a&&a.active&&!a.hid;
-const l8Centers=sel=>l8Acc().filter(a=>!a.parent&&(l8On(a)||a.id===sel)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fa'));
-const l8KidsOf=(id,all)=>l8Acc().filter(a=>a.parent===id&&(all||l8On(a))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fa'));
+const getLoadedLabAccounts=()=>((L5.boot||{}).accts||[]);
+const isLabAccountActive=a=>a&&a.active&&!a.hid;
+const listLabCenters=sel=>getLoadedLabAccounts().filter(a=>!a.parent&&(isLabAccountActive(a)||a.id===sel)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fa'));
+const listCenterDoctors=(id,all)=>getLoadedLabAccounts().filter(a=>a.parent===id&&(all||isLabAccountActive(a))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fa'));
 
 
 async function deleteLabAccount(id){let u;try{u=await api('lab5',{op:'acctUse',id})}catch(e){alertMsg(e.message);return}
   const P=[u.orders&&fa(u.orders)+' سفارش',u.inv&&fa(u.inv)+' ردیف دفتر معین',u.pay&&fa(u.pay)+' دریافتی',u.fac&&fa(u.fac)+' فاکتور',u.kids&&fa(u.kids)+' پزشک زیرمجموعه',u.def&&'طرف حساب پیش‌فرض سفارش‌های کلینیک'].filter(Boolean);
   const msg=u.used?`«${u.name}» استفاده شده است (${P.join('، ')}). حذف کامل ممکن نیست؛ غیرفعال و از فهرست‌ها پنهان می‌شود. سوابق و دفتر معین آن می‌ماند و از «نمایش غیرفعال و پنهان‌ها» برمی‌گردد.`:`«${u.name}» هیچ سفارش، فاکتور، پرداخت یا پزشکی ندارد و کامل حذف می‌شود.`;
-  if(!await uxConfirm(msg,u.used?'غیرفعال و پنهان':'حذف کامل',true,'حذف طرف حساب'))return;
+  if(!await confirmInDialog(msg,u.used?'غیرفعال و پنهان':'حذف کامل',true,'حذف طرف حساب'))return;
   try{const j=await api('lab5',{op:'acctDel',id});toast(j.hard?'حذف شد.':'غیرفعال و پنهان شد.');await loadLabStartData(true);renderLabPanel()}catch(e){alertMsg(e.message)}}
 async function openLabDoctorLinking(){let j;try{j=await api('lab5',{op:'migProp'})}catch(e){alertMsg(e.message);return}
   const sh=mkSheet('l8MigSh',`<h3>پیوند پزشکان به مراکز</h3><p class="note">پزشک‌هایی که نام کلینیکِ ثبت‌شده‌ی آن‌ها با یک مرکز یکی است. با «اعمال» زیر همان مرکز می‌روند و از آن پس فقط «درخواست کننده» هستند. سفارش‌ها، فاکتورها و دفتر معین گذشته‌ی آن‌ها روی حساب خودشان می‌ماند.</p>
@@ -17,7 +17,7 @@ async function openLabDoctorLinking(){let j;try{j=await api('lab5',{op:'migProp'
     <div class="btns">${j.pairs.length?'<button class="btn" type="button" id="l8mOk">اعمال</button>':''}<button class="btn ghost" type="button" id="l8mX">بستن</button></div>`);
   sh.style.zIndex=66;sh.hidden=false;$('l8mX').onclick=()=>sh.hidden=true;if($('l8mAll'))$('l8mAll').onchange=e=>sh.querySelectorAll('[data-l8mp]').forEach(c=>c.checked=e.target.checked);
   if($('l8mOk'))$('l8mOk').onclick=async()=>{const pairs=[...sh.querySelectorAll('[data-l8mp]:checked')].map(c=>({id:c.dataset.l8mp,parent:c.dataset.par}));if(!pairs.length)return;
-    if(!await uxConfirm(fa(pairs.length)+' پزشک زیر مرکز خودشان می‌روند. ادامه می‌دهید؟','اعمال',false,'پیوند پزشکان'))return;
+    if(!await confirmInDialog(fa(pairs.length)+' پزشک زیر مرکز خودشان می‌روند. ادامه می‌دهید؟','اعمال',false,'پیوند پزشکان'))return;
     try{const r=await api('lab5',{op:'migRun',pairs});sh.hidden=true;toast(fa(r.n)+' پزشک به مرکز پیوند خورد.');await loadLabStartData(true);renderLabPanel()}catch(e){$('l8mM').className='msg err';$('l8mM').textContent=e.message}}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-l8ac],[data-l8kid],[data-l8del],[data-l8show],[data-l8pdel],[data-l8dc],[data-l8bf]');if(!t)return;
   if(t.dataset.l8ac!==undefined){e.stopPropagation();editLabAccount(t.dataset.l8ac);return}

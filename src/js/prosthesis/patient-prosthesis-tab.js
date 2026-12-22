@@ -3,7 +3,7 @@
 function prosthesisStagesHTML(j){const pr=j.pros,labs=j.labs||[],open=labs.filter(l=>!['done','cancel'].includes(l.st)),ed=canPros();let h='';
   if(!pr)return `<p class="note">مرحله‌ی پروتز این بیمار هنوز شروع نشده. بعد از ثبت آخرین جلسه‌ی جراحی (با ایمپلنت) خودکار شروع می‌شود.</p>${ed?`<div class="btns"><button class="btn" type="button" data-pnext="${esc(PF.id)}" data-pst="heal">شروع مرحله‌ی پروتز</button><button class="btn ghost" type="button" data-pnext="${esc(PF.id)}" data-pst="impr">شروع از قالب‌گیری</button></div>`:''}`;
   if(P2.id!==PF.id)P2={id:PF.id,f:'',teeth:[],kind:'',meth:'',shade:'',abut:'',ret:'',oth:false};
-  const t=pr2T(pr),st=pr.stage,P=PR2.PATH[t],side=st==='fail'||st==='pause',cur=side?(pr.prev||''):st,redo=pr.redo||{},L=s=>pr2Lbl(s,t),opt=PR2.OPT[t]||[];
+  const t=getProsthesisType(pr),st=pr.stage,P=PR2.PATH[t],side=st==='fail'||st==='pause',cur=side?(pr.prev||''):st,redo=pr.redo||{},L=s=>getProsthesisStageLabel(s,t),opt=PR2.OPT[t]||[];
   const skipped=new Set((pr.log||[]).filter(g=>g.skip).map(g=>g.skip)),ci=cur==='lab'&&pr.after&&P.indexOf(pr.after)>0?P.indexOf(pr.after)-1:P.indexOf(cur);
   h+=`<div class="grp p2type"><span>نوع کار</span><div class="chips">${Object.keys(PR2.TL).map(k=>`<button type="button" class="chip" data-p2type="${k}" aria-pressed="${t===k}"${ed?'':' disabled'}>${esc(PR2.TL[k])}</button>`).join('')}</div></div>`;
   h+=`<div class="stepper5 p2steps">${P.slice(0,-1).map((s,i)=>`<span class="${i===ci&&!side?'on':(st==='done'||i<ci)?'past':''}${opt.includes(s)?' opt':''}">${esc(L(s))}${opt.includes(s)?' <small>(اختیاری)</small>':''}${redo[s]&&s!=='lab'?` <b class="p2redo">اصلاح ${fa(redo[s])}</b>`:''}${skipped.has(s)&&i<ci?' <small>رد شد</small>':''}</span>`).join('')}</div>`;
@@ -15,7 +15,7 @@ function prosthesisStagesHTML(j){const pr=j.pros,labs=j.labs||[],open=labs.filte
     if(ed)h+=`<div class="btns" style="flex-wrap:wrap">${op('resume','ادامه‌ی درمان (برگشت به «'+esc(L(pr.prev||'heal'))+'»)','main')}${ps.stop?'':op('stop','ادامه نمی‌دهد','ghost')}${fm('fail','شکست ایمپلنت','ghost danger')}</div>`}
   h+=implantFailureBannerHtml(pr,ed);if(st==='fail'){const f=pr.fail||{};h+=`<div class="banner p2side"><b>شکست ایمپلنت</b>${(f.teeth||[]).length?' — دندان '+esc(toothTxt(f.teeth)):''}${f.note?'<br>'+esc(f.note):''}<br>${f.removed?'ایمپلنت برداشته شد؛ نوبت کاشت دوباره'+(f.due?' برای <b>'+esc(jDay(f.due))+'</b> ('+fa(f.months||3)+' ماه بعد)':'')+' در کارتابل پذیرش است. با ثبت جلسه‌ی جراحی تازه، مراحل پروتز از اول شروع می‌شود (سابقه می‌ماند).':'منتظر برداشتن ایمپلنت.'}<br><small>ایمپلنت شکست‌خورده به انبار برنمی‌گردد؛ تسویه‌ی مالی خودکار نیست (تصمیم با مدیر).</small></div>`;
     if(!f.removed)h+=`<div class="btns" style="flex-wrap:wrap">${op('reimp','ایمپلنت برداشته شد؛ کاشت دوباره','main')}${bk('fail')}</div>`}
-  if(pr.repair){const p=pr.repair;h+=`<div class="banner p2side"><b>مشکل بعد از تحویل: ${esc(PR2.REP[p.kind]||'')}</b>${p.note?' — '+esc(p.note):''} <small>(${esc(jd(p.at))})</small>${p.lab&&st!=='done'?'<br>سفارش دوباره‌ی لابراتوار؛ بعد از تحویل دوباره بسته می‌شود.':''}</div>`;
+  if(pr.repair){const p=pr.repair;h+=`<div class="banner p2side"><b>مشکل بعد از تحویل: ${esc(PR2.REP[p.kind]||'')}</b>${p.note?' — '+esc(p.note):''} <small>(${esc(formatJalaliDate(p.at))})</small>${p.lab&&st!=='done'?'<br>سفارش دوباره‌ی لابراتوار؛ بعد از تحویل دوباره بسته می‌شود.':''}</div>`;
     if(st==='done')h+=`<div class="btns" style="flex-wrap:wrap">${op('rfix','حل شد','main')}${op('rlab','سفارش دوباره‌ی لابراتوار','ghost')}${bk('repair')}</div>`}
   if(pr.wait&&!side)h+=`<div class="banner info">نوبت ${esc(AKL[pr.wait.kind]||'')} ${esc(jDay(pr.wait.day))} انجام شد؛ نتیجه را ثبت کنید.</div>`;
   if(st==='done'&&!pr.repair)h+=`<div class="banner info">پروتز تحویل شد. چکاپ دوره‌ای در کارتابل پذیرش زمان‌بندی شده است.</div>`;
@@ -39,20 +39,20 @@ function prosthesisStagesHTML(j){const pr=j.pros,labs=j.labs||[],open=labs.filte
   if(LO&&canLab()&&!side&&st!=='done')h+=labOrderFormHtml(j);
   if(labs.length){h+=`<h3 class="pf-h">سفارش‌های لابراتوار</h3>`+labs.slice().reverse().map(l=>{const d=l.data||{},late=l.due&&l.due<tDay()&&!['ready','done','cancel'].includes(l.st),op2=!['done','cancel'].includes(l.st);
     return `<div class="lorder"><div class="row1"><b>${esc(toothTxt(d.teeth||[])||'سفارش')}</b><span class="pill ${LSTC[l.st]||''}">${esc(LST[l.st]||l.st)}</span></div>
-      <div class="labcard"><div class="spec">${labSpecs(d)}</div>${labOrderDetailButton(l)}</div><div class="meta">ثبت ${esc(jd(l.created))} · تحویل <span class="${late?'late':''}">${esc(jDay(l.due)||'—')}</span>${d.by?' · '+esc(d.by):''}</div>${d.note?`<div class="meta">${esc(d.note)}</div>`:''}${labOrderLogHtml(l.log)}
+      <div class="labcard"><div class="spec">${labSpecs(d)}</div>${labOrderDetailButton(l)}</div><div class="meta">ثبت ${esc(formatJalaliDate(l.created))} · تحویل <span class="${late?'late':''}">${esc(jDay(l.due)||'—')}</span>${d.by?' · '+esc(d.by):''}</div>${d.note?`<div class="meta">${esc(d.note)}</div>`:''}${labOrderLogHtml(l.log)}
       ${op2&&ROLE!=='manager'?`<div class="labmsg"><input placeholder="پیام یا توضیح برای لابراتوار" data-lbmsg="${esc(l.id)}"><button class="btn sm ghost" type="button" data-lbsend="${esc(l.id)}">ارسال</button></div>`:''}
       ${ed&&l.st==='new'?`<div class="acts" style="margin-top:8px"><button class="btn sm ghost danger" type="button" data-lbset="cancel" data-lid="${esc(l.id)}">لغو سفارش</button></div>`:''}</div>`}).join('')}
-  if((pr.log||[]).length)h+=`<h3 class="pf-h">سابقه‌ی مراحل</h3><ul class="llog">${pr.log.slice().reverse().map(g=>`<li><b>${esc(L(g.k))}${g.rep?' — تکرار':''}${g.redo?' — اصلاح '+fa(g.redo):''}</b>${g.note?' — '+esc(g.note):''}<small>${esc(jt(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`;
+  if((pr.log||[]).length)h+=`<h3 class="pf-h">سابقه‌ی مراحل</h3><ul class="llog">${pr.log.slice().reverse().map(g=>`<li><b>${esc(L(g.k))}${g.rep?' — تکرار':''}${g.redo?' — اصلاح '+fa(g.redo):''}</b>${g.note?' — '+esc(g.note):''}<small>${esc(formatJalaliDateTime(g.at))}${g.by?' · '+esc(g.by):''}</small></li>`).join('')}</ul>`;
   return h}
 function fileProsthesisTabHtml(j,r){
   let h=prosthesisStagesHTML(j);
   // reception: «ارجاع به پزشک پروتز»
-  if(ROLE==='staff'&&CF_ON&&PF){const p=l3Of(PF.id);h=`<div class="l3bar">${p?`<span class="pill rev">امروز نزد پزشک پروتز ارجاع شده${p.by?' · '+esc(p.by):''}</span><button class="btn sm ghost" type="button" data-l3clr="${esc(PF.id)}">لغو ارجاع</button>`:`<button class="btn sm main" type="button" data-l3ref="${esc(PF.id)}">ارجاع به پزشک پروتز</button><small class="note">بیمار بالای کارتابل «پروتز» پزشک می‌آید؛ پزشک دستور کار و اسکن را برای لابراتوار می‌فرستد.</small>`}</div>`+h}
+  if(ROLE==='staff'&&CF_ON&&PF){const p=findProsthesisReferral(PF.id);h=`<div class="l3bar">${p?`<span class="pill rev">امروز نزد پزشک پروتز ارجاع شده${p.by?' · '+esc(p.by):''}</span><button class="btn sm ghost" type="button" data-l3clr="${esc(PF.id)}">لغو ارجاع</button>`:`<button class="btn sm main" type="button" data-l3ref="${esc(PF.id)}">ارجاع به پزشک پروتز</button><small class="note">بیمار بالای کارتابل «پروتز» پزشک می‌آید؛ پزشک دستور کار و اسکن را برای لابراتوار می‌فرستد.</small>`}</div>`+h}
   if(LO&&canLab()&&j.pros)h=prosthesisPatientInfoHTML(j)+h; // full patient info above the lab order
   // owner 2026-11-04: the surgeon's «شروع مرحله‌ی پروتز» only after surgery
   try{if(ROLE==='surgery'&&j&&!j.pros){const d=j.data||{},hh=d.h||{},ses=(j.surg&&j.surg.sessions)||[];
   if(!(Number(j.surgN)>0||ses.length||hh.pOnly||j.pOnly||j.arc||d.arc))h=h.replace(/<div class="btns"><button class="btn" type="button" data-pnext=[\s\S]*<\/div>$/,'')}}catch(e){}
   // owner 2026-11-13: hand the prosthesis over to another doctor
-  try { const pr = j && j.pros; if (pr && pr.stage) { const d = m22Doc(j), pd = pr.pdoc;
-  h = `<div class="m22doc"><span>پزشک پروتز: <b>${esc(d || '—')}</b>${pd ? ` <small>(واگذار شده از ${esc(pd.from || '—')} · ${esc(jd(pd.at))}${pd.note ? ' · ' + esc(pd.note) : ''})</small>` : ''}</span>${canPros() ? '<button class="btn sm ghost" type="button" data-m22doc="1">واگذاری به پزشک دیگر</button>' : ''}</div>` + h } } catch (e) { } return h
+  try { const pr = j && j.pros; if (pr && pr.stage) { const d = getProsthesisDoctorName(j), pd = pr.pdoc;
+  h = `<div class="m22doc"><span>پزشک پروتز: <b>${esc(d || '—')}</b>${pd ? ` <small>(واگذار شده از ${esc(pd.from || '—')} · ${esc(formatJalaliDate(pd.at))}${pd.note ? ' · ' + esc(pd.note) : ''})</small>` : ''}</span>${canPros() ? '<button class="btn sm ghost" type="button" data-m22doc="1">واگذاری به پزشک دیگر</button>' : ''}</div>` + h } } catch (e) { } return h
 }

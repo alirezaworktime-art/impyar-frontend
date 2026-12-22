@@ -1,18 +1,18 @@
 /* ---------- inv3: امانی، امانت، اموال ثابت، کیت‌ها، مصرفی عمومی، نمودار برند × سایز ---------- */
 const INV3S={chart:1,cons:1,ast:1,kit:1,gen:1};
-const i3=(op,o={})=>api('inv3',Object.assign({op},o));
-const i3W=()=>ROLE==='inventory';
+const callInventoryApi=(op,o={})=>api('inv3',Object.assign({op},o));
+const canEditStockCatalog=()=>ROLE==='inventory';
 const I3ST={ok:'سالم / در حال استفاده',repair:'در تعمیر',broken:'خراب',retired:'از رده خارج',sold:'فروخته شده'};
 async function renderInventoryExtraTab(B){B.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{await ({chart:renderImplantSizeChart,cons:renderConsignment,ast:renderFixedAssets,kit:renderInstrumentKits,gen:renderGeneralConsumables}[INV.seg])(B)}catch(e){B.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 /* نمودار: هر برند × سایز — موجود، مصرف دوره، نیاز */
-async function renderImplantSizeChart(B){const days=INV.i3days||90;const j=await i3('chart',{days,cover:60});const G={};j.rows.forEach(r=>(G[r.b]=G[r.b]||[]).push(r));
+async function renderImplantSizeChart(B){const days=INV.i3days||90;const j=await callInventoryApi('chart',{days,cover:60});const G={};j.rows.forEach(r=>(G[r.b]=G[r.b]||[]).push(r));
   const mx=Math.max(1,...j.rows.map(r=>Math.max(r.qty,r.used,r.need)));
   B.innerHTML=`<p class="note">برای هر برند و سایز: <span class="i3lg q">موجود لحظه‌ای</span> · <span class="i3lg u">مصرف ${fa(j.days)} روز اخیر</span> · <span class="i3lg n">نیاز برای سفارش</span> (تا ${fa(j.cover)} روز پوشش، دست‌کم حداقل موجودی). ${INV.price?'':''}</p>
    <div class="chips">${[30,90,180,365].map(d=>`<button type="button" class="chip" data-i3days="${d}" aria-pressed="${d===days}">${fa(d)} روز</button>`).join('')}</div>
    ${Object.keys(G).sort((a,b)=>a.localeCompare(b,'fa')).map(b=>{const R=G[b].sort((x,y)=>(Number(x.d)||0)-(Number(y.d)||0)||(Number(x.l)||0)-(Number(y.l)||0));const tot=R.reduce((a,r)=>({q:a.q+r.qty,u:a.u+r.used,n:a.n+r.need}),{q:0,u:0,n:0});
      return `<section class="card i3c"><h3>${esc(b)} <small class="note">موجود ${fa(tot.q)} · مصرف ${fa(tot.u)} · نیاز ${fa(tot.n)}</small></h3><div class="i3bars">${R.map(r=>`<div class="i3b${r.need?' need':''}${!r.qty?' out':''}"><div class="i3bl"><span class="i3bar q" style="height:${Math.round(r.qty/mx*100)}%" title="موجود ${fa(r.qty)}"></span><span class="i3bar u" style="height:${Math.round(r.used/mx*100)}%" title="مصرف ${fa(r.used)}"></span><span class="i3bar n" style="height:${Math.round(r.need/mx*100)}%" title="نیاز ${fa(r.need)}"></span></div><b>${esc(r.size)}</b><small>${fa(r.qty)} / ${fa(r.used)} / ${fa(r.need)}</small>${r.cq?`<small class="note">امانی ${fa(r.cq)}</small>`:''}</div>`).join('')}</div></section>`}).join('')||'<div class="empty">فیکسچری ثبت نشده.</div>'}`}
 /* امانی و امانت */
-async function renderConsignment(B){const p=INV.i3per||(INV.i3per={from:addDaysJ(-365),to:tDay()});const j=await i3('consign',p);const w=i3W();INV.i3sups=j.sups;
+async function renderConsignment(B){const p=INV.i3per||(INV.i3per={from:addDaysJ(-365),to:tDay()});const j=await callInventoryApi('consign',p);const w=canEditStockCatalog();INV.i3sups=j.sups;
   B.innerHTML=`<p class="note"><b>کالای امانی تأمین‌کننده</b>: تا مصرف نشود مال تأمین‌کننده است و در «ارزش انبار» نمی‌آید؛ با مصرف (کسر خودکار جلسه‌ی جراحی یا خروج) بدهی به تأمین‌کننده می‌شود و بعد از دریافت فاکتور «تسویه» می‌خورد. <b>امانت به دیگران</b>: کالای ما که به پزشک یا کلینیک دیگر داده‌ایم تا برگردد.</p>
    ${w?`<div class="btns"><button class="btn" type="button" id="i3CinBtn">+ ورود کالای امانی</button><button class="btn ghost" type="button" id="i3LoanBtn">+ امانت به دیگران</button></div>`:''}
    <section class="card">${financeTableHtml('i3cT','آمار امانی تأمین‌کننده',[{k:'label',l:'قلم'},{k:'sup',l:'تأمین‌کننده'},{k:'cq',l:'امانی در انبار',t:'n'},{k:'used',l:'مصرف امانی دوره',t:'n'},{k:'settled',l:'تسویه‌شده دوره',t:'n'},{k:'owed',l:'مانده‌ی تسویه‌نشده',t:'n'},{k:'price',l:'قیمت واحد',t:'m'},{k:'val',l:'بدهی برآوردی',t:'m'}],j.rows,{sum:['cq','used','settled','owed','val'],sub:jDay(p.from)+' تا '+jDay(p.to),act:w?r=>r.owed>0?`<button type="button" class="btn sm ghost" data-i3cset="${esc(r.item)}" data-n="${r.owed}" data-price="${r.price}">تسویه</button>`:'':undefined,empty:'کالای امانی ثبت نشده.'})}</section>

@@ -1,7 +1,7 @@
 
 /* ---------- lf2: «تعامل لابراتوار و پزشک» — doctor: tap a tooth once = abutment, twice = pontic, three times = off; lab: cause «سایر» must be typed ---------- */
 /* (also fixes lf1: fa on a list of teeth printed «ناعدد»; faD converts digits only) */
-const lf2Pt=c=>{const pt=c.pt||{},T=c.teeth||[];if(!c.pt)return faD(T.join('، '));const a=T.filter(t=>pt[t]!=='p'),p=T.filter(t=>pt[t]==='p');return [a.length?'پایه '+faD(a.join('، ')):'',p.length?'پونتیک '+faD(p.join('، ')):''].filter(Boolean).join(' · ')};
+const formatCaseTeethRoles=c=>{const pt=c.pt||{},T=c.teeth||[];if(!c.pt)return faD(T.join('، '));const a=T.filter(t=>pt[t]!=='p'),p=T.filter(t=>pt[t]==='p');return [a.length?'پایه '+faD(a.join('، ')):'',p.length?'پونتیک '+faD(p.join('، ')):''].filter(Boolean).join(' · ')};
 /* form: the three-tap cycle */
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-lft]');if(!t||!LF.f||!$('lfRoot')||!$('lfRoot').contains(t))return;e.preventDefault();e.stopImmediatePropagation();
   const f=LF.f,n=+t.dataset.lft;f.pt=f.pt||{};if(!f.teeth.includes(n)){f.teeth=f.teeth.concat(n);f.pt[n]='a'}else if(f.pt[n]!=='p')f.pt[n]='p';else{f.teeth=f.teeth.filter(x=>x!==n);delete f.pt[n]}updateLabCaseTeeth()},true);

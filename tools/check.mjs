@@ -24,6 +24,8 @@ ok(true, n + ' scripts parsed');
   ok(!twice.length, 'every top-level function is defined once' + (twice.length ? ': ' + twice.slice(0, 5).map(([k, f]) => k + ' in ' + f.join(' + ')).join('; ') : ''));
   ok(!layers.length, 'no layer chains (name__0, name__1, ...)' + (layers.length ? ': ' + layers.length + ', e.g. ' + layers.slice(0, 3).join(', ') : ''));
   ok(!names.length, 'file names say what the file does (section/kebab-case)' + (names.length ? ': ' + names.slice(0, 5).join(', ') : '')); }
+{ const coded = scripts.flatMap(f => [...fs.readFileSync(path.join(ROOT, 'src/js', f), 'utf8').matchAll(/^(?:(?:async )?function\s*\*?\s*([\w$]+)|(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*=>|[\w$]+\s*=>))/gm)].map(m => m[1] || m[2])).filter(n => /^_?[a-zA-Z]{1,5}\d+[a-z]*([A-Z_]|$)/.test(n));
+  ok(!coded.length, 'function names say what they do (no ticket codes)' + (coded.length ? ': ' + coded.slice(0, 5).join(', ') : '')); }
 // 3c. every function an inline handler calls (onclick="name()") exists: a rename cannot leave a dead button behind
 { const text = walk(path.join(ROOT, 'src')).filter(f => /\.(js|html)$/.test(f)).map(f => [f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')]), known = new Set(top.keys());
   for (const [, t] of text) for (const m of t.matchAll(/^(?:const|let|var)\s+([\w$]+)\s*=/gm)) known.add(m[1]);

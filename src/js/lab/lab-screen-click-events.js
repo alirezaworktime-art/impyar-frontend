@@ -7,10 +7,10 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e
   if(t.dataset.l6tab){L6.bt=t.dataset.l6tab;L6.bpage=0;renderLabPanel();return}
   if(t.dataset.l6pg){L6.bpage=Math.max(0,L6.bpage+Number(t.dataset.l6pg));renderLabPanel();return}
   if(t.dataset.l6bfx){L6.bf={};L6.bpage=0;renderLabPanel();return}
-  if(t.dataset.l6mo){const o={};if(t.dataset.acct)o.acct=t.dataset.acct;if(t.dataset.fac)o.fac=t.dataset.fac;if(t.dataset.prt)o.prt=1;l6Go(t.dataset.l6mo,o);return}
+  if(t.dataset.l6mo){const o={};if(t.dataset.acct)o.acct=t.dataset.acct;if(t.dataset.fac)o.fac=t.dataset.fac;if(t.dataset.prt)o.prt=1;openAccountLedgerView(t.dataset.l6mo,o);return}
   if(t.dataset.l6agg){showLabAccountSummary(t.dataset.acct,t.dataset.l6agg);return}
   if(t.dataset.l6fst){api('lab5',{op:'facSt',id:t.dataset.l6fst,st:t.dataset.st}).then(()=>renderLabPanel()).catch(x=>alertMsg(x.message));return}
-  if(t.dataset.l6fdel){uxConfirm('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{toast('فاکتور حذف شد.');renderLabPanel()}).catch(x=>alertMsg(x.message))});return}
+  if(t.dataset.l6fdel){confirmInDialog('فاکتور حذف شود؟ ردیف‌هایش به دفتر معین (صادرنشده) برمی‌گردند.','حذف فاکتور',true).then(ok=>{if(ok)api('lab5',{op:'facDel',id:t.dataset.l6fdel}).then(()=>{toast('فاکتور حذف شد.');renderLabPanel()}).catch(x=>alertMsg(x.message))});return}
   if(t.dataset.l6fpay){recordLabReceipt(L6.mo.acct,t.dataset.l6fpay,()=>renderLabPanel());return}});});
 /* reset the moein view when the menu item is chosen */
 
@@ -21,8 +21,8 @@ __onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==
 /* W4: the lateness of a waiting step counts only its own part */
 
 /* A3: actions plain staff cannot do are not shown */
-const l7Rec=()=>{const me=L2.me||{};return l5Sup()||!!me.recep};
-function hideLabSupervisorActions(root){if(!root||l7Rec())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
+const canActAsLabReception=()=>{const me=L2.me||{};return isLabSupervisor()||!!me.recep};
+function hideLabSupervisorActions(root){if(!root||canActAsLabReception())return;root.querySelectorAll('[data-l5edit],[data-l6a="renew"],[data-l6a="renewall"],[data-l6a="reproc"],[data-l6a="test"],[data-l6a="finish"]').forEach(b=>b.remove())}
 
 
 /* W3: «شروع اصلاح» chips name their part */

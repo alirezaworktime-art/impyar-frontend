@@ -5,8 +5,8 @@
 const M29_RM=[1,2,3,4,5,6,7,8,9,10,11,12,18,24],M29_SUB={exam:'معاینه',fup:'پیگیری'};
 /* what was placed on that tooth before the failure (from the «پایه ایمپلنت» lines of this file) */
 function previousImplantText(l){try{return (l.teeth||[]).map(t=>{const c=A6.lines.filter(x=>(x.k==='imp'||x.k==='sub'||x.k==='reimp')&&x.id!==l.id&&(x.teeth||[]).includes(t)&&x.day&&(!l.day||x.day<=l.day)).sort((p,q)=>String(q.day).localeCompare(String(p.day)))[0];if(!c)return '';const m=(c.imp||{})[t]||{},b=m.b||c.b||'';return toothTxt([t])+': '+(b||'برند نامشخص')+(m.d||m.l?' '+faD(String(m.d||'؟'))+'×'+faD(String(m.l||'؟')):'')+' (کاشت '+jDay(c.day)+')'}).filter(Boolean).join(' · ')}catch(e){return ''}}
-const m29Due=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));if(d<tDay())d=tDay();return 'در '+jDay(d)+' در کارتابل منشی «کاشت دوباره‌ی ایمپلنت — نوبت جراحی بدهید» می‌آید.'}catch(e){return ''}};
-__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=m29Due(l)});});
+const reimplantDueHintText=l=>{try{if(!l.rm||!l.day)return '';let d=mAdd(l.day,Number(l.rm));if(d<tDay())d=tDay();return 'در '+jDay(d)+' در کارتابل منشی «کاشت دوباره‌ی ایمپلنت — نوبت جراحی بدهید» می‌آید.'}catch(e){return ''}};
+__onReady(()=>{document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.m29rm||!A6)return;const l=A6.lines.find(x=>x.id===t.dataset.m29rm);if(!l)return;l.rm=t.value;A6.dirty=true;const s=document.querySelector(`[data-m29h="${l.id}"]`);if(s)s.textContent=reimplantDueHintText(l)});});
 /* the next step: two sub-stages */
 
 /* (3) continue a paper file from the quick search and the archive */

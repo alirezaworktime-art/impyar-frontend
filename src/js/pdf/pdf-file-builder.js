@@ -34,10 +34,10 @@ async function buildPDF(r,meta){
 
 // Everything after the header and the medical box, in print order.
 function planPdfBlocks(r,meta,SIGIMG){
-  const p1=PV(r,1),blocks=[];
+  const p1=getPlanView(r,1),blocks=[];
   {const used=SECTIONS.filter(x=>rowUsed(p1,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p1,x)))}
   blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p1,r.alt.mode!=='none'?'طرح اول · جمع کل به تفکیک برند ایمپلنت':null));blocks.push(payBlock(p1));
-  if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=PV(r,i+2),no=fa(i+2);
+  if(r.alt.mode==='full'&&(r.sx||r.s2)){(r.sx||[r.s2]).forEach((sx,i)=>{const p2=getPlanView(r,i+2),no=fa(i+2);
     blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی '+no));blocks.push(tableHead());
     const used=SECTIONS.filter(x=>rowUsed(p2,x));(used.length?used:SECTIONS).forEach(x=>blocks.push(sectionRow(p2,x)));
     blocks.push({h:24,draw(){}});blocks.push(totalsBlock(p2,'طرح '+no+' · جمع کل به تفکیک برند ایمپلنت'));blocks.push(payBlock(p2))})}
@@ -57,6 +57,6 @@ function drawPdfPages(r,meta,blocks){
     const hb=first?headerBlock(r,meta):miniHeader(r,meta);hb.draw(cx,y);y+=hb.h};
   start(true);{const mb=medBlock(r);mb.draw(pg.cx,y);y+=mb.h}const th=tableHead();th.draw(pg.cx,y);y+=th.h;
   blocks.forEach(b=>{if(b.pageBreak){start(false);return}if(y+b.h>bottom){start(false);if(b.table){const t2=tableHead();t2.draw(pg.cx,y);y+=t2.h}}b.draw(pg.cx,y);y+=b.h});
-  pages.forEach((p,i)=>T(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
+  pages.forEach((p,i)=>drawPdfText(p.cx,`صفحه ${fa(i+1)} از ${fa(pages.length)}`,PW/2,PH-M+6,{s:16,c:GREY,a:'center'}));
   return pages}
 

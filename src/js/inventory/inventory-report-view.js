@@ -1,8 +1,8 @@
 /* ---- view ---- */
-function updateInventorySegments(){const r=i2Read();document.querySelectorAll('[data-iseg="rep"],[data-iseg="po"]').forEach(b=>b.hidden=!r);document.querySelectorAll('[data-iseg="cnt"]').forEach(b=>b.hidden=!i2Write());
-  if((!r&&['rep','po'].includes(INV.seg))||(!i2Write()&&INV.seg==='cnt'))INV.seg='fix';
+function updateInventorySegments(){const r=canReadInventoryReports();document.querySelectorAll('[data-iseg="rep"],[data-iseg="po"]').forEach(b=>b.hidden=!r);document.querySelectorAll('[data-iseg="cnt"]').forEach(b=>b.hidden=!canEditInventory());
+  if((!r&&['rep','po'].includes(INV.seg))||(!canEditInventory()&&INV.seg==='cnt'))INV.seg='fix';
   /* i9: the «ifin» segment only for the inventory role */
-  document.querySelectorAll('[data-iseg="ifin"]').forEach(b=>b.hidden=!i9On());if(!i9On()&&INV.seg==='ifin')INV.seg='fix';
+  document.querySelectorAll('[data-iseg="ifin"]').forEach(b=>b.hidden=!isInventoryRole());if(!isInventoryRole()&&INV.seg==='ifin')INV.seg='fix';
   /* the «icat» segment only for the inventory role */
   document.querySelectorAll('[data-iseg="icat"]').forEach(b=>b.hidden=ROLE!=='inventory');if(ROLE!=='inventory'&&INV.seg==='icat')INV.seg='fix'}
 /* the inventory page: draws the open segment (finance and catalogue draw themselves again on every call) */
@@ -30,13 +30,13 @@ let I2TB=[];
 /* filters are kept per report (an item chosen for the kardex does not narrow the other reports) */
 function selectInventoryReport(k){INV2.fs[INV2.rep]=INV2.f;INV2.rep=k;INV2.f=INV2.fs[k]||(INV2.fs[k]={});renderInventoryView($('invBody'),true)}
 function showInventoryReport(j){const d=I2D[j.kind],O=$('i2Out');if(!O)return;const r=$('i2Rng');if(r)r.textContent=inventoryRangeText(j);I2TB=[];INV2.chart=null;
-  const L=j.items||{},lb=id=>i2Lbl(L[id]),T=(id,title,cols,rows,o={})=>{I2TB.push(id);return financeTableHtml('i2'+id,title,cols,rows,Object.assign({cap:500},o))};
+  const L=j.items||{},lb=id=>getStockItemLabel(L[id]),T=(id,title,cols,rows,o={})=>{I2TB.push(id);return financeTableHtml('i2'+id,title,cols,rows,Object.assign({cap:500},o))};
   const html=(I2V[j.kind]||(()=>''))(j,T,lb);O.innerHTML=(j.trunc?'<div class="banner">نتیجه بیش از ۳۰٬۰۰۰ حرکت داشت؛ بازه را کوتاه‌تر کنید.</div>':'')+html+(INV2.chart?reportChartHtml(INV2.chart):'');
   const info='بازه: '+inventoryRangeText(j)+' · فیلترها: '+inventoryFilterSummary();I2TB.forEach((id,i)=>{const x=FTD['i2'+id];if(x&&!i)x.sub=info+(x.sub?' · '+x.sub:'')})}
 /* column helpers */
-const cI=(lb,k='item')=>({k,l:'قلم',v:r=>lb(r[k])});
-const cD=(k,l='تاریخ')=>({k,l,t:'d'});const cN=(k,l)=>({k,l,t:'n'});const cM=(k,l)=>({k,l,t:'m'});const cP=(k,l)=>({k,l,t:'p'});const cS=(k,l,v)=>({k,l,v});
+const buildItemColumn=(lb,k='item')=>({k,l:'قلم',v:r=>lb(r[k])});
+const buildDateColumn=(k,l='تاریخ')=>({k,l,t:'d'});const buildNumberColumn=(k,l)=>({k,l,t:'n'});const buildMoneyColumn=(k,l)=>({k,l,t:'m'});const buildPercentColumn=(k,l)=>({k,l,t:'p'});const buildTextColumn=(k,l,v)=>({k,l,v});
 const cE={k:'est',l:'ارزش',v:r=>r.est?'تخمینی':''};
 const cPat=()=>({k:'name',l:'بیمار',v:r=>r.name||'—',f:r=>['manager','accountant'].includes(ROLE)&&r.ref?`<button type="button" class="lnk" data-file="${esc(r.ref)}" data-fname="${esc(r.name||'')}">${esc(r.name||'—')}</button>`:esc(r.name||'—')});
-const i2Spec=s=>s?stockItemLabel(Object.assign({kind:'fix'},s)):'';
+const formatImplantSpec=s=>s?stockItemLabel(Object.assign({kind:'fix'},s)):'';
 function groupReportRows(rows,key,lab,fields){const A={};rows.forEach(r=>{const k=key(r),x=A[k]||(A[k]={k,l:lab(r)});fields.forEach(([f,fn])=>{x[f]=(x[f]||0)+(fn?fn(r):(Number(r[f])||0))})});return Object.values(A)}

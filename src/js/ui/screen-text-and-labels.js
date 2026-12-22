@@ -18,10 +18,10 @@ function addFieldAriaLabels(root){try{(root||document).querySelectorAll('input:n
    «·» next to Persian digits looks like a zero → «،»; raw amounts get separators; Gregorian dates become Jalali;
    «… دقیقه گذشته» above 90 minutes becomes hours / days; one spelling for آنکاوری / امتحان رزین / جست‌وجو; negative numbers read −۴ */
 const UXW=[[/انکاوری/g,'آنکاوری'],[/آآنکاوری/g,'آنکاوری'],[/تست رزین/g,'امتحان رزین'],[/جستجو/g,'جست‌وجو']];
-const uxFaN=s=>fa(Number(String(s).replace(/[^\d]/g,'')));
+const formatDigitsPersian=s=>fa(Number(String(s).replace(/[^\d]/g,'')));
 function tidyShownText(s){if(!s||!/[·\d\-−انکتسج]/.test(s))return s;let o=s;
   if(o.includes('·'))o=o.replace(/\s*·\s*/g,'، ').replace(/(،\s*){2,}/g,'، ');
-  if(/\d/.test(o)){o=o.replace(/\b(\d{4,})(\s*(?:تومان|ریال))/g,(m,n,u)=>uxFaN(n)+u);o=o.replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(m)=>{try{return jDay(m)}catch(e){return m}})}
+  if(/\d/.test(o)){o=o.replace(/\b(\d{4,})(\s*(?:تومان|ریال))/g,(m,n,u)=>formatDigitsPersian(n)+u);o=o.replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(m)=>{try{return jDay(m)}catch(e){return m}})}
   if(o.includes('دقیقه گذشته'))o=o.replace(/([۰-۹\d٬,]+)\s*دقیقه گذشته/g,(m,n)=>{const v=Number(toEn(n).replace(/[^\d]/g,''));if(!(v>=90))return m;return v>=2880?fa(Math.round(v/1440))+' روز گذشته':fa(Math.round(v/60))+' ساعت گذشته'});
   if(o.includes('‎−'))o=o.replace(/‎−([۰-۹][۰-۹٬]*)/g,'⁦−$1⁩');
   for(const [a,b] of UXW)if(a.test(o)){a.lastIndex=0;o=o.replace(a,b)}

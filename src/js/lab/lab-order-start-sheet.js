@@ -4,7 +4,7 @@ async function openLabStartSheet(lid){
   const order=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);
   await openStartSheet(lid);
   // a try-in order without a work type gets the built-in try-in work type
-  try{const w=$('l2wt'),sh=$('l2StSh');if(order&&l4F(order)==='tryin'&&w&&!(order.data||{}).wtid&&sh&&!sh.hidden&&w.querySelector(`option[value="${L4RS}"]`)){w.value=String(L4RS);if(w.onchange)w.onchange()}}catch(e){}
+  try{const w=$('l2wt'),sh=$('l2StSh');if(order&&getOrderStage(order)==='tryin'&&w&&!(order.data||{}).wtid&&sh&&!sh.hidden&&w.querySelector(`option[value="${L4RS}"]`)){w.value=String(L4RS);if(w.onchange)w.onchange()}}catch(e){}
   await offerMultiPartStart(lid);
   labelRestartStepsByPart(lid);
   await turnBoxFieldIntoList();
@@ -14,8 +14,8 @@ async function openStartSheet(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord
   let D;try{D=await loadLabDefinitions()}catch(e){alertMsg(e.message);return}const d=x.data||{},steps=x.steps||[],redo=steps.length>0;
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active),S=D.staff.filter(s=>s.active||s.designer),key='l2wt:'+(d.for||'');let lastW='';try{lastW=localStorage.getItem(key)||''}catch(e){}
   const wt0=d.wtid||Number(lastW)||'',firstD=steps.find(s=>/طراح/.test(s.dname));
-  const sh=mkSheet('l2StSh',`<h3>${redo?'شروع اصلاح':'دریافت و شروع کار'} — ${esc(x.name)} <span class="meta">#${l2No(x.no)}</span></h3>
-    <div class="meta">ساخت: ${esc(LFOR[d.for]||d.for||'—')} · دندان ${esc(l2Teeth(d.teeth)||'—')}${d.shade?' · رنگ '+esc(d.shade):''}${d.redoNote&&x.st==='redo'?`<div class="late">اصلاح خواسته‌شده: ${esc(d.redoNote)}</div>`:''}</div>
+  const sh=mkSheet('l2StSh',`<h3>${redo?'شروع اصلاح':'دریافت و شروع کار'} — ${esc(x.name)} <span class="meta">#${formatLabOrderNumber(x.no)}</span></h3>
+    <div class="meta">ساخت: ${esc(LFOR[d.for]||d.for||'—')} · دندان ${esc(formatSortedFdiTeeth(d.teeth)||'—')}${d.shade?' · رنگ '+esc(d.shade):''}${d.redoNote&&x.st==='redo'?`<div class="late">اصلاح خواسته‌شده: ${esc(d.redoNote)}</div>`:''}</div>
     ${redo?`<div class="grp" style="margin-top:8px"><span>از کدام مرحله دوباره ساخته شود؟</span><div class="chips" id="l2From"><button type="button" class="chip" data-from="-1" aria-pressed="${!firstD}">همه‌ی مراحل از نو</button>${steps.map(s=>`<button type="button" class="chip" data-from="${s.idx}" aria-pressed="${firstD&&firstD.idx===s.idx?'true':'false'}">${fa(s.idx+1)}. ${esc(s.dname)}</button>`).join('')}</div></div>`:''}
     <div class="fields" id="l2StF"${redo&&firstD?' hidden':''}><label class="f full">نوع کار<select id="l2wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(wt0)?' selected':''}>${esc(w.name)}${w.proc?'':' (بدون پروسه)'}</option>`).join('')}</select></label>
       <label class="f full">پروسه (مراحل)<select id="l2proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(p=>`<option value="${p.id}">${esc(p.name)} (${fa(p.steps.length)} مرحله)</option>`).join('')}</select></label></div>
@@ -35,13 +35,13 @@ async function openStartSheet(lid){const x=LB.items.find(i=>i.id===lid)||(L2.ord
 // A new order may be started in several parts (upper jaw / lower jaw / a group of teeth), each with its own process.
 async function offerMultiPartStart(lid){try{const sh=$('l2StSh');if(!sh||sh.hidden||sh.querySelector('#l6mp'))return;
   const x=LB.items.find(i=>i.id===lid)||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.order:null);if(!x)return;const steps=x.steps||(L2.ord&&L2.ord.order&&L2.ord.order.id===lid?L2.ord.steps:[])||[];if(steps.length&&$('l2From'))return;
-  const D=await loadLabDefinitions(),d=x.data||{},T=(d.teeth||[]).filter(l6IsT),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
+  const D=await loadLabDefinitions(),d=x.data||{},T=(d.teeth||[]).filter(isToothKey),U=T.filter(k=>k[0]==='U'),Lw=T.filter(k=>k[0]==='L');
   const st={on:false,parts:U.length&&Lw.length?[{label:'فک بالا',teeth:U,wt:d.wtid||'',proc:''},{label:'فک پایین',teeth:Lw,wt:d.wtid||'',proc:''}]:[{label:'بخش ۱',teeth:T,wt:d.wtid||'',proc:''},{label:'بخش ۲',teeth:[],wt:'',proc:''}]};
   const W=D.wts.filter(w=>w.active),P=D.procs.filter(p=>p.active);
-  const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${l6Esc(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
-      <div class="chips">${T.map(k=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}">${l6Fdi(k)}</button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>
-      <div class="fields"><label class="f">نوع کار<select data-pf="wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(p.wt)?' selected':''}>${l6Esc(w.name)}</option>`).join('')}</select></label>
-      <label class="f">پروسه<select data-pf="proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(q=>`<option value="${q.id}"${String(q.id)===String(p.proc)?' selected':''}>${l6Esc(q.name)}</option>`).join('')}</select></label></div></div>`).join('')+`<button type="button" class="btn sm ghost" id="l6mpAdd">＋ بخش دیگر</button>`};
+  const draw=()=>{const b=$('l6mpB');if(!b)return;b.hidden=!st.on;b.innerHTML=st.parts.map((p,i)=>`<div class="l6part" data-pi="${i}"><div class="row1"><input class="l6pl" data-pf="label" value="${escapeHtmlOrBlank(p.label)}" aria-label="نام بخش">${st.parts.length>2?`<button type="button" class="btn sm ghost" data-pdel="${i}">حذف بخش</button>`:''}</div>
+      <div class="chips">${T.map(k=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${p.teeth.includes(k)}">${convertToothKeyToFdi(k)}</button>`).join('')||'<small class="meta">دندانی در سفارش نیست</small>'}</div>
+      <div class="fields"><label class="f">نوع کار<select data-pf="wt"><option value="">— انتخاب —</option>${W.map(w=>`<option value="${w.id}"${String(w.id)===String(p.wt)?' selected':''}>${escapeHtmlOrBlank(w.name)}</option>`).join('')}</select></label>
+      <label class="f">پروسه<select data-pf="proc"><option value="">— پروسه‌ی خود نوع کار —</option>${P.map(q=>`<option value="${q.id}"${String(q.id)===String(p.proc)?' selected':''}>${escapeHtmlOrBlank(q.name)}</option>`).join('')}</select></label></div></div>`).join('')+`<button type="button" class="btn sm ghost" id="l6mpAdd">＋ بخش دیگر</button>`};
   const box=document.createElement('div');box.className='grp l6mp';box.id='l6mp';box.innerHTML=`<label class="chk"><input type="checkbox" id="l6mpOn"> سفارش چندبخشی (فک بالا / فک پایین / گروه دندان — هر بخش پروسه‌ی خودش)</label><div id="l6mpB" hidden></div>`;
   const f=sh.querySelector('#l2StF');(f||sh.querySelector('.fields')).insertAdjacentElement('beforebegin',box);draw();
   $('l6mpOn').onchange=e=>{st.on=e.target.checked;if(f)f.hidden=st.on;draw()};
@@ -49,7 +49,7 @@ async function offerMultiPartStart(lid){try{const sh=$('l2StSh');if(!sh||sh.hidd
     if(t.dataset.pdel){st.parts.splice(Number(t.dataset.pdel),1);draw();return}const i=Number(t.closest('[data-pi]').dataset.pi),k=t.dataset.pt;st.parts.forEach((p,j)=>{if(j!==i)p.teeth=p.teeth.filter(v=>v!==k)});const p=st.parts[i];p.teeth=p.teeth.includes(k)?p.teeth.filter(v=>v!==k):p.teeth.concat(k);draw()});
   box.addEventListener('input',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});box.addEventListener('change',e=>{const t=e.target.closest('[data-pf]');if(!t)return;st.parts[Number(t.closest('[data-pi]').dataset.pi)][t.dataset.pf]=t.value});
   const ok=$('l2StOk'),startWhole=ok.onclick;ok.onclick=async function(){if(!st.on)return startWhole.apply(this,arguments);ok.disabled=true;const m=$('l2StM');
-    try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc})),box:toEn(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;l6Done('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
+    try{await api('labStart',{lid,parts:st.parts.map(p=>({label:p.label,teeth:p.teeth,wt:p.wt,proc:p.proc})),box:toEn(($('l2box')||{}).value||'').trim(),note:(($('l2note')||{}).value||'').trim(),prio:$('l2prio')&&$('l2prio').checked?'urgent':''});sh.hidden=true;refreshAfterLabAction('کار چندبخشی شروع شد؛ هر بخش در میز کار جدا پیش می‌رود.')}
     catch(e){if(m){m.className='msg err';m.textContent=e.message}ok.disabled=false}}}catch(e){}}
 
 // «from which step again?» of a multi-part order: each step shows the name of its part.

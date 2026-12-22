@@ -1,7 +1,7 @@
-const a6NoteOf=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
-async function offerArchiveDraft(j,key){try { const x = JSON.parse(localStorage.getItem(key) || 'null'); if (!x || !A6 || m4A6Key(A6) !== key) return; if (Date.now() - x.at > 7 * 864e5) { localStorage.removeItem(key); return }
+const stripPreviousPaymentPrefix=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: — (.*))?$/.exec(n);return m?(m[1]||''):n};
+async function offerArchiveDraft(j,key){try { const x = JSON.parse(localStorage.getItem(key) || 'null'); if (!x || !A6 || getPaperFileDraftKey(A6) !== key) return; if (Date.now() - x.at > 7 * 864e5) { localStorage.removeItem(key); return }
     const up = j && j.updatedAt ? Date.parse(j.updatedAt) : 0; if (up && up > x.at) { localStorage.removeItem(key); return }
-    const ok = await uxConfirm('پیش‌نویس ذخیره‌نشده‌ی این پرونده (' + (x.when || '') + ') روی این دستگاه پیدا شد. بازیابی شود؟ (انصراف = پیش‌نویس پاک شود)', 'بازیابی', false, 'اطلاعات موقت');
+    const ok = await confirmInDialog('پیش‌نویس ذخیره‌نشده‌ی این پرونده (' + (x.when || '') + ') روی این دستگاه پیدا شد. بازیابی شود؟ (انصراف = پیش‌نویس پاک شود)', 'بازیابی', false, 'اطلاعات موقت');
     if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; renderPaperFile(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {}}
 function openPaperFile(j){
   M51.told={};M51.key='';M51.res=null;A6D=null;A9.pend=[];
@@ -9,7 +9,7 @@ function openPaperFile(j){
   const pf=$('pfSheet');if(pf&&!pf.hidden)pf.hidden=true;show('arc6');renderPaperFile();window.scrollTo(0,0)});
   const key = M4A6 + ROLE + ':' + ((j && j.id) || 'new');
   setTimeout(()=>offerArchiveDraft(j,key),900);
-  m51Later(1200);
+  scheduleDuplicateFileCheck(1200);
 }
 
 /* reception: a clear entry in its own tiles */
@@ -19,10 +19,10 @@ function openPaperFile(j){
 function paperTreatmentButtonsHTML(side){
   const allLines=A6&&A6.lines;
   if(A6){ // one line per implant group
-    const seen=new Set();A6.lines=allLines.filter(l=>{if(l.k!=='imp'||l.ax)return true;const g=m34G(l);if(seen.has(g))return false;seen.add(g);return true})}
+    const seen=new Set();A6.lines=allLines.filter(l=>{if(l.k!=='imp'||l.ax)return true;const g=getImplantGroupId(l);if(seen.has(g))return false;seen.add(g);return true})}
   try{
     // implant-only / prosthesis-only file: hide the other side's treatments
-    const o=m2Only(),N=o==='i'?M2_NO_I:o==='p'?M2_NO_P:null,was=N&&A6CAT.map(x=>x.hid);
+    const o=getPaperFileOnlyPart(),N=o==='i'?M2_NO_I:o==='p'?M2_NO_P:null,was=N&&A6CAT.map(x=>x.hid);
     if(N)A6CAT.forEach(x=>{if(N[x.k])x.hid=1});
     try{
       const withAx=A6&&A6.lines.some(l=>l.ax)?A6.lines:null;

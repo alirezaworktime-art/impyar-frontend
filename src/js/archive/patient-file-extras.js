@@ -1,7 +1,7 @@
 /* ---- patient file: file number, notes section, path-bar note buttons, archive box ---- */
 function addPatientFileExtras(){if(!PF||!PF.j)return;const {id,j}=PF,h=(j.data||{}).h||{},B=$('pfBody');if(!B)return;
   const kv=B.querySelector('.pf-head .kv');if(kv&&!kv.querySelector('[data-fxrow]')){const a=document.createElement('span');a.textContent='شماره پرونده';a.dataset.fxrow='1';const b=document.createElement('span');
-    b.innerHTML=(h.file?'<b>'+esc(faD(h.file))+'</b>':'<span class="fxmiss">داده نشده</span>')+(fxCanFile()?` <button class="btn sm ghost" type="button" data-fxfile="${esc(id)}" data-fxcur="${esc(h.file||'')}">${h.file?'ویرایش':'ثبت شماره'}</button>`:'');kv.prepend(b);kv.prepend(a)}
+    b.innerHTML=(h.file?'<b>'+esc(faD(h.file))+'</b>':'<span class="fxmiss">داده نشده</span>')+(canEditPaperFiles()?` <button class="btn sm ghost" type="button" data-fxfile="${esc(id)}" data-fxcur="${esc(h.file||'')}">${h.file?'ویرایش':'ثبت شماره'}</button>`:'');kv.prepend(b);kv.prepend(a)}
   const pb=B.querySelector('.pbar');if(pb){const N=j.notes||[];pb.querySelectorAll('.ps').forEach((s,i)=>{const k=FX_PB[i];if(!k)return;const n=N.filter(x=>x.stage===k).length;
       if(FXW[ROLE]){s.dataset.ntst=k;s.title='توضیح برای مرحله‌ی '+FXST[k];s.setAttribute('role','button');s.tabIndex=0}if(n){const b=s.querySelector('b');if(b&&!b.querySelector('.ntc'))b.insertAdjacentHTML('beforeend','<em class="ntc">'+fa(n)+'</em>')}});
     pb.insertAdjacentHTML('afterend',paperFileInfoHTML(id,j)+stageNotesSectionHTML(id,j))}}

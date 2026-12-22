@@ -9,7 +9,7 @@ function drawPatientSummary(){const c=$('pCard');if(!c)return;const h=F.h||{},on
 
 function renderPlanPatientSummary(){drawPatientSummary();
   /* one line: surgical guide and global discount */
-  try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}}
+  try{const T=totals({s:getActiveSections(),brand:F.brand,pay:F.pay});const el=document.querySelector('#pSum .pk1s');if(el)el.remove();if(T.gd||T.sgd){const box=$('pSum');if(box)box.insertAdjacentHTML('beforeend',`<div class="pk1s meta">${T.sgd?'گاید جراحی '+fa(T.sgd.amt)+' تومان':''}${T.sgd&&T.gd?' · ':''}${T.gd?'تخفیف کلی '+fa(T.gd.d)+' تومان ('+esc(PK1_W[T.gd.w])+')':''}</div>`)}}catch(e){}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pEdit');if(!t)return;POPEN=F.id||'new';renderPlanPatientSummary()});});
 (function(){const ps=$('planSw'),sec=$('sections');if(ps&&sec&&matchMedia('(max-width:900px)').matches){sec.parentNode.insertBefore(ps,sec);ps.classList.add('inl')}})();
 __onReady(()=>{document.addEventListener('toggle',e=>{const d=e.target;if(!(d&&d.matches&&d.matches('details.more'))||!d.open)return;const m=d.querySelector('.menu');if(!m)return;m.style.insetInlineEnd='';m.style.insetInlineStart='';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.insetInlineEnd='auto';m.style.insetInlineStart='0'}else if(r.left<8){m.style.insetInlineStart='auto';m.style.insetInlineEnd='0'}},true);});

@@ -1,7 +1,7 @@
 /* ux8: (owner, 2026-11-05) error prevention — confirm irreversible one-tap actions, safer undo toast, money / date accuracy,
    stable ids on retry (no duplicates), warning before typed data is lost. Client only. */
 var UX8={ok:new WeakSet(),dirty:false,sid:{},cashDay:''};
-const ux8Who=t=>{try{if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
+const findPatientNameNear=t=>{try{if(t.closest('#pfSheet')&&PF&&PF.j)return((PF.j.data||{}).h||{}).name||PF.j.name||'';const c=t.closest('.item,.qitem,.apc,.mqi,.card,tr,li');const b=c&&c.querySelector('.row1 b,.nm,b');return b?b.textContent.trim().replace(/\s+/g,' ').slice(0,50):''}catch(e){return ''}};
 /* (1) confirmations: runs before every other click handler (window, capture); after «بله» the same click is replayed */
 const UX8_ASK=[
   {s:'button[data-ast="cancel"]',t:'لغو نوبت',m:'نوبت این بیمار لغو شود؟',ok:'بله، لغو شود'},
@@ -27,18 +27,18 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
   if(!hit)return;if(UX8.ok.has(t)){UX8.ok.delete(t);return}
   if(t._ux8block){e.preventDefault();e.stopImmediatePropagation();t._ux8block=0;return}
   e.preventDefault();e.stopImmediatePropagation();
-  const who=ux8Who(t);const yes=await askInDialog({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
+  const who=findPatientNameNear(t);const yes=await askInDialog({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
   if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
 /* more money fields take digits only (same check and message as the fx7 ones) */
 const UX8_AMT='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
-__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))fx7Mark(t,fx7AmtBad(t.value))},true);
+__onReady(()=>{document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches(UX8_AMT))markAmountInputValidity(t,isInvalidAmountText(t.value))},true);
 window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button.btn,button[id$="Go"],button[data-mvgo]');if(!t||t.classList.contains('ghost')||t.classList.contains('chip'))return;
-  const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(UX8_AMT)].find(i=>!i.disabled&&i.offsetParent&&fx7AmtBad(i.value));if(!bad)return;
-  e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);});
+  const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(UX8_AMT)].find(i=>!i.disabled&&i.offsetParent&&isInvalidAmountText(i.value));if(!bad)return;
+  e.preventDefault();e.stopImmediatePropagation();markAmountInputValidity(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);});
 /* api guard: dates typed but not understood, tiny payments, past appointments / lab dates; stable ids for a retry after an error */
 const UX8_RAW={rcv:'mv_day',buy:'by_day',xfer:'xf_day'};
-const ux8Bad=msg=>{const e=new Error(msg);e.ux8=1;return e};
-const ux8Fp=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
+const createInputGuardError=msg=>{const e=new Error(msg);e.ux8=1;return e};
+const getRequestFingerprint=(a,p)=>{try{const q=Object.assign({},p);delete q.sendId;return a+'|'+JSON.stringify(q)}catch(e){return ''}};
 const UX8_WR=/Add|Save|Set|New|Move|Close|Recv|Count|Del|Ref|confirm|toConsult|discharge|surg|queue|undecided|settle|refund|fx|lab|pros|appt|pay|file|book|rx|inv|fin|cash|exp|intake|user/;
 const UX8_RD=/^(ping|list|get|queue|stats|events|apptList|prosList|labList|invGet|finGet|finInvList|cashDay|accReport|mgrReport|invReport|refundList|posList|rxGet|fileGet|pdfFull|patLink|arc6Meta|lab5|undecided)$/;
 /* errors raised above show in the usual place: the callers already catch and show e.message */

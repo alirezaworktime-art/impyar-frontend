@@ -25,7 +25,7 @@ const parts=c=>[[c.pm,c.pp,'PMMA','واحد'],[c.es,c.pe,'Essix','فک'],[c.dn,c
 return {JO,LRM,PRT,tcalc,sync,used,mark,parts}})();
 /* quantity × tariff of one row: flat = surgery sum, brand = surgery sum per brand, pros = prosthesis part */
 function rowTariffSums(r,x){
-  const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:bz()};
+  const s=r.s[x.id],q=qty(s,x),o={flat:0,brand:buildBrandMap()};
   if(x.price==='unit')o.flat=q*num(s.price);
   else if(x.price==='flat')o.flat=(q||(s.text||'').trim())?num(s.price):0;
   else if(x.price==='brandUnit')BRANDS.forEach(b=>o.brand[b.k]=q*num(s.bp[b.k]));
@@ -47,18 +47,18 @@ function rowTotals(r,x){
   /* owner, 2026-11-05: «فقط ایمپلنت» — no prosthesis part */
   try { if ((r && r.s && r.s._io) || PL11_IOG) { o.pros = 0; if (x && x.pros) o.flat = 0 } } catch (e) { }
   /* owner, 2026-11-11: uncover in the surgery part of every implant row */
-  try { const v = m11Unc(r, x); if (v) { if (x.price === 'brandUnit' || x.price === 'implantBrand') BRANDS.forEach(b => o.brand[b.k] = (o.brand[b.k] || 0) + v); else o.flat = (o.flat || 0) + v } } catch (e) { }
+  try { const v = calculateUncoveryFee(r, x); if (v) { if (x.price === 'brandUnit' || x.price === 'implantBrand') BRANDS.forEach(b => o.brand[b.k] = (o.brand[b.k] || 0) + v); else o.flat = (o.flat || 0) + v } } catch (e) { }
   /* owner, 2026-11-17: special implant rows priced by their own brand */
   try{if(x&&x.id==='imp'&&x.price==='brandUnit'&&r&&r.s&&r.s.imp){const s=r.s.imp,M=M43A.mix(s);
     if(M.n){BRANDS.forEach(b=>{o.brand[b.k]+=M.sum-M.n*num(s.bp[b.k])});o.m43={n:M.n,by:M.by,sum:M.sum}}}}catch(e){console.error('m43a',e)}
   /* owner, 2026-11-17: temporary prosthesis PMMA / Essix / denture */
-  try{if(x&&x.id==='tmp'&&r&&r.s&&m43dNewm(r.s.tmp)){const c=M43D.sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}
+  try{if(x&&x.id==='tmp'&&r&&r.s&&usesNewTemporaryTariff(r.s.tmp)){const c=M43D.sync(r.s.tmp);o.flat=c.sum;o.m43d=c}}catch(e){console.error('m43d',e)}
   /* owner, 2026-11-18: zygoma / nasal / pterygoid special rows */
   try { if (x && x.id === 'imp' && x.price === 'brandUnit' && r && r.s && r.s.imp) { const s = r.s.imp, M = specialImplantPriceMix(s);
   if (M.n) { BRANDS.forEach(b => { o.brand[b.k] += M.sum - M.n * num(s.bp[b.k]) }); o.m55 = M } } } catch (e) { console.error('m55a', e) }
   return o}
 /* plan totals: surgery per brand + prosthesis; then the surgical guide (added to every brand) and the global discount (taken off both parts) */
-function totals(r){const surg=bz();let pros=0;
+function totals(r){const surg=buildBrandMap();let pros=0;
   SECTIONS.forEach(x=>{const t=rowTotals(r,x);pros+=t.pros||0;if(x.pros)pros+=t.flat;else BRANDS.forEach(b=>surg[b.k]+=t.flat+t.brand[b.k])});
   const T={surg,pros};if(PK1.off)return T;
   try{const p=(r&&r.pay)||{};const sg=planSurgicalGuideCost(p);if(sg.amt){BRANDS.forEach(b=>{T.surg[b.k]+=sg.amt});T.sgd=sg}
@@ -70,14 +70,14 @@ function splitPay(T,pct,n){const c=Math.min(T,pct>1?Math.round(pct):pct>=1?T:rnd
 const pctS=r=>{const C=cashTot(r);if(C!==null){const S=partS(r);return S?Math.min(100,Math.min(S,C)/S*100):100}const v=num(r.pay.cs);return r.pay.cs!==undefined&&String(r.pay.cs).trim()!==''?Math.min(100,v):(r.pay.opt==='1'?30:50)};
 const pctP=r=>{const C=cashTot(r);if(C!==null){const S=partS(r),P=partP(r),cP=Math.min(P,Math.max(0,C-Math.min(S,C)));return P?Math.min(100,cP/P*100):100}const v=num(r.pay.cp);return r.pay.cp!==undefined&&String(r.pay.cp).trim()!==''?Math.min(100,v):30};
 /* cash part of surgery S + prosthesis P; payment option 3 has one cash part for the whole plan */
-function cashFor(r,S,P){try{if(pl10O3(r))return pl10Cash(r,S,P)}catch(e){}
+function cashFor(r,S,P){try{if(isCashAtImpressionOption(r))return getUpfrontCashAmount(r,S,P)}catch(e){}
   const c=splitPay(S,fracS(r),1).c+splitPay(P,fracP(r),1).c;return isCashDiscountOn(r)?c-discAmt(r,S+P):c}
 /* payment terms in words, for the surgery and the prosthesis part */
 function payText(r,brand){
   /* a remainder with an empty cheque count is one cheque */
-  const o=cashAndChequeText(fx7N1(r),brand);
+  const o=cashAndChequeText(withDefaultChequeCounts(r),brand);
   /* opt 3: part of the whole plan in cash before surgery, the rest on the impression day */
-  try { if (pl10O3(r)) { const T = totals(r), b = brand || effBrand(r), S = T.surg[b] || 0, P = T.pros || 0, C = pl10Cash(r, S, P); return { surg: `${fa(pl10Pct(r))}٪ کل طرح نقد قبل از جراحی: ${fa(C)}`, pros: `مانده ${fa(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { } return o }
+  try { if (isCashAtImpressionOption(r)) { const T = totals(r), b = brand || effBrand(r), S = T.surg[b] || 0, P = T.pros || 0, C = getUpfrontCashAmount(r, S, P); return { surg: `${fa(getUpfrontCashPercent(r))}٪ کل طرح نقد قبل از جراحی: ${fa(C)}`, pros: `مانده ${fa(Math.max(0, S + P - C))} نقد روز قالب‌گیری (بدون چک)` } } } catch (e) { } return o }
 /* discounted full cash, or cash share + monthly cheques */
 function cashAndChequeText(r,brand){const T=totals(r),b=brand||effBrand(r),S=T.surg[b],p=r.pay,out={surg:'',pros:''},ps=pctS(r),pp=pctP(r);
   if(isCashDiscountOn(r)){const d=cashDiscountPercent(r);if(S)out.surg=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(S-discAmt(r,S))} (به جای ${fa(S)})`;if(T.pros)out.pros=`۱۰۰٪ نقد با ${fa(d)}٪ تخفیف: ${fa(T.pros-(discAmt(r,S+T.pros)-discAmt(r,S)))} (به جای ${fa(T.pros)})`;return out}

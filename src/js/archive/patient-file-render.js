@@ -12,12 +12,12 @@ function renderPatientFile(){
   ex1:try { if (!PF || !PF.j) break ex1; const d = PF.j.data || {}, h = d.h || {}, kv = document.querySelector('#pfSheet .pf-head .kv'); if (!kv) break ex1;
     const L = []; if (h.prev) L.push(`<span>دوره‌ی قبلی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(h.prev)}">پرونده‌ی قبلی${h.prevJ ? ' (' + esc(h.prevJ) + ')' : ''}</button></span>`);
     (Array.isArray(d.next) ? d.next : []).forEach((id, i) => L.push(`<span>دوره‌ی بعدی</span><span><button type="button" class="btn sm ghost" data-ex1open="${esc(id)}">پرونده‌ی بعدی${d.next.length > 1 ? ' ' + fa(i + 1) : ''}</button></span>`));
-    if (ROLE === 'staff' && ex1Done(PF.j) && !(Array.isArray(d.next) && d.next.length)) L.push(`<span>درمان تازه</span><span><button type="button" class="btn sm" data-ex1new="1">دوره‌ی درمان تازه</button></span>`);
+    if (ROLE === 'staff' && isTreatmentFinished(PF.j) && !(Array.isArray(d.next) && d.next.length)) L.push(`<span>درمان تازه</span><span><button type="button" class="btn sm" data-ex1new="1">دوره‌ی درمان تازه</button></span>`);
     if (L.length) kv.insertAdjacentHTML('beforeend', L.join('')) } catch (e) { }
   /* «OPG / CBCT» button in the file head */
-  a9:try { if (!PF || !PF.j) break a9; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = a9Btn(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) } catch (e) { }
+  a9:try { if (!PF || !PF.j) break a9; const kv = document.querySelector('#pfSheet .pf-head .kv'); const b = radiographsButtonHtml(PF.j.files); if (kv && b && !kv.querySelector('[data-a9pick]')) kv.insertAdjacentHTML('beforeend', `<span>گرافی</span><span>${b}</span>`) } catch (e) { }
   /* the paper-file notes box */
-  a10:try { if (!PF || !PF.j) break a10; const sh = $('pfSheet'); if (!sh) break a10; sh.querySelectorAll('.a10box').forEach(x => x.remove()); const M = a10Of(PF.j.data);
+  a10:try { if (!PF || !PF.j) break a10; const sh = $('pfSheet'); if (!sh) break a10; sh.querySelectorAll('.a10box').forEach(x => x.remove()); const M = getPaperFileNotes(PF.j.data);
     const l5 = sh.querySelector('.l5work'); if (l5) { const b = paperNotesBoxHtml(M, ['pros', 'lab']); if (b) l5.insertAdjacentHTML('beforebegin', b) } else { const hd = sh.querySelector('.pf-head'), b = paperNotesBoxHtml(M, Object.keys(A10T)); if (hd && b) hd.insertAdjacentHTML('afterend', b) } } catch (e) { }
   /* intraoral scan box */
   try { mountPatientScans() } catch (e) { }
@@ -33,18 +33,18 @@ function renderPatientFile(){
   /* the treatment-plan step in «سیر درمان» before the final approval */
   try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const j=PF.j,box=document.querySelector('#pfBody .tl');
     if(box&&!j.jalali&&!box.querySelector('.m42bp')){const r=fromDoc(PF.id,j.data||{}),h=r.h||{};
-      if(m42bHasPlan(j)){const price=m42bFIN()||ROLE==='accountant';const at=m42bPlanAt(j);
+      if(hasRecordedPlan(j)){const price=canSeePatientFinance()||ROLE==='accountant';const at=getPlanRecordedAt(j);
         const st=j.queue==='undecided'?'مشاوره شد؛ بیمار هنوز تصمیم نگرفته':j.queue==='lost'?'بیمار انصراف داد':['consult','consulting'].includes(j.queue)?'در انتظار مشاوره':'هنوز تأیید نهایی نشده';
-        const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(jt(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?'جمع '+fa(Number(j.total))+' تومان':'',st].filter(Boolean).join(' · '))}</p></div>`;
+        const el=document.createElement('div');el.className='tl-i m42bp';el.innerHTML=`<i></i><div><b>طرح درمان نوشته شد</b><small>${esc(formatJalaliDateTime(at))}</small><p>${esc([h.doc?'پزشک: '+h.doc:'',price&&Number(j.total)?'جمع '+fa(Number(j.total))+' تومان':'',st].filter(Boolean).join(' · '))}</p></div>`;
         const first=[...box.querySelectorAll('.tl-i')].find(x=>(x.querySelector('b')||{}).textContent==='پذیرش');if(first)first.after(el);else box.prepend(el)}}}}catch(e){console.error('m42b tl',e)}
   /* manager «اصلاح جلسه‌ی جراحی» button */
   try{if(ROLE==='manager'&&PF&&PF.j){const S=((PF.j.surg||{}).sessions)||[],a=$('pfActs');
     if(S.length&&!(PF.j.surg||{}).arc&&a&&!a.querySelector('[data-m43bfix]')){const c=a.querySelector('#pfClose'),h=`<button class="btn sm ghost" type="button" data-m43bfix="${esc(PF.id)}">اصلاح جلسه‌ی جراحی</button>`;if(c)c.insertAdjacentHTML('beforebegin',h);else a.insertAdjacentHTML('beforeend',h)}}}catch(e){console.error('m43b btn',e)}
   /* implant cost split by brand in «سیر درمان» */
-  try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&m43gCanSee()&&!((PF.j.surg||{}).arc)){const j=PF.j,r=fromDoc(PF.id,j.data||{}),box=document.querySelector('#pfBody .tl');
+  try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'&&canSeeBrandBreakdown()&&!((PF.j.surg||{}).arc)){const j=PF.j,r=fromDoc(PF.id,j.data||{}),box=document.querySelector('#pfBody .tl');
     if(box){const items=[...box.querySelectorAll('.tl-i')],find=t=>items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===t}),add=(el,label,t)=>{if(el&&t&&!el.querySelector('.m43g'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m43g">${esc(label)}: <bdi dir="ltr">${esc(t)}</bdi></p>`)};
-      const G=splitPlanImplantsByBrand(r);if(G)add(find('تأیید طرح درمان'),'ایمپلنت در طرح به تفکیک برند',m43gTxt(G));
-      ((j.surg||{}).sessions||[]).forEach(ss=>{const o=splitSessionImplantsByBrand(r,ss);if(!o)return;const t=m43gTxt(o.G);add(find(`جلسه‌ی ${fa(ss.n||0)} جراحی`),'ایمپلنت‌های کاشته‌شده به تفکیک برند',t+(o.redo?(t?' · ':'')+`کاشت مجدد ${fa(o.redo)} (رایگان)`:''))})}}}catch(e){console.error('m43g',e)}
+      const G=splitPlanImplantsByBrand(r);if(G)add(find('تأیید طرح درمان'),'ایمپلنت در طرح به تفکیک برند',formatBrandBreakdownText(G));
+      ((j.surg||{}).sessions||[]).forEach(ss=>{const o=splitSessionImplantsByBrand(r,ss);if(!o)return;const t=formatBrandBreakdownText(o.G);add(find(`جلسه‌ی ${fa(ss.n||0)} جراحی`),'ایمپلنت‌های کاشته‌شده به تفکیک برند',t+(o.redo?(t?' · ':'')+`کاشت مجدد ${fa(o.redo)} (رایگان)`:''))})}}}catch(e){console.error('m43g',e)}
   /* the suture kind of each session */
   try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')];
     (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{if(!m45aSUT[ss.sut])return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(el&&!el.querySelector('.m45s'))el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m45s">${m45aSUT[ss.sut]}</p>`)})}}}catch(e){}
@@ -54,7 +54,7 @@ function renderPatientFile(){
   /* the other services of every session */
   try{if(PF&&PF.j&&(PF.tab||'tl')==='tl'){const box=document.querySelector('#pfBody .tl');if(box){const items=[...box.querySelectorAll('.tl-i')],price=['consultant','staff','manager','accountant'].includes(ROLE);
     (((PF.j.surg||{}).sessions)||[]).forEach(ss=>{const O=Array.isArray(ss.oth)?ss.oth:[];if(!O.length)return;const el=items.find(x=>{const b=x.querySelector('b');return b&&b.textContent.trim()===`جلسه‌ی ${fa(ss.n||0)} جراحی`});if(!el||el.querySelector('.m46o'))return;
-      el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46o">${m46cLBL}: ${O.map((o,i)=>{const tx=m46cXTxt((ss.othx||[])[i]);return esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+fa(o.amt)+' تومان':'')}).join('؛ ')}</p>`)})}}}catch(e){}
+      el.querySelector('div').insertAdjacentHTML('beforeend',`<p class="m46o">${m46cLBL}: ${O.map((o,i)=>{const tx=formatOtherTreatmentDetails((ss.othx||[])[i]);return esc(o.t)+(tx?' ('+esc(tx)+')':'')+(price&&o.amt?' — '+fa(o.amt)+' تومان':'')}).join('؛ ')}</p>`)})}}}catch(e){}
   /* banner + comments tab */
   try{addFileBannerAndPenNotes()}catch(e){console.error('m48a file',e)}
   /* the «مشخصات تکمیلی» card */

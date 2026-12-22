@@ -4,7 +4,7 @@
    subperiosteal, the doctor who did it for the rest); uncovering is a treatment in the left list (count, date, doctor); implants are
    priced by the brand picked for each tooth (JD → Italian, Avita → Iranian, Straumann → Swiss, any other → Korean); no tariff lines
    under the tables. On save the works are grouped into one surgery session per date (and surgeon). ---------- */
-const arcG=b=>{b=String(b||'');return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':'ko'};
+const getBrandPriceGroup=b=>{b=String(b||'');return /root|روت/i.test(b)?'rt':/jd/i.test(b)?'it':/avita|اویتا|آویتا/i.test(b)?'ir':/stra?uman|اشترومن|استرومن/i.test(b)?'sw':'ko'};
 const ARCU='__unc';
 function paperTreatmentMeta(id){const A=SURG.arc;A.meta=A.meta||{};if(!A.meta[id])A.meta[id]=Object.assign({dayJ:'',by:'',asst:''},A.last||{});return A.meta[id]}
 function paperTreatmentHeadHTML(x){const m=paperTreatmentMeta(x.id),solo=SOLO.includes(x.id);
@@ -37,8 +37,8 @@ __onReady(()=>{document.addEventListener('input',updatePaperTreatmentMeta);docum
 /* cost: each treatment by its tariff, each implant by its own brand's tariff, uncovering by the accounting service */
 function paperTreatmentCost(id,c){const P=blankSections(),S=blankSections(),src=c.s[id],t=S[id];
   Object.assign(t,JSON.parse(JSON.stringify(src)),{price:P[id].price,bp:{...P[id].bp},ip:{...P[id].ip}});
-  if(IMPSECS.includes(id)&&id==='imp'){let v=0;Object.keys(t.sel).filter(k=>t.sel[k]&&isTooth(k)).forEach(k=>{const g=arcG((c.imp[k]||{}).b);v+=num(P.imp.bp[g]||P.imp.bp.ko)});['U','L'].forEach(j=>v+=num(t.jc[j])*num(P.imp.bp.ko));return v}
-  const b=id==='aox'?'it':(()=>{const k=Object.keys(t.sel).find(k=>t.sel[k]&&isTooth(k)&&c.imp[k]&&c.imp[k].b);return k?arcG(c.imp[k].b):'ko'})();
+  if(IMPSECS.includes(id)&&id==='imp'){let v=0;Object.keys(t.sel).filter(k=>t.sel[k]&&isTooth(k)).forEach(k=>{const g=getBrandPriceGroup((c.imp[k]||{}).b);v+=num(P.imp.bp[g]||P.imp.bp.ko)});['U','L'].forEach(j=>v+=num(t.jc[j])*num(P.imp.bp.ko));return v}
+  const b=id==='aox'?'it':(()=>{const k=Object.keys(t.sel).find(k=>t.sel[k]&&isTooth(k)&&c.imp[k]&&c.imp[k].b);return k?getBrandPriceGroup(c.imp[k].b):'ko'})();
   const T=totals({s:S,brand:b,pay:{}});return T.surg[b]+T.pros}
 
 

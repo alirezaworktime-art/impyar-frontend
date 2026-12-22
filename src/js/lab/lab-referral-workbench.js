@@ -3,13 +3,13 @@
    and one clear next action; «کارهای من» for each person; finish + hand on to the next person; send back to reception; label 90×15 mm; new-work form for
    another clinic without required fields; photo kind of the work order; our own names for the lab menu. ---------- */
 const M36 = { tile: '', q: '', stwt: {}, upk: '' };
-const m36Fin = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname) || ''));
+const isFinalDispatchStep = s => /ارسال\s*کار\s*نهایی/.test(String((s && s.dname) || ''));
 
 
 /* ===== rows of the workbench ===== */
 function labWorkbenchRows() { const me = L2.me || {}, out = [];
   (LB.items || []).filter(x => ['new', 'recv', 'making', 'redo'].includes(x.st) && !(x.data || {}).del).forEach(x => { const S = (x.steps || []).slice().sort((a, b) => a.idx - b.idx), d = x.data || {};
-    const cur = S.filter(s => !m36Fin(s) && (s.st === 'acc' || (s.st === 'pend' && isLabStepAvailable(S, s))));
+    const cur = S.filter(s => !isFinalDispatchStep(s) && (s.st === 'acc' || (s.st === 'pend' && isLabStepAvailable(S, s))));
     const state = x.st === 'new' || x.st === 'recv' ? 'new' : x.st === 'redo' ? 'redo' : (S.length && !cur.length ? 'ready' : (cur.some(s => s.st === 'pend' && !s.asg) ? 'ref' : 'hands'));
     const mine = me.id ? cur.filter(s => s.asg === me.id || s.acc_by === me.id) : [];
     out.push({ x, S, cur, state, mine, back: state === 'ref' && !!d.back && cur.some(s => s.id === d.back.sid && !s.asg), late: cur.some(s => { try { return isLabStepLate(x, s) } catch (e) { return false } }), dueLate: !!x.due && x.due < tDay() }) });
@@ -23,31 +23,31 @@ function labWorkbenchStepHTML(r, s) { const cur = r.cur.includes(s), back = r.ba
   let c = 'w', t = 'در نوبت' + (s.asg_name ? ' · ' + s.asg_name : '');
   if (s.st === 'done') { c = 'd'; t = 'انجام شد' + (s.done_name && s.done_name !== 'سامانه' ? ' · ' + s.done_name : '') }
   else if (s.st === 'skip') { c = 'd'; t = 'رد شد' }
-  else if (m36Fin(s)) { t = 'با پذیرش' }
+  else if (isFinalDispatchStep(s)) { t = 'با پذیرش' }
   else if (back) { c = 'b'; t = 'برگشت خورده' }
   else if (cur && s.st === 'acc') { c = 'c'; t = 'در حال انجام · ' + (s.acc_name || s.asg_name || '') }
   else if (cur && s.asg) { c = 'c'; t = 'ارجاع به ' + (s.asg_name || '') }
   else if (cur) { c = 'n'; t = 'انجام‌دهنده تعیین نشده' }
-  let out = ''; try { const o = typeof m27O === 'function' && !(s.st === 'done' || s.st === 'skip') ? m27O(r.x, s.id) : null; if (o) out = `<span class="pill wait m27o" title="${l6Esc(o.note || '')}">برون‌سپاری: ${l6Esc(o.co)}</span>` } catch (e) { }
-  return `<div class="m36st m36st-${c}"><b>${fa(r.S.filter(t => (t.part || '') === (s.part || '')).indexOf(s) + 1)}. ${l6Esc(s.dname)}</b><span>${l6Esc(t)}</span>${out}</div>` }
-function labWorkbenchCardHTML(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), id = l6Esc(x.id), B = [], many = r.cur.length > 1, pl = s => { const q = s.part && (d.parts || []).find(v => v.p === s.part); return q ? q.label : '' }, sfx = s => many ? ' «' + l6Esc(s.dname) + (pl(s) ? ' · ' + l6Esc(pl(s)) : '') + '»' : '';
+  let out = ''; try { const o = typeof getOpenOutsourceRecord === 'function' && !(s.st === 'done' || s.st === 'skip') ? getOpenOutsourceRecord(r.x, s.id) : null; if (o) out = `<span class="pill wait m27o" title="${escapeHtmlOrBlank(o.note || '')}">برون‌سپاری: ${escapeHtmlOrBlank(o.co)}</span>` } catch (e) { }
+  return `<div class="m36st m36st-${c}"><b>${fa(r.S.filter(t => (t.part || '') === (s.part || '')).indexOf(s) + 1)}. ${escapeHtmlOrBlank(s.dname)}</b><span>${escapeHtmlOrBlank(t)}</span>${out}</div>` }
+function labWorkbenchCardHTML(r) { const x = r.x, d = x.data || {}, me = L2.me || {}, rec = canDoLabReception(), sup = isLabSupervisor(), id = escapeHtmlOrBlank(x.id), B = [], many = r.cur.length > 1, pl = s => { const q = s.part && (d.parts || []).find(v => v.p === s.part); return q ? q.label : '' }, sfx = s => many ? ' «' + escapeHtmlOrBlank(s.dname) + (pl(s) ? ' · ' + escapeHtmlOrBlank(pl(s)) : '') + '»' : '';
   if (rec && (r.state === 'new' || r.state === 'redo')) B.push(`<button type="button" class="btn m36b-lapis" data-l2start="${id}">${r.state === 'redo' && r.S.length ? 'شروع اصلاح' : 'دریافت و شروع کار'}</button>`);
   if (rec && r.state === 'ready') B.push(`<button type="button" class="btn m36b-ok" data-l2send="${id}">خروج و ارسال به کلینیک</button>`, `<button type="button" class="btn ghost" data-l2lbl="${id}">چاپ برچسب</button>`);
-  r.cur.forEach(s => { const a = `data-lid="${id}" data-sid="${l6Esc(s.id)}"`, mP = me.id && s.st === 'pend' && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
+  r.cur.forEach(s => { const a = `data-lid="${id}" data-sid="${escapeHtmlOrBlank(s.id)}"`, mP = me.id && s.st === 'pend' && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
     if (mP) B.push(`<button type="button" class="btn m36b-lapis" data-m36="acc" ${a}>شروع کار${sfx(s)}</button>`);
     if (mA) B.push(`<button type="button" class="btn m36b-ok" data-m36="done" ${a}>پایان و فرستادن به نفر بعد${sfx(s)}</button>`);
     if (mP || mA) B.push(`<button type="button" class="btn ghost m36b-bad" data-m36="back" ${a}>برگشت به پذیرش${sfx(s)}</button>`);
     if (rec && s.st === 'pend' && !s.asg) B.push(`<button type="button" class="btn m36b-warn" data-m36="ref" ${a}>${r.back ? 'ارجاع دوباره' : 'ارجاع به انجام‌دهنده'}${sfx(s)}</button>`);
-    if (sup && !mP && !mA && s.asg && s.st === 'pend') B.push(`<button type="button" class="btn ghost" data-m36="accfor" ${a}>شروع به نام ${l6Esc(s.asg_name || '')}</button>`);
+    if (sup && !mP && !mA && s.asg && s.st === 'pend') B.push(`<button type="button" class="btn ghost" data-m36="accfor" ${a}>شروع به نام ${escapeHtmlOrBlank(s.asg_name || '')}</button>`);
     if (sup && !mA && s.st === 'acc') B.push(`<button type="button" class="btn ghost" data-m36="done" ${a}>ثبت پایان${sfx(s)}</button>`);
     if (rec && s.asg && !mP && !mA) B.push(`<button type="button" class="btn ghost" data-m36="ref" ${a}>تغییر انجام‌دهنده${sfx(s)}</button>`) });
   B.push(`<button type="button" class="btn ghost" data-l4open="${id}">برگه و فایل‌ها</button>`);
-  if (rec) B.push(`<button type="button" class="btn ghost m36more" data-l6b="more" data-lid="${id}" data-sid="${l6Esc((r.cur[0] || {}).id || '')}" aria-label="کارهای بیشتر">بیشتر</button>`);
-  const T = d.teeth || [], who = [d.acctName || d.clinic || '', x.doc || d.doc || ''].filter(Boolean).join(' · '), mineL = r.mine.length ? `<div class="m36mine">مرحله‌ی شما: <b>${r.mine.map(s => l6Esc(s.dname) + (pl(s) ? ' (' + l6Esc(pl(s)) + ')' : '')).join('، ')}</b>${r.mine.some(s => (l2Dept(s.dept).flags || {}).upload) ? ' · فایل لازم است' : ''}</div>` : '';
-  const bk = r.back ? `<div class="m36bk"><b>برگشت از ${l6Esc(d.back.from || '')} (${l6Esc(d.back.dname || '')}):</b> ${l6Esc(d.back.text || '')}</div>` : (r.state === 'redo' && d.redoNote ? `<div class="m36bk"><b>برگشت از کلینیک:</b> ${l6Esc(d.redoNote)}</div>` : '');
-  return `<article class="m36card${r.late || r.dueLate ? ' m36late' : ''}" data-m36card="${id}"><div class="m36hd"><div class="m36id"><b class="m36no tnum">#${l2No(x.no)}</b><div><div class="m36nm">${l6Esc(x.name)}${d.prio === 'urgent' ? ' <span class="pill bad">فوری</span>' : ''}${d.test ? ' <span class="pill wait">در حال تست</span>' : ''}</div>${(() => { try { const z = typeof pausedProsthesisBadgeHTML === 'function' ? pausedProsthesisBadgeHTML(d) : ''; return z ? '<div class="m23pzr">' + z + '</div>' : '' } catch (e) { return '' } })()}<div class="meta">${l6Esc(who || '—')}</div></div>
-      ${T.length ? toothCrossHTML(T) : ''}<div class="m36wt"><div>${l6Wt(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${l6Esc(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + l6Esc(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + l6Esc(d.shade) : ''}</div></div></div>
-    <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${l6Esc(q.label)}</small> ${l6Esc(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => labWorkbenchStepHTML(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
+  if (rec) B.push(`<button type="button" class="btn ghost m36more" data-l6b="more" data-lid="${id}" data-sid="${escapeHtmlOrBlank((r.cur[0] || {}).id || '')}" aria-label="کارهای بیشتر">بیشتر</button>`);
+  const T = d.teeth || [], who = [d.acctName || d.clinic || '', x.doc || d.doc || ''].filter(Boolean).join(' · '), mineL = r.mine.length ? `<div class="m36mine">مرحله‌ی شما: <b>${r.mine.map(s => escapeHtmlOrBlank(s.dname) + (pl(s) ? ' (' + escapeHtmlOrBlank(pl(s)) + ')' : '')).join('، ')}</b>${r.mine.some(s => (getLabDepartment(s.dept).flags || {}).upload) ? ' · فایل لازم است' : ''}</div>` : '';
+  const bk = r.back ? `<div class="m36bk"><b>برگشت از ${escapeHtmlOrBlank(d.back.from || '')} (${escapeHtmlOrBlank(d.back.dname || '')}):</b> ${escapeHtmlOrBlank(d.back.text || '')}</div>` : (r.state === 'redo' && d.redoNote ? `<div class="m36bk"><b>برگشت از کلینیک:</b> ${escapeHtmlOrBlank(d.redoNote)}</div>` : '');
+  return `<article class="m36card${r.late || r.dueLate ? ' m36late' : ''}" data-m36card="${id}"><div class="m36hd"><div class="m36id"><b class="m36no tnum">#${formatLabOrderNumber(x.no)}</b><div><div class="m36nm">${escapeHtmlOrBlank(x.name)}${d.prio === 'urgent' ? ' <span class="pill bad">فوری</span>' : ''}${d.test ? ' <span class="pill wait">در حال تست</span>' : ''}</div>${(() => { try { const z = typeof pausedProsthesisBadgeHTML === 'function' ? pausedProsthesisBadgeHTML(d) : ''; return z ? '<div class="m23pzr">' + z + '</div>' : '' } catch (e) { return '' } })()}<div class="meta">${escapeHtmlOrBlank(who || '—')}</div></div>
+      ${T.length ? toothCrossHTML(T) : ''}<div class="m36wt"><div>${orderWorkTypesHTML(x)}</div><div class="meta${r.dueLate ? ' late' : ''}">تحویل: ${escapeHtmlOrBlank(jDay(x.due) || '—')}${d.box ? ' · جعبه ' + escapeHtmlOrBlank(faD(d.box)) : ''}${d.shade ? ' · رنگ ' + escapeHtmlOrBlank(d.shade) : ''}</div></div></div>
+    <div class="m36acts">${B.join('')}</div></div>${mineL}${bk}${r.S.length ? [...new Set(r.S.map(s => s.part || ''))].map(pt => { const q = pt && (d.parts || []).find(v => v.p === pt); return `${q ? `<div class="m36pt"><small class="l6pt">${escapeHtmlOrBlank(q.label)}</small> ${escapeHtmlOrBlank(q.wt || '')}</div>` : ''}<div class="m36track">${r.S.filter(s => (s.part || '') === pt).map(s => labWorkbenchStepHTML(r, s)).join('')}</div>` }).join('') : (r.state === 'new' ? '<div class="meta">مرحله‌ها بعد از «دریافت و شروع کار» ساخته می‌شوند.</div>' : '')}</article>` }
 
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'm36q') { M36.q = t.value; clearTimeout(M36.qt); M36.qt = setTimeout(() => { try { if (L5.sec === 'bench') renderLabPanel() } catch (x) { } }, 300) } });});
 
@@ -56,20 +56,20 @@ function findLabOrderStep(lid, sid) { let x = (LB.items || []).find(i => i.id ==
 function labStaffOptions(D, dept) { const S = (D.staff || []).filter(u => u.active), dep = Number(dept), A = S.filter(u => (u.depts || []).map(Number).includes(dep)), O = S.filter(u => !A.includes(u)); return { A, O, opts: A.map(u => [u.id, u.name + ' · همین دپارتمان']).concat(O.map(u => [u.id, u.name])) } }
 async function referLabStep(lid, sid) { const { x, s } = findLabOrderStep(lid, sid); if (!s) return; let D; try { D = await loadLabDefinitions() } catch (e) { D = { staff: [] } }
   const o = labStaffOptions(D, s.dept); if (!o.opts.length) { alertMsg('هنوز کارمند فعالی تعریف نشده. اول در «کارمندان» حساب بسازید.'); return }
-  const bk = (x.data || {}).back, r = await askLabForm(`ارجاع «${s.dname}» — #${l2No(x.no)} ${x.name}`, [{ type: 'html', html: `<p class="note full">${bk && bk.sid === s.id ? 'برگشت از ' + esc(bk.from || '') + ': ' + esc(bk.text || '') + '<br>' : ''}کار در «کارهای من» همین فرد می‌نشیند و فقط او می‌تواند این مرحله را انجام دهد.</p>` }, { k: 'uid', l: 'انجام‌دهنده', type: 'select', full: 1, v: s.asg || (o.A.length === 1 ? o.A[0].id : ''), opts: [['', '— انتخاب کنید —']].concat(o.opts) }], 'ارجاع'); if (!r) return;
+  const bk = (x.data || {}).back, r = await askLabForm(`ارجاع «${s.dname}» — #${formatLabOrderNumber(x.no)} ${x.name}`, [{ type: 'html', html: `<p class="note full">${bk && bk.sid === s.id ? 'برگشت از ' + esc(bk.from || '') + ': ' + esc(bk.text || '') + '<br>' : ''}کار در «کارهای من» همین فرد می‌نشیند و فقط او می‌تواند این مرحله را انجام دهد.</p>` }, { k: 'uid', l: 'انجام‌دهنده', type: 'select', full: 1, v: s.asg || (o.A.length === 1 ? o.A[0].id : ''), opts: [['', '— انتخاب کنید —']].concat(o.opts) }], 'ارجاع'); if (!r) return;
   if (!r.uid) { alertMsg('انجام‌دهنده را انتخاب کنید.'); return }
-  await api('labStep', { lid, sid, op: 'assign', uid: r.uid }); l6Done('ارجاع شد.') }
+  await api('labStep', { lid, sid, op: 'assign', uid: r.uid }); refreshAfterLabAction('ارجاع شد.') }
 async function sendLabStepBack(lid, sid) { const { x, s } = findLabOrderStep(lid, sid); if (!s) return;
-  const r = await askLabForm(`برگشت «${s.dname}» به پذیرش — #${l2No(x.no)}`, [{ type: 'html', html: '<p class="note full">کار از «کارهای من» شما برداشته می‌شود و با همین دلیل به میز کار پذیرش برمی‌گردد تا دوباره ارجاع شود.</p>' }, { k: 'text', l: 'دلیل برگشت', type: 'textarea', full: 1, req: 1 }], 'برگشت به پذیرش'); if (!r) return;
+  const r = await askLabForm(`برگشت «${s.dname}» به پذیرش — #${formatLabOrderNumber(x.no)}`, [{ type: 'html', html: '<p class="note full">کار از «کارهای من» شما برداشته می‌شود و با همین دلیل به میز کار پذیرش برمی‌گردد تا دوباره ارجاع شود.</p>' }, { k: 'text', l: 'دلیل برگشت', type: 'textarea', full: 1, req: 1 }], 'برگشت به پذیرش'); if (!r) return;
   if (!String(r.text || '').trim()) { alertMsg('دلیل برگشت را بنویسید.'); return }
-  await api('labStep', { lid, sid, op: 'back', text: r.text }); l6Done('کار به پذیرش برگشت.') }
+  await api('labStep', { lid, sid, op: 'back', text: r.text }); refreshAfterLabAction('کار به پذیرش برگشت.') }
 async function finishLabStep(lid, sid) { const { x, S, s } = findLabOrderStep(lid, sid); if (!s) return; let D; try { D = await loadLabDefinitions() } catch (e) { D = { staff: [] } }
-  const f = l2Dept(s.dept).flags || {}, p = l6Pt(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
-  const nx = S.find(t => t.idx > s.idx && (t.part || '') === (s.part || '') && t.st === 'pend' && !m36Fin(t) && !(t.grp && t.grp === s.grp));
+  const f = getLabDepartment(s.dept).flags || {}, p = findStepOrderPart(x, s), tot = Math.max(1, ((p ? p.teeth : (x.data || {}).teeth) || []).length), dc = Number(s.dc) || 0;
+  const nx = S.find(t => t.idx > s.idx && (t.part || '') === (s.part || '') && t.st === 'pend' && !isFinalDispatchStep(t) && !(t.grp && t.grp === s.grp));
   let nxH = '<p class="note">این آخرین مرحله‌ی ساخت است؛ سفارش به «آماده‌ی خروج» پذیرش می‌رود.</p>';
   if (nx && nx.asg) nxH = `<p class="note">مرحله‌ی بعد «${esc(nx.dname)}» از قبل به <b>${esc(nx.asg_name || '')}</b> ارجاع شده است.</p>`;
   else if (nx) { const o = labStaffOptions(D, nx.dept); nxH = `<label class="f full">مرحله‌ی بعد «${esc(nx.dname)}» پیش چه کسی برود؟<select id="m36nx">${o.A.length === 1 ? '' : '<option value="">پذیرش تعیین کند</option>'}${o.opts.map(([v, l]) => `<option value="${esc(v)}"${o.A.length === 1 && o.A[0].id === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}${o.A.length === 1 ? '<option value="">پذیرش تعیین کند</option>' : ''}</select><small class="note">اگر دپارتمان بعدی فقط یک نفر دارد، خودکار انتخاب می‌شود.</small></label>` }
-  const sh = mkSheet('m36DoneSh', `<h3>پایان «${esc(s.dname)}» — #${l2No(x.no)} ${esc(x.name)}</h3><div class="fields">
+  const sh = mkSheet('m36DoneSh', `<h3>پایان «${esc(s.dname)}» — #${formatLabOrderNumber(x.no)} ${esc(x.name)}</h3><div class="fields">
     <label class="f full">۱. فایل این مرحله ${f.upload ? '<b class="late">(لازم است)</b>' : '(اختیاری)'}<input type="file" id="m36file" accept=".stl,.ply,.obj,.zip,.rar,.7z,.dcm,.3oxz,.constructioninfo,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,.pdf,.mp4,.mov,.html,.htm"></label>
     <div class="full">۲. ${nxH}</div><label class="f full">۳. یادداشت برای نفر بعد (اختیاری)<input id="m36note"></label></div>
     <div class="msg" id="m36DoneM"></div><div class="btns"><button class="btn m36b-ok" type="button" id="m36DoneOk">ثبت پایان و ارسال</button><button class="btn ghost" type="button" id="m36DoneNo">انصراف</button></div>`);
@@ -77,14 +77,14 @@ async function finishLabStep(lid, sid) { const { x, S, s } = findLabOrderStep(li
   $('m36DoneOk').onclick = async () => { const b = $('m36DoneOk'), m = $('m36DoneM'), fl = $('m36file').files[0]; b.disabled = true; m.className = 'msg'; m.textContent = 'در حال ثبت…';
     try { if (fl) await uploadLabFile(lid, fl, 'design', q => { m.textContent = 'بارگذاری فایل — ' + fa(Math.round(q * 100)) + '٪' });
       const j = await api('lab5', { op: 'perf', lid, sid, n: Math.max(1, tot - dc), day: '', note: $('m36note').value.trim(), next: ($('m36nx') || {}).value || '' });
-      sh.hidden = true; l6Done(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
+      sh.hidden = true; refreshAfterLabAction(j.all ? 'مرحله تمام شد؛ سفارش آماده‌ی خروج است.' : 'مرحله تمام شد و به نفر بعد رفت.') }
     catch (e) { m.className = 'msg err'; m.textContent = e.message; b.disabled = false } } }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-m36],[data-m36tile]'); if (!t) return;
   if (t.dataset.m36tile) { M36.tile = t.dataset.m36tile; M36.q = ''; renderLabPanel(); return }
   const lid = t.dataset.lid, sid = t.dataset.sid, op = t.dataset.m36; if (t.disabled) return;
   try { if (op === 'ref') await referLabStep(lid, sid); else if (op === 'back') await sendLabStepBack(lid, sid); else if (op === 'done') await finishLabStep(lid, sid);
-    else if (op === 'acc') { t.disabled = true; await api('labStep', { lid, sid, op: 'accept' }); l6Done('کار شروع شد.') }
-    else if (op === 'accfor') { const { s } = findLabOrderStep(lid, sid); if (!s) return; t.disabled = true; await api('lab5', { op: 'acceptFor', lid, sid, uid: s.asg }); l6Done('به نام ' + (s.asg_name || '') + ' شروع شد.') } }
+    else if (op === 'acc') { t.disabled = true; await api('labStep', { lid, sid, op: 'accept' }); refreshAfterLabAction('کار شروع شد.') }
+    else if (op === 'accfor') { const { s } = findLabOrderStep(lid, sid); if (!s) return; t.disabled = true; await api('lab5', { op: 'acceptFor', lid, sid, uid: s.asg }); refreshAfterLabAction('به نام ' + (s.asg_name || '') + ' شروع شد.') } }
   catch (x) { t.disabled = false; alertMsg(x.message) } });
 
 /* ===== «دریافت و شروع کار»: work type remembered for the stage, and who gets the first step ===== */
@@ -99,7 +99,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 async function saveOutsideLabOrder(b) { const m = $('l4nMsg'), err = t => { m.className = 'msg err'; m.textContent = t; m.scrollIntoView({ block: 'center' }) };
   if (typeof V9 !== 'undefined' && V9 && V9.on) return err('اول ضبط صدا را تمام کنید.');
   readNewLabOrder(); try { readWorkOrderSheet(); applyWorkOrderSheet() } catch (e) { } const H = LO.h9, N = L4N; try { const s = $('l5nac'); if (s) N.acct = s.value } catch (e) { }
-  if (!LFOR[LO.for] || !l4Lbl(LO.for)) LO.for = 'tryin';
+  if (!LFOR[LO.for] || !getLabStageLabel(LO.for)) LO.for = 'tryin';
   b.disabled = true; if (!b.dataset.sid) b.dataset.sid = uuid(); if (!b.dataset.lid) b.dataset.lid = uuid(); const lid = b.dataset.lid, f0 = LO.for;
   let files = LOF.slice(); try { if ((LO.teeth || []).length || H.draw || String(H.name || '').trim()) { const sh = await drawWorkOrderSheetImage(); sh.m36sheet = 1; files.unshift(sh) } } catch (e) { } try { files = files.concat(listVoiceFiles()) } catch (e) { }
   m.className = 'msg'; m.textContent = 'در حال ثبت…';
@@ -109,7 +109,7 @@ async function saveOutsideLabOrder(b) { const m = $('l4nMsg'), err = t => { m.cl
     for (let i = 0; i < files.length; i++) { const f = files[i], img = /\.(jpe?g|jfif|png|webp|heic|heif|gif|bmp|tiff?)$/i.test(f.name); try { await uploadLabFile(lid, f, f.m36sheet ? 'ophoto' : img ? pk : 'scan', q => { m.textContent = `بارگذاری فایل ${fa(i + 1)} از ${fa(files.length)}: ${f.name} — ${fa(Math.round(q * 100))}٪` }) } catch (e) { bad = f.name + ': ' + e.message; break } }
     $('l4nSheet').hidden = true; L4N = null; LO = null; LOF = []; LB.seg = 's_' + f0; TILE = 's_' + f0;
     if (bad) alertMsg('کار ثبت شد ولی بارگذاری فایل کامل نشد (' + bad + '). از «برگه و فایل‌ها» دوباره بگذارید.');
-    toast(`کار #${l2No(r.no)} ثبت شد.`); pollLabOrders(true) }
+    toast(`کار #${formatLabOrderNumber(r.no)} ثبت شد.`); pollLabOrders(true) }
   catch (e) { err(e.message); b.disabled = false } }
 
 

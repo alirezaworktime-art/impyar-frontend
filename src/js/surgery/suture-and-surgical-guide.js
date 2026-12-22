@@ -5,11 +5,11 @@
    (4) before a surgery is finished: a cost far from the plan (more than 30% and more than 5,000,000) asks for a confirmation. ---------- */
 (function(){
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT=m45aSUT,GT=M45A_GT;
-const SK=m45aSK;
+const SK=getSutureDraftKey;
 /* ---- (1) suture ---- */
 const sutUI=renderSutureChoice;
 /* ---- (2) surgical guide ---- */
-const gdRow=m45aGdRow;
+const gdRow=findSurgicalGuideRow;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
 const gdTar=()=>{try{return num((((SET&&SET.prices)||{}).arc_sgd||{}).price)}catch(e){return 0}};
 let GD={j:'U',amt:''};

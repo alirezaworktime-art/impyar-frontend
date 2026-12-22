@@ -32,7 +32,7 @@ function mountSurgeryDifferenceForm() { const f = $('stForm'); if (!f || !ST || 
   loadCardReaders().then(() => { if (M50 && $('m50Pos')) $('m50Pos').innerHTML = cardReaderChips('m50pos', M50.via, { cash: 1 }) }).catch(() => { }) }
 
 __onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button'); if (!t || !M50 || !$('m50F')) return; const d = t.dataset;
-  if (d.m50pos !== undefined) { M50.via = pickCardReader(t, 'm50pos'); fin1Show('m50acct', M50.via === 'xfer'); return }
+  if (d.m50pos !== undefined) { M50.via = pickCardReader(t, 'm50pos'); toggleTransferAccountChoice('m50acct', M50.via === 'xfer'); return }
   if (d.m50acct !== undefined) { M50.acct = pickPaymentChip(t, 'm50acct'); return }
   if (d.m50ct !== undefined) { M50.ctype = pickPaymentChip(t, 'm50ct'); return }
   if (d.m50pe !== undefined) { M50.payee = pickPaymentChip(t, 'm50pe'); const w = $('m50PeW'); if (w) w.hidden = M50.payee !== '*'; return }

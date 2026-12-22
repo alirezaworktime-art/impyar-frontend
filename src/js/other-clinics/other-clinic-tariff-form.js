@@ -6,7 +6,7 @@ function otherClinicTariffsHTML(){const d=OC.d;return otherClinicTabsAlias()+oth
     <button class="btn ghost sm" type="button" data-ocsvadd="${esc(c.id)}">+ خدمت</button></div>
    <label class="oc-act"><input type="checkbox" data-occf2="active"${e.active?' checked':''}> فعال (در ثبت کار نشان داده شود)</label>
    <div class="btns"><button class="btn ghost" type="button" data-occancel="${esc(c.id)}">انصراف</button><button class="btn" type="button" data-ocsavecl="${esc(c.id)}">ذخیره</button></div><div class="msg" data-ocmsg="${esc(c.id)}"></div>`
-   :`<div class="oc-tariff">${c.svc.map(s=>`<span><b>${esc(s.n)}</b> ${s.p?fa(s.p):'<i class="oc-warn">بدون تعرفه</i>'}</span>`).join('')}</div><p class="note">مانده‌ی اول دوره: ${ocR(c.ob)}${c.obDay?' (از '+esc(jDay(c.obDay))+')':''}</p>`}</div>`}).join('')+
+   :`<div class="oc-tariff">${c.svc.map(s=>`<span><b>${esc(s.n)}</b> ${s.p?fa(s.p):'<i class="oc-warn">بدون تعرفه</i>'}</span>`).join('')}</div><p class="note">مانده‌ی اول دوره: ${formatRialAmount(c.ob)}${c.obDay?' (از '+esc(jDay(c.obDay))+')':''}</p>`}</div>`}).join('')+
   `<div class="card"><div class="btns"><button class="btn ghost" type="button" id="ocNewCl">+ کلینیک تازه</button></div></div>`}
 function otherClinicTabsAlias(){return otherClinicTabsHTML()}
 function readOtherClinicTariffForm(id){const card=document.querySelector(`.oc-clc[data-ocid="${CSS.escape(id)}"]`),e=OC.edit[id];if(!card||!e)return;card.querySelectorAll('[data-ocsv]').forEach(i=>{const s=e.svc[+i.dataset.ocsv];if(s)s[i.dataset.f]=i.dataset.f==='p'?i.value:i.value});

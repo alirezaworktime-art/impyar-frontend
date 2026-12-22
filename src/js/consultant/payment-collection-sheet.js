@@ -62,14 +62,14 @@ function openCollectionSheet(snap){
 function collectionChequeRows(){
   const iso=parseJalaliDate(PC.first||''),R=PC.chq.map((x,i)=>Object.assign({},x,{due:iso?addMonthsKeepJalaliDay(iso,i):'',i}));
   try{
-    const st=m12St();if(!st)return R;
+    const st=getCollectionChequeState();if(!st)return R;
     if(!st.L)st.L=R.map(x=>({o:x,part:x.part||'s',amount:Number(x.amount)||0,dt:'',man:false}));
     const iso0=parseJalaliDate(PC.first||'');
     return st.L.map((x,i)=>Object.assign({},x.o,{part:x.part,amount:x.amount,due:x.man?(parseJalaliDate(x.dt)||''):(iso0?addMonthsKeepJalaliDay(iso0,i):''),i}))}catch(e){return R}}
 // The cheque list of the collection sheet; for cheque plans the rows are editable and can be added or removed.
 function renderCollectionCheques(){
   const R = collectionChequeRows(), PN = { s: 'جراحی', p: 'پروتز' }; PC.nos = PC.nos || {}; $('pcList').innerHTML = R.length ? `<table class="cqt"><thead><tr><th>#</th><th>بخش</th><th>مبلغ (تومان)</th><th>سررسید</th><th>شماره چک *</th></tr></thead><tbody>${R.map((x, i) => `<tr><td>${fa(i + 1)}</td><td>${PN[x.part]}</td><td><b>${fa(x.amount)}</b></td><td>${x.due ? esc(jDay(x.due)) : '—'}</td><td><input class="id1no" data-pcno="${i}" inputmode="numeric" value="${esc(PC.nos[i] || '')}" aria-label="شماره چک ${fa(i + 1)}"></td></tr>`).join('')}</tbody></table>` : ''
-  try { const st = m12St(), box = $('pcList'); if (!st || !box) return; const R = collectionChequeRows(), tb = box.querySelector('table.cqt');
+  try { const st = getCollectionChequeState(), box = $('pcList'); if (!st || !box) return; const R = collectionChequeRows(), tb = box.querySelector('table.cqt');
     if (tb) makeChequeRowsEditable(tb, R, st);
     if (st.L.length) addChequeSheetFields(box);
     const parts = [...new Set(st.L.map(x => x.part))]; if (!parts.length) parts.push('s');

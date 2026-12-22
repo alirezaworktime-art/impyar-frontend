@@ -7,7 +7,7 @@ __onReady(()=>{addEventListener('scroll',()=>requestAnimationFrame(placeSurgeryP
 /* ---------- ttl1: the app-bar title names the section the user is in (not always «طرح درمان ایمپلنت») ---------- */
 /* some of these pages and helpers belong to scripts that load later, so each is looked up before it is used */
 function currentScreenTitle(){
-   { const el = $('viewDm6'); if (el && !el.hidden && !dm6Fin()) return DM6_ROLES[ROLE] || 'درخواست پرداخت' }
+   { const el = $('viewDm6'); if (el && !el.hidden && !canManagePaymentRequests()) return DM6_ROLES[ROLE] || 'درخواست پرداخت' }
    if (typeof findOpenFinanceView === 'function' && findOpenFinanceView()) return 'مالی';
    { const el = $('viewDr'); if (el && !el.hidden) return 'گزارش پزشکان' }
    { const el = $('viewM1'); if (el && !el.hidden) return 'مالی' }

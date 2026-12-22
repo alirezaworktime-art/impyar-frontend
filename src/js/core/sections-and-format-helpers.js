@@ -4,7 +4,7 @@
 (function(){for(const K of ['DateTimeFormat','NumberFormat']){const D=Intl[K],C=new Map();const W=function(l,o){const k=JSON.stringify([l,o]);let f=C.get(k);if(!f){f=new D(l,o);C.set(k,f)}return f};W.prototype=D.prototype;W.supportedLocalesOf=D.supportedLocalesOf.bind(D);Intl[K]=W}})();
 /* ---------- model ---------- */
 const BRANDS=[{k:'ir',n:'ایرانی'},{k:'ko',n:'کره‌ای'},{k:'it',n:'ایتالیایی'},{k:'sw',n:'سوئیسی'},{k:'rt',n:'Root'}];
-const bz=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
+const buildBrandMap=f=>Object.fromEntries(BRANDS.map(b=>[b.k,f?f(b.k):0]));
 /* kinds: teeth (Palmer chart; optional cnt:'jaws' (تعداد کل) / cnt:'jaw' (Full EXT): per-jaw count that REPLACES and locks manual tooth selection in that jaw; optional groups = extra chips)
           chips · items (sub-items each with its own price: chips per side, or a count select) · none
    price: unit (qty × price) · flat · brandUnit (qty × brand price) · implantBrand (implants × implant brand price) · items */
@@ -47,7 +47,7 @@ function jalali(d){const k=d.getFullYear()*10000+d.getMonth()*100+d.getDate(),c=
 /* the treatment sections of an empty form, at the prices of the settings (the first form, built while the page loads, comes straight from here) */
 function blankSectionsFromPrices(){const s={},P=(SET&&SET.prices)||{};SECTIONS.forEach(x=>{const t=P[x.id]||{},bp=t.bp||{},ip={};
     (x.items||[]).concat(x.xp||[]).forEach(it=>ip[it.k]=fmtInput((P[it.pk]||{}).price||it.def||(it.k==='cb'||it.k==='lb'?((P.imp||{}).bp||{}).it:'')));
-    s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:bz(k=>fmtInput(bp[k]||'')),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
+    s[x.id]={sel:{},text:'',price:fmtInput(t.price||x.def),bp:buildBrandMap(k=>fmtInput(bp[k]||'')),cnt:'',jc:{U:'',L:''},ip,isel:{},icnt:{},sp:[]}});
   return s}
 
 function blankSections(){const S=blankSectionsFromPrices();
@@ -56,5 +56,5 @@ function blankSections(){const S=blankSectionsFromPrices();
   /* every new form uses the temporary-prosthesis tariffs */
   M43D.mark(S);
   /* the zygoma / nasal / pterygoid tariffs travel in the plan */
-  try{['z','n','t'].forEach(k=>{S.imp.ip['sp'+k]=m55Def(k)})}catch(e){}
+  try{['z','n','t'].forEach(k=>{S.imp.ip['sp'+k]=getDefaultSpecialImplantPrice(k)})}catch(e){}
   return S}

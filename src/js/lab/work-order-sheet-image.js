@@ -33,7 +33,7 @@ async function addVoiceNoteLine(f){const n=listVoiceFiles().length;if(!n)return 
 async function addTypedOrderNotes(f){try{const H=LO&&LO.h9,X=readWorkOrderExtras(H),tb=Object.keys(X.tbrand);if(!X.txt&&!tb.length)return f;
   const im=await createImageBitmap(f),W=im.width,F=getComputedStyle(document.body).fontFamily||'sans-serif',m=document.createElement('canvas').getContext('2d');m.font=`400 28px ${F}`;
   const wrap=t=>{const out=[];String(t).split('\n').forEach(p=>{let ln='';p.split(/\s+/).forEach(w=>{const tt=ln?ln+' '+w:w;if(m.measureText(tt).width>W-140&&ln){out.push(ln);ln=w}else ln=tt});out.push(ln)});return out};
-  const L=[];if(tb.length)L.push(['b','برند هر دندان:'],...wrap(tb.map(k=>l6Fdi(k)+': '+X.tbrand[k]).join('   ')).map(s=>['t',s]));if(X.txt)L.push(['b','توضیحات تایپ‌شده:'],...wrap(X.txt).map(s=>['t',s]));
+  const L=[];if(tb.length)L.push(['b','برند هر دندان:'],...wrap(tb.map(k=>convertToothKeyToFdi(k)+': '+X.tbrand[k]).join('   ')).map(s=>['t',s]));if(X.txt)L.push(['b','توضیحات تایپ‌شده:'],...wrap(X.txt).map(s=>['t',s]));
   const c=document.createElement('canvas');c.width=W;c.height=im.height+70+L.length*44;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.drawImage(im,0,0);
   x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.strokeStyle='#1f4d3a';x.lineWidth=3;x.beginPath();x.moveTo(50,im.height+12);x.lineTo(W-50,im.height+12);x.stroke();
   L.forEach(([k,s],i)=>{x.font=`${k==='b'?800:400} 28px ${F}`;x.fillStyle=k==='b'?'#111':'#0b3b8c';x.fillText(s,W-70,im.height+50+i*44)});

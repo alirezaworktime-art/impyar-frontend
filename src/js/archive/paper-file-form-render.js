@@ -1,7 +1,7 @@
 function paperFileStageOptionsHTML(){
   const cur=A6?A6.stage:'';let h=A7_ST.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('');
   // implant-only / prosthesis-only file: just the stages that belong to it
-  const o=m2Only();
+  const o=getPaperFileOnlyPart();
   if(o){
     const d = document.createElement('select'); d.innerHTML = h; [...d.options].forEach(x => { const ok = o === 'i' ? M2_ST_I.includes(x.value) : !M2_ST_P0.includes(x.value); if (!ok) x.remove() });
   if (A6 && ![...d.options].some(x => x.value === A6.stage) && d.options[0]) { A6.stage = d.options[0].value; A6.type = (typeof A7_TYPE !== 'undefined' && A7_TYPE[A6.stage]) || 'fix' }
@@ -11,7 +11,7 @@ function paperFileStageOptionsHTML(){
   return h
 }
 /* default due day of the next step of an archive patient, counted from the last treatment day (never before today) */
-function defaultPaperFileDueDate(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop()||tDay(),st=A6.stage,ko=A6.lines.some(l=>l.k==='imp'&&arcG(l.b)==='ko');
+function defaultPaperFileDueDate(){const last=A6.lines.map(l=>l.day).filter(Boolean).sort().pop()||tDay(),st=A6.stage,ko=A6.lines.some(l=>l.k==='imp'&&getBrandPriceGroup(l.b)==='ko');
   if(!['unc','imprw','sut'].includes(st))return {d:'',clamp:false};let d=st==='sut'?dAdd(last,14):mAdd(last,st==='unc'&&ko?4:3);const clamp=d<tDay();if(clamp)d=tDay();
   /* impression: two weeks after the last uncovering, when there was one */
   try{if(st==='imprw'){const u=A6.lines.filter(l=>l.k==='unc'&&l.day).map(l=>l.day).sort().pop();if(u){let d=dAdd(u,14);const clamp=d<tDay();if(clamp)d=tDay();return {d,clamp}}}}catch(e){}
@@ -19,20 +19,20 @@ function defaultPaperFileDueDate(){const last=A6.lines.map(l=>l.day).filter(Bool
 /* the paper-file form: bring its lines up to date, draw it, then add the parts that attach to the drawn form */
 function renderPaperFile(){
   /* a new step follows the tariff until an amount is typed */try{fillPaperProsthesisPrices()}catch(e){}
-  /* deleting the shown tab shows another tab of the same session */try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && m34G(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
+  /* deleting the shown tab shows another tab of the same session */try { if (A6) for (const g of Object.keys(M34A)) { const sib = A6.lines.filter(x => x.k === 'imp' && getImplantGroupId(x) === g); if (!sib.length) delete M34A[g] } } catch (e) {}
   /* keep the All on X / overdenture companions in step */try { syncFullArchImplantLines() } catch (e) {}
   /* the re-implant lines live in the «پایه ایمپلنت» card */if(A6&&A6.lines&&A6.lines.some(l=>l.k==='reimp'))A6.op.add('imp');
   drawPaperFileForm();
   /* notes for the next departments, at the end of the form */try { mountPaperNotesForm() } catch (e) { }
   /* uncover 1…7 months after the last treatment */try{mountUncoverMonthChips()}catch(e){}
   /* abutment / pontic marks on the prosthesis chart */try{(A6&&A6.lines||[]).filter(l=>l.k==='pros').forEach(l=>{const pt=l.pt||{};document.querySelectorAll(`.a13ch [data-a6t][data-l="${l.id}"]`).forEach(b=>{const t=b.dataset.a6t,on=l.teeth.includes(t);b.classList.toggle('a13pa',on&&pt[t]!=='p');b.classList.toggle('a13pp',on&&pt[t]==='p');b.title=on?(pt[t]==='p'?'پونتیک':'پایه'):''})})}catch(e){}
-  /* «کامل / فقط ایمپلنت / فقط پروتز» under the patient details */try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = m2Only();
+  /* «کامل / فقط ایمپلنت / فقط پروتز» under the patient details */try { const R = $('a6Root'), g = R && R.querySelector('section.card .a6g2'); if (g && !R.querySelector('.m2only')) { const o = getPaperFileOnlyPart();
       g.insertAdjacentHTML('afterend', `<div class="grp m2only"><span>نوع درمان بیمار</span><div class="chips" role="radiogroup" aria-label="نوع درمان">${Object.entries(M2_ONLY).map(([k, t]) => `<button type="button" class="chip" role="radio" data-m2only="${k}" aria-pressed="${o === k}" aria-checked="${o === k}">${t}</button>`).join('')}</div>${o === 'i' ? '<small class="note">بخش‌های پروتز (مراحل پروتز، روکش، روکش موقت، سهم پروتز All on X و اوردنچر) بسته است و مرحله‌ها تا آنکاوری است.</small>' : o === 'p' ? '<small class="note">بخش‌های جراحی بسته است؛ برند و سایز ایمپلنت اختیاری است، از انبار کم نمی‌شود و مرحله‌ها از قالب‌گیری است.</small>' : ''}</div>`) } } catch (e) {}
-  /* a repeated file number / national id is announced again after a redraw */try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) m51Later(30) } catch (e) { }}
+  /* a repeated file number / national id is announced again after a redraw */try { if (!$('m51Dup') && M51.res && (M51.res.file || (M51.res.nid || []).length)) scheduleDuplicateFileCheck(30) } catch (e) { }}
 /* writes the whole paper-file form (nothing when the form is not open) */
 function drawPaperFileForm(){const R=$('a6Root');if(!R||!A6)return;const S=A6,keys=[];
   A6CAT.forEach(x=>{const key=x.g||x.k;if(!keys.includes(key)&&S.op.has(key))keys.push(key)});
-  const docs=paperFileDoctorOptions(S.doc),mo=a6Money0(),cat=[...new Set((SET.catalog||[]).map(c=>c.b).filter(Boolean))];
+  const docs=paperFileDoctorOptions(S.doc),mo=canSeePaperFileMoney(),cat=[...new Set((SET.catalog||[]).map(c=>c.b).filter(Boolean))];
   R.innerHTML=`<datalist id="a6Br">${cat.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
   <div class="a6w"><nav class="a6lst a6r" aria-label="جراحی‌ها"><b class="a6lh2">جراحی‌ها</b>${paperTreatmentButtonsHTML('R')}</nav>
   <div class="a6main">
@@ -59,8 +59,8 @@ function drawPaperFileForm(){const R=$('a6Root');if(!R||!A6)return;const S=A6,ke
 function updatePaperFileDueDate(){const i=$('a6Due');if(!i||!A6)return;if(!A6.dueTouched){const x=defaultPaperFileDueDate();A6.dueJ=x.d?jDay(x.d):'';i.value=A6.dueJ;const hh=$('a6DueH');if(hh)hh.textContent=x.clamp?'تاریخ پیش‌فرض (از آخرین درمان) گذشته بود؛ امروز گذاشته شد. تاریخ درست را بزنید.':'پیش‌فرض از تاریخ آخرین درمان'}}
 function renderPaperFileMoney(){const m=$('a6Money');if(!m||!A6)return;const f=document.activeElement,fid=f&&f.closest&&f.closest('#a6Money')?(f.dataset.a6dv?'[data-a6dv="'+f.dataset.a6dv+'"]':f.id?'#'+f.id:f.dataset.a6pf?`[data-a6pf="${f.dataset.a6pf}"][data-p="${f.dataset.p}"]`:''):'',ss=fid&&f.selectionStart;
   m.innerHTML=paperFileMoneyHTML();if(fid){const n=m.querySelector(fid);if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
-const a6L=id=>A6.lines.find(l=>l.id===id),a6Pp=id=>A6.pays.find(p=>p.id===id);
-function addPaperFileLine(k){const c=A6C[k],last=A6.lines.filter(l=>l.k===k).pop()||{};const l={id:a6Id('l'),k,dayJ:A6.last.dayJ||'',day:A6.last.day||'',doc:last.doc||A6.last.doc||'',teeth:[],n:c.m==='t'?0:'',price:0,sut:'',txt:'',imp:{},b:last.b||''};l.price=c.p(l)||0;A6.lines.push(l);
+const findPaperFileLine=id=>A6.lines.find(l=>l.id===id),findPaperFilePayment=id=>A6.pays.find(p=>p.id===id);
+function addPaperFileLine(k){const c=A6C[k],last=A6.lines.filter(l=>l.k===k).pop()||{};const l={id:createPaperFileItemId('l'),k,dayJ:A6.last.dayJ||'',day:A6.last.day||'',doc:last.doc||A6.last.doc||'',teeth:[],n:c.m==='t'?0:'',price:0,sut:'',txt:'',imp:{},b:last.b||''};l.price=c.p(l)||0;A6.lines.push(l);
   /* ux7: one suture field for the paper file */try{if(A6)l.sut=A6.sut||''}catch(e){}
   /* arc9 (1): default doctor of pontic / uncover = «پزشک کلینیک»; (3) surgical guide */try { if (l && (k === 'pon' || k === 'unc') && !l.doc) l.doc = ARC_DOC; /* (1) */ if (l && k === 'sgd') { l.scan = 'U'; l.n = 1 } } catch (e) { }
   /* arc10 (4): pontic + uncover: «پزشک کلینیک» only */if (l && A10_LOCK[k]) l.doc = ARC_DOC;

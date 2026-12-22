@@ -1,6 +1,6 @@
 /* ---- 4. Jalali date picker on every date field ---- */
 var FX2DP=null;
-const fx2IsDate=el=>el&&el.tagName==='INPUT'&&(el.id==='rc_date'||el.dataset.jd!==undefined||el.dataset.v==='day'||/^[۰-۹0-9]{4}\/[۰-۹0-9]{2}\/[۰-۹0-9]{2}$/.test(((el.getAttribute('placeholder')||'').replace(/^مثلاً\s*/,'')).trim()));
+const isJalaliPickerInput=el=>el&&el.tagName==='INPUT'&&(el.id==='rc_date'||el.dataset.jd!==undefined||el.dataset.v==='day'||/^[۰-۹0-9]{4}\/[۰-۹0-9]{2}\/[۰-۹0-9]{2}$/.test(((el.getAttribute('placeholder')||'').replace(/^مثلاً\s*/,'')).trim()));
 function closeJalaliPicker(){if(FX2DP&&FX2DP.el)FX2DP.el.remove();FX2DP=null}
 /* date picker under a field; an empty field with data-anc opens on that month */
 function openJalaliPicker(inp){
@@ -23,10 +23,10 @@ function renderJalaliPicker(){const S=FX2DP,[f,t]=jalaliMonthBounds(S.anc),P=jPa
   addYearMonthLists(S);
   try{const y=FX2DP&&FX2DP.el.querySelector('.fx2dpy');if(y&&!y.querySelector('[data-dpc]'))y.insertAdjacentHTML('beforeend','<button type="button" data-dpc="1">پاک کردن</button>')}catch(e){}}
 function pickJalaliDate(d){const S=FX2DP;if(!S)return;S.inp.value=jDay(d);S.inp.dispatchEvent(new Event('input',{bubbles:true}));S.inp.dispatchEvent(new Event('change',{bubbles:true}));closeJalaliPicker()}
-const fx2JAdd=(d,mo)=>{const P=jParts(d);let y=P[0],m=P[1]+mo;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return parseJalaliDate(y+'/'+m+'/1')||d};
-__onReady(()=>{document.addEventListener('focusin',e=>{const t=e.target;if(fx2IsDate(t))openJalaliPicker(t)});
-document.addEventListener('click',e=>{const t=e.target;if(fx2IsDate(t)){openJalaliPicker(t);return}if(!FX2DP)return;const b=t.closest&&t.closest('.fx2dp button');
-  if(b){e.preventDefault();e.stopPropagation();const d=b.dataset;if(d.dpd){pickJalaliDate(d.dpd);return}if(d.dpn){FX2DP.anc=fx2JAdd(FX2DP.anc,Number(d.dpn));renderJalaliPicker();return}if(d.dpy){FX2DP.anc=fx2JAdd(FX2DP.anc,12*Number(d.dpy));renderJalaliPicker();return}if(d.dpt){FX2DP.anc=tDay();renderJalaliPicker();return}return}
+const shiftToJalaliMonthStart=(d,mo)=>{const P=jParts(d);let y=P[0],m=P[1]+mo;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return parseJalaliDate(y+'/'+m+'/1')||d};
+__onReady(()=>{document.addEventListener('focusin',e=>{const t=e.target;if(isJalaliPickerInput(t))openJalaliPicker(t)});
+document.addEventListener('click',e=>{const t=e.target;if(isJalaliPickerInput(t)){openJalaliPicker(t);return}if(!FX2DP)return;const b=t.closest&&t.closest('.fx2dp button');
+  if(b){e.preventDefault();e.stopPropagation();const d=b.dataset;if(d.dpd){pickJalaliDate(d.dpd);return}if(d.dpn){FX2DP.anc=shiftToJalaliMonthStart(FX2DP.anc,Number(d.dpn));renderJalaliPicker();return}if(d.dpy){FX2DP.anc=shiftToJalaliMonthStart(FX2DP.anc,12*Number(d.dpy));renderJalaliPicker();return}if(d.dpt){FX2DP.anc=tDay();renderJalaliPicker();return}return}
   if(!(t.closest&&t.closest('.fx2dp')))closeJalaliPicker()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FX2DP){e.preventDefault();e.stopImmediatePropagation();closeJalaliPicker()}},true);
 document.addEventListener('focusout',e=>{if(FX2DP&&e.target===FX2DP.inp)setTimeout(()=>{if(FX2DP&&document.activeElement!==FX2DP.inp&&!FX2DP.el.contains(document.activeElement)&&!FX2DP.el.matches(':hover'))closeJalaliPicker()},200)});
@@ -34,7 +34,7 @@ addEventListener('resize',()=>placeJalaliPicker());addEventListener('scroll',()=
 /* clicks */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fx2cv],[data-fx2nav],[data-fx2day],#fx2VAdd,[data-fx2vrm],[data-fx2sel]');if(!t)return;if(t.dataset.fx2sel!==undefined&&t.dataset.fx2sel&&e.target.closest('.fx2i,a'))return;e.preventDefault();e.stopPropagation();const d=t.dataset;
   if(d.fx2cv){setSectionCalendarState({m:d.fx2cv});return}
-  if(d.fx2nav!==undefined){const st=FX2CV[TILE]||{},n=Number(d.fx2nav),a=st.a||tDay();setSectionCalendarState({a:n===0?tDay():st.m==='month'?fx2JAdd(a,n):dAdd(a,7*n)});return}
+  if(d.fx2nav!==undefined){const st=FX2CV[TILE]||{},n=Number(d.fx2nav),a=st.a||tDay();setSectionCalendarState({a:n===0?tDay():st.m==='month'?shiftToJalaliMonthStart(a,n):dAdd(a,7*n)});return}
   if(d.fx2day){setSectionCalendarState({m:'week',a:d.fx2day,sel:d.fx2day});return}
   if(d.fx2sel!==undefined){const cur=(FX2CV[TILE]||{}).sel;setSectionCalendarState({sel:d.fx2sel&&d.fx2sel!==cur?d.fx2sel:''});if(d.fx2sel&&d.fx2sel!==cur)setTimeout(()=>{const p=$('cv2P');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'})},80);return}
   if(t.id==='fx2VAdd'){readPaperFileForm();FXA.visits=(FXA.visits||[]).concat([{}]);renderPaperFileForm();return}

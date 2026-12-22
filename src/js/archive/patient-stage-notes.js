@@ -33,26 +33,26 @@ async function openNoteForm(plan,o){if(!FXW[ROLE])return;let stage=o.stage||'',n
 /* date, writer and receivers */
 function addNoteWriterFields(n, st) {
     NT2 = { to: n && n.tos ? (() => { try { return JSON.parse(n.tos) } catch (e) { return [] } })() : [] };
-    st.closest('label').insertAdjacentHTML('afterend', `${nt2DL()}<div class="nt2r"><label class="f">تاریخ<input value="${esc(n ? jt(n.at) : 'امروز — خودکار')}" disabled></label><label class="f">نویسنده *<input id="nt2By" list="nt2Names" maxlength="60" value="${esc(n ? (n.author || n.by || '') : '')}" placeholder="نام نویسنده" autocomplete="off"></label></div>
-      <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${nt2To(NT2.to, 'data-nt2to')}</div></div>`) }
+    st.closest('label').insertAdjacentHTML('afterend', `${noteWriterDatalistHtml()}<div class="nt2r"><label class="f">تاریخ<input value="${esc(n ? formatJalaliDateTime(n.at) : 'امروز — خودکار')}" disabled></label><label class="f">نویسنده *<input id="nt2By" list="nt2Names" maxlength="60" value="${esc(n ? (n.author || n.by || '') : '')}" placeholder="نام نویسنده" autocomplete="off"></label></div>
+      <div class="grp"><span>برای (گیرنده)</span><div class="chips" role="group">${noteRecipientChipsHtml(NT2.to, 'data-nt2to')}</div></div>`) }
 function setStageNoteKind(k){NT.kind=k;document.querySelectorAll('[data-fxnk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fxnk===k)));$('fxNtTxW').hidden=k!=='text';$('fxNtPenW').hidden=k!=='pen'}
-async function saveStageNote(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:fxBy()};
+async function saveStageNote(btn){if(!NT)return;const m=$('fxNtMsg'),stage=$('fxNtSt').value,b={op:NT.nid?'edit':'add',id:NT.plan,nid:NT.nid,stage,kind:NT.kind,by:getRecorderName()};
   if(NT.kind==='text'){b.text=$('fxNtTx').value.trim();if(!b.text){m.className='msg err';m.textContent='متن توضیح خالی است.';return}}
   else{if(!FXPAD||!FXPAD.dirty()){m.className='msg err';m.textContent='چیزی با قلم نوشته نشده.';return}b.img=FXPAD.data();b.text=$('fxNtCap').value.trim()}
   btn.disabled=true;try{await api('fxNote',b,{timeout:20000});closeHtmlSheet('fxNtSheet');toast(NT.nid?'توضیح ویرایش شد.':'توضیح ثبت شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p&&!$('pfSheet').hidden)refreshPatientFile()}
   catch(e){m.className='msg err';m.textContent=e.message}finally{btn.disabled=false}}
 async function deleteStageNote(btn){if(!NT||!NT.nid)return;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='برای حذف دوباره بزنید';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='حذف'}},4000);return}
-  btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:fxBy()});closeHtmlSheet('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshPatientFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
+  btn.disabled=true;try{await api('fxNote',{op:'del',id:NT.plan,nid:NT.nid,by:getRecorderName()});closeHtmlSheet('fxNtSheet');toast('توضیح حذف شد.');const p=NT.plan;NT=null;if(PF&&PF.id===p)refreshPatientFile()}catch(e){$('fxNtMsg').className='msg err';$('fxNtMsg').textContent=e.message;btn.disabled=false}}
 function stageNoteHTML(n) { const can = FXW[ROLE]; let to = []; try { to = JSON.parse(n.tos || '[]') } catch (e) { }
-  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(jt(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(jt(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
+  return `<div class="fxn"><div class="fxn-h"><b>${esc(FXST[n.stage] || 'سایر')}</b><small>${esc(formatJalaliDateTime(n.at))} · نویسنده: ${esc(n.author || n.by || ROLE_LBL[n.role] || '')}${to.length ? ' · برای ' + esc(to.map(k => A10T[k] || k).join('، ')) : ''}${n.upd ? ' · ویرایش ' + esc(formatJalaliDateTime(n.upd)) + (n.updBy ? ' (' + esc(n.updBy) + ')' : '') : ''}</small>${can ? `<button class="btn sm ghost" type="button" data-fxnedit="${esc(n.id)}">ویرایش</button>` : ''}</div>${n.kind === 'pen' && n.img ? `<img class="fxn-img" src="${esc(n.img)}" alt="نوشته‌ی دستی ${esc(FXST[n.stage] || '')}">` : ''}${n.text ? `<p>${esc(n.text)}</p>` : ''}</div>` }
 function stageNotesSectionHTML(id,j){const N=(j.notes||[]).slice().reverse(),all=PF&&PF.ntAll,show=all?N:N.slice(0,3);
   return `<section class="fxnotes" aria-label="توضیحات"><div class="fxn-top"><h3 class="pf-h">توضیحات${N.length?' <small>('+fa(N.length)+')</small>':''}</h3>${FXW[ROLE]?`<button class="btn sm" type="button" data-ntadd="${esc(id)}">+ توضیح</button>`:''}</div>
    ${N.length?show.map(stageNoteHTML).join(''):'<p class="note">هنوز توضیحی ثبت نشده.'+(FXW[ROLE]?' برای هر مرحله (روی نام مرحله در نوار بالا بزنید) می‌توانید تایپی یا با قلم توضیح بنویسید.':'')+'</p>'}
    ${N.length>3&&!all?`<button class="btn ghost sm" type="button" data-ntall="1" style="width:100%;margin-top:6px">نمایش همه‌ی توضیحات (${fa(N.length)})</button>`:''}</section>`}
 async function stageNotesPdfBlocks(j){const N=j.notes||[];if(!N.length)return [];const out=[ffTitle('توضیحات پرونده')];
-  for(const n of N){const hd=jt(n.at)+' · '+(FXST[n.stage]||'سایر')+' · '+(n.by||ROLE_LBL[n.role]||'')+(n.upd?' · ویرایش‌شده '+jt(n.upd):'');
+  for(const n of N){const hd=formatJalaliDateTime(n.at)+' · '+(FXST[n.stage]||'سایر')+' · '+(n.by||ROLE_LBL[n.role]||'')+(n.upd?' · ویرایش‌شده '+formatJalaliDateTime(n.upd):'');
     if(n.kind==='pen'&&n.img){const im=await new Promise(z=>{const i=new Image();i.onload=()=>z(i);i.onerror=()=>z(null);i.src=n.img});
-      if(im){const w=Math.min(C.R-C.L-20,760),h=Math.round(w*im.height/im.width);out.push({h:h+56,keep:true,draw(cx,top){T(cx,hd,C.R,top+18,{s:18,w:700,c:'#333'});cx.drawImage(im,C.R-w,top+38,w,h);box(cx,C.R-w,top+38,w,h,null,'#bbb',1)}})}
+      if(im){const w=Math.min(C.R-C.L-20,760),h=Math.round(w*im.height/im.width);out.push({h:h+56,keep:true,draw(cx,top){drawPdfText(cx,hd,C.R,top+18,{s:18,w:700,c:'#333'});cx.drawImage(im,C.R-w,top+38,w,h);box(cx,C.R-w,top+38,w,h,null,'#bbb',1)}})}
       else out.push(textBlock(hd,['(نوشته‌ی دستی نمایش داده نشد)']));
       if(n.text)out.push(textBlock('',String(n.text).split('\n')))}
     else out.push(textBlock(hd,String(n.text||'').split('\n')))}

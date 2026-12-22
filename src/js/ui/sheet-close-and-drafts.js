@@ -6,8 +6,8 @@ const bdVal=e=>e.type==='checkbox'||e.type==='radio'?(e.checked?'1':''):String(e
 const bdHead=sh=>{const h=sh.querySelector('h2,h3');return sh.id+'|'+(h?h.textContent.trim().slice(0,80):'')+(sh.id==='pfSheet'&&typeof PF!=='undefined'&&PF?'|'+PF.id:'')};
 function readSheetValues(sh){const o={};bdFields(sh).forEach((e,i)=>o[bdKey(e,i)]=bdVal(e));return o}
 /* patient and file sheets: the text kept on this device (up to 3 hours) becomes the draft; a field that is empty now may be filled again */
-function reviveKeptDraft(sh){if (['rcSheet', 'pfSheet'].includes(sh.id)) { M4T.delete(sh); const head = bdHead(sh), K = m4Get('kept'), L = m4Get('live'), x = BD.drafts.get(head) || K[head] || L[head];
-      if (x && Date.now() - x.at < 3 * 3600e3) { const cur = readSheetValues(sh); for (const k in x.v || {}) if (cur[k] === '' || cur[k] === undefined) x.v[k].from = cur[k] || ''; BD.drafts.set(head, x) } delete K[head]; delete L[head]; m4Put('kept', K); m4Put('live', L) }}
+function reviveKeptDraft(sh){if (['rcSheet', 'pfSheet'].includes(sh.id)) { M4T.delete(sh); const head = bdHead(sh), K = readSheetDraftStore('kept'), L = readSheetDraftStore('live'), x = BD.drafts.get(head) || K[head] || L[head];
+      if (x && Date.now() - x.at < 3 * 3600e3) { const cur = readSheetValues(sh); for (const k in x.v || {}) if (cur[k] === '' || cur[k] === undefined) x.v[k].from = cur[k] || ''; BD.drafts.set(head, x) } delete K[head]; delete L[head]; writeSheetDraftStore('kept', K); writeSheetDraftStore('live', L) }}
 
 /* a sheet was opened: remember its values and put back what was typed in it before */
 function restoreSheetDraft(sh){try{reviveKeptDraft(sh)}catch(e){}

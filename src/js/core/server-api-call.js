@@ -88,7 +88,7 @@ function confirmSurgeryCost(next, action, payload, opt){
         .then(yes => { if (!yes) throw new Error('ثبت نشد؛ برگه را بازبینی کنید.'); payload.m45ok = 1; return next(action, payload, opt) }) } }
   catch (e) { console.error('m45a amt', e) }
   const sent = next(action, payload, opt);
-  try { if (payload && payload.id) { const id = payload.id; Promise.resolve(sent).then(() => { try { localStorage.removeItem(m45aSK(id)) } catch (e) { } }).catch(() => { }) } } catch (e) { }
+  try { if (payload && payload.id) { const id = payload.id; Promise.resolve(sent).then(() => { try { localStorage.removeItem(getSutureDraftKey(id)) } catch (e) { } }).catch(() => { }) } } catch (e) { }
   return sent }
 
 /* a sheet opened to correct a recorded session is sent as a correction, not as a new session */
@@ -170,11 +170,11 @@ function fillLabAssignee(payload){ try { if (payload.asg === undefined) { const 
 function fillPrescriptionChoice(payload){ try { if (payload.id && !payload.rxcOnly && !payload.rxc) { const c = (SDC[payload.id] || {}).rxc; if (c) payload.rxc = c } } catch (e) { } }
 
 /* the guide card redraws itself in place; keep what was typed in the note */
-function fillOtherClinicPlanNote(payload){ try { if (payload.op === 'plan3' && payload.x && m19Plan()) payload.x.note = m19Join(payload.x.note, OC3.f.h && OC3.f.h.sgd) } catch (e) { } }
+function fillOtherClinicPlanNote(payload){ try { if (payload.op === 'plan3' && payload.x && isEditingOtherClinicPlan()) payload.x.note = joinSurgicalGuideNote(payload.x.note, OC3.f.h && OC3.f.h.sgd) } catch (e) { } }
 
 function fillLabFeedbackCause(payload){ try { if (payload.op === 'act' && LF.a && LF.a.cause === 'سایر') payload.causeTxt = String(LF.a.causeTxt || '').trim() } catch (e) { } }
 
-function fillFileTag(payload){ try { if (payload.file && PF && payload.id === PF.id) { const tag = pk3TagStr(PK3.tag); if (tag) payload.file.note = (tag + ' ' + String(payload.file.note || '')).trim() } } catch (e) { } }
+function fillFileTag(payload){ try { if (payload.file && PF && payload.id === PF.id) { const tag = serializeImageTag(PK3.tag); if (tag) payload.file.note = (tag + ' ' + String(payload.file.note || '')).trim() } } catch (e) { } }
 
 function fillOnlyChoices(payload){ try { if (payload.patient && $('rc_ionly') && ROLE === 'staff') { payload.patient.iOnly = $('rc_ionly').checked ? 1 : 0; payload.patient.oOnly = $('rc_oonly').checked ? 1 : 0 } } catch (e) { } }
 
@@ -182,7 +182,7 @@ function fillProsthesisSession(payload){
   try { if ($('m10Doc')) { const d = prosthesisSessionDoctor(); if (d) payload.by = d } } catch (e) { }
   try { if (L5 && PF && PF.sess === L5) {
     payload.ty = L5.work; payload.pt = Object.assign({}, L5.pt || {}); payload.redo = !!L5.redo && !!PK4_TEETH[L5.work];
-    payload.cem = L5.work === 'cem' ? L5.cem : ''; payload.amt = L5.redo ? 0 : (pk4N(L5.amt) || '') } } catch (e) { } }
+    payload.cem = L5.work === 'cem' ? L5.cem : ''; payload.amt = L5.redo ? 0 : (parsePositiveAmount(L5.amt) || '') } } catch (e) { } }
 
 /* a cheque for an account difference says so; a cheque of a plan of cheques gets the number typed on its row */
 function fillChequeDetails(payload){
@@ -212,7 +212,7 @@ const formLineOf = x => A6.lines.find(y => y.id === x.id);
 const implantSpecs = (l, teeth) => Object.fromEntries(teeth.map(t => { const m = (l.imp || {})[t] || {}; return [t, Object.assign({ b: m.b || '', d: m.d || '', l: m.l || '' }, m.f ? { f: 1 } : {})] }));
 
 function copyScanChoices(arc){ (arc.lines || []).forEach(x => { const l = formLineOf(x); if (!l) return;
-  if (m43dIsJ(l)) { x.scan = l.scan || 'U'; x.n = m43dJn(l); x.teeth = [] } else if (l.k === 'pros' && l.ty === 'essix' && M43D_JW[l.scan]) x.scan = l.scan }) }
+  if (isJawPricedLine(l)) { x.scan = l.scan || 'U'; x.n = getLineJawCount(l); x.teeth = [] } else if (l.k === 'pros' && l.ty === 'essix' && M43D_JW[l.scan]) x.scan = l.scan }) }
 
 function keepBrandGroups(arc){ (arc.lines || []).forEach(x => { if (x.k !== 'imp') return; const l = formLineOf(x); if (l && l.grp) x.grp = l.grp }) }
 
@@ -231,20 +231,20 @@ function splitFullArchLines(arc, splitLine){
   arc.lines = out }
 
 /* one line per kind + tariff */
-function splitFullArchByTariff(arc){ splitFullArchLines(arc, (l, p, x, add) => m16Groups(l, p).forEach((g, i) =>
-  add({ id: String(x.id).slice(0, 32) + '-k' + (i + 1), teeth: g.T, n: g.T.length, price: m2Only() === 'p' ? 0 : g.pr, imp: implantSpecs(l, g.T) }))) }
+function splitFullArchByTariff(arc){ splitFullArchLines(arc, (l, p, x, add) => groupTeethByKindAndTariff(l, p).forEach((g, i) =>
+  add({ id: String(x.id).slice(0, 32) + '-k' + (i + 1), teeth: g.T, n: g.T.length, price: getPaperFileOnlyPart() === 'p' ? 0 : g.pr, imp: implantSpecs(l, g.T) }))) }
 
 /* one line per kind, each at its tariff (lines the split by tariff left whole) */
-function splitFullArchByKind(arc){ splitFullArchLines(arc, (l, p, x, add) => { const G = m15Groups(l); Object.keys(G).forEach(k => { const T = G[k];
-  add({ id: String(x.id).slice(0, 36) + '-' + M15_SUF[k], teeth: T, n: T.length, price: m2Only() === 'p' ? 0 : m15Pr(k), imp: implantSpecs(l, T) }) }) }) }
+function splitFullArchByKind(arc){ splitFullArchLines(arc, (l, p, x, add) => { const G = groupTeethByImplantKind(l); Object.keys(G).forEach(k => { const T = G[k];
+  add({ id: String(x.id).slice(0, 36) + '-' + M15_SUF[k], teeth: T, n: T.length, price: getPaperFileOnlyPart() === 'p' ? 0 : getFullArchImplantPrice(k), imp: implantSpecs(l, T) }) }) }) }
 
-function keepFilePrices(arc){ arc.lines = (arc.lines || []).map(x => { const l = formLineOf(x); return l && l.fp != null && l.fp !== '' && m3Nf(l) ? Object.assign({}, x, { fp: l.fp }) : x }) }
+function keepFilePrices(arc){ arc.lines = (arc.lines || []).map(x => { const l = formLineOf(x); return l && l.fp != null && l.fp !== '' && countFailedImplantTeeth(l) ? Object.assign({}, x, { fp: l.fp }) : x }) }
 
 /* rules of the kind; every base has brand and size (unless «فقط پروتز») */
 function fillFullArchBases(arc){
-  arc.only = m2Only();
+  arc.only = getPaperFileOnlyPart();
   arc.lines = (arc.lines || []).map(x => { const l = M2_AX[x.k] && formLineOf(x); if (!l) return x;
-    return Object.assign({}, x, { teeth: l.teeth.slice(), imp: implantSpecs(l, l.teeth), jn: m2Units(l), price: m2Only() === 'i' ? 0 : x.price }) }) }
+    return Object.assign({}, x, { teeth: l.teeth.slice(), imp: implantSpecs(l, l.teeth), jn: countFullArchUnits(l), price: getPaperFileOnlyPart() === 'i' ? 0 : x.price }) }) }
 
 /* re-implants and redone prostheses are free */
 function fillProsthesisLines(arc){ (arc.lines || []).forEach(x => { const l = formLineOf(x); if (!l) return;
@@ -277,7 +277,7 @@ function keepGuideAndScans(arc){
 function fillLineDiscounts(arc){
   syncPaperDiscounts(); const by = {}; A6.lines.forEach(l => by[l.id] = l.ds);
   (arc.lines || []).forEach(x => { const base = String(x.id || '').replace(/-(ir|ko|it|sw|rt)$/, ''); if (by[base] && !x.ds) x.ds = by[base] });
-  if (a8Any()) arc.disc = { c: { m: 'a', v: A6.disc.c.v }, d: { m: 'a', v: A6.disc.d.v } } }
+  if (hasLineDiscounts()) arc.disc = { c: { m: 'a', v: A6.disc.c.v }, d: { m: 'a', v: A6.disc.d.v } } }
 
 /* every implant tooth needs brand and size; a mixed session goes to the server as one line per brand group */
 function splitImplantsByBrand(arc){
@@ -322,7 +322,7 @@ async function refreshAfterAnswer(next, action, payload, opt){
   try {
     if (action === 'get' && payload && payload.id && r && r.data) PL10_GET[payload.id] = r;
     if (action === 'labList' && r && r.m36 && r.m36.stwt) M36.stwt = r.m36.stwt;
-    if (action === 'surgSave' && payload && payload.id) localStorage.removeItem(M31K(payload.id));
+    if (action === 'surgSave' && payload && payload.id) localStorage.removeItem(getOtherTreatmentsDraftKey(payload.id));
     if (action === 'settings' && payload && payload.settings && payload.settings.prices && sentByManager && $('m14Box')) setTimeout(loadShareSettings, 300);
     /* after a note is saved / edited / deleted: refresh every panel of that plan */
     if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op)) { delete PK3.cache[payload.id]; document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s => fillStageNotesPanel(s, true)) }
@@ -359,7 +359,7 @@ async function attachScansToOrder(next, sent, lid){
   const sel = [...UP2.sel], r = await sent;
   if (r && r.ok !== false) {
     UP2.sel.clear(); const bad = [];
-    for (const fid of sel) { try { await next('labFile', { op: 'attach', fid, lid }) } catch (e) { const f = up2F(fid); bad.push((f ? f.name : '') + ': ' + e.message) } }
+    for (const fid of sel) { try { await next('labFile', { op: 'attach', fid, lid }) } catch (e) { const f = findCachedScanFile(fid); bad.push((f ? f.name : '') + ': ' + e.message) } }
     if (bad.length) alertMsg('این اسکن‌ها به سفارش نرفتند:\n' + bad.join('\n')) }
   return r }
 
@@ -370,11 +370,11 @@ async function checkTypedValues(next, action, payload, opt){
   payload = payload || {};
   checkTypedDates(action, payload);
   const unusual = unusualValueQuestion(action, payload);
-  if (unusual && !(await askInDialog(unusual.ask))) throw ux8Bad(unusual.refused);
+  if (unusual && !(await askInDialog(unusual.ask))) throw createInputGuardError(unusual.refused);
   if (action === 'payAdd' && payload.pay && payload.pay.kind === 'chq' && !payload.pid && /^قسط /.test(String(payload.pay.note || '')) && PF && payload.id === PF.id) payload.pid = ('ic-' + payload.id + '-' + payload.pay.due + '-' + payload.pay.amount).slice(0, 60);
   let fp = '';
   if (['finMove', 'expAdd', 'invMove'].includes(action) && payload.sendId) {
-    fp = ux8Fp(action, payload); const earlier = UX8.sid[fp];
+    fp = getRequestFingerprint(action, payload); const earlier = UX8.sid[fp];
     if (earlier && earlier.t > Date.now() - 15 * 60000) payload.sendId = earlier.id; else UX8.sid[fp] = { id: payload.sendId, t: Date.now() } }
   fillOrderChoices(action, payload);
   if (action === 'payAdd' && A6PD && payload.pay && typeof payload.pay === 'object') { payload.pay.day = A6PD; A6PD = ''; A6PDV = '' }
@@ -384,8 +384,8 @@ async function checkTypedValues(next, action, payload, opt){
   return r }
 
 function checkTypedDates(action, payload){
-  if (action === 'finMove' && payload.m) { const m = payload.m, id = UX8_RAW[m.t], raw = id ? (($(id) || {}).value || '').trim() : m.t === 'voucher' ? String((typeof FIN !== 'undefined' && FIN.vday) || '').trim() : ''; if (raw && !m.day) throw ux8Bad('تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۱۵).') }
-  if (action === 'finPayrollSave') { const raw = (($('pr_day') || {}).value || '').trim(); if (raw && !payload.day) throw ux8Bad('تاریخ سند حقوق را درست بنویسید.') } }
+  if (action === 'finMove' && payload.m) { const m = payload.m, id = UX8_RAW[m.t], raw = id ? (($(id) || {}).value || '').trim() : m.t === 'voucher' ? String((typeof FIN !== 'undefined' && FIN.vday) || '').trim() : ''; if (raw && !m.day) throw createInputGuardError('تاریخ را درست بنویسید (مثل ۱۴۰۵/۰۸/۱۵).') }
+  if (action === 'finPayrollSave') { const raw = (($('pr_day') || {}).value || '').trim(); if (raw && !payload.day) throw createInputGuardError('تاریخ سند حقوق را درست بنویسید.') } }
 
 /* → { ask: the question, refused: the message when the answer is no }, or null */
 function unusualValueQuestion(action, payload){
@@ -408,7 +408,7 @@ function fillOrderChoices(action, payload){ try {
 function askRefundBacking(next, action, payload, opt){
   if (action !== 'paySet') return next(action, payload, opt);
   return sendOrAsk(p => next(action, p, opt), payload, /^FX7RF\|(\d+)\|([\s\S]*)$/, async m => {
-    if (!(await uxConfirm(m[2], 'ادامه', true, 'این پرداخت پشتوانه‌ی استرداد است'))) throw new Error('تغییری ثبت نشد.');
+    if (!(await confirmInDialog(m[2], 'ادامه', true, 'این پرداخت پشتوانه‌ی استرداد است'))) throw new Error('تغییری ثبت نشد.');
     return { rfAck: 1 } }) }
 
 /* reception / consultant record a prosthesis step in a doctor's name; a delivery without lab work is confirmed */
@@ -431,7 +431,7 @@ async function askNameOrForce(next, action, payload, opt){
       return await api(action, p, opt) }
     m = /^FORCE\|([\s\S]*)$/.exec(s);
     if (m) {
-      const go = await uxConfirm(m[1], 'بله، نوبت ثبت شود', false, 'هشدار نوبت جراحی'); if (!go) throw new Error('نوبت ثبت نشد.');
+      const go = await confirmInDialog(m[1], 'بله، نوبت ثبت شود', false, 'هشدار نوبت جراحی'); if (!go) throw new Error('نوبت ثبت نشد.');
       return await next(action, Object.assign({}, payload, { force: 1 }), opt) }
     throw e } }
 

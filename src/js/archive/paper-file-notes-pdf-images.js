@@ -5,7 +5,7 @@ const A10T = { surg: 'جراح', unc: 'پزشک آنکاوری', pros: 'پزشک
 /* (1) PDF → page images */
 let A10PDF = null;
 function loadPdfReader() { if (!A10PDF) A10PDF = import(new URL('pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', location.href).href; return m }).catch(e => { A10PDF = null; throw new Error('خواننده‌ی PDF بارگذاری نشد؛ صفحه را یک بار تازه کنید.') }); return A10PDF }
-const a10IsPdf = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
+const isPdfUpload = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
 async function convertPdfToImages(file, max, msg) { const lib = await loadPdfReader(); let doc;
   try { doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise } catch (e) { throw new Error((file.name || 'PDF') + ': ' + (/password/i.test(e && e.name || '') ? 'این PDF رمز دارد؛ بدون رمز ذخیره کنید.' : 'این PDF خوانده نشد.')) }
   const N = Math.min(doc.numPages, A10_MAXP), base = String(file.name || 'گرافی').replace(/\.pdf$/i, ''), out = [];
@@ -15,30 +15,30 @@ async function convertPdfToImages(file, max, msg) { const lib = await loadPdfRea
       out.push(new File([blob], `${base}${N > 1 ? ' — ص' + i : ''}.jpg`, { type: 'image/jpeg' })) } } finally { try { doc.destroy() } catch (e) { } }
   return { files: out, more: doc.numPages > N ? doc.numPages : 0 } }
 async function expandPdfFiles(files, max, msg, all) { const out = []; let more = 0;
-  for (const f of files) { if (a10IsPdf(f) && (all || f.size > 1.4e6)) { const r = await convertPdfToImages(f, max, msg); out.push(...r.files); if (r.more) more = Math.max(more, r.more) } else out.push(f) }
+  for (const f of files) { if (isPdfUpload(f) && (all || f.size > 1.4e6)) { const r = await convertPdfToImages(f, max, msg); out.push(...r.files); if (r.more) more = Math.max(more, r.more) } else out.push(f) }
   if (more) alertMsg(`فقط ${fa(A10_MAXP)} صفحه‌ی اول PDF (از ${fa(more)} صفحه) ذخیره شد.`);
   return out }
 /* radiographs in the paper-file form: every PDF becomes images (zoom works); patient-file images: only PDFs too big to keep */
 
 
 /* (2) cost table: one row per implant brand group, at that group's tariff */
-const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sgd' ? ' (' + A9.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: num(l.n), p: num(l.price), a: calcPaperLineGross(l) }];
+const buildLineCostRows = l => { if (l.k !== 'imp') return [{ lab: paperFileLineLabel(l) + (l.k === 'sgd' ? ' (' + A9.scan[l.scan || 'U'] + ')' : '') + (l.teeth && l.teeth.length ? ' — ' + toothTxt(l.teeth) : ''), n: num(l.n), p: num(l.price), a: calcPaperLineGross(l) }];
   const G = arbGroups(l), ks = Object.keys(G).sort((a, b) => (ARB_GO.indexOf(a) + 1 || 99) - (ARB_GO.indexOf(b) + 1 || 99));
-  if (!ks.length) return [{ lab: a6Lab(l), n: 0, p: 0, a: 0 }];
+  if (!ks.length) return [{ lab: paperFileLineLabel(l), n: 0, p: 0, a: 0 }];
   return ks.map(g => { const t = G[g], br = [...new Set(t.map(k => ((l.imp || {})[k] || {}).b).filter(Boolean))], p = g ? arbPr(l, g) : 0;
-    return { lab: a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
+    return { lab: paperFileLineLabel(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
 
 /* (3) a doctor change refreshes the table at once */
 __onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { refreshPaperFileMoney() } catch (x) { } }, 0) }));});
 /* (4) pontic + uncover: «پزشک کلینیک» only */
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
-const a10Nm = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+const normalizeDoctorName = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 
 
 /* (5) notes for the next departments, at the end of the form */
-function cleanPaperNotes(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]), day: m.day || '', dayJ: m.dayJ != null ? m.dayJ : nt2Day(m.day), by: String(m.by || '').trim() })).filter(m => m.t) }
+function cleanPaperNotes(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]), day: m.day || '', dayJ: m.dayJ != null ? m.dayJ : formatNoteDay(m.day), by: String(m.by || '').trim() })).filter(m => m.t) }
 function paperNotesFormHtml() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msgs.length ? A6.msgs : [{ t: '', to: [], dayJ: '', by: '' }];
-  return `<div class="grp a10m" id="a10Msg"><span>توضیحات (تاریخ، نویسنده و گیرنده)</span>${nt2DL()}${M.map((m, i) => `<div class="a10i"><div class="nt2r"><label class="f">تاریخ *<input data-a10d="${i}" value="${esc(m.dayJ != null ? m.dayJ : nt2Day(m.day))}" placeholder="مثلاً ${esc(jDay(tDay()))}" autocomplete="off"></label><label class="f">نویسنده *<input data-a10b="${i}" list="nt2Names" value="${esc(m.by || '')}" placeholder="نام نویسنده" maxlength="60" autocomplete="off"></label></div>
+  return `<div class="grp a10m" id="a10Msg"><span>توضیحات (تاریخ، نویسنده و گیرنده)</span>${noteWriterDatalistHtml()}${M.map((m, i) => `<div class="a10i"><div class="nt2r"><label class="f">تاریخ *<input data-a10d="${i}" value="${esc(m.dayJ != null ? m.dayJ : formatNoteDay(m.day))}" placeholder="مثلاً ${esc(jDay(tDay()))}" autocomplete="off"></label><label class="f">نویسنده *<input data-a10b="${i}" list="nt2Names" value="${esc(m.by || '')}" placeholder="نام نویسنده" maxlength="60" autocomplete="off"></label></div>
     <textarea data-a10t="${i}" rows="2" maxlength="1000" placeholder="متن توضیح…">${esc(m.t || '')}</textarea>
     <div class="chips" role="group" aria-label="برای کدام بخش"><small class="nt2l">برای:</small>${Object.keys(A10T).map(k => `<button type="button" class="chip" data-a10to="${k}" data-a10i="${i}" aria-pressed="${(m.to || []).includes(k)}">${A10T[k]}</button>`).join('')}${M.length > 1 ? `<button type="button" class="chip a10x" data-a10x="${i}">حذف</button>` : ''}</div></div>`).join('')}
     <div class="btns"><button type="button" class="btn sm ghost" id="a10Add">+ توضیح دیگر</button></div></div>` }
@@ -51,6 +51,6 @@ document.addEventListener('input', e => { const t = e.target; if (!t || !t.datas
 /* where the notes show */
 function paperNotesBoxHtml(M, keys, cls) { const L = cleanPaperNotes(M).filter(m => m.to.some(k => keys.includes(k))); if (!L.length) return '';
   return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>${m.day ? esc(jDay(m.day)) + ' · ' : ''}${m.by ? 'نویسنده: ' + esc(m.by) + ' · ' : ''}برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
-const a10Of = d => (((d || {}).arc || {}).msgs) || [];
+const getPaperFileNotes = d => (((d || {}).arc || {}).msgs) || [];
 /* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const A10_TP = [['arc_unc', 'آنکاوری · هر واحد', 0], ['arc_heal', 'بستن هیلینگ · هر واحد', 0], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

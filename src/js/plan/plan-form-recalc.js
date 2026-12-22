@@ -33,7 +33,7 @@ function showPayOptionFields(p){
 /* «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice: say so under the crown row */
 function showCrownSumWithoutImplantTeeth(){
   if(SURG)return;
-  const pv={s:AS()},d=duplicateCrownTeeth(pv),el=document.getElementById('calc_crw');
+  const pv={s:getActiveSections()},d=duplicateCrownTeeth(pv),el=document.getElementById('calc_crw');
   if(!el||!d.length)return;
   const s=pv.s.crw,q=qty(s,SEC.crw),n=Math.max(0,q-d.length),u=num(s.price);
   el.innerHTML=(n?`${fa(n)} واحد × ${fa(u)} = <b>${fa(n*u)}</b><br>`:'')+`<span class="note">${esc(toothTxt(d))}: ایمپلنت همین طرح است و روکشش در «پایه ایمپلنت» حساب شده؛ دوباره حساب نشد.</span>`}
@@ -41,7 +41,7 @@ function showCrownSumWithoutImplantTeeth(){
 /* keep the amounts of the general discount and of the surgical guide in the plan's payment data */
 function storeDiscountAndGuideAmounts(){
   if(!F||!F.pay)return;
-  const T=totals({s:AS(),brand:F.brand,pay:F.pay});
+  const T=totals({s:getActiveSections(),brand:F.brand,pay:F.pay});
   F.pay.gdAmt=T.gd?String(T.gd.d):'';F.pay.gdS=T.gd?String(T.gd.dS):'';F.pay.gdP=T.gd?String(T.gd.dP):'';
   F.pay.sgdAmt=T.sgd?String(T.sgd.amt):''}
 
@@ -51,14 +51,14 @@ function showUncoverNotes(){
   M11_UX.forEach(id=>{
     const el=document.getElementById('calc_'+id);if(!el)return;
     el.querySelectorAll('.m11unc').forEach(z=>z.remove());
-    const t=m11UncTxt({s:AS(),pay:F.pay},SEC[id]);
+    const t=formatImplantUncoverCost({s:getActiveSections(),pay:F.pay},SEC[id]);
     if(t)el.insertAdjacentHTML('beforeend',`<div class="m11unc">${esc(t)}</div>`)})}
 
 /* after every change of the plan form: sums, totals, payment part and the local draft */
 function recalc(){
-  try{if(F&&F.h)pl11MarkAll(F)}catch(e){}
+  try{if(F&&F.h)markRecordImplantOnly(F)}catch(e){}
   if(SURG)setTimeout(updateNeededTeeth,0);
-  const pv={s:AS(),brand:F.brand,pay:F.pay};
+  const pv={s:getActiveSections(),brand:F.brand,pay:F.pay};
   showRowSums(pv);
   if(!(CUR===2&&F.alt.mode==='text'))showPlanTotals(pv);
   try{cashNoteRender()}catch(e){}

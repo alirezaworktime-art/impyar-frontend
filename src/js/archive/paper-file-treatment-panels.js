@@ -26,4 +26,4 @@ function panelTariffNote(k,h){
 function paperTreatmentGroupHTML(g){const K=A6CAT.filter(x=>x.g===g);
   return `<section class="card a6p a6grp" data-a6p="${g}"><h3>${esc(A6G[g])}</h3><div class="chips" role="group" aria-label="${esc(A6G[g])}">${K.map(x=>{const n=A6.lines.filter(l=>l.k===x.k).length;return `<button type="button" class="chip" data-a6lv="${x.k}" aria-pressed="${A6.op.has(x.k)}">${esc(x.t)}${n?' ✓':''}</button>`}).join('')}</div>
    ${K.filter(x=>A6.op.has(x.k)).map(x=>paperTreatmentPanelHTML(x.k)).join('')}</section>`}
-const a6Money0=()=>['staff','consultant','accountant','manager'].includes(ROLE);
+const canSeePaperFileMoney=()=>['staff','consultant','accountant','manager'].includes(ROLE);

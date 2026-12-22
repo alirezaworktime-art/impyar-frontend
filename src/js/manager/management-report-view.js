@@ -24,9 +24,9 @@ function showReportsOrDashboard(){const v=$('viewDash');if(!v||v.hidden)return;c
   $('dPer').hidden=on;$('dBody').hidden=on;$('dAt').hidden=on;B.hidden=!on;const h=v.querySelector('.dhead h2');if(h)h.textContent=on?'گزارش‌های مدیریتی':'داشبورد مدیریت';if(on)renderManagementReports()}
 function managementReportMonths(from,to){return jalaliMonthsBetween(from,to)}
 /* days → Jalali months (all months of the range, empty ones included) */
-function groupRowsByMonth(rows,from,to,fields){const M={};rows.forEach(r=>{const k=i2Mon(r.day),x=M[k]||(M[k]={mon:k});fields.forEach(f=>{x[f]=(x[f]||0)+(Number(r[f])||0)})});
+function groupRowsByMonth(rows,from,to,fields){const M={};rows.forEach(r=>{const k=getJalaliMonthKey(r.day),x=M[k]||(M[k]={mon:k});fields.forEach(f=>{x[f]=(x[f]||0)+(Number(r[f])||0)})});
   return managementReportMonths(from,to).map(m=>Object.assign({mon:m.k},Object.fromEntries(fields.map(f=>[f,0])),M[m.k]||{}))}
-const cMon=()=>({k:'mon',l:'ماه',v:r=>i2MonL(r.mon)});
+const cMon=()=>({k:'mon',l:'ماه',v:r=>formatJalaliMonthKey(r.mon)});
 function managementFilterHtml(d){const f=MRS.f,p=MRS.p,H=[];
   if(d.rg==='r'){const r=MRS.per;H.push(`<div class="i2dates"><label class="f">از<input id="mrFrom" inputmode="numeric" value="${esc(jDay(r.from))}"></label><label class="f">تا<input id="mrTo" inputmode="numeric" value="${esc(jDay(r.to))}"></label>
     <span class="chips">${I2PRE.map(([k,l])=>`<button type="button" class="chip" data-mrpre="${k}" aria-pressed="${MRS.pk===k}">${l}</button>`).join('')}<button type="button" class="chip" data-mrpre="c" aria-pressed="${MRS.pk==='c'}">دلخواه از / تا</button></span></div>`)}

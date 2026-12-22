@@ -5,13 +5,13 @@ const FX_PATH={fix:['heal','impr','lab','rabt','frame','tryin','deliv'],tmp1:['t
 function paperFileStageOptions(t,cur){const P=FX_PATH[t]||FX_PATH.fix,O=[];if(P.includes('heal')){O.push(['unc','منتظر آنکاوری']);O.push(['imprw','منتظر قالب‌گیری'])}
   P.filter(s=>s!=='heal'&&s!=='tmpd'&&s!=='tmpx').forEach(s=>{if(!O.some(o=>o[0]===s))O.push([s,'مرحله‌ی «'+(FX_PSL[s]||s)+'»'])});
   return O.map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('')}
-const fxFdi=k=>{const m=/^(UR|UL|LL|LR)([1-8])/.exec(k||'');return m?String({UR:1,UL:2,LL:3,LR:4}[m[1]]*10+Number(m[2])):''};
-const fxKey=v=>{const n=Number(toEn(String(v||'')).replace(/\D/g,''));const q=Math.floor(n/10),i=n%10;return q>=1&&q<=4&&i>=1&&i<=8?({1:'UR',2:'UL',3:'LL',4:'LR'}[q])+i:''};
-function paperFileImplantRowHTML(x,i){const dl=x.dayJ!==undefined?x.dayJ:(x.day?jDay(x.day):''),tv=x.tRaw!==undefined?x.tRaw:faD(fxFdi(x.t));return `<div class="fximp" data-fxi="${i}"><label>دندان<input data-k="t" inputmode="numeric" maxlength="2" placeholder="۳۶" value="${esc(tv)}"></label>
+const toothKeyToFdi=k=>{const m=/^(UR|UL|LL|LR)([1-8])/.exec(k||'');return m?String({UR:1,UL:2,LL:3,LR:4}[m[1]]*10+Number(m[2])):''};
+const fdiToToothKey=v=>{const n=Number(toEn(String(v||'')).replace(/\D/g,''));const q=Math.floor(n/10),i=n%10;return q>=1&&q<=4&&i>=1&&i<=8?({1:'UR',2:'UL',3:'LL',4:'LR'}[q])+i:''};
+function paperFileImplantRowHTML(x,i){const dl=x.dayJ!==undefined?x.dayJ:(x.day?jDay(x.day):''),tv=x.tRaw!==undefined?x.tRaw:faD(toothKeyToFdi(x.t));return `<div class="fximp" data-fxi="${i}"><label>دندان<input data-k="t" inputmode="numeric" maxlength="2" placeholder="۳۶" value="${esc(tv)}"></label>
   <label>برند<input data-k="b" list="fxBrands" value="${esc(x.b||'')}"></label><label>قطر<input data-k="d" inputmode="decimal" value="${esc(x.d||'')}"></label><label>طول<input data-k="l" inputmode="decimal" value="${esc(x.l||'')}"></label>
   <label>تاریخ جراحی<input data-k="day" placeholder="۱۴۰۲/۰۵/۱۰" value="${esc(dl)}"></label><label>جراح<input data-k="by" list="fxDocs" value="${esc(x.by||'')}"></label><button class="btn sm ghost x" type="button" data-fxirm="${i}" aria-label="حذف این ایمپلنت">✕</button></div>`}
 function readPaperFileForm(){const g=id=>($(id)||{}).value||'';const A=FXA;A.name=g('fxa_name').trim();A.phone=toEn(g('fxa_phone')).trim();A.nid=toEn(g('fxa_nid')).trim();A.age=toEn(g('fxa_age')).trim();A.city=g('fxa_city').trim();A.doc=g('fxa_doc').trim();A.file=toEn(g('fxa_file')).trim();A.dayJ=g('fxa_day').trim();A.other=g('fxa_other');A.note=g('fxa_note');A.type=g('fxa_type')||A.type||'fix';A.stage=g('fxa_stage')||A.stage;A.dueJ=g('fxa_due').trim();
-  A.imps=[...document.querySelectorAll('#fxArcSheet .fximp')].map(r=>{const v=k=>(r.querySelector('[data-k="'+k+'"]')||{}).value||'';return {t:fxKey(v('t')),tRaw:v('t'),b:v('b').trim(),d:toEn(v('d')).trim(),l:toEn(v('l')).trim(),dayJ:v('day').trim(),day:parseJalaliDate(v('day')),by:v('by').trim()}});A.visits=readPaperVisits();return A}
+  A.imps=[...document.querySelectorAll('#fxArcSheet .fximp')].map(r=>{const v=k=>(r.querySelector('[data-k="'+k+'"]')||{}).value||'';return {t:fdiToToothKey(v('t')),tRaw:v('t'),b:v('b').trim(),d:toEn(v('d')).trim(),l:toEn(v('l')).trim(),dayJ:v('day').trim(),day:parseJalaliDate(v('day')),by:v('by').trim()}});A.visits=readPaperVisits();return A}
 function renderPaperFileForm(){
   if(SURG&&SURG.arc)return renderPaperSurgeryDetails();
   const A=FXA,br=[...new Set((SET.catalog||[]).map(c=>c.b).filter(Boolean))],docs=SET.docs||[];
@@ -46,10 +46,10 @@ async function savePaperFile(btn){const A=readPaperFileForm(),m=$('fxaMsg'),err=
   const day=A.dayJ?parseJalaliDate(A.dayJ):'';if(A.dayJ&&!day)return err('تاریخ اولین مراجعه درست نیست.');const due=A.dueJ?parseJalaliDate(A.dueJ):'';if(A.dueJ&&!due)return err('تاریخ پیگیری درست نیست.');const bv=(A.visits||[]).find(x=>(x.dayJ||x.svc||x.cost||x.paid||x.note||x.teeth)&&!x.day);if(bv)return err('تاریخ هر مراجعه را درست وارد کنید'+(bv.dayJ?' («'+bv.dayJ+'»)':'')+'.');if((A.visits||[]).some(x=>x.day&&x.day>tDay()))return err('تاریخ مراجعه نمی‌تواند بعد از امروز باشد.');
   const arc={name:A.name,phone:A.phone,nid:A.nid,age:A.age,city:A.city,doc:A.doc,file:A.file,day,other:A.other,note:A.note,open:!!A.open,type:A.type,stage:A.stage,due,
     visits:(A.visits||[]).filter(x=>x.day).map(x=>({day:x.day,svc:x.svc,teeth:x.teeth,doc:x.doc,cost:x.cost,paid:x.paid,method:x.method,no:x.no,note:x.note})),imps:A.imps.filter(x=>x.t).map(x=>{const c=(SET.catalog||[]).find(c=>c.b===x.b);return {t:x.t,b:x.b,sys:c?c.sys||'':'',g:c?c.g||'':'',d:x.d,l:x.l,day:x.day,by:x.by}})};
-  btn.disabled=true;try{const r=await api('fxArc',{id:A.id||'',arc,by:fxBy()},{timeout:20000});closeHtmlSheet('fxArcSheet');toast(A.id?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی کاغذی ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
+  btn.disabled=true;try{const r=await api('fxArc',{id:A.id||'',arc,by:getRecorderName()},{timeout:20000});closeHtmlSheet('fxArcSheet');toast(A.id?'اطلاعات بایگانی ذخیره شد.':'پرونده‌ی کاغذی ثبت شد؛ اسکن پرونده را در «تصاویر» اضافه کنید.');
     FXA=null;try{loadList()}catch(e){}pollQueue(true);openPatientFile(r.id,arc.name,A.id?'tl':'img')}catch(e){err(e.message)}finally{btn.disabled=false}}
 function renderPaperFileBar(){const el=$('fxArcBar');if(!el)return;const n=(ARCHIVE||[]).filter(d=>d.arc).length;
-  el.innerHTML=(fxCanFile()?'<button class="btn fx2big" type="button" id="fxArcNew"><b>+ افزودن پرونده‌ی جا مانده</b><small>بیماران قبلی و پرونده‌های کاغذی — همه‌ی اطلاعات، درمان‌ها و پرداخت‌ها به تفکیک تاریخ</small></button>':'')+`<button class="chip" type="button" id="fxArcOnly" aria-pressed="${FXARC}">فقط پرونده‌های جا مانده / کاغذی (${fa(n)})</button>`}
+  el.innerHTML=(canEditPaperFiles()?'<button class="btn fx2big" type="button" id="fxArcNew"><b>+ افزودن پرونده‌ی جا مانده</b><small>بیماران قبلی و پرونده‌های کاغذی — همه‌ی اطلاعات، درمان‌ها و پرداخت‌ها به تفکیک تاریخ</small></button>':'')+`<button class="chip" type="button" id="fxArcOnly" aria-pressed="${FXARC}">فقط پرونده‌های جا مانده / کاغذی (${fa(n)})</button>`}
 /* The archived paper file, shown inside the patient's file. */
 function paperFileInfoHTML(id,j){const d=j.data||{},a=d.arc;
   let h=!a?'':a.v6?archivedTreatmentsHTML(id,d,a):paperFileHTML(id,d,a);
@@ -59,19 +59,19 @@ function paperFileInfoHTML(id,j){const d=j.data||{},a=d.arc;
   if(X.length&&typeof h==='string'){const i=h.indexOf('<table');const box=`<div class="m30sub">${X.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;h=i>=0?h.slice(0,i)+box+h.slice(i):h+box}}catch(e){}return h}
 
 // Files archived with priced treatment lines.
-function archivedTreatmentsHTML(id,d,a){const h=d.h||{},mo=a6Money0()&&a.cost!=null,can=['staff','consultant','accountant'].includes(ROLE);
+function archivedTreatmentsHTML(id,d,a){const h=d.h||{},mo=canSeePaperFileMoney()&&a.cost!=null,can=['staff','consultant','accountant'].includes(ROLE);
   const L=(a.lines||[]).slice().sort((x,y)=>String(x.day).localeCompare(String(y.day)));
   return `<div class="fxarcinfo a6info"><b>پرونده‌ی کاغذی (بایگانی)</b>${h.pfile?' · شماره‌ی کاغذی '+esc(faD(h.pfile)):''}${a.day?' · اولین درمان '+esc(jDay(a.day)):''}
-   <table class="fx2vt"><thead><tr><th>تاریخ</th><th>درمان</th><th>دندان / تعداد</th><th>پزشک</th>${mo?'<th>تعرفه</th><th>مبلغ</th>':''}</tr></thead><tbody>${L.map(l=>`<tr><td>${esc(jDay(l.day))}</td><td>${esc(a6Lab(l))}${l.k==='imp'||l.k==='sub'||l.k==='reimp'?paperImplantBrandText(l,1):''}</td><td>${l.teeth&&l.teeth.length?esc(toothTxt(l.teeth)):fa(l.n)}</td><td>${esc(l.doc||'')}</td>${mo?`<td>${fa(l.price||0)}</td><td>${fa(l.amt||0)}</td>`:''}</tr>`).join('')}</tbody>
+   <table class="fx2vt"><thead><tr><th>تاریخ</th><th>درمان</th><th>دندان / تعداد</th><th>پزشک</th>${mo?'<th>تعرفه</th><th>مبلغ</th>':''}</tr></thead><tbody>${L.map(l=>`<tr><td>${esc(jDay(l.day))}</td><td>${esc(paperFileLineLabel(l))}${l.k==='imp'||l.k==='sub'||l.k==='reimp'?paperImplantBrandText(l,1):''}</td><td>${l.teeth&&l.teeth.length?esc(toothTxt(l.teeth)):fa(l.n)}</td><td>${esc(l.doc||'')}</td>${mo?`<td>${fa(l.price||0)}</td><td>${fa(l.amt||0)}</td>`:''}</tr>`).join('')}</tbody>
    ${mo?`<tfoot><tr><td colspan="5">هزینه‌ی کل${a.dc||a.dd?' · تخفیف کلینیک '+fa(a.dc)+' / پزشک '+fa(a.dd)+' · پس از تخفیف '+fa(a.net):''}${a.imp?' · تسویه‌ی قبلی طبق پرونده '+fa(a.imp):''}${a.settled?' · حساب تسویه است':''}</td><td>${fa(a.cost)}</td></tr></tfoot>`:''}</table>
    ${(L.find(l=>l.sut)||{}).sut?'<p>بخیه: '+esc(A6SUT[(L.find(l=>l.sut)||{}).sut]||'')+'</p>':''}${a.other?'<p>درمان‌های دیگر: '+esc(a.other)+'</p>':''}${a.note?'<p>توضیح: '+esc(a.note)+'</p>':''}
-   <small>ثبت ${esc(jt(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(jt(a.upd))+(a.updBy?' · '+esc(a.updBy):''):''}</small>${can?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش پرونده‌ی جا مانده</button>`:''}</div>`}
+   <small>ثبت ${esc(formatJalaliDateTime(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(formatJalaliDateTime(a.upd))+(a.updBy?' · '+esc(a.updBy):''):''}</small>${can?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش پرونده‌ی جا مانده</button>`:''}</div>`}
 
 // Files archived in the first form: implants and a list of visits.
 function paperFileHTML(id,d,a){const I=(a.imps||[]).map(x=>toothTxt([x.t])+' '+[x.b,x.d&&x.l?x.d+'×'+x.l:'',x.day?jDay(x.day):'',x.by].filter(Boolean).join(' · '));
   return `<div class="fxarcinfo"><b>پرونده‌ی کاغذی (بایگانی)</b>${(d.h||{}).file?' · شماره '+esc(faD(d.h.file)):''}${a.day?' · اولین مراجعه '+esc(jDay(a.day)):''}
    ${I.length?'<p>ایمپلنت‌ها: '+esc(I.join(' | '))+'</p>':''}${a.other?'<p>درمان‌های دیگر: '+esc(a.other)+'</p>':''}${a.note?'<p>توضیح: '+esc(a.note)+'</p>':''}${(a.visits||[]).length?paperVisitsHTML(a.visits):''}
-   <small>ثبت ${esc(jt(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(jt(a.upd)):''}</small>${fxCanFile()?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش اطلاعات بایگانی</button>`:''}</div>`}
+   <small>ثبت ${esc(formatJalaliDateTime(a.at))}${a.by?' · '+esc(a.by):''}${a.upd?' · ویرایش '+esc(formatJalaliDateTime(a.upd)):''}</small>${canEditPaperFiles()?` <button class="btn sm ghost" type="button" data-fxarced="${esc(id)}">ویرایش اطلاعات بایگانی</button>`:''}</div>`}
 
 function paperVisitsHTML(V){
   const mo=['staff','consultant','manager','accountant'].includes(ROLE);

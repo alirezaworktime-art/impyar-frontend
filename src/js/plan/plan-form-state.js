@@ -10,9 +10,9 @@ let F=firstBlankForm();
 let CUR=1; // which plan is on screen (1 or 2)
 let ARCHIVE=[];
 let dirty=false;
-const PV=(r,n)=>({s:n>=2?(((r.sx||[])[n-2])||r.s2||r.s):r.s,brand:r.brand,pay:r.pay});   // plan view used by calc + PDF
+const getPlanView=(r,n)=>({s:n>=2?(((r.sx||[])[n-2])||r.s2||r.s):r.s,brand:r.brand,pay:r.pay});   // plan view used by calc + PDF
 let SURG=null; // surgery-day session being filled (sections + implants); null outside the surgery view
-const AS=()=>SURG?SURG.s:(CUR>=2&&F.sx&&F.sx[CUR-2]?F.sx[CUR-2]:F.s);                              // sections of the plan on screen
+const getActiveSections=()=>SURG?SURG.s:(CUR>=2&&F.sx&&F.sx[CUR-2]?F.sx[CUR-2]:F.s);                              // sections of the plan on screen
 
 /* ---------- calc ---------- */
 const isTooth=k=>/^[UL][RL]\d$/.test(k);

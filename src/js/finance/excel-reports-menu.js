@@ -18,7 +18,7 @@ FREND.xl=async B=>{const p=FIN.per.xl||(FIN.per.xl=financePeriodRange('m'));cons
 /* ---------- xl3: «دفتر اکسل» — the accountant's menu with the Excel's sheets, the form «1», day works, tariffs ---------- */
 const XLSEC=[['xform','فرم ثبت (۱)'],['xs2','پرونده‌ها (۲)'],['xdocs','محاسبات پزشکان'],['xpats','محاسبات بیماران'],['xbank','بانک · بیماران'],['xl','گزارش‌ها و آرشیو ایمپلنت'],['xinfo','اطلاعات ایمپلنت'],['xtp','تعرفه‌ی بیماران'],['xtd','تعرفه‌ی پزشکان']];
 const XL_LITE=()=>ROLE==='staff'||ROLE==='consultant'||ROLE==='surgery';
-const xlSecName=k=>((XLSEC.find(x=>x[0]===k)||FSEC.find(x=>x[0]===k)||['',''])[1]);
-const xlIsImp=l=>/\| دندان /.test(l.why||'');
+const getExcelSectionName=k=>((XLSEC.find(x=>x[0]===k)||FSEC.find(x=>x[0]===k)||['',''])[1]);
+const isImplantShareLine=l=>/\| دندان /.test(l.why||'');
 function excelBookMenuHTML(){const b=([k,l])=>`<button type="button" class="fnb" data-fsec="${k}" aria-current="${FIN.sec===k}">${l}</button>`;
   return `<div class="fng">دفتر اکسل</div>${XLSEC.map(b).join('')}<details class="fnadv"${FSEC.some(x=>x[0]===FIN.sec)&&FIN.sec!=='xl'?' open':''}><summary>پیشرفته · حسابداری کامل</summary>${FSEC.filter(x=>x[0]!=='xl').map(b).join('')}</details>`}

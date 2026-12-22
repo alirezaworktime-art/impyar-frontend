@@ -5,7 +5,7 @@ function priceLines(r,x){
   /* a chosen anesthesia / sedation shows its own tariff; everything else gets the left-to-right line */
   try{const kind=x.id==='anes'&&(x.items||[]).find(i=>itemQty(r.s[x.id],i));L=kind?anesthesiaPriceLines(r,x,kind,L):formatPlanPriceLines(r,x,L)}catch(e){}
   /* uncover line (owner, 2026-11-11) */
-  try{const t=m11UncTxt(r,x);if(t&&Array.isArray(L))L.unshift({t,c:'#444',s:16})}catch(e){}
+  try{const t=formatImplantUncoverCost(r,x);if(t&&Array.isArray(L))L.unshift({t,c:'#444',s:16})}catch(e){}
   L=specialImplantLines(r,x,L);
   L=temporaryProsthesisLines(r,x,L);
   return zygomaImplantLines(r,x,L)}
@@ -42,7 +42,7 @@ function specialImplantLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArray(L)&&r&
   return L}
 
 /* PMMA / Essix / denture lines (owner, 2026-11-17) */
-function temporaryProsthesisLines(r,x,L){try{if(x&&x.id==='tmp'&&r&&r.s&&m43dNewm(r.s.tmp)){const c=M43D.sync(r.s.tmp),P=M43D.parts(c);L=[];
+function temporaryProsthesisLines(r,x,L){try{if(x&&x.id==='tmp'&&r&&r.s&&usesNewTemporaryTariff(r.s.tmp)){const c=M43D.sync(r.s.tmp),P=M43D.parts(c);L=[];
     P.forEach(a=>{if(a[1])L.push({t:`${a[2]}: ${M43D.LRM}${fa(a[0])} ${a[3]} × ${fa(a[1])}`,c:'#444',s:17})});if(c.sum)L.push({t:fa(c.sum),b:1});
     shrinkToPriceColumn(L)}}catch(e){console.error('m43d pdf',e)}
   return L}
@@ -52,7 +52,7 @@ function zygomaImplantLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArray(L)&&r&&
     const q=qty(s,x),N=rt.m55.n+((rt.m43||{}).n||0),LRM='\u200e';let last=-1;
     L=L.filter(o=>!(typeof o.t==='string'&&o.t.startsWith('خاص: '))).map((o,i)=>{const b=BRANDS.find(b=>typeof o.t==='string'&&o.t.startsWith(b.n+': '));if(!b)return o;return Object.assign({},o,{t:`${b.n}: ${LRM}${fa(Math.max(0,q-N))} × ${fa(num(s.bp[b.k]))} + خاص = ${fa(rt.brand[b.k])}`,_b:1})});
     L.forEach((o,i)=>{if(o._b)last=i});
-    if(last>=0){L.splice(last+1,0,...m55Parts(s,rt).map(t=>({t:'خاص: '+LRM+t,c:'#444',s:16})));shrinkToPriceColumn(L)}
+    if(last>=0){L.splice(last+1,0,...listSpecialImplantPriceParts(s,rt).map(t=>({t:'خاص: '+LRM+t,c:'#444',s:16})));shrinkToPriceColumn(L)}
     L.forEach(o=>delete o._b)}}catch(e){console.error('m55a pdf',e)}
   return L}
 

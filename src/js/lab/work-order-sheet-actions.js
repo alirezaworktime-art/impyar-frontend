@@ -38,7 +38,7 @@ function openWorkOrderPenPad(){const H=LO.h9;let ov=$('h9Pad');if(ov)ov.remove()
   requestAnimationFrame(size);window.addEventListener('resize',size,{once:true})}
 /* prosthesis session: patient summary = name, surgeon, surgery date, medical history, implant brand(s); the rest is the sheet */
 function prosthesisSummaryHTML(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},ses=((j.surg||{}).sessions||[]),ms=medShort(r.med),br=listPatientImplantBrands(j);
-  const surgeons=[...new Set(ses.map(s=>s.by).filter(Boolean))],days=[...new Set(ses.map(s=>s.jalali||jd(s.at||s.savedAt)).filter(Boolean))];if(!days.length&&(j.surg||{}).lastDay)days.push(jDay((j.surg||{}).lastDay));
+  const surgeons=[...new Set(ses.map(s=>s.by).filter(Boolean))],days=[...new Set(ses.map(s=>s.jalali||formatJalaliDate(s.at||s.savedAt)).filter(Boolean))];if(!days.length&&(j.surg||{}).lastDay)days.push(jDay((j.surg||{}).lastDay));
   const kv=[['نام بیمار',h.name||'—'],['پزشک جراح',surgeons.join('، ')||(h.pOnly?'جای دیگر':'—')],['تاریخ جراحی',days.join('، ')||(h.pOnly?'جای دیگر':'—')],['برند ایمپلنت',br.join('، ')||(h.pOnly?'ایمپلنت در جای دیگر':'—')]];
   return `<section class="l4info h9sum"><div class="l2info">${kv.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="meta"><b>سابقه‌ی پزشکی:</b> ${ms?`<span class="late">${esc(ms)}</span>`:'مورد خاصی ثبت نشده'}</div></section>`}

@@ -2,7 +2,7 @@
    «تمام‌کرده‌ام». No side menu, no lists of other orders, no search over the lab, no money. The server enforces the same limits. ---------- */
 (function(){
 /* the state (M40), the tiles (M40T) and loadMyDoneLabSteps are in js/lab/lab-order-badges-and-notices.js */
-const plain=m40Plain;
+const plain=isPlainLabWorker;
 const load=loadMyDoneLabSteps;
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m40tile],[data-m40old]');if(!t)return;
   if(t.dataset.m40old){load(0);return}

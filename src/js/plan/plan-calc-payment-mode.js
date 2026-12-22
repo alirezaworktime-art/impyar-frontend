@@ -6,7 +6,7 @@ SEC.anes.items = [{ k: 'ga', l: 'بیهوشی عمومی', type: 'toggle', pk: '
 
 /* (3) every «count × tariff = sum» reads left to right */
 const PL9_RE = /([۰-۹][۰-۹٬]*)(?:\s*(?:واحد|Q|فک|پایه|عدد))?\s*×\s*([۰-۹][۰-۹٬]*)(\s*=\s*<b>[^<]*<\/b>)?/g;
-const pl9Ltr = h => String(h).replace(PL9_RE, (m, a, b, c) => `<bdi class="pl9m" dir="ltr">${a} × ${b}${c ? ' = ' + c.replace(/^\s*=\s*/, '') : ''}</bdi>`);
+const wrapPriceFormulasLtr = h => String(h).replace(PL9_RE, (m, a, b, c) => `<bdi class="pl9m" dir="ltr">${a} × ${b}${c ? ' = ' + c.replace(/^\s*=\s*/, '') : ''}</bdi>`);
 /* the «count × tariff» lines under the rows of the plan form; an alternative written as text has no row lines */
 function updatePlanCalcLines() {
   if (!(typeof CUR !== 'undefined' && CUR === 2 && F.alt && F.alt.mode === 'text')) showRowCalcs();
@@ -14,44 +14,44 @@ function updatePlanCalcLines() {
   try{showTempCalc()}catch(e){console.error('m43d calc',e)}
   try { showSpecialTariffCalc() } catch (e) { console.error('m55a calc', e) } }
 function showRowCalcs() {
-  const pv = { s: AS(), brand: F.brand, pay: F.pay };
+  const pv = { s: getActiveSections(), brand: F.brand, pay: F.pay };
   SECTIONS.forEach(x => { const el = document.getElementById('calc_' + x.id), s = pv.s[x.id]; if (!el || !s) return;
     if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x); if (!q) return; const rt = rowTotals(pv, x), bp = x.price === 'implantBrand' ? pv.s.imp.bp : s.bp;
       el.innerHTML = '<span class="pl9bl">' + BRANDS.map(b => `<span>${b.n}: ${fa(q)} × ${fa(num(bp[b.k]))} = <b>${fa(rt.brand[b.k])}</b></span>`).join('') + '</span>' + (rt.pros ? `<br>روکش روی پایه‌ها (پارت پروتز): ${fa(q)} × ${fa(num(pv.s.crw.price))} = <b>${fa(rt.pros)}</b>` : '') }
     if (x.id === 'anes') { const it = (x.items || []).find(i => itemQty(s, i)); el.innerHTML = it ? `${esc(it.l)}: <b>${fa(num(s.ip[it.k]))}</b>` : '' } });
-  document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = pl9Ltr(h) }) }
+  document.querySelectorAll('[id^="calc_"],[id^="pcalc_"],[id^="bcalc_"],[id^="icalc_"]').forEach(el => { const h = el.innerHTML; if (h.indexOf('×') >= 0 && h.indexOf('pl9m') < 0) el.innerHTML = wrapPriceFormulasLtr(h) }) }
 /* owner, 2026-11-17: implants of a special brand are written apart from the plan's «count × tariff» per brand */
-function showSpecialBrandCalc(){const el=document.getElementById('calc_imp');if(!el||typeof AS!=='function')return;
-  const S=AS(),s=S&&S.imp,M=s?M43A.mix(s):{n:0};if(!M.n)return;
+function showSpecialBrandCalc(){const el=document.getElementById('calc_imp');if(!el||typeof getActiveSections!=='function')return;
+  const S=getActiveSections(),s=S&&S.imp,M=s?M43A.mix(s):{n:0};if(!M.n)return;
   const pv={s:S,brand:F.brand,pay:F.pay},x=SEC.imp,q=qty(s,x),rt=rowTotals(pv,x),sp=M43A.parts(s,M).join(' + ');
   el.innerHTML=implantBrandLines(q,M.n,s,rt)+`<br><span class="m43sp">موارد خاص با تعرفه‌ی برند خودشان: <bdi dir="ltr">${esc(sp)}</bdi> = <b>${fa(M.sum)}</b></span>`+implantCrownLine(q,S,rt)}
 /* owner, 2026-11-17: PMMA / Essix / denture count × tariff */
-function showTempCalc(){const el=document.getElementById('m43dCalc');if(el&&typeof AS==='function'){const s=AS().tmp;if(m43dNewm(s)){const c=M43D.tcalc(s),P=M43D.parts(c);
+function showTempCalc(){const el=document.getElementById('m43dCalc');if(el&&typeof getActiveSections==='function'){const s=getActiveSections().tmp;if(usesNewTemporaryTariff(s)){const c=M43D.tcalc(s),P=M43D.parts(c);
     el.innerHTML=P.length?P.map(a=>`${a[2]}: <bdi class="pl9m" dir="ltr">${fa(a[0])} × ${fa(a[1])}</bdi> = <b>${fa(a[0]*a[1])}</b>`).join(' · ')+(P.length>1?` · جمع <b>${fa(c.sum)}</b>`:''):''}}}
 /* owner, 2026-11-18: special implants with a tariff of their own (written last, over the lines above) */
-function showSpecialTariffCalc() { const el = document.getElementById('calc_imp'); if (!el || typeof AS !== 'function') return; const S = AS(), s = S && S.imp; if (!s) return;
+function showSpecialTariffCalc() { const el = document.getElementById('calc_imp'); if (!el || typeof getActiveSections !== 'function') return; const S = getActiveSections(), s = S && S.imp; if (!s) return;
   const pv = { s: S, brand: F.brand, pay: F.pay }, x = SEC.imp, rt = rowTotals(pv, x); if (!rt.m55) return;
   const q = qty(s, x), N = rt.m55.n + ((rt.m43 || {}).n || 0), sum = rt.m55.sum + ((rt.m43 || {}).sum || 0);
-  el.innerHTML = implantBrandLines(q, N, s, rt) + `<br><span class="m43sp">موارد خاص با تعرفه‌ی خودشان: <bdi dir="ltr">${esc(m55Parts(s, rt).join(' + '))}</bdi> = <b>${fa(sum)}</b></span>` + implantCrownLine(q, S, rt) }
+  el.innerHTML = implantBrandLines(q, N, s, rt) + `<br><span class="m43sp">موارد خاص با تعرفه‌ی خودشان: <bdi dir="ltr">${esc(listSpecialImplantPriceParts(s, rt).join(' + '))}</bdi> = <b>${fa(sum)}</b></span>` + implantCrownLine(q, S, rt) }
 /* ordinary implants × tariff + the special ones, per brand */
 function implantBrandLines(q,special,s,rt){return '<span class="pl9bl">'+BRANDS.map(b=>`<span>${b.n}: <bdi class="pl9m" dir="ltr">${fa(Math.max(0,q-special))} × ${fa(num(s.bp[b.k]))}</bdi> + خاص = <b>${fa(rt.brand[b.k])}</b></span>`).join('')+'</span>'}
 function implantCrownLine(q,S,rt){return rt.pros?`<br>روکش روی پایه‌ها (پارت پروتز): <bdi class="pl9m" dir="ltr">${fa(q)} × ${fa(num(S.crw.price))}</bdi> = <b>${fa(rt.pros)}</b>`:''}
 /* PDF: the same left-to-right line, shrunk to fit the price column */
-const PL9_LRM = '‎', pl9N = s => Number(toEn(String(s)).replace(/[^\d]/g, '')) || 0;
+const PL9_LRM = '‎', parseFormulaNumber = s => Number(toEn(String(s)).replace(/[^\d]/g, '')) || 0;
 const PL9_UNIT = ['واحد', 'Q', 'فک', 'پایه', 'عدد'];
 function formatPlanPriceLines(r, x, L) {
   if (!L || !L.length) return L; const s = r.s[x.id], out = [];
   const RX = /^(.*?)([۰-۹][۰-۹٬]*)(?:\s+([^\s×۰-۹]+))?\s*×\s*([۰-۹][۰-۹٬]*)\s*$/;
   if (x.price === 'brandUnit' || x.price === 'implantBrand') { const q = qty(s, x), rt = rowTotals(r, x), bp = x.price === 'implantBrand' ? r.s.imp.bp : s.bp;
     L.forEach(o => { if (q && o.t === `${fa(q)} ${x.price === 'implantBrand' ? 'پایه' : 'واحد'}`) return; const b = BRANDS.find(b => o.t === `${b.n}: ${fa(rt.brand[b.k])}`); if (b && q) { out.push(Object.assign({}, o, { t: `${b.n}: ${PL9_LRM}${fa(q)} × ${fa(num(bp[b.k]))} = ${fa(rt.brand[b.k])}` })); return } out.push(o) }); L = out.splice(0) }
-  const mul = []; L.forEach((o, i) => { const m = RX.exec(o.t || ''); if (!m) { out.push(o); return } const a = pl9N(m[2]), b = pl9N(m[4]), w = m[3] && !PL9_UNIT.includes(m[3]) ? m[3] + ': ' : '';
+  const mul = []; L.forEach((o, i) => { const m = RX.exec(o.t || ''); if (!m) { out.push(o); return } const a = parseFormulaNumber(m[2]), b = parseFormulaNumber(m[4]), w = m[3] && !PL9_UNIT.includes(m[3]) ? m[3] + ': ' : '';
     const pre = (m[1] || '') + w; const n = Object.assign({}, o, { t: `${pre}${PL9_LRM}${m[2]} × ${m[4]} = ${fa(a * b)}`, pl9p: a * b }); out.push(n); mul.push(n) });
   /* one multiplication: the separate total line under it is the same number */
-  if (mul.length === 1) { const n = mul[0], i = out.indexOf(n), nx = out[i + 1]; if (nx && (pl9N(nx.t) === n.pl9p) && (/^=\s/.test(nx.t) || nx.b) && !/[^\d۰-۹٬,=\s]/.test(nx.t)) { out.splice(i + 1, 1); if (nx.b) { n.b = 1; n.c = nx.c; } } }
+  if (mul.length === 1) { const n = mul[0], i = out.indexOf(n), nx = out[i + 1]; if (nx && (parseFormulaNumber(nx.t) === n.pl9p) && (/^=\s/.test(nx.t) || nx.b) && !/[^\d۰-۹٬,=\s]/.test(nx.t)) { out.splice(i + 1, 1); if (nx.b) { n.b = 1; n.c = nx.c; } } }
   const c = mctx(), W = C.priceW - 28; out.forEach(o => { delete o.pl9p; let z = o.s || 20; while (z > 12 && measurePdfText(c, o.t, { s: z, w: o.b ? 800 : 400 }) > W) z--; o.s = z });
   return out }
 
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = AS().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9an]'); if (!t) return; e.preventDefault(); const s = getActiveSections().anes; if (!s) return; const k = t.dataset.pl9an, was = !!s.isel[k + ':on'];
   Object.keys(s.isel).forEach(z => { if (/^(ga|sd):/.test(z)) delete s.isel[z] }); if (!was) s.isel[k + ':on'] = true; if (SURG) SURG.dirty = true; else touch(); refreshPlanSection('anes') }, true);});
 
 function gbrUnitsPerToothHTML() { if (!SURG || SURG.arc) return ''; const s = SURG.s.gbr; if (!s) return ''; const T = Object.keys(s.sel || {}).filter(k => s.sel[k] && isTooth(k)).sort(); if (!T.length) return '';
@@ -60,7 +60,7 @@ function gbrUnitsPerToothHTML() { if (!SURG || SURG.arc) return ''; const s = SU
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl9g]'); if (!t || !SURG) return; e.preventDefault(); e.stopPropagation(); const [k, d] = t.dataset.pl9g.split('|'), s = SURG.s.gbr; s.icnt = s.icnt || {};
   const n = Math.max(1, Math.min(20, Math.max(1, num(s.icnt['gn:' + k])) + Number(d))); if (n > 1) s.icnt['gn:' + k] = String(n); else delete s.icnt['gn:' + k]; SURG.dirty = true; refreshPlanSection('gbr') }, true);});
 /* (5) surgery day: doctor per tooth — pick the doctor, then tap the teeth he / she did (default: the section's assistant) */
-const PL9D = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
+const listSurgeryDoctorNames = () => { const L = ASSTS().slice(), s = SURGEON(); if (s && !L.includes(s)) L.push(s); return L };
 
 
 
@@ -68,9 +68,9 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
   if (t.dataset.pl9b) { e.stopImmediatePropagation(); const id = t.dataset.pl9b; SURG.pl9b = SURG.pl9b || {}; SURG.pl9b[id] = SURG.pl9b[id] === t.dataset.n ? '' : t.dataset.n; refreshPlanSection(id); return }
   const set = (id, k, B) => { const a1 = SURG.sa[id] || SURG.asst || ''; SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (B === a1) delete m[k]; else m[k] = B; SURG.st = SURG.st || {}; SURG.st[id] = m };
   if (t.dataset.pl9u) { e.stopImmediatePropagation(); const [id, k] = t.dataset.pl9u.split('|'), B = (SURG.pl9b || {})[id]; if (!B) { toast('اول پزشک را از ردیف بالا بزنید.'); return } const a1 = SURG.sa[id] || SURG.asst || '', cur = ((SURG.pl9st || {})[id] || {})[k] || a1; set(id, k, cur === B ? a1 : B); SURG.dirty = true; refreshPlanSection(id); return }
-  if (t.dataset.pl9all) { e.stopImmediatePropagation(); const id = t.dataset.pl9all, B = (SURG.pl9b || {})[id]; if (!B) return; p5Units(SURG.s[id]).forEach(k => set(id, k, B)); SURG.dirty = true; refreshPlanSection(id); return } }, true);});
+  if (t.dataset.pl9all) { e.stopImmediatePropagation(); const id = t.dataset.pl9all, B = (SURG.pl9b || {})[id]; if (!B) return; listSelectedSectionUnits(SURG.s[id]).forEach(k => set(id, k, B)); SURG.dirty = true; refreshPlanSection(id); return } }, true);});
 /* (10) uncover 2–7 months; default 3, Korean 4 until the assistant picks one */
-const pl9G = m => { if (!m) return ''; if (m.g) return m.g; const c = (SET.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };
+const getImplantBrandGroup = m => { if (!m) return ''; if (m.g) return m.g; const c = (SET.catalog || []).find(c => c.b === m.b); if (c && c.g) return c.g; const b = String(m.b || ''); return /root|روت/i.test(b) ? 'rt' : /jd/i.test(b) ? 'it' : /avita|اویتا|آویتا/i.test(b) ? 'ir' : /stra?uman|اشترومن|استرومن/i.test(b) ? 'sw' : 'ko' };
 function updateUncoverMonthChips() { document.querySelectorAll('[data-unc]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.unc) === Number(SURG && SURG.unc)))) }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-unc]'); if (t && SURG) SURG.pl9um = true }, true);});
 /* (4) payment: «نقد کامل» (amount, method, cash discount) or «اقساط» (cash % and cheques per part); (6) what was received today: deposit or treatment cash */
@@ -85,15 +85,15 @@ __onReady(()=>{document.addEventListener('click', e => { const t = e.target.clos
     <div class="grp"><span>روش دریافت</span><div class="chips" id="pl9Mt" role="group" aria-label="روش دریافت"><button type="button" class="chip" data-pl9mt="cash" aria-pressed="false">💵 اسکناس</button><button type="button" class="chip" data-pl9mt="pos" aria-pressed="false">💳 کارتخوان</button><button type="button" class="chip" data-pl9mt="xfer" aria-pressed="false">🏦 کارت‌به‌کارت / واریز</button></div></div><p class="note" id="pl9RcvNote"></p></div>`;
   if (at) at.insertAdjacentHTML('beforebegin', blk); else pc.insertAdjacentHTML('beforeend', blk);
 })();
-const pl9Mode = () => { const p = F.pay || {}; return p.mode === 'cash' || p.mode === 'inst' ? p.mode : (String(p.cs) === '100' && String(p.cp) === '100' ? 'cash' : 'inst') };
-const pl9Hide = (el, on) => { if (el) el.hidden = !!on };
+const getPlanPaymentMode = () => { const p = F.pay || {}; return p.mode === 'cash' || p.mode === 'inst' ? p.mode : (String(p.cs) === '100' && String(p.cp) === '100' ? 'cash' : 'inst') };
+const setElementHidden = (el, on) => { if (el) el.hidden = !!on };
 function updatePlanPaymentMode() {
-  if (!$('pl9Pm') || !F || !F.pay) return; const m = pl9Mode(), p = F.pay, cash = m === 'cash';
+  if (!$('pl9Pm') || !F || !F.pay) return; const m = getPlanPaymentMode(), p = F.pay, cash = m === 'cash';
   document.querySelectorAll('[data-pl9pm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9pm === m)));
   const L = id => { const x = $(id); return x && x.closest('label') };
-  pl9Hide(L('p_cash'), cash || !num(p.cash)); pl9Hide(L('p_chq1'), cash); pl9Hide($('payOpt') && $('payOpt').closest('.grp'), cash); pl9Hide($('p_cs') && $('p_cs').closest('.fields'), cash);
-  const ps = $('paySurg'), pg = ps && ps.nextElementSibling; if (pg && pg.classList.contains('grp')) pl9Hide(pg, cash); pl9Hide($('p_cp') && $('p_cp').closest('.fields'), cash);
-  pl9Hide($('fx6CashHint'), cash); pl9Hide($('pl9Cash'), !cash); const dn = $('discNote'); if (dn && !cash) dn.hidden = true;
+  setElementHidden(L('p_cash'), cash || !num(p.cash)); setElementHidden(L('p_chq1'), cash); setElementHidden($('payOpt') && $('payOpt').closest('.grp'), cash); setElementHidden($('p_cs') && $('p_cs').closest('.fields'), cash);
+  const ps = $('paySurg'), pg = ps && ps.nextElementSibling; if (pg && pg.classList.contains('grp')) setElementHidden(pg, cash); setElementHidden($('p_cp') && $('p_cp').closest('.fields'), cash);
+  setElementHidden($('fx6CashHint'), cash); setElementHidden($('pl9Cash'), !cash); const dn = $('discNote'); if (dn && !cash) dn.hidden = true;
   if (cash) { try { const c = planCashAndCheques(F); $('pl9Net').innerHTML = `مبلغ نقد${c.disc ? ' پس از تخفیف' : ''}: <b>${fa(c.cash)}</b> تومان${c.disc ? ` (تخفیف ${fa(c.disc)})` : ''}` } catch (e) { } }
   const ri = $('pl9_rcv'); if (ri && document.activeElement !== ri) ri.value = p.rcv ? fmtInput(p.rcv) : '';
   document.querySelectorAll('[data-pl9rk]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl9rk === p.rk)));

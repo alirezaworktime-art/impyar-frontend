@@ -11,7 +11,7 @@ async function checkDuplicatePaperFile() { const v = readDuplicateCheckFields();
   if (!L.length) { box.hidden = true; box.innerHTML = ''; return }
   box.innerHTML = '<b>⚠ تکراری</b>' + L.map(x => `<div class="m51r"><span>${x.h}</span>${x.id ? `<button type="button" class="btn sm ghost" data-file="${esc(x.id)}" data-fname="${esc(x.name || '')}">پرونده</button>` : ''}</div>`).join(''); box.hidden = false;
   const fresh = L.filter(x => !M51.told[x.k]); if (fresh.length) { fresh.forEach(x => { M51.told[x.k] = 1 }); try { toast('تکراری: ' + fresh.map(x => x.h.replace(/<[^>]+>/g, '')).join(' · '), 1) } catch (e) { } try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } catch (e) { } } }
-const m51Later = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { checkDuplicatePaperFile().catch(() => { }) }, ms) };
-__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(450) });
-document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) m51Later(50) });});
+const scheduleDuplicateFileCheck = ms => { clearTimeout(M51.t); M51.t = setTimeout(() => { checkDuplicatePaperFile().catch(() => { }) }, ms) };
+__onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) scheduleDuplicateFileCheck(450) });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches) return; if (t.matches('[data-a6h="pfile"],[data-a6h="nid"],#fxa_file,#fxa_nid')) scheduleDuplicateFileCheck(50) });});
 

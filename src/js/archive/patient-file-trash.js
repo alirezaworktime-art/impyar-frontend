@@ -4,14 +4,14 @@
 
 
 let M33T = null;
-const m33Day = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e) { return '' } };
+const formatDayOrEmpty = s => { try { return jDay(String(s || '').slice(0, 10)) } catch (e) { return '' } };
 async function deletePatientFile(id, btn) {
   if (btn) btn.disabled = true;
   try { const j = await api('m1Rep', { op: 'ptInfo', id }); const I = j.info || {};
     const y = await askInDialog({ title: 'حذف کامل پرونده', danger: true, ok: 'حذف کامل', cancel: 'انصراف',
       msg: `پرونده‌ی «${j.name || ''}»${j.file ? ' (پرونده ' + faD(j.file) + ')' : ''} با همه‌ی اطلاعاتش از همه‌ی کارتابل‌ها برداشته می‌شود${(I.txt || []).length ? ' (' + I.txt.map(t => faD(t)).join('، ') + ')' : ''}${I.pays ? '؛ جمع پرداخت‌ها ' + fa(I.pays) + ' تومان از گزارش‌های مالی هم کم می‌شود' : ''}. تا ${fa(30)} روز در «پرونده‌های حذف‌شده» می‌ماند و می‌شود برگرداند.` });
     if (!y) return;
-    const r = await api('m1Rep', { op: 'ptDel', id, by: fxBy() });
+    const r = await api('m1Rep', { op: 'ptDel', id, by: getRecorderName() });
     toast('پرونده‌ی «' + (r.name || '') + '» حذف شد. برای برگرداندن: بایگانی ← پرونده‌های حذف‌شده.');
     try { $('pfSheet').hidden = true; PF = null } catch (e) {}
     try { ARCHIVE = ARCHIVE.filter(d => d.id !== id); renderList() } catch (e) {}
@@ -23,13 +23,13 @@ async function renderDeletedFilesBar(force) { if (ROLE !== 'manager') return; co
   el.hidden = !M33T.length; el.innerHTML = M33T.length ? `<button type="button" class="btn sm ghost" data-m33trash="1">پرونده‌های حذف‌شده (${fa(M33T.length)})</button>` : '' }
 function openDeletedFilesSheet() { const L = M33T || [];
   const s = mkSheet('m33Sh', `<h3>پرونده‌های حذف‌شده</h3><p class="note">هر پرونده ${fa(30)} روز بعد از حذف برای همیشه پاک می‌شود.</p>
-    <div class="m33list">${L.length ? L.map(x => `<div class="m33row"><div><b>${esc(x.name || 'بی‌نام')}</b>${x.file ? ' · پرونده ' + esc(faD(x.file)) : ''}<small>حذف ${esc(m33Day(x.at))} · ${esc(x.by || '')}${(x.info && x.info.txt || []).length ? ' · ' + esc(x.info.txt.map(t => faD(t)).join('، ')) : ''}</small></div><button type="button" class="btn sm" data-m33rest="${esc(x.id)}">بازگردانی</button></div>`).join('') : '<p class="empty">پرونده‌ی حذف‌شده‌ای نیست.</p>'}</div>
+    <div class="m33list">${L.length ? L.map(x => `<div class="m33row"><div><b>${esc(x.name || 'بی‌نام')}</b>${x.file ? ' · پرونده ' + esc(faD(x.file)) : ''}<small>حذف ${esc(formatDayOrEmpty(x.at))} · ${esc(x.by || '')}${(x.info && x.info.txt || []).length ? ' · ' + esc(x.info.txt.map(t => faD(t)).join('، ')) : ''}</small></div><button type="button" class="btn sm" data-m33rest="${esc(x.id)}">بازگردانی</button></div>`).join('') : '<p class="empty">پرونده‌ی حذف‌شده‌ای نیست.</p>'}</div>
     <div class="msg" id="m33Msg"></div><div class="btns"><button type="button" class="btn ghost" data-m33x="1">بستن</button></div>`);
   s.hidden = false }
 async function restorePatientFile(tid, btn) { const x = (M33T || []).find(r => r.id === tid); if (!x) return;
   const y = await askInDialog({ title: 'بازگردانی پرونده', ok: 'بازگردانی', cancel: 'انصراف', msg: `پرونده‌ی «${x.name || ''}» با همه‌ی اطلاعاتش به بایگانی و کارتابل‌ها برمی‌گردد${x.info && x.info.stock ? ' و ' + fa(x.info.stock) + ' فیکسچر دوباره از انبار کم می‌شود' : ''}.` });
   if (!y) return; if (btn) btn.disabled = true; const m = $('m33Msg');
-  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: fxBy() }); toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.');
+  try { const r = await api('m1Rep', { op: 'ptRest', tid, by: getRecorderName() }); toast('پرونده‌ی «' + (r.name || '') + '» برگردانده شد.');
     await renderDeletedFilesBar(true); openDeletedFilesSheet(); try { loadList() } catch (e) {} try { pollQueue(true) } catch (e) {} }
   catch (e) { if (m) { m.className = 'msg err'; m.textContent = e.message } } finally { if (btn && btn.isConnected) btn.disabled = false } }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-m33del],[data-m33trash],[data-m33rest],[data-m33x]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const d = t.dataset;

@@ -3,12 +3,12 @@
 const A18_R = { sut: 0, unc: 1, heal: 1, imprw: 2, impr: 2, lab: 3, rabt: 3, frame: 3, jig: 3, bite: 3, tryin: 3, deliv: 4, done: 5 };
 /* m42b (owner, 2026-11-17): the treatment-plan step counts as soon as a plan was written (it was missing until the consultant's final approval,
    e.g. for undecided patients in reception's follow-up). Is there a written plan, and since when: used by the path bar and «سیر درمان» */
-const m42bHasPlan=j=>{try{if(['consult','consulting','undecided'].includes(j.queue))return true;if(j.queue!=='lost')return false;const r=fromDoc(j.id||(PF&&PF.id)||'',j.data||{});return !/طرحی ثبت نشده/.test(planViewHTML(r.s))}catch(e){return false}};
-const m42bPlanAt=j=>{let at=j.updatedAt||j.queuedAt||j.createdAt;if(j.lost&&j.lost.at&&String(at)>String(j.lost.at))at=j.lost.at;if(String(at)<String(j.createdAt||''))at=j.createdAt;return at};
+const hasRecordedPlan=j=>{try{if(['consult','consulting','undecided'].includes(j.queue))return true;if(j.queue!=='lost')return false;const r=fromDoc(j.id||(PF&&PF.id)||'',j.data||{});return !/طرحی ثبت نشده/.test(planViewHTML(r.s))}catch(e){return false}};
+const getPlanRecordedAt=j=>{let at=j.updatedAt||j.queuedAt||j.createdAt;if(j.lost&&j.lost.at&&String(at)>String(j.lost.at))at=j.lost.at;if(String(at)<String(j.createdAt||''))at=j.createdAt;return at};
 /* the bar itself; S = [label, date] of every station */
 function pathStationsHtml(j,S){let cur=S.length;for(let i=0;i<S.length;i++){if(!S[i][1]){cur=i;break}}
   const lost=j.queue==='lost'||j.queue==='undecided';
-  return `<div class="pbar${lost?' lost':''}">${S.map(([l,d],i)=>`<span class="ps${d?' ok':''}${i===cur?' cur':''}"><i></i><b>${l}</b><small>${d?esc(jd(d)):i===cur?(lost?(j.queue==='lost'?'انصراف':'مردد'):'مرحله‌ی بعدی'):''}</small></span>`).join('')}</div>`}
+  return `<div class="pbar${lost?' lost':''}">${S.map(([l,d],i)=>`<span class="ps${d?' ok':''}${i===cur?' cur':''}"><i></i><b>${l}</b><small>${d?esc(formatJalaliDate(d)):i===cur?(lost?(j.queue==='lost'?'انصراف':'مردد'):'مرحله‌ی بعدی'):''}</small></span>`).join('')}</div>`}
 
 /* path bar from the visits, sessions and prosthesis log of the file */
 function livePathBar(j){const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},log=pr.log||[],ap=j.appts||[],td=tDay();
@@ -35,4 +35,4 @@ function filePathBar(j){const html=livePathBar(j);try{return archivePathBar(j)||
 
 /* patient path bar on top of the file.
    owner 2026-11-17: «طرح درمان» is done once the plan was given to the patient */
-function patientPathBarHtml(j){try{if(j&&!j.consultAt&&!(j.status==='confirmed'||j.status==='modified')&&m42bHasPlan(j))return filePathBar(Object.assign({},j,{consultAt:m42bPlanAt(j)}))}catch(e){console.error('m42b bar',e)}return filePathBar(j)}
+function patientPathBarHtml(j){try{if(j&&!j.consultAt&&!(j.status==='confirmed'||j.status==='modified')&&hasRecordedPlan(j))return filePathBar(Object.assign({},j,{consultAt:getPlanRecordedAt(j)}))}catch(e){console.error('m42b bar',e)}return filePathBar(j)}

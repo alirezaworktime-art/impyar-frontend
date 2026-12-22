@@ -1,7 +1,7 @@
 /* ---- 3. reception: each section has its own week / month calendar ---- */
 var FX2CV=(()=>{try{return JSON.parse(localStorage.getItem('implantFx2Cv')||'{}')}catch(e){return {}}})(),FX2A={};
 const FX2T={plan:{ap:a=>a.kind==='visit'||kGrp(a.kind)==='ot',tk:[]},fol:{ap:()=>false,tk:['fol1','fol4','fol3','numb','week','pweek']},surg:{ap:a=>SG_K.includes(a.kind),tk:['book']},sdone:{ap:a=>SG_K.includes(a.kind)&&a.st==='done',tk:[]},chk:{ap:a=>kGrp(a.kind)==='ck',tk:['suture']},unc:{ap:a=>a.kind==='uncover',tk:['uncover','recall']},pros:{ap:a=>kGrp(a.kind)==='pr',tk:['labready','impr','pcall','pfail','repair']},/* cv3: */bkd:{ap:()=>true,tk:[]}};
-const fx2Range=(m,anc)=>m==='month'?jalaliMonthBounds(anc):[weekStart(anc),dAdd(weekStart(anc),6)];
+const getCalendarRange=(m,anc)=>m==='month'?jalaliMonthBounds(anc):[weekStart(anc),dAdd(weekStart(anc),6)];
 async function loadSectionAppointments(from,to){const k=from+'|'+to,c=FX2A[k];if(c&&Date.now()-c.t<30000)return c.items;try{const j=await api('apptList',{from,to});FX2A={[k]:{t:Date.now(),items:j.items||[]}};return j.items||[]}catch(e){return c?c.items:[]}}
 /* cv2: */function calendarDayPanelHTML(st,m,from,to,A,T){const s=st.sel;if(!s||s<from||s>to)return '';
   const L=A.filter(a=>a.day===s).sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:1),K=T.filter(t=>t.due===s);
@@ -11,7 +11,7 @@ async function loadSectionAppointments(from,to){const k=from+'|'+to,c=FX2A[k];if
   const tks=K.map(t=>`<div class="cv2r"><span class="tm">کار</span><span>${nm(t.plan,t.name)}<br><small>${esc((TLBL[t.kind]||[t.kind])[0])}</small></span><span></span><span></span></div>`).join('');
   return `<div class="cv2p" id="cv2P"><div class="cv2h"><b>${esc(wDayS(s))} ${esc(jDay(s))}</b><small>${fa(L.length)} نوبت${K.length?' · '+fa(K.length)+' کار':''}</small>${m==='month'?`<button type="button" class="btn sm ghost" data-fx2day="${s}">هفته‌ی این روز</button>`:''}${ROLE==='staff'&&s>=tDay()?`<button type="button" class="btn sm" data-bk1day="${s}">+ نوبت در این روز</button>`:''}<button type="button" class="btn sm ghost x" data-fx2sel="" aria-label="بستن">✕</button></div>${rows||tks?rows+tks:'<div class="empty">برای این روز نوبتی در این بخش ثبت نشده است.</div>'}</div>`}
 async function renderSectionCalendar(){const host=$('rAll'),box=$('fx2Cal');if(!box||!host)return;const k=TILE,st=FX2CV[k]||{},m=st.m;if(!m||m==='list'||!FX2T[k])return;
-  const anc=st.a||tDay(),[from,to]=fx2Range(m,anc),def=FX2T[k],A=(await loadSectionAppointments(from,to)).filter(a=>a.st!=='cancel'&&def.ap(a)),T=(TASKS||[]).filter(t=>!t.done&&def.tk.includes(t.kind)&&t.due>=from&&t.due<=to);
+  const anc=st.a||tDay(),[from,to]=getCalendarRange(m,anc),def=FX2T[k],A=(await loadSectionAppointments(from,to)).filter(a=>a.st!=='cancel'&&def.ap(a)),T=(TASKS||[]).filter(t=>!t.done&&def.tk.includes(t.kind)&&t.due>=from&&t.due<=to);
   if(!$('fx2Cal')||TILE!==k)return;
   const by={};A.forEach(a=>(by[a.day]=by[a.day]||[]).push({t:a.time||'',h:`${a.time?faD(a.time)+' ':''}${esc(a.name||'')} · ${esc(AKL[a.kind]||a.kind)}`,id:a.plan,n:a.name,c:'k-'+kGrp(a.kind)+(a.st==='done'?' dn':a.st==='noshow'?' ns':'')}));
   T.forEach(t=>(by[t.due]=by[t.due]||[]).push({t:'99',h:`${esc(t.name||'')} · ${esc((TLBL[t.kind]||[t.kind])[0])}`,id:t.plan,n:t.name,c:'tk'}));

@@ -1,9 +1,9 @@
 /* ---------- nt2: توضیح با تاریخ، نویسنده و گیرنده (درخواست مالک ۱۸ آبان) — پرونده‌ی جا مانده: تاریخ، نویسنده و گیرنده همه دستی (اجباری)؛
    توضیح مرحله‌ها (طرح درمان، جراحی و…): تاریخ خودکار، نویسنده (اجباری) و گیرنده دستی. گیرنده‌ها: جراح، پزشک آنکاوری، پزشک پروتز، لابراتوار، پزشک طرح درمان، مشاور، منشی. ---------- */
 function noteWriterNames() { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); if (d && !seen.has(d)) { seen.add(d); L.push(d) } }; try { (A6D || []).forEach(add) } catch (e) { } try { paperFileDoctorNames().forEach(add) } catch (e) { } try { (SET.assts || []).forEach(add) } catch (e) { } add(USERNAME); return L }
-const nt2DL = () => `<datalist id="nt2Names">${noteWriterNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
-const nt2To = (to, attr) => Object.keys(A10T).map(k => `<button type="button" class="chip" ${attr}="${k}" aria-pressed="${(to || []).includes(k)}">${A10T[k]}</button>`).join('');
-const nt2Day = d => d ? jDay(d) : '';
+const noteWriterDatalistHtml = () => `<datalist id="nt2Names">${noteWriterNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+const noteRecipientChipsHtml = (to, attr) => Object.keys(A10T).map(k => `<button type="button" class="chip" ${attr}="${k}" aria-pressed="${(to || []).includes(k)}">${A10T[k]}</button>`).join('');
+const formatNoteDay = d => d ? jDay(d) : '';
 /* paper file: each note has date + writer + recipients, all by hand */
 
 

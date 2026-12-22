@@ -6,8 +6,8 @@ function nextTheme(){let t='auto';try{t=localStorage.getItem('implantTheme')||'a
 __onReady(()=>{try{applyTheme(localStorage.getItem('implantTheme')||'auto')}catch(e){}});
 
 /* dates */
-const jt=iso=>{if(!iso)return '';try{const d=new Date(iso);return jalali(d).slash+' '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-const jd=iso=>{if(!iso)return '';try{return jalali(new Date(iso)).slash}catch(e){return ''}};
+const formatJalaliDateTime=iso=>{if(!iso)return '';try{const d=new Date(iso);return jalali(d).slash+' '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const formatJalaliDate=iso=>{if(!iso)return '';try{return jalali(new Date(iso)).slash}catch(e){return ''}};
 /* phone helpers for WhatsApp / SMS */
 const intlPhone=p=>{let d=toEn(p||'').replace(/\D/g,'');if(d.startsWith('0098'))d=d.slice(4);else if(d.startsWith('98')&&d.length===12)d=d;else if(d.startsWith('0'))d='98'+d.slice(1);else if(d.length===10)d='98'+d;return d.length===12?d:''};
 const waLink=(p,t)=>{const n=intlPhone(p);return n?`https://wa.me/${n}?text=${encodeURIComponent(t||'')}`:''};

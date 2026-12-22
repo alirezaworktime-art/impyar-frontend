@@ -2,14 +2,14 @@
 var QINT=[],RC_INTAKE='';
 const mnum=v=>parseInt(toEn(v||'').replace(/[^\d]/g,''),10)||0;
 const todayJ=()=>jalali(new Date(tDay()+'T12:00:00')).slash;
-const arm2=(t,lbl)=>{if(t.dataset.armed==='1')return true;const o=t.textContent;t.dataset.armed='1';t.textContent=lbl||'برای تأیید دوباره بزنید';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent=o}},4000);return false};
+const confirmBySecondClick=(t,lbl)=>{if(t.dataset.armed==='1')return true;const o=t.textContent;t.dataset.armed='1';t.textContent=lbl||'برای تأیید دوباره بزنید';setTimeout(()=>{if(t.isConnected){t.dataset.armed='';t.textContent=o}},4000);return false};
 async function copyTextToClipboard(s){try{await navigator.clipboard.writeText(s);toast('کپی شد.')}catch(e){const i=document.createElement('textarea');i.value=s;document.body.appendChild(i);i.select();try{document.execCommand('copy');toast('کپی شد.')}catch(x){alertMsg(s)}i.remove()}}
 
 /* -- online intake form: reception sends a link, the patient fills it at home, reception admits from it -- */
 function renderOnlineIntakes(){const W=$('ikW');if(!W)return;const F=QINT.filter(x=>x.st==='filled'),N=QINT.filter(x=>x.st==='new');
   W.hidden=!F.length&&!N.length;$('ikN').textContent=F.length?fa(F.length):'';
   $('ikList').innerHTML=F.map(x=>{const p=x.p||{},ms=p.med?medShort(p.med):'';return `<div class="item ik"><div class="row1"><div><span class="nm">${esc(x.name||p.name||'')}</span>
-    <div class="meta">${p.phone?esc(faD(p.phone))+' · ':''}پر شده ${esc(jt(x.at))}${p.ref?' · معرف: '+esc(p.ref):''}</div>${ms?`<div class="meta"><b class="late">سابقه‌ی پزشکی:</b> ${esc(ms)}</div>`:'<div class="meta">سابقه‌ی پزشکی: موردی اعلام نشده</div>'}</div>
+    <div class="meta">${p.phone?esc(faD(p.phone))+' · ':''}پر شده ${esc(formatJalaliDateTime(x.at))}${p.ref?' · معرف: '+esc(p.ref):''}</div>${ms?`<div class="meta"><b class="late">سابقه‌ی پزشکی:</b> ${esc(ms)}</div>`:'<div class="meta">سابقه‌ی پزشکی: موردی اعلام نشده</div>'}</div>
     <div class="acts"><button class="btn sm" type="button" data-ikuse="${esc(x.tok)}">پذیرش و ارسال به پزشک</button><button class="btn sm ghost" type="button" data-ikdel="${esc(x.tok)}">حذف</button></div></div></div>`}).join('')+
     (N.length?`<p class="note">${fa(N.length)} لینک فرستاده شده و هنوز پر نشده: ${N.slice(0,10).map(x=>`<span class="ikw">${esc(x.name||'بی‌نام')} <button type="button" class="lnk" data-ikdel="${esc(x.tok)}" title="باطل کردن لینک">✕</button></span>`).join('، ')}</p>`:'')}
 function openIntakeLinkSheet(){const s=mkSheet('ikSheet',`<h3>فرم پذیرش آنلاین برای بیمار</h3><p class="note">بیمار پیش از مراجعه مشخصات، معرف و سابقه‌ی پزشکی‌اش را پر می‌کند و رضایت‌نامه‌ی عمومی را امضا می‌کند. روز مراجعه، از فهرست «فرم‌های آنلاین» با یک دکمه پذیرش می‌شود. لینک ۱۰ روز اعتبار دارد.</p>
@@ -28,5 +28,5 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.id==='ikClose'){$('ikSheet').hidden=true;return}
   if(t.id==='ikMake'){createIntakeLink(t);return}
   if(t.dataset.ikuse){admitFromIntake(t.dataset.ikuse);return}
-  if(t.dataset.ikdel){if(!arm2(t,t.classList.contains('lnk')?'؟':'برای حذف دوباره بزنید'))return;t.disabled=true;try{await api('intakeDel',{tok:t.dataset.ikdel});QINT=QINT.filter(x=>x.tok!==t.dataset.ikdel);renderOnlineIntakes();pollQueue(true)}catch(err){toast(err.message,1)}return}});});
+  if(t.dataset.ikdel){if(!confirmBySecondClick(t,t.classList.contains('lnk')?'؟':'برای حذف دوباره بزنید'))return;t.disabled=true;try{await api('intakeDel',{tok:t.dataset.ikdel});QINT=QINT.filter(x=>x.tok!==t.dataset.ikdel);renderOnlineIntakes();pollQueue(true)}catch(err){toast(err.message,1)}return}});});
 

@@ -27,7 +27,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.dataset.i2po){const [k,id]=t.dataset.i2po.split(':');
     if(k==='v'){try{await openPurchaseOrder(id)}catch(err){toast(err.message,1)}return}
     if(k==='c'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='لغو؟ دوباره بزنید';setTimeout(()=>{delete t.dataset.armed;t.textContent='لغو'},4000);return}try{await api('invPo',{op:'cancel',id});toast('سفارش لغو شد.');INV2.po=null;renderInventoryView($('invBody'),true)}catch(err){toast(err.message,1)}return}
-    if(k==='r'){try{const j=await api('invPo',{op:'get',id}),it=x=>(INV.items||[]).find(i=>i.id===x);const lines=j.lines.filter(l=>l.qty>l.got).map(l=>({l:i2Lbl(it(l.item)),item:l.item,n:l.qty-l.got,p:l.price||0}));
+    if(k==='r'){try{const j=await api('invPo',{op:'get',id}),it=x=>(INV.items||[]).find(i=>i.id===x);const lines=j.lines.filter(l=>l.qty>l.got).map(l=>({l:getStockItemLabel(it(l.item)),item:l.item,n:l.qty-l.got,p:l.price||0}));
       openReceiptForm({po:j.po.id,poNo:j.po.no,sup:j.po.sup,lines:lines.length?lines:[{}]})}catch(err){toast(err.message,1)}return}}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset&&t.dataset.i2l){const [i,k]=t.dataset.i2l.split(':'),l=INV2.recv&&INV2.recv.lines[+i];if(!l)return;if(k==='l'){l.l=t.value;delete l.item;delete l.spec}else if(k==='n')l.n=num(t.value);else{l.p=mnum(t.value);t.value=l.p?fa(l.p):''}updateReceiptTotals();return}

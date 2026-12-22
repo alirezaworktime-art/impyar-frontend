@@ -3,23 +3,23 @@
 const DM4 = { chq: false };
 const DM4_HIDE = ['fin', 'acc', 'xl', 'chq', 'dr', 'm43', 'm1more'];
 const DM4_VIEWS = ['viewM1', 'viewDr', 'viewFin', 'viewAcc', 'viewDm6'];
-const dm4On = () => ROLE === 'manager' || ROLE === 'accountant';
-/* the groups of the finance side menu. dm9Grp (js/start-guide/role-start-guide.js) joins repeated pages under one item; that script loads later */
+const usesFinanceSideMenu = () => ROLE === 'manager' || ROLE === 'accountant';
+/* the groups of the finance side menu. findFinanceTabGroup (js/start-guide/role-start-guide.js) joins repeated pages under one item; that script loads later */
 function financeMenuGroups() { const mg = ROLE === 'manager';
   const M = { main: [
     ['مرور', [['m1:rcv', 'خلاصه و دریافتی‌ها'], ['f:dash', 'داشبورد مالی']]],
     ['بیماران', [['f:inv', 'صورتحساب‌ها'], ['f:rcv', 'دریافت‌ها و چک‌ها'], ['chq7', 'چک‌های سررسید'], ['m1:debt', 'بدهی بیماران']]],
     ['هزینه و پرداخت', [['acc', 'صندوق روزانه و هزینه‌ها'], ['f:pay', 'پرداخت و خرید'], ['f:chq', 'چک‌های پرداختنی'], ['f:bank', 'بانک و صندوق']].filter(Boolean)],
-    ['کنترل و تأیید', [['x:auto', 'خلاصه‌ی روز و یادآورها' + dm6Badge('rem')], ['x:req', 'درخواست‌های پرداخت' + dm6Badge('req')], ['x:rec', 'هزینه‌های تکراری'], ['x:petty', 'تنخواه'], ['x:hand', 'تحویل صندوق' + dm6Badge('hand')], ['x:doc', 'بایگانی مدارک']]],
+    ['کنترل و تأیید', [['x:auto', 'خلاصه‌ی روز و یادآورها' + paymentRequestBadgeText('rem')], ['x:req', 'درخواست‌های پرداخت' + paymentRequestBadgeText('req')], ['x:rec', 'هزینه‌های تکراری'], ['x:petty', 'تنخواه'], ['x:hand', 'تحویل صندوق' + paymentRequestBadgeText('hand')], ['x:doc', 'بایگانی مدارک']]],
     ['پزشکان و پرسنل', [mg && ['dr', 'کارکرد و تسویه‌ی پزشکان'], ['m1:docs', 'سهم پزشکان (خلاصه)'], ['f:doc', 'سهم پزشکان (ریز)'], mg && ['m43', 'تعرفه و سهم پزشکان'], ['f:emp', 'حقوق پرسنل']].filter(Boolean)],
     ['گزارش‌ها', [['m1:pl', 'سود و زیان'], ['f:prof', 'سود بیمار و پزشک'], ['f:fs', 'صورت‌های مالی'], ['f:xl', 'گزارش‌های اکسل']]]],
     xl: XLSEC.filter(x => x[0] !== 'xl').map(([k, l]) => ['f:' + k, l]),
     adv: [['f:jrn', 'اسناد حسابداری'], ['f:led', 'دفاتر و تراز'], ['f:bud', 'بودجه'], ['f:tax', 'مالیات و بیمه'], ['f:set', 'تنظیمات مالی']] };
-  /* dm9 (owner, 2026-11-25): each group is ONE menu item */ if (typeof dm9Grp === 'function') { const fix = L => L.filter(([k]) => { const g = dm9Grp(k); return !g || g[0] === k }).map(([k, l]) => { const g = dm9Grp(k); return g ? [k, g[1]] : [k, l] });
+  /* dm9 (owner, 2026-11-25): each group is ONE menu item */ if (typeof findFinanceTabGroup === 'function') { const fix = L => L.filter(([k]) => { const g = findFinanceTabGroup(k); return !g || g[0] === k }).map(([k, l]) => { const g = findFinanceTabGroup(k); return g ? [k, g[1]] : [k, l] });
     M.main = M.main.map(([t, L]) => [t, fix(L)]) } return M }
-function findOpenFinanceView() { if (!dm4On()) return null; for (const id of DM4_VIEWS) { const e = $(id); if (e && !e.hidden) return e } return null }
-/* the menu item to mark: a page inside a group marks the first page of its group (dm9Grp comes from js/start-guide/role-start-guide.js, which loads later) */
-function currentFinanceMenuKey() { const k = getOpenFinancePageKey(), g = k && typeof dm9Grp === 'function' && dm9Grp(k); return g ? g[0] : k }
+function findOpenFinanceView() { if (!usesFinanceSideMenu()) return null; for (const id of DM4_VIEWS) { const e = $(id); if (e && !e.hidden) return e } return null }
+/* the menu item to mark: a page inside a group marks the first page of its group (findFinanceTabGroup comes from js/start-guide/role-start-guide.js, which loads later) */
+function currentFinanceMenuKey() { const k = getOpenFinancePageKey(), g = k && typeof findFinanceTabGroup === 'function' && findFinanceTabGroup(k); return g ? g[0] : k }
 /* the key of the finance page that is open ('' when none is) */
 function getOpenFinancePageKey() { const v = findOpenFinanceView(); if (!v) return '';
   if (v.id === 'viewM1') return 'm1:' + (M1.sec || 'rcv'); if (v.id === 'viewDr') return 'dr'; if (v.id === 'viewAcc') return 'acc'; if (v.id === 'viewDm6') return 'x:' + DM6.sec;
@@ -39,10 +39,10 @@ function drawFinanceMenu() { const v = findOpenFinanceView(); let N = $('dm4Nav'
   const h = main + det('دفتر اکسل', M.xl, 'x') + det('حسابداری پیشرفته', M.adv, 'a');
   N.innerHTML = '<div class="dm4hd">مالی</div><button type="button" class="dm4tg" data-dm4tg="1"><span>بخش‌های مالی <small>· ' + esc(curL) + '</small></span><span aria-hidden="true">☰</span></button><div class="dm4bd">' + h + '</div>' }
 
-function drawFinanceTabs() { try { const v = findOpenFinanceView(), k = v ? dm9Raw() : '', g = k && dm9Grp(k); let T = $('dm9Tabs');
+function drawFinanceTabs() { try { const v = findOpenFinanceView(), k = v ? dm9Raw() : '', g = k && findFinanceTabGroup(k); let T = $('dm9Tabs');
     if (!g) { if (T) T.remove(); return }
     if (!T) { T = document.createElement('div'); T.id = 'dm9Tabs' } const N = $('dm4Nav'); if (T.parentNode !== v || T.previousElementSibling !== N) v.insertBefore(T, N ? N.nextSibling : v.firstChild);
-    const L = g[2].filter(t => dm9Has(t[0])), cur = L.find(t => t[0] === k) || L[0];
+    const L = g[2].filter(t => canSeeFinanceTab(t[0])), cur = L.find(t => t[0] === k) || L[0];
     T.innerHTML = '<div class="seg" role="tablist" aria-label="' + esc(g[1]) + '">' + L.map(t => '<button type="button" role="tab" data-dm4="' + t[0] + '" aria-current="' + (t[0] === k) + '" aria-pressed="' + (t[0] === k) + '">' + esc(t[1]) + '</button>').join('') + '</div>' + (cur[2] ? '<p class="note">' + esc(cur[2]) + '</p>' : '') } catch (e) { } }
 function goToFinanceSection(k) { DM4.chq = false; const N = $('dm4Nav'); if (N) N.classList.remove('open');
   if (k.slice(0, 2) === 'x:') { openPaymentRequests(k.slice(2)); return }
@@ -60,4 +60,4 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 
 
 
-__onReady(()=>{try { renderFinanceSideMenu(); if (dm4On()) renderTiles() } catch (e) { }});
+__onReady(()=>{try { renderFinanceSideMenu(); if (usesFinanceSideMenu()) renderTiles() } catch (e) { }});

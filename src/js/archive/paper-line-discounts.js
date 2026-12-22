@@ -3,17 +3,17 @@
 /* (1) discount per treatment line */
 const A8_K = [['c', 'تخفیف سهم کلینیک'], ['d', 'تخفیف سهم پزشک'], ['t', 'تخفیف کل']];
 /* the amount of a line before its discount */
-const calcPaperLineGross = l => (typeof arbAmt === 'function' ? arbAmt(l) : a6Amt(l));
-const a8V = (p, base) => { if (!p || p.v === '' || p.v == null) return 0; const v = Number(toEn(String(p.v)).replace(/[^\d.]/g, '')) || 0; return p.m === 'p' ? Math.round(base * Math.min(100, v) / 100) : Math.round(v) };
+const calcPaperLineGross = l => (typeof arbAmt === 'function' ? arbAmt(l) : getLineBaseAmount(l));
+const resolveDiscountAmount = (p, base) => { if (!p || p.v === '' || p.v == null) return 0; const v = Number(toEn(String(p.v)).replace(/[^\d.]/g, '')) || 0; return p.m === 'p' ? Math.round(base * Math.min(100, v) / 100) : Math.round(v) };
 /* total, when given, is the whole discount of the line; the doctor share stays as typed and the clinic takes the rest */
-function paperLineDiscount(l) { const base = calcPaperLineGross(l), ds = l.ds || {}; const d = Math.min(base, a8V(ds.d, base)); let c, t = a8V(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, a8V(ds.c, base)); t = c + d } return { base, c, d, t } }
-const a8Any = () => (A6 && A6.lines || []).some(l => l.ds && ['c', 'd', 't'].some(k => l.ds[k] && String(l.ds[k].v || '') !== '' && Number(toEn(String(l.ds[k].v)).replace(/[^\d.]/g, ''))));
+function paperLineDiscount(l) { const base = calcPaperLineGross(l), ds = l.ds || {}; const d = Math.min(base, resolveDiscountAmount(ds.d, base)); let c, t = resolveDiscountAmount(ds.t, base); if (t) { t = Math.min(base, t); c = Math.max(0, t - d) } else { c = Math.min(base - d, resolveDiscountAmount(ds.c, base)); t = c + d } return { base, c, d, t } }
+const hasLineDiscounts = () => (A6 && A6.lines || []).some(l => l.ds && ['c', 'd', 't'].some(k => l.ds[k] && String(l.ds[k].v || '') !== '' && Number(toEn(String(l.ds[k].v)).replace(/[^\d.]/g, ''))));
 // Total discount = the sum of the line discounts, plus the guide discount on the clinic's part.
 function syncPaperDiscounts(){
-  if(A6&&a8Any()){let c = 0, d = 0; A6.lines.forEach(l => { const r = paperLineDiscount(l); c += r.c; d += r.d }); A6.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } }}
-  try { const g = paperFileDiscountAmount(); if (g) { if (!a8Any()) { let d = 0; A6.lines.forEach(l => { d += paperLineDiscount(l).d }); A6.disc = { c: { m: 'a', v: String(g) }, d: { m: 'a', v: String(d) } } } else A6.disc.c = { m: 'a', v: String(num(A6.disc.c.v) + g) } } } catch (e) { }}
+  if(A6&&hasLineDiscounts()){let c = 0, d = 0; A6.lines.forEach(l => { const r = paperLineDiscount(l); c += r.c; d += r.d }); A6.disc = { c: { m: 'a', v: String(c) }, d: { m: 'a', v: String(d) } }}
+  try { const g = paperFileDiscountAmount(); if (g) { if (!hasLineDiscounts()) { let d = 0; A6.lines.forEach(l => { d += paperLineDiscount(l).d }); A6.disc = { c: { m: 'a', v: String(g) }, d: { m: 'a', v: String(d) } } } else A6.disc.c = { m: 'a', v: String(num(A6.disc.c.v) + g) } } } catch (e) { }}
 function paperLineDiscountHtml(l) {
-  if (!a6Money0()) return ''; const ds = l.ds || {}, r = paperLineDiscount(l);
+  if (!canSeePaperFileMoney()) return ''; const ds = l.ds || {}, r = paperLineDiscount(l);
   return `<div class="a8ds" data-a8l="${l.id}">${A8_K.map(([k, lb]) => { const p = ds[k] || { m: 'a', v: '' }; return `<div class="a8r"><span>${lb}</span><div class="seg" role="group"><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="p" aria-pressed="${p.m === 'p'}">درصد</button><button type="button" data-a8m="${k}" data-l="${l.id}" data-m="a" aria-pressed="${p.m !== 'p'}">مبلغ</button></div><input data-a8v="${k}" data-l="${l.id}" inputmode="numeric" value="${esc(p.v === '' || p.v == null ? '' : p.m === 'p' ? faD(String(p.v)) : fmtInput(String(p.v)))}" placeholder="${p.m === 'p' ? '٪' : 'تومان'}" aria-label="${lb}"><b data-a8o="${k}-${l.id}">${fa(r[k])}</b></div>` }).join('')}<div class="a8r a8net"><span>پس از تخفیف</span><b data-a8o="n-${l.id}">${fa(r.base - r.t)}</b></div></div>`
 }
 function updatePaperLineDiscount(lid) { const l = A6 && A6.lines.find(x => x.id === lid); if (!l) return; const r = paperLineDiscount(l); [['c', r.c], ['d', r.d], ['t', r.t], ['n', r.base - r.t]].forEach(([k, v]) => { const b = document.querySelector(`[data-a8o="${k}-${CSS.escape(lid)}"]`); if (b) b.textContent = fa(v) }); try { renderPaperFileMoney() } catch (e) { } }

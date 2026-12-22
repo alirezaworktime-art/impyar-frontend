@@ -2,8 +2,8 @@
 
 
 /* ---------- ponly: prosthesis-only patients, abutment/pontic required in the lab order, full patient info for the prosthesis doctor ---------- */
-const l4Map=j=>(j&&j.pros&&j.pros.map)||{};
-const l4HasA=j=>Object.values(l4Map(j)).includes('a');
+const getAbutmentMap=j=>(j&&j.pros&&j.pros.map)||{};
+const hasAbutmentTooth=j=>Object.values(getAbutmentMap(j)).includes('a');
 
 /* prosthesis doctor: patient info + abutment/pontic on top of the lab order */
 function prosthesisPatientInfoHTML(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},imp=placedImplantsOf(j),ms=medShort(r.med);let lines=[];try{lines=describeUsedSections(r.s||{})}catch(e){}
@@ -30,10 +30,10 @@ async function startProsthesisSession(id,name,aid){LOF=[];await openPatientFile(
   if(L5.work&&!LO)initLabOrderForm(PF.j);renderPatientFile();try{$('pfSheet').querySelector('.in').scrollTop=0}catch(e){}}
 function readProsthesisSession(){if(!L5)return;const n=$('ps_note');if(n)L5.note=n.value;try{if(LO)readLabOrderForm()}catch(e){}}
 function prosthesisHistoryHTML(j){const sg=j.surg||{},ses=sg.sessions||[],pr=j.pros||{},labs=j.labs||[];let h='';
-  h+=`<div class="l5sec"><b>جلسات جراحی</b>${ses.length?`<ul>${ses.map(ss=>{let ll=[];try{ll=describeUsedSections(sectionsFromDoc(ss.s||{}))}catch(e){}const imp=Object.keys(ss.imp||{});return `<li><b>جلسه‌ی ${fa(ss.n||0)}</b><small>${esc(jd(ss.at))}${ss.by?' · '+esc(ss.by):''}</small><div>${esc(ll.map(l=>l.t+(l.d&&l.d!=='—'?' ('+l.d+')':'')).join(' · '))}</div>${imp.length?`<div>ایمپلنت: ${esc(imp.map(k=>toothTxt([k])+' '+impTxt(ss.imp[k])).join('؛ '))}</div>`:''}</li>`}).join('')}</ul>`:'<div class="meta">جلسه‌ی جراحی در این کلینیک ثبت نشده.</div>'}</div>`;
-  const S=Array.isArray(pr.sess)?pr.sess:[];if(S.length)h+=`<div class="l5sec"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(jd(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`;
-  if(labs.length)h+=`<div class="l5sec"><b>سفارش‌های لابراتوار</b><ul>${labs.slice().reverse().map(l=>{const d=l.data||{};return `<li><b>${l.no?'#'+esc(faD(l.no))+' · ':''}${esc(LST[l.st]||l.st)}</b><small>${esc(jd(l.created))}</small><div>${esc([LFOR[d.for]||'',d.wt||'',toothTxt(d.teeth||[]),labCurrentStepText(d)].filter(Boolean).join(' · '))}</div>${labOrderDetailButton(l)}</li>`}).join('')}</ul></div>`;
-  if((pr.log||[]).length)h+=`<div class="l5sec"><b>سابقه‌ی مراحل پروتز و آنکاوری</b><ul>${pr.log.slice().reverse().slice(0,25).map(g=>`<li><b>${esc(PSTN[g.k]||pr2Lbl(g.k,pr2T(pr))||g.k)}</b><small>${esc(jt(g.at))}${g.by?' · '+esc(g.by):''}</small>${g.note?'<div>'+esc(g.note)+'</div>':''}</li>`).join('')}</ul></div>`;
+  h+=`<div class="l5sec"><b>جلسات جراحی</b>${ses.length?`<ul>${ses.map(ss=>{let ll=[];try{ll=describeUsedSections(sectionsFromDoc(ss.s||{}))}catch(e){}const imp=Object.keys(ss.imp||{});return `<li><b>جلسه‌ی ${fa(ss.n||0)}</b><small>${esc(formatJalaliDate(ss.at))}${ss.by?' · '+esc(ss.by):''}</small><div>${esc(ll.map(l=>l.t+(l.d&&l.d!=='—'?' ('+l.d+')':'')).join(' · '))}</div>${imp.length?`<div>ایمپلنت: ${esc(imp.map(k=>toothTxt([k])+' '+impTxt(ss.imp[k])).join('؛ '))}</div>`:''}</li>`}).join('')}</ul>`:'<div class="meta">جلسه‌ی جراحی در این کلینیک ثبت نشده.</div>'}</div>`;
+  const S=Array.isArray(pr.sess)?pr.sess:[];if(S.length)h+=`<div class="l5sec"><b>جلسه‌های پروتز قبلی</b><ul>${S.slice().reverse().map(s=>`<li><b>${esc(L5W[s.work]||s.work)}${s.res?(s.res==='ok'?' — تأیید':' — اصلاح'):''}</b><small>${esc(formatJalaliDate(s.at))}${s.by?' · '+esc(s.by):''}</small>${s.note?'<div>'+esc(s.note)+'</div>':''}</li>`).join('')}</ul></div>`;
+  if(labs.length)h+=`<div class="l5sec"><b>سفارش‌های لابراتوار</b><ul>${labs.slice().reverse().map(l=>{const d=l.data||{};return `<li><b>${l.no?'#'+esc(faD(l.no))+' · ':''}${esc(LST[l.st]||l.st)}</b><small>${esc(formatJalaliDate(l.created))}</small><div>${esc([LFOR[d.for]||'',d.wt||'',toothTxt(d.teeth||[]),labCurrentStepText(d)].filter(Boolean).join(' · '))}</div>${labOrderDetailButton(l)}</li>`}).join('')}</ul></div>`;
+  if((pr.log||[]).length)h+=`<div class="l5sec"><b>سابقه‌ی مراحل پروتز و آنکاوری</b><ul>${pr.log.slice().reverse().slice(0,25).map(g=>`<li><b>${esc(PSTN[g.k]||getProsthesisStageLabel(g.k,getProsthesisType(pr))||g.k)}</b><small>${esc(formatJalaliDateTime(g.at))}${g.by?' · '+esc(g.by):''}</small>${g.note?'<div>'+esc(g.note)+'</div>':''}</li>`).join('')}</ul></div>`;
   return h}
 /* The prosthesis session of the doctor, drawn inside the file sheet. */
 function renderProsthesisSession(){
@@ -46,7 +46,7 @@ function renderProsthesisSession(){
   try{updateSessionLabOrder()}catch(e){console.error('m47a',e)}}
 
 function drawProsthesisSession(){const {j}=PF,s=L5,name=(fromDoc(PF.id,j.data||{}).h||{}).name||'';$('pfTitle').textContent='جلسه‌ی پروتز · '+name;
-  const stg=j.pros?(PSTN[j.pros.stage]||pr2Lbl(j.pros.stage,pr2T(j.pros))||j.pros.stage):'';
+  const stg=j.pros?(PSTN[j.pros.stage]||getProsthesisStageLabel(j.pros.stage,getProsthesisType(j.pros))||j.pros.stage):'';
   let w=`<section class="l5work"><h3>کار این جلسه</h3><div class="meta">مرحله‌ی فعلی: <b>${esc(stg)}</b></div>
     <div class="chips">${Object.keys(L5W).map(k=>`<button type="button" class="chip" data-l5w="${k}" aria-pressed="${s.work===k}">${L5W[k]}</button>`).join('')}</div>`;
   if(s.work==='rscr'||s.work==='rabt')w+=`<div class="grp"><span>نتیجه‌ی امتحان</span><div class="chips"><button type="button" class="chip" data-l5r="ok" aria-pressed="${s.res==='ok'}">تأیید — مرحله‌ی بعد</button><button type="button" class="chip" data-l5r="redo" aria-pressed="${s.res==='redo'}">اصلاح — برگشت به لابراتوار</button></div></div>`;

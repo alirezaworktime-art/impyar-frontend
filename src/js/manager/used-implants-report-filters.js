@@ -4,10 +4,10 @@
    (3) the period above the tables: a new period chosen while the report was still loading was dropped (the tables kept the old dates) — now the last request wins,
        and choosing a date in «از / تا» loads without pressing «نمایش». ---------- */
 const M49_RS = { new: 'کاشت موفق', redo: 'کاشت مجدد', fail: 'فیل اولیه' };
-const m49K = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
+const getImplantResultKey = r => r.rs === 'fail' ? 'fail' : r.rs === 'redo' ? 'redo' : 'ok';
 __onReady(()=>{document.addEventListener('change', e => { const t = e.target; if (!t || (t.id !== 'm1From' && t.id !== 'm1To')) return; try { const f = parseJalaliDate($('m1From').value), o = parseJalaliDate($('m1To').value); if (!f || !o || f > o) return; const p = M1.per || {}; if (p.from === f && p.to === o) return; M1.per = { from: f, to: o }; M1.pk = 'c'; loadFinanceOverview() } catch (x) { } });});
 
 
-const m49Go = () => { renderFinanceOverview(); const x = document.querySelector('[data-ft="m5imp"]'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
+const refreshUsedImplantsReport = () => { renderFinanceOverview(); const x = document.querySelector('[data-ft="m5imp"]'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
 __onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'm49Br') { M1.ibr = e.target.value; M1.isz = ''; renderFinanceOverview() } });
-document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return; if (t.closest('#m49Clr')) { M1.ibr = ''; M1.isz = ''; renderFinanceOverview(); return } const tr = t.closest('tr.m5pick[data-m49b]'); if (!tr) return; e.stopImmediatePropagation(); M1.ibr = tr.dataset.m49b === M1.ibr ? '' : tr.dataset.m49b; M1.isz = ''; m49Go() }, true);});
+document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return; if (t.closest('#m49Clr')) { M1.ibr = ''; M1.isz = ''; renderFinanceOverview(); return } const tr = t.closest('tr.m5pick[data-m49b]'); if (!tr) return; e.stopImmediatePropagation(); M1.ibr = tr.dataset.m49b === M1.ibr ? '' : tr.dataset.m49b; M1.isz = ''; refreshUsedImplantsReport() }, true);});

@@ -8,7 +8,7 @@ function bookFromFile(kind){const j=PF.j||{},h=((j.data||{}).h)||{};openAppointm
 
 /* ---------- patient link ---------- */
 let PL=null;
-function patientLinkSnapshot(r){const pv=PV(r,1),T=totals(pv),b=effBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'';let pt={};try{pt=payText(pv,b)}catch(e){}
+function patientLinkSnapshot(r){const pv=getPlanView(r,1),T=totals(pv),b=effBrand(r),bn=needBrand(r)?(BRANDS.find(x=>x.k===b)||{}).n:'';let pt={};try{pt=payText(pv,b)}catch(e){}
   return {lines:describeUsedSections(r.s).map(l=>({t:l.t,d:l.d})),total:T.surg[b]+T.pros,surg:T.surg[b],pros:T.pros,brand:bn,pay:pt,doc:r.h.doc||''}}
 const linkUrl=tok=>(CF_URL||(location.origin+'/'))+'p#'+tok;
 async function openPatientLink(renew){if(!PF)return;const m=$('plMsg');$('plSheet').hidden=false;m.className='msg';m.textContent='در حال ساخت لینک…';$('pl_url').value='';

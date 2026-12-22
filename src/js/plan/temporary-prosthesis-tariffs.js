@@ -11,21 +11,21 @@ const PRT=M43D.PRT;
 
 
 /* ===== (1) plan form ===== */
-const NEWM=m43dNewm;
+const NEWM=usesNewTemporaryTariff;
 /* «سایر کلینیک‌ها»: that form has no prices and keeps the plain «نوع» choice */
 
 
-const isJ=m43dIsJ;
-const jn=m43dJn;
+const isJ=isJawPricedLine;
+const jn=getLineJawCount;
 /* ===== (3) «مراحل پروتز»: default amount of a step ===== */
-const stepN=m43dStepN;
-const stepDef=m43dStepDef;
+const stepN=getProsthesisStepUnits;
+const stepDef=getProsthesisStepDefaultPrice;
 
 /* a new step follows the tariff until an amount is typed: fillPaperProsthesisPrices, called by renderPaperFile */
 const re=()=>{const sc=window.scrollY;renderPaperFile();window.scrollTo(0,sc)};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!A6)return;const d=t.dataset;
-  if(d.m43scan){const l=a6L(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}
-  if(d.a6defp){const l=a6L(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
-document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=a6L(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);});
+  if(d.m43scan){const l=findPaperFileLine(d.l);if(!l)return;e.preventDefault();e.stopImmediatePropagation();l.scan=(l.k==='pros'&&l.scan===d.m43scan&&!l.m43new)?'':d.m43scan;if(isJ(l))l.n=jn(l);A6.dirty=true;re();return}
+  if(d.a6defp){const l=findPaperFileLine(d.a6defp);if(l&&l.k==='pros'){l.pm=0;l.pa=1}}},true);
+document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||i.dataset.a6f!=='price'||!A6)return;const l=findPaperFileLine(i.dataset.l);if(l&&l.k==='pros')l.pm=1},true);});
 window.m43d={tcalc:M43D.tcalc,NEWM,stepDef};
 })();
