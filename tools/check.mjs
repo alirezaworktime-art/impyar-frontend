@@ -24,6 +24,11 @@ ok(true, n + ' scripts parsed');
   ok(!twice.length, 'every top-level function is defined once' + (twice.length ? ': ' + twice.slice(0, 5).map(([k, f]) => k + ' in ' + f.join(' + ')).join('; ') : ''));
   ok(!layers.length, 'no layer chains (name__0, name__1, ...)' + (layers.length ? ': ' + layers.length + ', e.g. ' + layers.slice(0, 3).join(', ') : ''));
   ok(!names.length, 'file names say what the file does (section/kebab-case)' + (names.length ? ': ' + names.slice(0, 5).join(', ') : '')); }
+// 3c. every function an inline handler calls (onclick="name()") exists: a rename cannot leave a dead button behind
+{ const text = walk(path.join(ROOT, 'src')).filter(f => /\.(js|html)$/.test(f)).map(f => [f, fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')]), known = new Set(top.keys());
+  for (const [, t] of text) for (const m of t.matchAll(/^(?:const|let|var)\s+([\w$]+)\s*=/gm)) known.add(m[1]);
+  const dead = text.flatMap(([f, t]) => [...t.matchAll(/\son[a-z]+=\\?["']([^"'\\]*)/g)].flatMap(h => [...h[1].matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1])).filter(n => !known.has(n) && !/^(if|return|alert|confirm|event)$/.test(n)).map(n => n + ' in ' + f));
+  ok(!dead.length, 'inline handlers call functions that exist' + (dead.length ? ': ' + dead.join(', ') : '')); }
 // 4. the tablet bridge: every window.ImplantApp call in src/ and public/ is a method of contract/bridge.json (owned by impyar-tablet)
 { const BR = JSON.parse(fs.readFileSync(path.join(ROOT, 'contract/bridge.json'), 'utf8')), names = new Set(BR.methods.map(m => m.name));
   const calls = new Set([...walk(path.join(ROOT, 'src')).map(f => 'src/' + f), ...walk(path.join(ROOT, 'public')).map(f => 'public/' + f)].filter(f => /.(js|html|mjs)$/.test(f))
