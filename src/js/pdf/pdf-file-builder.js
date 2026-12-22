@@ -1,6 +1,6 @@
 /* ---------- built-in PDF writer (A4 pages, one JPEG image per page; no external library) ---------- */
 function dataUrlBytes(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function bytesB64(a){let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+function bytesToBase64(a){let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
 function jpegPDF(pages,land){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
   const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n'+body+'\nendobj\n')};
@@ -19,7 +19,7 @@ function jpegPDF(pages,land){const enc=new TextEncoder(),parts=[],offs=[];let le
 // The plan PDF: header, tables, totals, payment, notes, signature, consent and surgery report, drawn on canvas pages.
 async function buildPDF(r,meta){
   // the file's notes are printed for every saved plan, not for a new one and not for a quote
-  let pb=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await m48Notes(r.id);if(N&&N.length)pb=await m48NoteBlocks({notes:N})}}catch(e){}
+  let pb=[];try{if(r&&r.id&&r.status&&r.status!=='new'&&!(meta&&meta.quote)){const N=await loadNotesForPdf(r.id);if(N&&N.length)pb=await buildPdfNoteBlocks({notes:N})}}catch(e){}
   window.M48PB=pb;
   try{
   try{await Promise.race([logoReady,new Promise(z=>setTimeout(z,1500))])}catch(e){}
@@ -28,7 +28,7 @@ async function buildPDF(r,meta){
   const pages=drawPdfPages(r,meta,planPdfBlocks(r,meta,SIGIMG));
   const urls=pages.map(p=>p.cv.toDataURL('image/jpeg',0.82));
   const bytes=jpegPDF(urls.map(u=>({jpg:dataUrlBytes(u),w:PW,h:PH})));
-  const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesB64(bytes);
+  const blob=new Blob([bytes],{type:'application/pdf'});const b64=bytesToBase64(bytes);
   return {blob,b64,previews:urls}
   }finally{window.M48PB=null}}
 
@@ -44,10 +44,10 @@ function planPdfBlocks(r,meta,SIGIMG){
   else if(r.alt.mode==='text'&&(r.alt.text||'').trim()){
     blocks.push({h:20,draw(){}});blocks.push(bigTitle('طرح درمان پیشنهادی دوم'));blocks.push(textBlock('',r.alt.text.split(/\n/)))}
   blocks.push(textBlock('',[...(r.quote&&r.quote.until?['* اعتبار این قیمت‌ها تا '+jDay(r.quote.until)+' است؛ بعد از آن قیمت‌ها به تعرفه‌ی روز محاسبه می‌شود.']:[]),'* قیمت‌های ارائه شده به صورت تقریبی می‌باشد.','* مبالغ ارائه‌شده حداکثر تا یک ماه پس از ارائه‌ی طرح درمان مورد تأیید می‌باشد.','* بیمارانی که زمان جراحی آنها از دی‌ماه سال جاری به بعد می‌باشد، پارت پروتز (روکش) به قیمت روز محاسبه می‌شود.'],{c:'#333'}));
-  {const q8=q8Receipts(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG));
+  {const q8=pdfReceiptsBlock(r);if(q8)blocks.push(q8)}try{(window.M48PB||[]).forEach(b=>blocks.push(b))}catch(e){}blocks.push(signBlock(SIGIMG));
   if(CF_ON&&!(meta&&meta.quote)){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('رضایت‌نامه‌ی آگاهانه'));blocks.push(textBlock('',consentText(r).split(/\n/)));blocks.push({h:20,draw(){}});blocks.push(consentSign(r,SIGIMG,meta))}
   const sgS=r.surg&&(r.surg.sessions||[]).length?r.surg:null;
-  if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgBlocks(sgS).forEach(b=>blocks.push(b))}
+  if(sgS){blocks.push({h:0,pageBreak:true,draw(){}});blocks.push(bigTitle('گزارش جراحی'));surgeryReportPdfBlocks(sgS).forEach(b=>blocks.push(b))}
   return blocks}
 
 // Lays the blocks out on A4 canvases, repeating the table head on a new page, then numbers the pages.

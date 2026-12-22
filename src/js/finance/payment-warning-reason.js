@@ -3,7 +3,7 @@ Object.assign(PAY_K,{arc:'پرداخت قبلی (پرونده‌ی کاغذی)'}
 /* ---------- fx3: payment warning with a reason · collection tasks · consultant price quote · photos (camera / gallery / scanner, before–after) ---------- */
 /* ---- 1. payment warning: the server asks for a reason; the call is repeated with it ---- */
 const FX3SL={surg:'ارجاع به جراحی',dis:'ترخیص',deliv:'تحویل پروتز'};
-function fx3Ack(short,step,msg){return new Promise(res=>{const s=fxSheet('fx3AckSheet',`<h3>⚠ پرداخت بیمار کامل نیست</h3>
+function askPaymentWarningReason(short,step,msg){return new Promise(res=>{const s=openHtmlSheet('fx3AckSheet',`<h3>⚠ پرداخت بیمار کامل نیست</h3>
   <p><b>${esc(FX3SL[step]||'')}</b>: ${esc(msg)}${short?` <b>${fa(short)} تومان</b> طبق قرار پرداخت هنوز دریافت یا با چک تعهد نشده.`:''}</p>
   <p class="note">اگر با وجود این ادامه می‌دهید، دلیل را بنویسید. دلیل و نام شما در تاریخچه‌ی پرونده ثبت می‌شود و برای پذیرش کار «وصول مانده» ساخته می‌شود.</p>
   <label class="f">دلیل ادامه (الزامی)<textarea id="fx3AckR" rows="3" maxlength="300" placeholder="مثلاً: بیمار فردا مانده را واریز می‌کند؛ هماهنگ با مدیر"></textarea></label><div class="msg" id="fx3AckM"></div>
@@ -13,5 +13,5 @@ function fx3Ack(short,step,msg){return new Promise(res=>{const s=fxSheet('fx3Ack
 Object.assign(TLBL,{collect:['وصول مانده‌ی پرداخت','درمان با پرداخت ناقص ادامه یافت یا تسویه به بعد موکول شد؛ تماس بگیرید و مانده را وصول کنید.'],paylost:['تعیین تکلیف پرداختی بیمار انصرافی','بیمار انصراف داده ولی پول یا چک داده است؛ با مشاور و حسابداری درباره‌ی استرداد یا برگرداندن چک‌ها تصمیم بگیرید.']});
 Object.assign(TGRP,{collect:'fl',paylost:'fl'});
 /* daily form: part (surgery / prosthesis) and card reader of each payment */
-function fx3PayX(p,i){const L=(POSL||[]).filter(x=>Number(x.active));if(!POSL)ensurePos().then(()=>{try{fiDraw()}catch(e){}});
+function paymentExtraFieldsHTML(p,i){const L=(POSL||[]).filter(x=>Number(x.active));if(!POSL)loadCardReaders().then(()=>{try{renderInvoiceForm()}catch(e){}});
   return `<label class="f">بخش<select data-fip="part" data-i="${i}"><option value="s"${(p.part||'s')==='s'?' selected':''}>جراحی</option><option value="p"${p.part==='p'?' selected':''}>پروتز</option></select></label>${p.kind==='card'&&L.length?`<label class="f">کارتخوان<select data-fip="pos" data-i="${i}"><option value="">انتخاب کنید</option>${L.map(x=>`<option value="${esc(x.id)}"${p.pos===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}`}

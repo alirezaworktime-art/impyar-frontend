@@ -1,7 +1,7 @@
 /* lines of an older paper file (arc3–arc5 sessions + fx2 visits), priced with the tariffs stored in each session */
 const A6MAP={ext:'ext',imp:'imp',gbr:'gbr1',alv:'alv1',pon:'pon',surg:'tn1',sub:'sub',aox:'aox',vip:'vip',crw:'crw',ram:'ram',ovd:'ovd',fgg:'fgg',tmp:'tmp',cbct:'cbct',anes:'anes'};
-function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
-  (sg.sessions||[]).filter(x=>x&&x.arc).forEach(x=>{const day=String(x.at||'').slice(0,10),S=secFrom(x.s||{});
+function convertLegacyPaperLines(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
+  (sg.sessions||[]).filter(x=>x&&x.arc).forEach(x=>{const day=String(x.at||'').slice(0,10),S=sectionsFromDoc(x.s||{});
     SECTIONS.forEach(sec=>{const pv={s:S,brand:'ko',pay:{}};if(!rowUsed(pv,sec))return;const v=S[sec.id],doc=SOLO.includes(sec.id)?(x.by||''):((x.sa||{})[sec.id]||x.asst||x.by||'');
       const teeth=Object.keys(v.sel).filter(k=>v.sel[k]&&isTooth(k)),jc=num(v.jc.U)+num(v.jc.L);
       if(sec.id==='imp'){const G={};teeth.forEach(t=>{const m=(x.imp||{})[t]||{},g=m.b?arcG(m.b):(m.g||'ko');(G[g]=G[g]||{t:[],b:m.b||''}).t.push(t)});
@@ -18,17 +18,17 @@ function a6Legacy(j){const d=j.data||{},a=d.arc||{},sg=j.surg||{},L=[];
 const M43D_JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 const m43dIsJ=l=>l&&(l.k==='esx'||l.k==='dnt');
 const m43dJn=l=>l.scan==='B'?2:1;
-/* m43d «مراحل پروتز»: default amount of a step; a new step follows the tariff until an amount is typed (shared with js/plan/098-m43d.js and a6Render) */
+/* m43d «مراحل پروتز»: default amount of a setConfirmStep; a new setConfirmStep follows the tariff until an amount is typed (shared with js/plan/098-m43d.js and renderPaperFile) */
 const m43dStepN=l=>A13_TEETH[l.ty]?(l.teeth||[]).length:l.ty==='essix'?(l.scan==='B'?2:l.scan?1:0):1;
 const m43dStepDef=l=>{if(!l||!l.ty||l.redo)return 0;return M43D.PRT('pr_'+l.ty)*m43dStepN(l)};
-function m43dFill(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=m43dStepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
-/* a6From before js/archive/051-m2.js wrapped it: base + the arc layers below */
-function a6FromCore(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
+function fillPaperProsthesisPrices(){(A6&&A6.lines||[]).forEach(l=>{if(l.k!=='pros'||l.pm||l.redo)return;const d=m43dStepDef(l);if(d>0||l.pa){l.price=d;l.pa=d}})}
+/* paperFileFromRecord before js/archive/051-m2.js wrapped it: base + the arc layers below */
+function paperFileFromRecordBase(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   const S={id:j?j.id:'',j,v6,legacy:!!j&&!v6,name:h.name||'',phone:h.phone||'',nid:h.nid||'',age:h.age||'',city:h.city||'',doc:h.doc||'',pfile:h.pfile||(j&&!v6?'':''),
     other:a.other||'',note:a.note||'',lines:[],disc:{c:{m:'a',v:''},d:{m:'a',v:''}},settled:!!a.settled,rem:a.rem==null?'':String(a.rem),pays:[],op:new Set(),last:{},
     open:false,type:'fix',stage:'imprw',dueJ:'',dueTouched:false,dirty:false,warn:''};
   if(v6){S.lines=(a.lines||[]).map(l=>Object.assign({},l,{teeth:[...(l.teeth||[])],imp:JSON.parse(JSON.stringify(l.imp||{})),b:(Object.values(l.imp||{})[0]||{}).b||''}));if(a.disc)S.disc=JSON.parse(JSON.stringify(a.disc))}
-  else if(j){S.lines=a6Legacy(j);const old=d.fx4c?num(a.vt):num(j.total),sum=S.lines.reduce((s,l)=>s+a6Amt(l),0);
+  else if(j){S.lines=convertLegacyPaperLines(j);const old=d.fx4c?num(a.vt):num(j.total),sum=S.lines.reduce((s,l)=>s+a6Amt(l),0);
     if(old>sum){S.lines.push({id:a6Id('l'),k:'oth',day:S.lines.map(l=>l.day).sort()[0]||a.day||tDay(),doc:ARC_DOC,teeth:[],n:1,price:old-sum,txt:'تفاوت با جمع ثبت‌شده‌ی قبلی'});S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' بود و جمع ثبت‌شده‌ی قبلی '+fa(old)+'؛ برای این‌که مبلغ بیمار عوض نشود ردیف «تفاوت با جمع ثبت‌شده‌ی قبلی» اضافه شد. اگر لازم نیست حذفش کنید.'}
     else if(old<sum){S.disc.c={m:'a',v:String(sum-old)};S.warn='جمع درمان‌ها با تعرفه‌های ذخیره‌شده '+fa(sum)+' شد ولی جمع ثبت‌شده‌ی قبلی '+fa(old)+' است؛ اختلاف ('+fa(sum-old)+') به‌عنوان تخفیف سهم کلینیک گذاشته شد. اگر درست نیست اصلاح کنید.'}
     if(h.file&&!S.pfile)S.pfile='';}
@@ -50,13 +50,13 @@ function a6FromCore(j){const d=j?j.data||{}:{},h=d.h||{},a=d.arc||{},v6=!!a.v6;
   /* arc9: surgical guide / clinic discount on opening */
   try { const a = ((j || {}).data || {}).arc || {}; if (a.gd && typeof a.gd === 'object') S.gd = { m: a.gd.m === 'p' ? 'p' : 'a', v: a.gd.v == null ? '' : String(a.gd.v) }; S.lines.forEach(l => { if (l.k === 'sgd') { l.scan = ['U', 'L', 'B'].includes(l.scan) ? l.scan : 'U'; l.n = a9Jaws(l) } }) } catch (e) { }
   /* arc10: messages; (8) the site file number shows in the paper-number box */
-  try { const a = ((j || {}).data || {}).arc || {}; S.msgs = a10Clean(a.msgs); const hh = ((j || {}).data || {}).h || {}; if (!S.pfile && hh.file) S.pfile = String(hh.file); /* (8) the site file number shows (and is edited) in the paper-number box */ S.lines.forEach(l => { if (A10_LOCK[l.k]) l.doc = ARC_DOC }) } catch (e) { }
+  try { const a = ((j || {}).data || {}).arc || {}; S.msgs = cleanPaperNotes(a.msgs); const hh = ((j || {}).data || {}).h || {}; if (!S.pfile && hh.file) S.pfile = String(hh.file); /* (8) the site file number shows (and is edited) in the paper-number box */ S.lines.forEach(l => { if (A10_LOCK[l.k]) l.doc = ARC_DOC }) } catch (e) { }
   /* arc13: old re-implant lines open as «کاشت مجدد اول»; «مراحل پروتز» lines */
   try{S.lines.forEach(l=>{if(l.k==='reimp'){l.k='imp';l.ri=1;l.price=0}if(l.k==='pros'){l.n=1;l.pt=l.pt||{};l.teeth=l.teeth||Object.keys(l.pt)}if(l.k==='imp')l.ri=+l.ri||0});
   if(S.lines.some(l=>l.k==='pros'))S.op.add('pros');S.op.delete('reimp')}catch(e){}
   return S}
-/* a6From: m34 / m2 before, then a6FromCore, then m2 / m16 / m29 / m43d after */
-function a6From(j){
+/* paperFileFromRecord: m34 / m2 before, then paperFileFromRecordBase, then m2 / m16 / m29 / m43d after */
+function paperFileFromRecord(j){
   /* m34 (owner, 2026-11-16): tabs start fresh */
   M34A = {};
   /* m2: opening: take the companions out before the older steps join «پایه ایمپلنت» sessions, then fold them into their parent */
@@ -64,7 +64,7 @@ function a6From(j){
   if (a && a.v6 && Array.isArray(a.lines)) { const P = a.lines.filter(l => M2_AX[l.k]).map(l => m2Cid(l));
     comp = a.lines.filter(l => l.k === 'imp' && P.includes(String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, ''))); }
   const keep = a ? a.lines : null; if (comp.length) a.lines = keep.filter(l => !comp.includes(l));
-  let S; try { S = a6FromCore.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
+  let S; try { S = paperFileFromRecordBase.apply(this, arguments) } finally { if (comp.length) a.lines = keep }
   try { S.only = (a && ['i', 'p'].includes(a.only)) ? a.only : '';
     for (const p of S.lines.filter(l => M2_AX[l.k])) { p.imp = p.imp || {}; p.gp = p.gp || {}; const cid = m2Cid(p);
       for (const c of comp.filter(l => String(l.id).replace(/-(ir|ko|it|sw|rt|xx|k\d{1,2})$/, '') === cid)) {

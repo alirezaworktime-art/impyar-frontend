@@ -1,8 +1,8 @@
 /* ---------- ux5: usability round (owner, 2026-11-04) ---------- */
-/* (2) one in-app confirmation dialog: uxAsk / uxConfirm / uxPrompt; l2Ask and every «دوباره بزنید» button use it */
+/* (2) one in-app confirmation dialog: askInDialog / uxConfirm / uxPrompt; askLabForm and every «دوباره بزنید» button use it */
 var UXA=null;
 /* the common question sheet. Resolves to null (cancel), true (OK, no fields) or the field values {k:value} */
-function uxAsk(o){
+function askInDialog(o){
   try{if(o&&o.title==='بیمار مشابه'&&typeof o.msg==='string')o=similarPatientQuestion(o)}catch(e){}
   if(o&&o.title==='خروج بدون ذخیره')return askUnsavedExit();
   o=o||{};
@@ -23,16 +23,16 @@ function uxAsk(o){
 function askFieldHTML(f,i){return f.type==='html'?f.html:`<label class="f${f.full?' full':''}">${esc(f.l||'')}${f.type==='textarea'?`<textarea data-ak="${i}" rows="3">${esc(f.v||'')}</textarea>`:f.type==='select'?`<select data-ak="${i}">${(f.opts||[]).map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(f.v??'')?' selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input data-ak="${i}" value="${esc(f.v??'')}"${f.type==='num'?' inputmode="numeric" dir="ltr" class="ltr"':''}${f.type==='date'?' data-jd="1" placeholder="مثلاً '+esc(jDay(tDay()))+'"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.list?` list="${f.list}"`:''}>`}</label>`}
 /* leaving a file with unsaved changes: save / drop / stay; true = go on without saving */
 function askUnsavedExit() {
-  const save = async () => { if (SURG && SURG.arc) await arcSave($('fxaGo') || document.createElement('button')); else if (A6 && $('a6Save')) await a6Save($('a6Save')); return true };
-  return m4Ask({ save }).then(a => a === 'drop') }
+  const save = async () => { if (SURG && SURG.arc) await savePaperSurgeryFile($('fxaGo') || document.createElement('button')); else if (A6 && $('a6Save')) await savePaperFileForm($('a6Save')); return true };
+  return askSaveChanges({ save }).then(a => a === 'drop') }
 /* the archive already has a patient like this one: list them with readable dates */
 function similarPatientQuestion(o) { const m = o.msg.match(/ثبت شده است: ([\s\S]*?)\. اگر همان بیمار/); const who = m ? m[1] : '';
     const L = who.split(' ؛ ').map(x => x.trim()).filter(Boolean);
     return Object.assign({}, o, { title: 'بیمار با مشخصات مشابه پیدا شد', msg: '',
       fields: [{ type: 'html', html: `<div class="m33dup"><p>${L.length > 1 ? 'این بیماران' : 'این بیمار'} قبلاً در بایگانی هست${L.length > 1 ? 'ند' : ''}:</p><ul>${L.map(x => `<li>${esc(faD(x.replace(/ثبت (\d{4}-\d\d-\d\d)/, (m, d) => 'ثبت ' + m33Day(d))))}</li>`).join('')}</ul><p class="note">اگر بیمار شما <b>شخص دیگری</b> است (فقط هم‌نام یا شبیه)، «بیمار دیگری است، ثبت شود» را بزنید.<br>اگر <b>همان بیمار</b> است، «نه» را بزنید و پرونده‌ی قبلی را از بایگانی باز کنید.</p></div>` }],
       ok: 'بیمار دیگری است، ثبت شود', cancel: 'نه، همان بیمار است' }) }
-const uxConfirm=(msg,ok,danger,title)=>uxAsk({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
-const uxPrompt=(label,def,type,ok,title)=>uxAsk({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
+const uxConfirm=(msg,ok,danger,title)=>askInDialog({title:title||ok||'تأیید',msg,ok:ok||'تأیید',danger:danger===undefined?/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(ok||''):danger}).then(v=>!!v);
+const uxPrompt=(label,def,type,ok,title)=>askInDialog({title:title||label.replace(/[:：]\s*$/,''),fields:[{k:'v',l:label.replace(/[:：]\s*$/,''),type:type||'text',v:def==null?'':(type==='num'?faD(String(def)):String(def))}],ok:ok||'ثبت'}).then(v=>v?v.v:null);
 /* Esc and a click on the dark backdrop cancel the dialog */
 __onReady(()=>{window.addEventListener('keydown',e=>{if(e.key==='Escape'&&UXA){e.preventDefault();e.stopImmediatePropagation();UXA.done(null)}},true);
 document.addEventListener('pointerdown',e=>{if(UXA&&e.target===UXA.s){e.stopImmediatePropagation();UXA.done(null)}},true);
@@ -42,19 +42,19 @@ document.addEventListener('click',e=>{if(UXA&&e.target===UXA.s){e.stopImmediateP
 /* every «… دوباره بزنید» button: the second tap is replaced by the dialog */
 const UXARM=/دوباره بزنید|دوباره بزن/;
 __onReady(()=>{document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a');if(b&&!b.dataset.armed&&!b._uxGo)b._uxTxt=b.textContent.trim()},true);});
-function uxArmSel(b){const a=[...b.attributes].filter(x=>x.name.startsWith('data-')&&x.name!=='data-armed').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?b.tagName.toLowerCase()+a:''}
-function uxArmWho(b){const c=b.closest('.item,.qitem,.task,.mqi,tr,.bcard,.l6card,[class*="item"],.card,li');if(!c)return '';const n=c.querySelector('.nm b,.nm,.name,[data-fname],h3,b,strong,.bnm');const t=n?n.textContent.trim().replace(/\s+/g,' '):'';return t&&t.length<60&&!/دوباره بزنید/.test(t)?t:''}
-async function uxArmed(b){if(b._uxBusy)return;b._uxBusy=true;const armedTxt=b.textContent.trim(),orig=b._uxTxt||armedTxt.replace(UXARM,'').replace(/[؟?]\s*$/,'').trim(),sel=uxArmSel(b),who=uxArmWho(b);
+function armedButtonSelector(b){const a=[...b.attributes].filter(x=>x.name.startsWith('data-')&&x.name!=='data-armed').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?b.tagName.toLowerCase()+a:''}
+function armedButtonSubject(b){const c=b.closest('.item,.qitem,.task,.mqi,tr,.bcard,.l6card,[class*="item"],.card,li');if(!c)return '';const n=c.querySelector('.nm b,.nm,.name,[data-fname],h3,b,strong,.bnm');const t=n?n.textContent.trim().replace(/\s+/g,' '):'';return t&&t.length<60&&!/دوباره بزنید/.test(t)?t:''}
+async function confirmArmedButton(b){if(b._uxBusy)return;b._uxBusy=true;const armedTxt=b.textContent.trim(),orig=b._uxTxt||armedTxt.replace(UXARM,'').replace(/[؟?]\s*$/,'').trim(),sel=armedButtonSelector(b),who=armedButtonSubject(b);
   let q=armedTxt.replace(UXARM,'').trim();if(!q||/^(مطمئنید|مطمئن هستید)[؟?]?$/.test(q)||q.length<4)q=`«${orig}» انجام شود؟`;
   b.textContent=orig;
-  const yes=await uxAsk({title:orig,who:who?('بیمار / مورد: '+who):'',msg:q,ok:orig,danger:/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(orig)}).then(v=>!!v).finally(()=>{b._uxBusy=false});
+  const yes=await askInDialog({title:orig,who:who?('بیمار / مورد: '+who):'',msg:q,ok:orig,danger:/حذف|ابطال|باطل|لغو|انصراف|برگشت|غیرفعال/.test(orig)}).then(v=>!!v).finally(()=>{b._uxBusy=false});
   let t=b.isConnected?b:(sel?document.querySelector(sel):null);
   if(!yes){if(b.isConnected){delete b.dataset.armed;b.textContent=orig}return}
   if(!t){toast('صفحه به‌روز شد؛ دوباره بزنید.',1);return}
   t._uxGo=true;if(!t.dataset.armed)t.dataset.armed='1';if(t.disabled)t.disabled=false;try{t.click()}finally{setTimeout(()=>{t._uxGo=false},0)}}
-__onReady(()=>{new MutationObserver(ms=>{for(const m of ms){const b=m.target;if(!b||!b.dataset||!b.dataset.armed||b._uxGo||b._uxBusy)continue;if(!UXARM.test(b.textContent)){continue}uxArmed(b)}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-armed']});
+__onReady(()=>{new MutationObserver(ms=>{for(const m of ms){const b=m.target;if(!b||!b.dataset||!b.dataset.armed||b._uxGo||b._uxBusy)continue;if(!UXARM.test(b.textContent)){continue}confirmArmedButton(b)}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-armed']});
 /* some handlers set data-armed before the text; check again when the text changes */
-new MutationObserver(ms=>{for(const m of ms){const b=m.target&&(m.target.nodeType===1?m.target:m.target.parentElement);const btn=b&&b.closest&&b.closest('[data-armed]');if(btn&&!btn._uxGo&&!btn._uxBusy&&UXARM.test(btn.textContent))uxArmed(btn)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+new MutationObserver(ms=>{for(const m of ms){const b=m.target&&(m.target.nodeType===1?m.target:m.target.parentElement);const btn=b&&b.closest&&b.closest('[data-armed]');if(btn&&!btn._uxGo&&!btn._uxBusy&&UXARM.test(btn.textContent))confirmArmedButton(btn)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 
 /* A3: an empty admission or a wrong-looking mobile number asks first (both stay optional — owner rule pa7) */
 

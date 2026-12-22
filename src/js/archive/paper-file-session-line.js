@@ -1,4 +1,4 @@
-function a6Teeth(l){const q=(p,o)=>`<div class="a6q"><span>${p==='UR'?'بالا راست':p==='UL'?'بالا چپ':p==='LR'?'پایین راست':'پایین چپ'}</span><div>${o.map(i=>{const t=p+i,on=l.teeth.includes(t);return `<button type="button" class="a6t" data-a6t="${t}" data-l="${l.id}" aria-pressed="${on}">${i}</button>`}).join('')}</div></div>`;
+function paperLineTeethHTML(l){const q=(p,o)=>`<div class="a6q"><span>${p==='UR'?'بالا راست':p==='UL'?'بالا چپ':p==='LR'?'پایین راست':'پایین چپ'}</span><div>${o.map(i=>{const t=p+i,on=l.teeth.includes(t);return `<button type="button" class="a6t" data-a6t="${t}" data-l="${l.id}" aria-pressed="${on}">${i}</button>`}).join('')}</div></div>`;
   const R=[8,7,6,5,4,3,2,1],F=[1,2,3,4,5,6,7,8];return `<div class="a6tc" dir="ltr">${q('UR',R)}${q('UL',F)}${q('LR',R)}${q('LL',F)}</div>`}
 /* m43d (owner, 2026-11-17) jaw chips for the Essix / denture line (was local in js/plan/098-m43d.js) */
 const m43dChips=(l,v)=>`<div class="chips" role="group">${['U','L','B'].map(s=>`<button type="button" class="chip" data-m43scan="${s}" data-l="${l.id}" aria-pressed="${v===s}">${M43D_JW[s]}</button>`).join('')}</div>`;
@@ -9,10 +9,10 @@ const m44bComp=(l,t)=>(A6&&A6.lines||[]).find(x=>x!==l&&x.k==='imp'&&m44bSame(x,
 /* teeth of row l that are the second fixture of a failed tooth in another row */
 const m44bTwins=l=>(l.teeth||[]).filter(t=>!(((l.imp||{})[t]||{}).f)&&(A6.lines||[]).some(x=>x!==l&&x.k==='imp'&&m44bSame(x,l)&&(((x.imp||{})[t]||{}).f)));
 // One treatment session line in the archive form: the common fields, then what each treatment kind adds or replaces.
-function a6Line(l,i,n){
+function paperFileLineHTML(l,i,n){
   // «تحویل مجدد روکش نهایی» has no redo
   try{if(l&&l.k==='pros'&&l.ty==='deliv2')l.redo=false}catch(e){}
-  if(l&&M2_AX[l.k])try{m2Sync()}catch(e){}
+  if(l&&M2_AX[l.k])try{syncFullArchImplantLines()}catch(e){}
   // pontic + uncover: «پزشک کلینیک» only
   if(l&&A10_LOCK[l.k])l.doc=ARC_DOC;
   let h=sessionFieldsHTML(l,i,n);
@@ -35,7 +35,7 @@ function a6Line(l,i,n){
   return h}
 
 // Fields every session has: doctor, date, teeth or count, brand and size, tariff, suture.
-function sessionFieldsHTML(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l.doc);
+function sessionFieldsHTML(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=paperFileDoctorOptions(l.doc);
   const who=`<label class="f">${A6SOLO[l.k]?'جراح':'پزشک انجام‌دهنده'} *<select data-a6f="doc" data-l="${l.id}"><option value="">انتخاب کنید</option>${doc.map(d=>`<option${d===l.doc?' selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
   const cnt=c.m==='t'?`<p class="note a6tn">${l.teeth.length?'دندان‌ها: '+esc(toothTxt(l.teeth))+' · تعداد '+fa(l.teeth.length):'دندان‌ها را بزنید'}</p>`:`<label class="f a6n">تعداد${c.u?' ('+c.u+')':''} *<input data-a6f="n" data-l="${l.id}" inputmode="numeric" value="${esc(l.n?faD(String(l.n)):'')}" placeholder="۰"></label>`;
   const imp=l.k==='imp'||l.k==='sub'||l.k==='reimp'?`<label class="f">برند<input data-a6f="b" data-l="${l.id}" list="a6Br" value="${esc(l.b||'')}" placeholder="مثلاً JD یا Avita"></label>`:'';
@@ -43,7 +43,7 @@ function sessionFieldsHTML(l,i,n){const c=A6C[l.k],money=a6Money0(),doc=a6Docs(l
   return `<div class="a6l" data-l="${l.id}"><div class="a6lh"><b>${n>1?'جلسه‌ی '+fa(i+1):'جلسه'}</b>${n>1||A6.lines.filter(x=>x.k===l.k).length>1?`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف این جلسه</button>`:`<button type="button" class="btn sm ghost danger" data-a6del="${l.id}">حذف</button>`}</div>
    <div class="a6g2">${l.k==='oth'?`<label class="f">نام درمان *<input data-a6f="txt" data-l="${l.id}" value="${esc(l.txt||'')}"></label>`:''}<label class="f">تاریخ *<input data-a6f="dayJ" data-l="${l.id}" data-jd="1" data-anc="${esc(A6.last.day||'')}" placeholder="۱۴۰۲/۰۳/۱۵" value="${esc(l.dayJ||'')}" autocomplete="off"></label>${who}${imp}${cnt}
    ${money?`<label class="f">تعرفه‌ی هر واحد (تومان)<input data-a6f="price" data-l="${l.id}" inputmode="numeric" class="price" value="${esc(l.price?fmtInput(String(l.price)):'0')}"><small class="a6def">پیش‌فرض ${fa(c.p(l)||0)}${num(l.price)!==(c.p(l)||0)?' · <button type="button" class="lnk" data-a6defp="'+l.id+'">برگرداندن</button>':''}</small></label><div class="a6amt"><span>مبلغ</span><b data-a6amt="${l.id}">${fa(a6Amt(l))}</b></div>`:''}</div>
-   ${c.m==='t'?a6Teeth(l):''}${dl}
+   ${c.m==='t'?paperLineTeethHTML(l):''}${dl}
    <div class="a6sut"><span>بخیه</span><div class="chips">${['no','abs','non'].map(s=>`<button type="button" class="chip" data-a6sut="${s}" data-l="${l.id}" aria-pressed="${l.sut===s}">${A6SUT[s]}</button>`).join('')}</div></div></div>`}
 
 // One button per tooth showing its implant brand and size (or asking for them).
@@ -71,7 +71,7 @@ function addImplantBrandTariffs(h,l){try{
   h=h.replace('دندان‌ها را بزنید','روی هر دندان بزنید و برند و سایزش را انتخاب کنید')}catch(e){}return h}
 
 // Discount box of this line, at the end of the line.
-function addLineDiscount(h,l){try{const blk=a8LineHTML(l);if(blk){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+blk+h.slice(i)}}catch(e){}return h}
+function addLineDiscount(h,l){try{const blk=paperLineDiscountHtml(l);if(blk){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+blk+h.slice(i)}}catch(e){}return h}
 
 // Surgical guide: which jaw was scanned.
 function addGuideScanJaws(h,l){try{h = h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/, m => `<p class="note a6tn">${l.teeth.length ? 'محل ایمپلنت‌ها روی گاید: ' + esc(toothTxt(l.teeth)) : 'دندان‌های محل ایمپلنت را بزنید (اختیاری)'} · مبلغ برای ${fa(a9Jaws(l))} فک</p><div class="grp a9scan"><span>اسکن کدام فک انجام شد</span><div class="chips" role="group">${['U', 'L', 'B'].map(s => `<button type="button" class="chip" data-a9scan="${s}" data-l="${l.id}" aria-pressed="${(l.scan || 'U') === s}">${A9.scan[s]}</button>`).join('')}</div></div>`)}catch(e){}return h}
@@ -109,7 +109,7 @@ function addProsthesisStep(h,l){
   h=h.replace('<div class="a6l" data-l=',`<div class="a6l a13p${tt?'':' a13nt'}${free?' a13free':''}" data-l=`);
   h=h.replace('تعرفه‌ی هر واحد (تومان)','مبلغ این جلسه (تومان)');
   if(free)h=h.replace(`data-a6f="price" data-l="${l.id}"`,`data-a6f="price" data-l="${l.id}" disabled`);
-  if(tt)h=h.replace('<div class="a6sut">',`<div class="a13ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${l.teeth.length?' — '+esc(a13Roles(l)):''}</p>${a6Teeth(l)}</div><div class="a6sut">`)}catch(e){}
+  if(tt)h=h.replace('<div class="a6sut">',`<div class="a13ch"><p class="note">روی دندان بزنید: یک بار = <b class="a13ka">پایه</b> · دو بار = <b class="a13kp">پونتیک</b> · سه بار = برداشتن${l.teeth.length?' — '+esc(a13Roles(l)):''}</p>${paperLineTeethHTML(l)}</div><div class="a6sut">`)}catch(e){}
   try{h=h.replace('<div class="a6sut">',`<div class="fields a15n"><label class="f">توضیحات<textarea data-a15n="${l.id}" rows="2" maxlength="1000" placeholder="اختیاری">${esc(l.note||'')}</textarea></label></div><div class="a6sut">`)}catch(e){}
   return h}
 
@@ -146,7 +146,7 @@ function showFailedImplantLine(h,l){try{
   h=h.replace(/<label class="f">تعرفه‌ی هر واحد[\s\S]*?<\/label><div class="a6amt">[\s\S]*?<\/div>/,rm);
   h=h.replace(/<div class="a6sut">[\s\S]*?<\/div><\/div>/,'');
   const i=h.indexOf('<div class="a8ds"');if(i>=0)h=h.slice(0,i)+'</div>';
-  const w=m29Was(l);h=h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/,`<p class="note a6tn">${l.teeth.length?'ایمپلنت شکست‌خورده: '+esc(toothTxt(l.teeth))+(w?'<br><span class="m29was">'+esc(w)+'</span>':''):'دندانِ ایمپلنتی که شکست خورده را بزنید'} · بدون هزینه</p>`)}catch(e){}return h}
+  const w=previousImplantText(l);h=h.replace(/<p class="note a6tn">[\s\S]*?<\/p>/,`<p class="note a6tn">${l.teeth.length?'ایمپلنت شکست‌خورده: '+esc(toothTxt(l.teeth))+(w?'<br><span class="m29was">'+esc(w)+'</span>':''):'دندانِ ایمپلنتی که شکست خورده را بزنید'} · بدون هزینه</p>`)}catch(e){}return h}
 
 // New / first / second re-implant sessions shown as tabs; only the active one is visible.
 function showImplantRoundTabs(h,l){try{
@@ -161,7 +161,7 @@ function showImplantRoundTabs(h,l){try{
     if (mine !== act) h = h.replace(/^(\s*)<div class="a6l/, '$1<div hidden class="m34off a6l');}catch(e){}
   return h}
 
-// Owner, 2026-11-17: Essix / denture are priced per jaw; the Essix step of «مراحل پروتز» asks the jaw.
+// Owner, 2026-11-17: Essix / denture are priced per jaw; the Essix setConfirmStep of «مراحل پروتز» asks the jaw.
 function addJawChoice(h,l){try{
   if(m43dIsJ(l))h=h.replace(/<label class="f a6n">[\s\S]*?<\/label>/,`<div class="grp m43jw"><span>کدام فک * — مبلغ برای ${fa(m43dJn(l))} فک</span>${m43dChips(l,l.scan||'U')}</div>`).replace('تعرفه‌ی هر واحد (تومان)','تعرفه‌ی هر فک (تومان)');
   else if(l&&l.k==='pros'&&l.ty==='essix')h=h.replace('<div class="a6sut">',`<div class="grp m43jw"><span>Essix برای کدام فک${l.m43new?' *':''}</span>${m43dChips(l,l.scan||'')}</div><div class="a6sut">`)}catch(e){console.error('m43d line',e)}return h}

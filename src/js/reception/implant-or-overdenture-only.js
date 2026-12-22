@@ -12,7 +12,7 @@ let PL11_IOG = false;
 
 /* tag + «فقط اوردنچر» layout in the plan form */
 let PL11_SHOW = false;
-function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.iOnly, oo = !!F.h.oOnly, sn = $('staffNote'); let t = $('pl11Tag');
+function applySingleTreatmentLayout() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.iOnly, oo = !!F.h.oOnly, sn = $('staffNote'); let t = $('pl11Tag');
   if (!io && !oo) { if (t) t.remove(); document.querySelectorAll('.pl11hide').forEach(c => c.classList.remove('pl11hide')); const b = $('pl11More'); if (b) b.remove(); return }
   if (!t && sn) { sn.insertAdjacentHTML('afterend', '<div class="banner info" id="pl11Tag"></div>'); t = $('pl11Tag') } if (t) t.textContent = io ? 'فقط ایمپلنت — پروتز در جای دیگر انجام می‌شود؛ پارت پروتز در این طرح حساب نمی‌شود.' : 'فقط اوردنچر — بخش اوردنچر بالای فرم است.';
   if (oo && !SURG) { const ov = document.querySelector('[data-sec="ovd"]'); if (!ov) return; const par = ov.parentElement, first = par.querySelector('[data-sec]'); if (first && first !== ov) par.insertBefore(ov, first);
@@ -20,16 +20,16 @@ function pl11Form() { if (!F || !F.h) return; pl11MarkAll(F); const io = !!F.h.i
     let b = $('pl11More'); if (!b) { ov.insertAdjacentHTML('afterend', '<div class="btns" id="pl11More"><button type="button" class="btn sm ghost" data-pl11more="1"></button></div>'); b = $('pl11More') } b.querySelector('button').textContent = PL11_SHOW ? 'پنهان کردن بقیه‌ی بخش‌ها' : 'نمایش بقیه‌ی بخش‌ها' } }
 
 
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; pl11Form() }, true);});
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11more]'); if (!t) return; e.preventDefault(); PL11_SHOW = !PL11_SHOW; applySingleTreatmentLayout() }, true);});
 /* «تعیین تکلیف مالی» by part — default by stage: before surgery = surgery part, after surgery (impression) = prosthesis part */
-function pl11Part(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
+function selectSettlementPart(k) { if (!PC || !PC._o) return; const o = PC._o, pS = PC.paidS || 0, pP = PC.paidP || 0, cq = PC.cqParts || {}; PC.part = k;
   if (k === 's') { PC.cashS = o.cashS; PC.cashP = 0; PC.cash = o.cashS; PC.rcash = Math.max(0, o.cashS - pS) }
   else if (k === 'p') { PC.cashS = 0; PC.cashP = o.cashP; PC.cash = o.cashP; PC.rcash = Math.max(0, o.cashP - pP) }
   else { PC.cashS = o.cashS; PC.cashP = o.cashP; PC.cash = o.cash; PC.rcash = Math.max(0, o.cash - pS - pP) }
   PC.chq = o.chq.filter(c => (k === 'b' || c.part === k) && !cq[c.part]);
   document.querySelectorAll('#pl11Pt [data-pl11pt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pl11pt === k)));
-  const ci = $('pc_cash'); if (ci && !PC.dep) ci.value = PC.rcash ? fa(PC.rcash) : '۰'; try { pcRender() } catch (e) { }
+  const ci = $('pc_cash'); if (ci && !PC.dep) ci.value = PC.rcash ? fa(PC.rcash) : '۰'; try { renderCollectionCheques() } catch (e) { }
   const fl = $('pc_first'), lb = fl && fl.closest('label'); if (lb) lb.hidden = !PC.chq.length || !!PC.dep; const bk = $('pc_bank'), lb2 = bk && bk.closest('label'); if (lb2) lb2.hidden = !PC.chq.length || !!PC.dep;
   document.querySelectorAll('#pcSheet p.note').forEach(x => { if (x.id !== 'pl11Note' && /نقد مورد انتظار/.test(x.textContent)) x.hidden = true }); const n = $('pl11Note'); if (n) n.innerHTML = `پارت ${({ s: 'جراحی', p: 'پروتز', b: 'جراحی و پروتز' })[k]}: نقد مانده <b>${fa(PC.rcash)}</b> تومان${PC.chq.length ? ` · ${fa(PC.chq.length)} چک به مبلغ ${fa(PC.chq.reduce((a, x) => a + x.amount, 0))} تومان` : ''}${Object.keys(cq).length ? ' · چک‌های ' + Object.keys(cq).map(p => p === 's' ? 'جراحی' : 'پروتز').join(' و ') + ' قبلاً ثبت شده' : ''}` }
 
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); pl11Part(t.dataset.pl11pt) }, true);});
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pl11pt]'); if (!t || !PC) return; e.preventDefault(); e.stopImmediatePropagation(); selectSettlementPart(t.dataset.pl11pt) }, true);});

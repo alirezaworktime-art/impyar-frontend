@@ -1,5 +1,5 @@
 /* file › payments: one entry «＋ دریافت پرداخت» (one payment / several monthly cheques / cheques of the plan / consultant's balance) */
-function ux6PayWrap(h,j,r){const i=h.indexOf('<div class="payform">');if(i<0)return h;const id=(j&&j.id)||(r&&r.id)||(PF&&PF.id)||'';
+function wrapPaymentEntryBox(h,j,r){const i=h.indexOf('<div class="payform">');if(i<0)return h;const id=(j&&j.id)||(r&&r.id)||(PF&&PF.id)||'';
   let head=h.slice(0,i);const form=h.slice(i);const cut=re=>{const m=head.match(re);if(!m)return '';head=head.replace(m[0],'');return m[0].replace(/^<div class="btns">/,'').replace(/<\/div>$/,'')};
   const plan=cut(/<div class="btns"><button class="btn sm" type="button" data-chqplan="1">[^<]*<\/button><\/div>/),rest=cut(/<div class="btns"><button class="btn sm main" type="button" data-p4rest="[^"]*">[^<]*<\/button><\/div>/);
   const k=form.indexOf('<details class="instc"'),one=k<0?form:form.slice(0,k),multi=k<0?'':form.slice(k).replace('<details class="instc"','<details class="instc" open');
@@ -10,5 +10,5 @@ function ux6PayWrap(h,j,r){const i=h.indexOf('<div class="payform">');if(i<0)ret
     ${rest||plan?`<div class="btns ux6pact">${rest}${plan}</div>`:''}${m==='one'?one:multi}</section>`}
 
 
-__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ux6pay],[data-ux6pm]');if(!b||!PF)return;const id=PF.id;try{if($('py_amount'))pyRead()}catch(x){}
-  const S=UX6.pay[id]=Object.assign({},UX6.pay[id]);if(b.dataset.ux6pay)S.open=b.dataset.ux6pay==='open';else S.m=b.dataset.ux6pm;if(S.m==='multi')IC.open=true;renderFile()});});
+__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ux6pay],[data-ux6pm]');if(!b||!PF)return;const id=PF.id;try{if($('py_amount'))readPaymentForm()}catch(x){}
+  const S=UX6.pay[id]=Object.assign({},UX6.pay[id]);if(b.dataset.ux6pay)S.open=b.dataset.ux6pay==='open';else S.m=b.dataset.ux6pm;if(S.m==='multi')IC.open=true;renderPatientFile()});});

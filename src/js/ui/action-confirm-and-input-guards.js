@@ -22,7 +22,7 @@ __onReady(()=>{window.addEventListener('click',async e=>{const el=e.target&&e.ta
   if(!hit)return;if(UX8.ok.has(t)){UX8.ok.delete(t);return}
   if(t._ux8block){e.preventDefault();e.stopImmediatePropagation();t._ux8block=0;return}
   e.preventDefault();e.stopImmediatePropagation();
-  const who=ux8Who(t);const yes=await uxAsk({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
+  const who=ux8Who(t);const yes=await askInDialog({title:hit.t,who:who?('بیمار: '+who):'',msg:t._ux8m||hit.m,ok:hit.ok,cancel:'نه، برگرد',danger:hit.danger!==false});
   if(yes){UX8.ok.add(t);if(t.id==='tabOut'){UX8.dirty=false;try{dirty=false}catch(x){}}t.click()}},true);});
 /* more money fields take digits only (same check and message as the fx7 ones) */
 const UX8_AMT='#py_amt,#mv_amt,#by_amt,#by_vat,#xf_amt,#xf_fee,#ac_cnt,#p2_months,[data-vl="dr"],[data-vl="cr"]';
@@ -31,7 +31,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   const c=t.closest('.sheet,form,.card,[role=dialog]');if(!c)return;const bad=[...c.querySelectorAll(UX8_AMT)].find(i=>!i.disabled&&i.offsetParent&&fx7AmtBad(i.value));if(!bad)return;
   e.preventDefault();e.stopImmediatePropagation();fx7Mark(bad,true);try{bad.focus()}catch(x){}toast(FX7_AMT_MSG,true)},true);});
 /* the cash box closes only the day whose totals are on the screen, and asks with expected vs counted */
-UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJ(v):tDay();
+UX8_ASK.push({s:'#acClose',t:'بستن صندوق',m:'',ok:'بله، صندوق بسته شود',danger:false,when:t=>{const m=$('acMsg'),v=$('ac_day').value.trim(),d=v?parseJalaliDate(v):tDay();
   if(v&&!d){m.className='msg err';m.textContent='تاریخ صندوق درست نیست (مثل ۱۴۰۵/۰۸/۱۵).';t._ux8block=1;return true}
   if(UX8.cashDay&&d!==UX8.cashDay){m.className='msg err';m.textContent='تاریخ عوض شده؛ اول «نمایش» را بزنید تا جمع همان روز دیده شود، بعد ببندید.';t._ux8block=1;return true}
   t._ux8block=0;t._ux8m='صندوق روز '+jDay(d)+' بسته شود؟ نقد شمرده‌شده: '+money(mnum($('ac_cnt').value))+'. بعد از بستن فقط حسابدار می‌تواند دوباره ببندد.';return true}});

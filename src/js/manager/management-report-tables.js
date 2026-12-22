@@ -14,10 +14,10 @@ MRV.lost=(j,T)=>{const tot=j.rows.reduce((a,x)=>a+x.n,0),R=j.rows.map(x=>Object.
 MRV.times=(j,T)=>{const dc=(k,l)=>({k,l,v:r=>mrDy(r[k])});
   return T('times','فاصله‌ی مراحل (روز) — بیماران پذیرش‌شده در این بازه',[cS('l','فاصله'),cN('n','تعداد بیمار'),dc('avg','میانگین'),dc('med','میانه'),dc('min','کمترین'),dc('max','بیشترین')],j.rows,{})+
     T('timesd','میانگین روز به تفکیک پزشک',[cS('doc','پزشک',r=>r.doc||'نامشخص'),cN('n','بیمار')].concat(j.metrics.map(([k,l])=>dc(k,l))),j.byDoc.sort((a,b)=>b.n-a.n),{land:true})};
-MRV.monthly=(j,T)=>{const F=['recv','conf','val','first','ses','imp','pdone','got'],M=mrByMon(j.rows,j.from,j.to,F);MRS.chart={title:'ارزش طرح‌های تأییدشده در هر ماه (تومان)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.val}))};
+MRV.monthly=(j,T)=>{const F=['recv','conf','val','first','ses','imp','pdone','got'],M=groupRowsByMonth(j.rows,j.from,j.to,F);MRS.chart={title:'ارزش طرح‌های تأییدشده در هر ماه (تومان)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.val}))};
   return T('monthly','روند ماهانه',[cMon(),cN('recv','پذیرش'),cN('conf','تأیید'),cM('val','ارزش تأییدشده'),cN('first','بیمار جراحی جدید'),cN('ses','جلسه‌ی جراحی'),cN('imp','ایمپلنت'),cN('pdone','تحویل پروتز'),cM('got','دریافتی')],M,{sum:F,land:true})};
 MRV.svc=(j,T)=>T('svc','خدمات در '+fa(j.plans)+' طرح تأییدشده',[cS('l','خدمت'),cN('plans','تعداد طرح'),{k:'sh',l:'سهم از طرح‌ها',t:'p',v:r=>mrPct(r.plans,j.plans)},cN('teeth','تعداد دندان / واحد')],j.rows.sort((a,b)=>b.plans-a.plans),{});
-MRV.rev=(j,T)=>{const F=['conf','val','cash','card','chq','ref','chqw','bounce'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{got:m.cash+m.card+m.chq,net:m.cash+m.card+m.chq-m.ref}));
+MRV.rev=(j,T)=>{const F=['conf','val','cash','card','chq','ref','chqw','bounce'],M=groupRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{got:m.cash+m.card+m.chq,net:m.cash+m.card+m.chq-m.ref}));
   MRS.chart={title:'دریافتی خالص ماهانه (تومان)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.net}))};
   return T('rev','درآمد و دریافتی ماهانه',[cMon(),cN('conf','طرح تأییدشده'),cM('val','ارزش تأییدشده'),cM('cash','نقد'),cM('card','کارت'),cM('chq','چک وصول‌شده'),cM('got','جمع دریافتی'),cM('ref','برگشت وجه'),cM('net','خالص'),cM('chqw','چک در جریان'),cM('bounce','چک برگشتی')],M,{sum:F.concat(['got','net']),land:true,sub:'چک بر اساس تاریخ سررسید'})};
 MRV.paym=(j,T)=>{const sh=L=>{const t=L.reduce((a,x)=>a+x.sum,0);return L.map(x=>Object.assign({},x,{sh:mrPct(x.sum,t)})).sort((a,b)=>b.sum-a.sum)};
@@ -27,33 +27,33 @@ MRV.paym=(j,T)=>{const sh=L=>{const t=L.reduce((a,x)=>a+x.sum,0);return L.map(x=
 MRV.ar=(j,T)=>{const t=j.rows.reduce((a,x)=>a+x.owe,0);return `<div class="kpis">${KP('طلب کل (تومان)',nf(t))}${KP('بیمار بدهکار',fa(j.rows.reduce((a,x)=>a+x.n,0)))}${KP('چک در جریان همین بیماران',nf(j.rows.reduce((a,x)=>a+x.chq,0)))}</div>`+
   T('ar','سن بدهی (از تاریخ تأیید طرح)',[cS('l','سن بدهی'),cN('n','بیمار'),cM('owe','مانده‌ی طلب'),{k:'sh',l:'سهم',t:'p',v:r=>mrPct(r.owe,t)},cM('chq','چک در جریان'),cM('tot','جمع طرح‌ها')],j.rows,{sum:['n','owe','chq','tot'],sub:'طلب = جمع طرح + اختلاف جراحی − دریافتی − چک در جریان'})+
   T('ard','طلب به تفکیک پزشک',[cS('k','پزشک'),cN('n','بیمار'),cM('owe','مانده‌ی طلب')],j.byDoc.sort((a,b)=>b.owe-a.owe),{sum:['n','owe']})};
-MRV.chq=(j,T)=>{const F=['n','sum','okn','ok','waitn','wait','bouncen','bounce','latn','lat'],M=mrByMon(j.rows,j.from,j.to,F);
+MRV.chq=(j,T)=>{const F=['n','sum','okn','ok','waitn','wait','bouncen','bounce','latn','lat'],M=groupRowsByMonth(j.rows,j.from,j.to,F);
   return T('chq','چک‌ها به تفکیک ماه سررسید',[cMon(),cN('n','تعداد'),cM('sum','مبلغ'),cN('okn','وصول‌شده'),cM('ok','مبلغ وصول'),cN('waitn','در جریان'),cM('wait','مبلغ در جریان'),cN('bouncen','برگشتی'),cM('bounce','مبلغ برگشتی'),cN('latn','سررسیدگذشته‌ی وصول‌نشده'),cM('lat','مبلغ سررسیدگذشته')],M,{sum:F,land:true})};
-MRV.refund=(j,T)=>{const F=['n','sum','paidn','paid','openn','open','days'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{avg:m.paidn?Math.round(m.days/m.paidn*10)/10:null}));
+MRV.refund=(j,T)=>{const F=['n','sum','paidn','paid','openn','open','days'],M=groupRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{avg:m.paidn?Math.round(m.days/m.paidn*10)/10:null}));
   return T('refund','برگشت وجه (درخواست در این بازه)',[cMon(),cN('n','درخواست'),cM('sum','مبلغ'),cN('paidn','پرداخت‌شده'),cM('paid','مبلغ پرداخت'),cN('openn','باز'),cM('open','مبلغ باز'),{k:'avg',l:'میانگین روز تا پرداخت',v:r=>mrDy(r.avg)}],M,{sum:['n','sum','paidn','paid','openn','open']})+
     T('refundm','روش پرداخت برگشت وجه',[cS('k','روش'),cN('n','تعداد'),cM('sum','مبلغ')],j.methods,{sum:['n','sum']})};
 MRV.settle=(j,T)=>{const t=j.tot;return `<div class="kpis">${KP('جراحی پایان‌یافته',fa(t.fin))}${KP('بیشتر از طرح',fa(t.up),nf(t.upv)+' تومان')}${KP('کمتر از طرح',fa(t.dn),nf(t.dnv)+' تومان')}${KP('مطابق طرح',fa(t.same))}${KP('تسویه‌ی باز',fa(t.pend),nf(t.pendv)+' تومان')}</div>`+
   T('settle','اختلاف هزینه‌ی جراحی با طرح به تفکیک پزشک',[cS('doc','پزشک'),cN('fin','جراحی پایان‌یافته'),cN('up','بیشتر از طرح'),cM('upv','مبلغ بیشتر'),cN('dn','کمتر از طرح'),cM('dnv','مبلغ کمتر'),cN('pend','تسویه‌ی باز')],j.byDoc.sort((a,b)=>b.fin-a.fin),{sum:['fin','up','upv','dn','dnv','pend']})};
-MRV.pl=(j,T)=>{const cats=j.cats.map(c=>c.k),F=['got','ref','exp','mat'].concat(cats.map(c=>'e_'+c)),M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{net:m.got-m.ref,cost:m.exp+m.mat,res:m.got-m.ref-m.exp-m.mat}));
+MRV.pl=(j,T)=>{const cats=j.cats.map(c=>c.k),F=['got','ref','exp','mat'].concat(cats.map(c=>'e_'+c)),M=groupRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{net:m.got-m.ref,cost:m.exp+m.mat,res:m.got-m.ref-m.exp-m.mat}));
   MRS.chart={title:'مانده‌ی ماهانه (دریافتی خالص − هزینه‌ها − بهای مواد)',bars:M.map(m=>({l:i2MonL(m.mon),v:m.res}))};
   return T('pl','هزینه در برابر درآمد',[cMon(),cM('got','دریافتی'),cM('ref','برگشت وجه'),cM('net','دریافتی خالص')].concat(cats.map(c=>cM('e_'+c,(typeof EXPCL!=='undefined'&&EXPCL[c])||c)),[cM('exp','جمع هزینه‌ها'),cM('mat','بهای مواد مصرفی (انبار)'),cM('res','مانده')]),M,{sum:F.concat(['net','res']),land:true,sub:'هزینه‌ها از «صندوق و هزینه»؛ بهای مواد از مصرف جراحی در انبار'})+
     T('plc','هزینه‌ها به تفکیک نوع',[cS('k','نوع',r=>(typeof EXPCL!=='undefined'&&EXPCL[r.k])||r.k),cN('n','تعداد'),cM('sum','مبلغ')],j.cats.sort((a,b)=>b.sum-a.sum),{sum:['n','sum']})};
 MRV.svcrev=(j,T)=>{const R=j.rows.map(x=>Object.assign({},x,{cl:x.amt-x.fee})).sort((a,b)=>b.amt-a.amt),D=j.byDoc.map(x=>Object.assign({},x,{cl:x.amt-x.fee})).sort((a,b)=>b.amt-a.amt);
   return (R.length?'':'<div class="banner">در این بازه صورتحسابی در «حسابداری کامل» صادر نشده است.</div>')+T('svcrev','درآمد به تفکیک خدمت (صورتحساب‌ها)',[cS('k','خدمت'),cN('qty','تعداد'),cM('amt','مبلغ خدمت'),cM('fee','سهم پزشک'),cM('cl','سهم کلینیک')],R,{sum:['qty','amt','fee','cl'],sub:'قبل از تخفیف کلینیک'})+
     T('svcrevd','به تفکیک پزشک',[cS('k','پزشک'),cN('qty','تعداد خدمت'),cM('amt','مبلغ خدمت'),cM('fee','سهم پزشک'),cM('cl','سهم کلینیک')],D,{sum:['qty','amt','fee','cl']})};
-MRV.disc=(j,T)=>{const F=['n','dn','total','discC','discD','parts','net'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{pc:mrPct(m.discC+m.discD,m.total)}));
+MRV.disc=(j,T)=>{const F=['n','dn','total','discC','discD','parts','net'],M=groupRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{pc:mrPct(m.discC+m.discD,m.total)}));
   return T('disc','تخفیف‌ها (صورتحساب‌ها)',[cMon(),cN('n','صورتحساب'),cN('dn','با تخفیف'),cM('total','جمع خدمات'),cM('discC','تخفیف کلینیک'),cM('discD','تخفیف سهم پزشک'),cP('pc','درصد تخفیف'),cM('parts','قطعات'),cM('net','خالص')],M,{sum:F,land:true})};
 MRV.imp=(j,T)=>{const g=j.g||'mon',L=(MRG.ig.find(x=>x[0]===g)||MRG.ig[0])[1],A={},sz=m=>[m[0],m[1]].filter(Boolean).join(' ')+' '+m[2]+'×'+m[3];
   const key={mon:(s)=>[i2Mon(s.day)],doc:s=>[s.doc||'نامشخص'],b:(s,m)=>[m[0]],sys:(s,m)=>[[m[0],m[1]].filter(Boolean).join(' ')],size:(s,m)=>[sz(m)]}[g]||(s=>[i2Mon(s.day)]);
   let ni=0;j.rows.forEach(s=>{ni+=s.imp.length;if(g==='mon'||g==='doc'){const k=key(s)[0],x=A[k]||(A[k]={k,imp:0,ses:0,pats:new Set()});x.imp+=s.imp.length;x.ses++;x.pats.add(s.pid)}
     else s.imp.forEach(m=>{const k=key(s,m)[0],x=A[k]||(A[k]={k,imp:0,ses:new Set(),pats:new Set()});x.imp++;x.ses.add(s.pid+'|'+s.day);x.pats.add(s.pid)})});
   let R=Object.values(A).map(x=>({k:x.k,imp:x.imp,ses:typeof x.ses==='number'?x.ses:x.ses.size,pats:x.pats.size}));R.forEach(x=>{x.avg=x.ses?Math.round(x.imp/x.ses*10)/10:null});
-  if(g==='mon'){const M=mrMonths(j.from,j.to);R=M.map(m=>R.find(x=>x.k===m.k)||{k:m.k,imp:0,ses:0,pats:0,avg:null});MRS.chart={title:'ایمپلنت کاشته‌شده در هر ماه',bars:R.map(x=>({l:i2MonL(x.k),v:x.imp}))}}else R.sort((a,b)=>b.imp-a.imp);
+  if(g==='mon'){const M=managementReportMonths(j.from,j.to);R=M.map(m=>R.find(x=>x.k===m.k)||{k:m.k,imp:0,ses:0,pats:0,avg:null});MRS.chart={title:'ایمپلنت کاشته‌شده در هر ماه',bars:R.map(x=>({l:i2MonL(x.k),v:x.imp}))}}else R.sort((a,b)=>b.imp-a.imp);
   const pats=new Set(j.rows.map(s=>s.pid)).size;
   return `<div class="kpis">${KP('ایمپلنت',fa(ni))}${KP('جلسه‌ی جراحی',fa(j.rows.length))}${KP('بیمار',fa(pats))}${KP('میانگین در هر جلسه',mrDy(j.rows.length?Math.round(ni/j.rows.length*10)/10:null))}</div>`+
     T('imp','ایمپلنت به تفکیک '+L,[cS('k',L,r=>g==='mon'?i2MonL(r.k):r.k),cN('imp','ایمپلنت'),cN('ses','جلسه'),cN('pats','بیمار'),{k:'avg',l:'میانگین در هر جلسه',v:r=>mrDy(r.avg)}],R,{sum:['imp']})};
 MRV.fail=(j,T)=>{const g=j.g||'b',key={b:r=>r.b,sys:r=>[r.b,r.sys].filter(Boolean).join(' '),size:r=>[r.b,r.sys].filter(Boolean).join(' ')+' '+r.d+'×'+r.l,doc:r=>r.doc||'نامشخص',sup:r=>r.supName||'نامشخص'}[g]||(r=>r.b);
-  const G=i2Grp(j.rows,key,key,[['placed',()=>1],['failed'],['ttfs',r=>r.ttf||0]]).map(x=>Object.assign(x,{rate:x.placed?Math.round(x.failed/x.placed*1000)/10:0,ttf:x.failed?Math.round(x.ttfs/x.failed):null}));
+  const G=groupReportRows(j.rows,key,key,[['placed',()=>1],['failed'],['ttfs',r=>r.ttf||0]]).map(x=>Object.assign(x,{rate:x.placed?Math.round(x.failed/x.placed*1000)/10:0,ttf:x.failed?Math.round(x.ttfs/x.failed):null}));
   const L=(MRG.fg.find(x=>x[0]===g)||MRG.fg[0])[1];
   return `<div class="kpis">${KP('ایمپلنت کاشته‌شده',fa(j.placed))}${KP('شکست',fa(j.failed))}${KP('نرخ شکست',i2P(j.rate))}</div>`+
     T('fail','نرخ شکست به تفکیک '+L,[cS('l',L,r=>r.l||'—'),cN('placed','کاشته‌شده'),cN('failed','شکست'),cP('rate','نرخ شکست'),{k:'ttf',l:'میانگین روز تا شکست',v:r=>mrDy(r.ttf)}],G.sort((a,b)=>b.rate-a.rate||b.placed-a.placed),{sum:['placed','failed'],sub:'بر اساس تاریخ جراحی'})};
@@ -63,7 +63,7 @@ MRV.prost=(j,T)=>{const dc=(k,l)=>({k,l,v:r=>mrDy(r[k])}),C=[cN('n','تعداد'
     T('prostr','اصلاح در مرحله‌های تست',[cS('l','مرحله'),cN('pl','بیمار با اصلاح'),cN('n','دفعات اصلاح')],j.redo.sort((a,b)=>b.n-a.n),{sum:['pl','n']})};
 MRV.prosnow=(j,T)=>{const tys=Object.entries(j.types||{});return `<div class="kpis">${KP('بیمار در مسیر پروتز',fa(j.rows.reduce((a,x)=>a+x.n,0)))}${KP('مشکل باز بعد از تحویل',fa(j.repairOpen||0))}</div>`+
   T('prosnow','بیماران در هر مرحله (امروز)',[cS('l','مرحله'),cN('n','بیمار'),{k:'avg',l:'میانگین روز در این مرحله',v:r=>mrDy(r.avg)},cN('d30','بیش از ۳۰ روز'),cN('d60','بیش از ۶۰ روز'),cN('d90','بیش از ۹۰ روز')].concat(tys.map(([k,l])=>cN('t_'+k,l))),j.rows.sort((a,b)=>b.n-a.n),{sum:['n','d30','d60','d90'].concat(tys.map(([k])=>'t_'+k)),land:true})};
-MRV.lab=(j,T)=>{const F=['n','done','cancel','open','ready','ontime','redo','late','tsum','tn'],M=mrByMon(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{op:mrPct(m.ontime,m.ready),avg:m.tn?Math.round(m.tsum/m.tn*10)/10:null})),t=j.turn||{};
+MRV.lab=(j,T)=>{const F=['n','done','cancel','open','ready','ontime','redo','late','tsum','tn'],M=groupRowsByMonth(j.rows,j.from,j.to,F).map(m=>Object.assign(m,{op:mrPct(m.ontime,m.ready),avg:m.tn?Math.round(m.tsum/m.tn*10)/10:null})),t=j.turn||{};
   return `<div class="kpis">${KP('سفارش',fa(j.rows.reduce((a,x)=>a+x.n,0)))}${KP('میانگین روز تا آماده شدن',mrDy(t.avg))}${KP('میانه',mrDy(t.med))}${KP('دیرکرد باز امروز',fa(j.rows.reduce((a,x)=>a+x.late,0)))}</div>`+
     T('lab','سفارش‌های لابراتوار (ثبت در این بازه)',[cMon(),cN('n','سفارش'),cN('ready','آماده شد'),cN('ontime','به‌موقع'),cP('op','درصد به‌موقع'),{k:'avg',l:'میانگین روز',v:r=>mrDy(r.avg)},cN('redo','با اصلاح'),cN('done','تحویل'),cN('cancel','لغو'),cN('open','باز'),cN('late','دیرکرد باز')],M,{sum:['n','ready','ontime','redo','done','cancel','open','late'],land:true})+
     T('labk','به تفکیک نوع کار',[cS('k','نوع'),cN('n','سفارش'),cN('redo','با اصلاح'),{k:'avg',l:'میانگین روز',v:r=>mrDy(r.tn?Math.round(r.tsum/r.tn*10)/10:null)}],j.kinds.sort((a,b)=>b.n-a.n),{sum:['n','redo']})};
@@ -73,7 +73,7 @@ MRV.appt=(j,T)=>{const g=j.g||'kind',L=(MRG.ag.find(x=>x[0]===g)||MRG.ag[0])[1],
   const key={kind:r=>r.kind,doc:r=>r.doc||'نامشخص',wd:r=>String((new Date(r.day+'T12:00:00Z').getUTCDay()+1)%7),mon:r=>i2Mon(r.day)}[g]||(r=>r.kind);
   j.rows.forEach(r=>{const k=key(r),x=A[k]||(A[k]={k,set:0,done:0,noshow:0,cancel:0,n:0});x[r.st]=(x[r.st]||0)+r.n;x.n+=r.n});
   let R=Object.values(A).map(x=>Object.assign(x,{rate:mrPct(x.noshow,x.done+x.noshow)}));
-  if(g==='mon'){R=mrMonths(j.from,j.to).map(m=>R.find(x=>x.k===m.k)||{k:m.k,set:0,done:0,noshow:0,cancel:0,n:0,rate:null})}else if(g==='wd')R.sort((a,b)=>a.k-b.k);else R.sort((a,b)=>b.n-a.n);
+  if(g==='mon'){R=managementReportMonths(j.from,j.to).map(m=>R.find(x=>x.k===m.k)||{k:m.k,set:0,done:0,noshow:0,cancel:0,n:0,rate:null})}else if(g==='wd')R.sort((a,b)=>a.k-b.k);else R.sort((a,b)=>b.n-a.n);
   const lab=r=>g==='kind'?((j.kinds||{})[r.k]||r.k||'سایر'):g==='wd'?MRWD[+r.k]:g==='mon'?i2MonL(r.k):r.k;
   const t=R.reduce((a,x)=>({d:a.d+x.done,s:a.s+x.noshow}),{d:0,s:0});
   return `<div class="kpis">${KP('نوبت',fa(R.reduce((a,x)=>a+x.n,0)))}${KP('انجام شد',fa(t.d))}${KP('نیامد',fa(t.s))}${KP('نرخ نیامدن',i2P(mrPct(t.s,t.d+t.s)))}</div>`+

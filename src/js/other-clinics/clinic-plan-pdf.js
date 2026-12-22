@@ -7,7 +7,7 @@ const m19Plan = () => typeof OC3 !== 'undefined' && OC3.mode === 'plan' && !!OC3
 
 /* form: guide card + notes */
 
-/* the guide card redraws itself in place (q5Mount needs #q5Card); keep what was typed in the note */
+/* the guide card redraws itself in place (mountSurgicalGuideCard needs #q5Card); keep what was typed in the note */
 /* api layer 43: folded into api (js/core/001-perf1.js) */
 /* PDF */
 const m19Img = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src });
@@ -19,7 +19,7 @@ const m19Cl = n => /^(کلینیک|مطب|درمانگاه|بیمارستان)/.
 /* T (m19): folded into T (js/core/001-perf1.js) */
 /* guide + notes take the place of the price remarks */
 
-async function m19Pdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const d = m19Split(pl.note), r = blankForm(); r.s = secFrom(pl.s); r.brand = 'ko';
+async function downloadOtherClinicPlanPdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; if (!pl) return; const d = m19Split(pl.note), r = blankForm(); r.s = sectionsFromDoc(pl.s); r.brand = 'ko';
   const now = new Date(), j = jalali(now), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'); r.h = Object.assign(r.h, { name: v.pat.name, date: j.slash, doc: '' });
   if (!SECTIONS.some(x => rowUsed(PV(r, 1), x)) && !d.sg && !d.note) { toast('طرح درمان خالی است؛ اول درمان‌ها را علامت بزنید و ذخیره کنید.', 1); return }
   const keep = SET.clinic, k3 = OC3.pdf;
@@ -28,4 +28,4 @@ async function m19Pdf() { const v = OC2.v, c = ocCl(v.pat.clinic), pl = v.plan; 
     const o = await buildPDF(r, { title: 'طرح درمان', quote: true, dateLine: M19.when }); downloadBlob(o.blob, `${safeName(v.pat.name)} - ${safeName(m19Cl(c.name))} - ${j.dash}.pdf`); toast('PDF طرح درمان دانلود شد.') }
   catch (e) { toast('PDF ساخته نشد: ' + (e && e.message || e), 1) }
   finally { M19.on = false; OC3.pdf = k3; SET.clinic = keep } }
-__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#oc3PlanPdf'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled || t.dataset.busy) return; t.dataset.busy = '1'; m19Pdf().finally(() => { delete t.dataset.busy }) }, true);});
+__onReady(()=>{window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#oc3PlanPdf'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); if (t.disabled || t.dataset.busy) return; t.dataset.busy = '1'; downloadOtherClinicPlanPdf().finally(() => { delete t.dataset.busy }) }, true);});

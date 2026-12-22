@@ -1,5 +1,5 @@
 /* invoice */
-async function l5InvOpen(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=l5Sup();let lines=I.lines.map(x=>Object.assign({},x));
+async function openLabInvoice(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id||'',lid:lid||''})}catch(e){alertMsg(e.message);return}const I=j.inv,S=j.set||{},sup=l5Sup();let lines=I.lines.map(x=>Object.assign({},x));
   const s=mkSheet('l5InvSh','');s.style.zIndex=66;
   const draw=()=>{const sum=lines.reduce((a,x)=>a+Math.round(l5N(x.q)*l5N(x.p)),0);
     s.querySelector('.in').innerHTML=`<div class="l5inv" id="l5InvP"><div class="row1"><h3 style="margin:0">فاکتور ${fa(I.no)}${I.st==='void'?' <span class="pill late">باطل</span>':''}</h3><div class="meta">${esc(S.lab_name||'')}${S.phone1?' · '+esc(faD(S.phone1)):''}</div></div>
@@ -15,6 +15,6 @@ async function l5InvOpen(id,lid){let j;try{j=await api('lab5',{op:'invGet',id:id
     if(b.id==='l5iPrt'){const w=window.open('','_blank');if(!w){alertMsg('پنجره‌ی چاپ باز نشد.');return}w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>فاکتور ${I.no}</title><style>body{font-family:Vazirmatn,Tahoma,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px}input{border:0;font:inherit}.btns,.msg,button{display:none}</style></head><body>${$('l5InvP').outerHTML}</body></html>`);w.document.close();setTimeout(()=>w.print(),300);return}
     try{if(b.id==='l5iSave'){await api('lab5',{op:'invSet',id:I.id,lines,disc:l5N(($('l5disc')||{}).value),note:($('l5inote')||{}).value||''});toast('فاکتور ذخیره شد.')}
       else if(b.id==='l5iRe'){await api('lab5',{op:'inv',lid:I.lab,force:1});toast('از لیست قیمت دوباره محاسبه شد.')}
-      else if(b.id==='l5iVoid'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='دوباره بزنید تا باطل شود';return}await api('lab5',{op:'invSet',id:I.id,void:1});toast('فاکتور باطل شد.');s.hidden=true;l5Refresh();return}
-      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);lines=I.lines.map(x=>Object.assign({},x));draw();l5Refresh()}catch(x){m.className='msg err';m.textContent=x.message}};
+      else if(b.id==='l5iVoid'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='دوباره بزنید تا باطل شود';return}await api('lab5',{op:'invSet',id:I.id,void:1});toast('فاکتور باطل شد.');s.hidden=true;refreshLabSection();return}
+      const k=await api('lab5',{op:'invGet',id:I.id});Object.assign(I,k.inv);lines=I.lines.map(x=>Object.assign({},x));draw();refreshLabSection()}catch(x){m.className='msg err';m.textContent=x.message}};
   draw();s.hidden=false}

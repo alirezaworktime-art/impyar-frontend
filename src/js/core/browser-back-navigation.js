@@ -7,7 +7,7 @@ const BKNAV=(function(){const VS=[],TAB={queue:'tabQueue',recep:'tabRecep',list:
   function back(){const sh=[...document.querySelectorAll('.sheet:not([hidden])')].map((x,i)=>[x,(+getComputedStyle(x).zIndex||0)*1000+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).pop();if(sh){closeSheet(sh);return true}
     const d=document.querySelector('details.more[open]');if(d){d.open=false;return true}
     if(!ROLE||!cur||cur==='login')return false;
-    if(cur==='form'&&dirty){if(F&&F.id){try{ldSave()}catch(e){}dirty=false;toast('تغییرات این فرم روی همین دستگاه نگه داشته شد؛ با باز کردن دوباره‌ی بیمار برمی‌گردد.')}else{if(Date.now()-dirtyAt>4000){dirtyAt=Date.now();toast('این فرم هنوز ذخیره نشده. برای خروج از فرم دوباره «برگشت» را بزنید.',true);return true}dirty=false}}
+    if(cur==='form'&&dirty){if(F&&F.id){try{saveLocalDraft()}catch(e){}dirty=false;toast('تغییرات این فرم روی همین دستگاه نگه داشته شد؛ با باز کردن دوباره‌ی بیمار برمی‌گردد.')}else{if(Date.now()-dirtyAt>4000){dirtyAt=Date.now();toast('این فرم هنوز ذخیره نشده. برای خروج از فرم دوباره «برگشت» را بزنید.',true);return true}dirty=false}}
     while(VS.length){const v=VS.pop();if(v===cur||v==='form'||v==='surg'||v==='login')continue;const t=$(TAB[v]);if(!t||t.hidden)continue;skip=true;try{t.click()}finally{skip=false}cur=v;return true}
     if(cur==='form'||cur==='surg'){skip=true;try{home()}finally{skip=false}return true}
     toast('برای خروج از سایت دوباره «برگشت» را بزنید.');return true}

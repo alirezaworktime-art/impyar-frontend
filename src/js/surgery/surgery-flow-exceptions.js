@@ -7,7 +7,7 @@ const ex1Done = j => { try { const pr = j.pros || null, sg = j.surg || null; ret
 /* a) brand not chosen yet → open the brand sheet right there (reception) */
 /* api layer 21: folded into api (js/core/001-perf1.js) */
 /* b) the patient does not go on, money is still owed: ask what to do, then repeat the action with the answer */
-function ex1Ask(owe, name) { return new Promise(res => {
+function askStoppedPatientBalance(owe, name) { return new Promise(res => {
   const s = mkSheet('ex1Sh', `<h3>مانده‌ی حساب بیمار${name ? ' · ' + esc(name) : ''}</h3><p class="note">این بیمار درمان را ادامه نمی‌دهد ولی <b>${fa(owe)} تومان</b> از هزینه‌ی کارهای انجام‌شده مانده است. تکلیف این مانده چیست؟</p>
     <div class="seg" role="group"><button type="button" data-ex1m="waive" aria-pressed="true">بخشیده شد</button><button type="button" data-ex1m="collect" aria-pressed="false">وصول شود</button></div>
     <div class="fields"><label class="f" id="ex1DueW" hidden>تاریخ پیگیری وصول (شمسی)<input id="ex1_due" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۵"></label><label class="f">دلیل / توضیح<input id="ex1_note" maxlength="300"></label></div>
@@ -18,49 +18,49 @@ function ex1Ask(owe, name) { return new Promise(res => {
     if (b.dataset.ex1m) { mode = b.dataset.ex1m; s.querySelectorAll('[data-ex1m]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ex1m === mode))); $('ex1DueW').hidden = mode !== 'collect'; return }
     if (b.id === 'ex1X') { fin(null); return }
     if (b.id === 'ex1Ok') { const note = $('ex1_note').value.trim(), m = $('ex1Msg'); let due = '';
-      if (mode === 'collect') { due = parseJ($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
+      if (mode === 'collect') { due = parseJalaliDate($('ex1_due').value); if (!due) { m.className = 'msg err'; m.textContent = 'تاریخ پیگیری را به شکل ۱۴۰۵/۰۹/۱۵ بنویسید.'; return } }
       if (mode === 'waive' && !note) { m.className = 'msg err'; m.textContent = 'دلیل بخشش را بنویسید (در تاریخچه و حسابداری می‌ماند).'; return }
       fin({ mode, due, note }) } } }) }
 /* api layer 22: folded into api (js/core/001-perf1.js) */
 /* c) a finished patient who comes back: a new file (course) linked to the old one */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-ex1open],[data-ex1new]'); if (!t) return; e.preventDefault(); e.stopPropagation();
-  if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openFile(id); return }
+  if (t.dataset.ex1open) { const id = t.dataset.ex1open; try { $('pfSheet').hidden = true } catch (x) { } openPatientFile(id); return }
   if (t.dataset.ex1new && PF) { const h = ((PF.j || {}).data || {}).h || {}; sendToDoctor(PF.id, h.name || PF.j.name || '', h.phone || '') } }, true);});
 /* e, f) surgery day: loan fixture when the store is empty; early failure with / without a second fixture; re-implant pricing */
 const EX1_IMP = { loan: false, rep: 1 };
-/* ex1ImpUI: final version — the base (when the stock line is there), then m44a's second-fixture block, which always ran */
-function ex1ImpUI() { const st = $('impStock'); if (st) { let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
+/* renderImplantExceptionFields: final version — the base (when the stock line is there), then m44a's second-fixture block, which always ran */
+function renderImplantExceptionFields() { const st = $('impStock'); if (st) { let w = $('ex1LoanW'); if (!w) { st.insertAdjacentHTML('afterend', `<label class="pwshow" id="ex1LoanW" hidden><input type="checkbox" id="ex1_loan"> از انبار کلینیک نیست (فیکسچر امانی یا شخصی پزشک؛ از موجودی کم نمی‌شود)</label><div id="ex1RepW" class="ex1rep" hidden><small>فیل اولیه: همان جلسه دوباره کاشته شد؟</small><div class="seg" role="group"><button type="button" data-ex1rep="1" aria-pressed="true">بله، فیکسچر دوم کاشته شد</button><button type="button" data-ex1rep="0" aria-pressed="false">نه، برداشته شد (بدون انکاوری)</button></div></div>`); w = $('ex1LoanW') }
   const empty = !st.hidden && /موجود نیست/.test(st.textContent || ''); w.hidden = !empty && !EX1_IMP.loan; $('ex1_loan').checked = !!EX1_IMP.loan; if (!empty && !EX1_IMP.loan) $('ex1_loan').checked = false;
-  $('ex1RepW').hidden = IMPRS !== 'fail'; ex1Bind(); document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex1rep) === Number(EX1_IMP.rep)))) }
-  /* m44a (owner, 2026-11-17, was js/surgery/099-m44a.js): the second fixture */try{m44aUi()}catch(e){} }
-/* openImp, impSave, renderImps (loan fixture, early failure, their tags): folded into those functions (js/core/001-perf1.js) */
+  $('ex1RepW').hidden = IMPRS !== 'fail'; bindEarlyFailureChoice(); document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.ex1rep) === Number(EX1_IMP.rep)))) }
+  /* m44a (owner, 2026-11-17, was js/surgery/099-m44a.js): the second fixture */try{renderSecondFixtureForm()}catch(e){} }
+/* openImplantForm, saveSessionImplant, renderSessionImplants (loan fixture, early failure, their tags): folded into those functions (js/core/001-perf1.js) */
 
 
-function ex1Bind() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); ex1ImpUI() } }) }
+function bindEarlyFailureChoice() { document.querySelectorAll('#ex1RepW [data-ex1rep]').forEach(b => { b.onclick = () => { EX1_IMP.rep = Number(b.dataset.ex1rep); renderImplantExceptionFields() } }) }
 __onReady(()=>{document.addEventListener('change', e => { if (e.target && e.target.id === 'ex1_loan') EX1_IMP.loan = e.target.checked });});
 const ex1ImpTag = m => (m && m.rs === 'fail' ? (Number(m.rep) ? ' · فیکسچر دوم کاشته شد' : ' · برداشته شد، کاشت دوباره بعداً') : '') + (m && m.src === 'loan' ? ' · امانی/شخصی' : '');
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule) */
 /* re-implant (کاشت مجدد) after a failure: the fixture is free, the consumables of that tooth are half price (owner's rule);
    what the patient pays for the re-implant (rp) is taken off the adjustment */
-function ex1Adj(rec,sessions){
+function reimplantCostAdjustment(rec,sessions){
   const b = effBrand(rec), P = rec.s; let adj = 0;
-  (sessions || []).forEach(ss => { const S = secFrom(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
+  (sessions || []).forEach(ss => { const S = sectionsFromDoc(ss.s || {}), im = ss.imp || {}; const redo = Object.keys(im).filter(k => im[k] && im[k].rs === 'redo' && isTooth(k) && S.imp && S.imp.sel[k]);
     redo.forEach(k => { const g = im[k].g || b; adj += num(P.imp.bp[g] || P.imp.bp[b]); if (P.crw) adj += num(P.crw.price);
       if (S.gbr && S.gbr.sel[k]) adj += 0.5 * num(P.gbr.price) * Math.max(1, num((S.gbr.icnt || {})['gn:' + k])); });
     if (redo.length && S.vip && P.vip) { const qs = new Set(redo.map(k => k.slice(0, 2))); (SEC.vip.items || []).forEach(it => { qs.forEach(q => { const key = it.k + ':' + q; if (S.vip.isel && S.vip.isel[key]) adj += 0.5 * num(P.vip.ip[it.k]) * (num((S.vip.icnt || {})[key]) || 1) }) }) } });
   adj=Math.round(adj);
   try{
     (sessions||[]).forEach(ss=>{
-      const S=secFrom(ss.s||{}),im=ss.imp||{};
+      const S=sectionsFromDoc(ss.s||{}),im=ss.imp||{};
       Object.keys(im).forEach(k=>{const m=im[k];if(m&&m.rs==='redo'&&isTooth(k)&&S.imp&&S.imp.sel[k])adj-=pk2N(m.rp)})})}catch(e){}
   return Math.round(adj)}
 
 /* g) replacing a returned / exchanged cheque: the number of the old cheque goes into the note (shown in lists and Excel) */
 /* h) who signs the consent: the patient, or a guardian with name and relation */
-function ex1GuardRead() { if (!F) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
+function readConsentGuardian() { if (!F) return; const g = document.querySelector('#sgnSheet [data-ex1g="1"]'); const on = g && g.getAttribute('aria-pressed') === 'true';
   if (!on) { delete F.h.guard; return true } const name = ($('ex1_gname') || {}).value || '', rel = ($('ex1_grel') || {}).value || '';
   if (!name.trim()) { $('sgnMsg').className = 'msg err'; $('sgnMsg').textContent = 'نام ولی / قیم را بنویسید.'; return false }
   F.h.guard = { name: name.trim().slice(0, 80), rel: rel.trim().slice(0, 40) }; return true }
-function ex1GuardBind() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
+function bindConsentGuardianChoice() { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(t => { t.onclick = () => { document.querySelectorAll('#sgnSheet [data-ex1g]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); const w = $('ex1GW'); if (w) w.hidden = t.dataset.ex1g !== '1' } }) }
 
 

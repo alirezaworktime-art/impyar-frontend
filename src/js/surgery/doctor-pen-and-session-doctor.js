@@ -3,16 +3,16 @@
 let M10SW = null;
 const m10Pt = e => { const t = e.target.closest && e.target.closest('#surgSecs .chart .t[data-sid]'); if (!t || t.disabled) return null; const id = t.dataset.sid, k = t.dataset.k; return (id && k && m9On(id)) ? { t, id, k } : null };
 __onReady(()=>{window.addEventListener('pointerdown', e => { try { if (!SURG || e.button > 0) return; const o = m10Pt(e); if (!o) return; const pen = m9Pen(); if (!pen) return;
-  if (m9Sel(o.id, o.k) && m9Who(o.id, o.k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); M10SW = { t: o.t, at: Date.now() }; m9Set(o.id, o.k, pen); SURG.dirty = true; reSec(o.id) } } catch (x) { } }, true);
+  if (m9Sel(o.id, o.k) && m9Who(o.id, o.k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); M10SW = { t: o.t, at: Date.now() }; assignToothDoctor(o.id, o.k, pen); SURG.dirty = true; refreshPlanSection(o.id) } } catch (x) { } }, true);
 ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { try { if (!SURG || typeof DRAG === 'undefined' || !DRAG || !m9On(DRAG.sid)) return; const id = DRAG.sid, P = (DRAG.path || []).slice(), pen = m9Pen(); if (!pen || !P.length) return;
-  setTimeout(() => { try { P.forEach(k => m9Set(id, k, m9Sel(id, k) ? pen : '')); reSec(id) } catch (x) { } }, 0) } catch (x) { } }, true));
+  setTimeout(() => { try { P.forEach(k => assignToothDoctor(id, k, m9Sel(id, k) ? pen : '')); refreshPlanSection(id) } catch (x) { } }, 0) } catch (x) { } }, true));
 window.addEventListener('click', e => { try { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (M10SW && Date.now() - M10SW.at < 900 && (t === M10SW.t || (t.dataset.sid && t.dataset.sid === M10SW.t.dataset.sid && t.dataset.k === M10SW.t.dataset.k))) { e.preventDefault(); e.stopImmediatePropagation(); M10SW = null; return }
   if (t.dataset.m9pen !== undefined || t.disabled || !t.closest('#surgSecs')) return;
   const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;
-  if (t.dataset.isid && m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); m9Set(id, k, pen); SURG.dirty = true; reSec(id) } } catch (x) { } }, true);});
+  if (t.dataset.isid && m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); assignToothDoctor(id, k, pen); SURG.dirty = true; refreshPlanSection(id) } } catch (x) { } }, true);});
 /* 2 */
-function m10Payee() { if (!PC || !PC.payee) return ''; if (PC.payee !== '*') return PC.payee; const i = document.querySelector('#pcSheet input.q10other'); return i ? i.value.trim() : '' }
+function collectionChequePayee() { if (!PC || !PC.payee) return ''; if (PC.payee !== '*') return PC.payee; const i = document.querySelector('#pcSheet input.q10other'); return i ? i.value.trim() : '' }
 
 /* 3 */
 let M10PP = 0;
@@ -23,11 +23,11 @@ __onReady(()=>{window.addEventListener('click', e => { if (e.target.closest && e
 
 /* 5 */
 let M10D = '';
-const m10Docs = () => f7cDocs();
-function m10DocPick() { const L = m10Docs(); if (M10D && L.includes(M10D)) return M10D; let v = ''; try { v = localStorage.getItem('implantM10PDoc') || '' } catch (e) { } M10D = L.includes(v) ? v : (L.includes(PROSDOC()) ? PROSDOC() : (L[0] || '')); return M10D }
-function m10DocBar() { const sh = $('pfSheet'); if (!sh || sh.hidden) return; const w = sh.querySelector('[data-l5w]'); if (!w || sh.querySelector('#m10Doc')) return; const box = w.closest('.chips') || w.parentElement; const cur = m10DocPick();
+const m10Docs = () => decisionDoctorNames();
+function prosthesisSessionDoctor() { const L = m10Docs(); if (M10D && L.includes(M10D)) return M10D; let v = ''; try { v = localStorage.getItem('implantM10PDoc') || '' } catch (e) { } M10D = L.includes(v) ? v : (L.includes(PROSDOC()) ? PROSDOC() : (L[0] || '')); return M10D }
+function renderSessionDoctorBar() { const sh = $('pfSheet'); if (!sh || sh.hidden) return; const w = sh.querySelector('[data-l5w]'); if (!w || sh.querySelector('#m10Doc')) return; const box = w.closest('.chips') || w.parentElement; const cur = prosthesisSessionDoctor();
   box.insertAdjacentHTML('afterend', `<div class="m10doc" id="m10Doc"><span>پزشک این جلسه (سهم پزشک به نام او ثبت می‌شود)</span><div class="chips">${m10Docs().map(n => `<button type="button" class="chip" data-m10doc="${esc(n)}" aria-pressed="${n === cur}">${esc(n)}</button>`).join('')}</div></div>`) }
-__onReady(()=>{try { new MutationObserver(() => { try { m10DocBar() } catch (e) { } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) { }
+__onReady(()=>{try { new MutationObserver(() => { try { renderSessionDoctorBar() } catch (e) { } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }) } catch (e) { }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m10doc]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); M10D = t.dataset.m10doc; try { localStorage.setItem('implantM10PDoc', M10D) } catch (x) { } document.querySelectorAll('[data-m10doc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m10doc === M10D))) }, true);});
 /* api layer 38: folded into api (js/core/001-perf1.js) */
-/* 6: folded into openSurg (js/core/001-perf1.js) */
+/* 6: folded into openSurgeryDay (js/core/001-perf1.js) */

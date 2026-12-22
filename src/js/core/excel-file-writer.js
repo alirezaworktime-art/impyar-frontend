@@ -1,8 +1,8 @@
 /* ---------- p6: accounting panel (accountant role) ---------- */
-/* xlsx export without libraries: a stored zip of SpreadsheetML */
+/* exportExcelFile export without libraries: a stored zip of SpreadsheetML */
 const XCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const xcrc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=XCRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
-function xzip(files){const en=new TextEncoder(),P=[],C=[];let off=0;
+function buildZipFile(files){const en=new TextEncoder(),P=[],C=[];let off=0;
   for(const f of files){const nm=en.encode(f.name),d=typeof f.data==='string'?en.encode(f.data):f.data,crc=xcrc(d),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
     [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[12,0x21,2],[14,crc,4],[18,d.length,4],[22,d.length,4],[26,nm.length,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
     [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[14,0x21,2],[16,crc,4],[20,d.length,4],[24,d.length,4],[28,nm.length,2],[42,off,4]].forEach(([o,v,s])=>s===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
@@ -12,7 +12,7 @@ function xzip(files){const en=new TextEncoder(),P=[],C=[];let off=0;
 const xesc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 const xcol=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
 /* sheets: [{name,title,sub,head:[..],rows:[[..]],foot:[..]}] — numbers stay numbers so Excel can add them up */
-function xlsx(sheets,file){const S=sheets.map((sh,si)=>{const R=[];let r=0;const cell=(c,v,st)=>{const ref=xcol(c)+(r+1);if(v===null||v===undefined||v==='')return '';
+function exportExcelFile(sheets,file){const S=sheets.map((sh,si)=>{const R=[];let r=0;const cell=(c,v,st)=>{const ref=xcol(c)+(r+1);if(v===null||v===undefined||v==='')return '';
       if(typeof v==='number'&&isFinite(v))return `<c r="${ref}" s="${st===1?3:2}"><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr" s="${st||0}"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`};
     const row=(cells,st)=>{R.push(`<row r="${r+1}">${cells.map((v,c)=>cell(c,v,st)).join('')}</row>`);r++};
     row([sh.title],1);if(sh.sub)row([sh.sub]);row([]);const hr=r+1;row(sh.head,1);sh.rows.forEach(x=>row(x));if(sh.foot)row(sh.foot,1);
@@ -25,4 +25,4 @@ function xlsx(sheets,file){const S=sheets.map((sh,si)=>{const R=[];let r=0;const
     {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${S.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${S.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
     {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEFEF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`}];
   S.forEach((x,i)=>F.push({name:`xl/worksheets/sheet${i+1}.xml`,data:x}));
-  const b=xzip(F),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=(file||'report').replace(/[\\/:*?"<>|]/g,'_')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  const b=buildZipFile(F),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=(file||'report').replace(/[\\/:*?"<>|]/g,'_')+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}

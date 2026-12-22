@@ -5,24 +5,24 @@
 const PK1_W={c:'سهم کلینیک',d:'سهم پزشک',t:'کل (به نسبت سهم‌ها)'},PK1_J={U:'فک بالا',L:'فک پایین',B:'هر دو فک'};
 var PK1={off:false};
 const pk1N=v=>{const n=Number(toEn(String(v==null?'':v)).replace(/[^\d.]/g,''));return isFinite(n)?n:0};
-function pk1Sgd(p){p=p||{};const j=PK1_J[p.sgdj]?p.sgdj:'';const a=Math.round(pk1N(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
-function pk1GdRaw(p){p=p||{};const v=pk1N(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:PK1_W[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
-function pk1GdAmt(p,gross){const g=pk1GdRaw(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
+function planSurgicalGuideCost(p){p=p||{};const j=PK1_J[p.sgdj]?p.sgdj:'';const a=Math.round(pk1N(p.sgda));if(!j||!a)return {n:0,amt:0,j:'',a:0};const n=j==='B'?2:1;return {n,amt:n*a,j,a}}
+function readPlanDiscount(p){p=p||{};const v=pk1N(p.gdv);if(!v)return null;return {m:p.gdm==='p'?'p':'a',v,w:PK1_W[p.gdw]?p.gdw:'c',why:String(p.gdwhy||'').trim()}}
+function planDiscountAmount(p,gross){const g=readPlanDiscount(p);if(!g||!(gross>0))return 0;return Math.min(gross,g.m==='p'?Math.round(gross*Math.min(100,g.v)/100):Math.round(g.v))}
 /* the recorded sessions' actual cost: sessions priced without the file-level items, then the guide once and the surgery share of the discount once */
 
 /* form block (consultant) */
-function pk1Block(){const p=(F&&F.pay)||{},sg=pk1Sgd(p),g=pk1GdRaw(p),chip=(k,v,on,l)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+function planDiscountGuideHtml(){const p=(F&&F.pay)||{},sg=planSurgicalGuideCost(p),g=readPlanDiscount(p),chip=(k,v,on,l)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
   return `<div class="pk1" id="pk1Box"><div class="grp"><span>گاید جراحی (اختیاری)</span><div class="chips" id="pk1Jaw">${chip('pk1j','',!PK1_J[p.sgdj],'ندارد')}${Object.keys(PK1_J).map(k=>chip('pk1j',k,p.sgdj===k,PK1_J[k])).join('')}</div></div>
     <div class="fields pk1f"${PK1_J[p.sgdj]?'':' hidden'}><label class="f">مبلغ گاید هر فک (تومان)<input id="p_sgda" class="price" inputmode="numeric" value="${esc(p.sgda||'')}" placeholder="تومان"></label><div class="calc" id="pk1SgdC">${sg.amt?`${fa(sg.n)} فک × ${fa(sg.a)} = <b>${fa(sg.amt)}</b> تومان (به پارت جراحی اضافه می‌شود)`:''}</div></div>
     <div class="grp"><span>تخفیف کلی (اختیاری)</span><div class="seg" role="group" aria-label="واحد تخفیف">${['p','a'].map(m=>`<button type="button" data-pk1m="${m}" aria-pressed="${(p.gdm||'a')===m}">${m==='p'?'درصد':'تومان'}</button>`).join('')}</div></div>
     <div class="fields pk1f"><label class="f">مقدار تخفیف (${(p.gdm||'a')==='p'?'٪':'تومان'})<input id="p_gdv" class="price" inputmode="numeric" value="${esc(p.gdv||'')}"></label><label class="f">دلیل تخفیف${g?' *':''}<input id="p_gdwhy" maxlength="200" value="${esc(p.gdwhy||'')}" placeholder="مثلاً معرف، کارمند، توافق مدیر"></label></div>
     <div class="grp"${g?'':' hidden'}><span>از سهم</span><div class="chips">${Object.keys(PK1_W).map(k=>chip('pk1w',k,(p.gdw||'c')===k,PK1_W[k])).join('')}</div></div><p class="note" id="pk1GdC"></p></div>`}
-function pk1Mount(){const a=document.querySelector('#payCard p.note[data-pk1a]');if(!a||$('pk1Box'))return;a.insertAdjacentHTML('beforebegin',pk1Block())}
-function pk1Refresh(){const b=$('pk1Box');if(!b||!F)return;const p=F.pay||{},keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pk1Box')?document.activeElement.id:'';
-  b.outerHTML=pk1Block();if(keep){const i=$(keep);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
+function mountPlanDiscountGuide(){const a=document.querySelector('#payCard p.note[data-pk1a]');if(!a||$('pk1Box'))return;a.insertAdjacentHTML('beforebegin',planDiscountGuideHtml())}
+function refreshPlanDiscountGuide(){const b=$('pk1Box');if(!b||!F)return;const p=F.pay||{},keep=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pk1Box')?document.activeElement.id:'';
+  b.outerHTML=planDiscountGuideHtml();if(keep){const i=$(keep);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}
   try{const T=totals({s:AS(),brand:F.brand,pay:p}),c=$('pk1GdC');if(c){if(T.gd){const bn=(BRANDS.find(x=>x.k===T.gd.brand)||{}).n||'';c.innerHTML=`تخفیف کلی <b>${fa(T.gd.d)}</b> تومان از ${esc(PK1_W[T.gd.w])}${T.gd.dS&&T.gd.dP?` (پارت جراحی ${fa(T.gd.dS)} · پارت پروتز ${fa(T.gd.dP)})`:''}${bn&&needBrand(F)?' · برند '+esc(bn):''}${T.gd.why?'':' — <b class="late">دلیل تخفیف را بنویسید</b>'}`}else c.textContent=''}}catch(e){}}
 /* totals card: two extra rows */
-function pk1Rows(){const el=$('t_all');if(!el||!F)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
+function renderPlanDiscountRows(){const el=$('t_all');if(!el||!F)return;const row=el.closest('.rowline');if(!row)return;let g=$('pk1RowG'),d=$('pk1RowD');
   if(!g){row.insertAdjacentHTML('beforebegin',`<div class="rowline pk1row" id="pk1RowG" hidden><span>گاید جراحی</span><span id="pk1RowGv"></span></div><div class="rowline pk1row" id="pk1RowD" hidden><span>تخفیف کلی</span><span id="pk1RowDv"></span></div>`);g=$('pk1RowG');d=$('pk1RowD')}
   try{const T=totals({s:AS(),brand:F.brand,pay:F.pay});g.hidden=!T.sgd;if(T.sgd)$('pk1RowGv').textContent=fa(T.sgd.amt)+' (در پارت جراحی)';d.hidden=!T.gd;if(T.gd)$('pk1RowDv').textContent='− '+fa(T.gd.d)+' · '+PK1_W[T.gd.w]}catch(e){}}
 

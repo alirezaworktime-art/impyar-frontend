@@ -5,13 +5,13 @@ try{L6TABS.splice(1,0,['wait','ثبت‌شده / برگشتی'],['ready','آما
 try{const w=l6BF.find(b=>b[0]==='wt');if(w)w[2]=r=>{const d=r.x.data||{};return (d.parts||[]).length?d.parts.map(p=>p.label+' '+p.wt).join(' '):d.wt||''};const c=l6BF.find(b=>b[0]==='cust');if(c)c[2]=r=>[(r.x.data||{}).acctName,r.x.doc,(r.x.data||{}).doc,(r.x.data||{}).clinic].join(' ')}catch(e){}
 
 const L8_STATE={wait:['wait','ثبت‌شده — دریافت‌نشده'],redo:['bad','برگشتی برای اصلاح'],making:['rev','در حال ساخت'],ready:['done','آماده‌ی ارسال']};
-/* l6BenchHTML (lab8 version): replaced by the m36 version (dead at run time), folded away */
+/* labWorkbenchHTML (lab8 version): replaced by the m36 version (dead at run time), folded away */
 
 /* ===== department change after acceptance ===== */
-function l8StepBtns(){const J=L2.ord,el=$('l2In');if(!J||!el||ROLE!=='lab'||!l8Rec())return;const o=J.order,steps=J.steps||[];if(o.st!=='making')return;const rows=el.querySelectorAll('table.l2st tbody tr');
-  steps.forEach((s,i)=>{if(!(s.st==='acc'||(s.st==='pend'&&l2Av(steps,s))))return;const a=rows[i]&&rows[i].querySelector('.acts');if(a&&!a.querySelector('[data-l8dc]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-l8dc="${esc(s.id)}" data-lid="${esc(o.id)}">تغییر دپارتمان</button>`)})}
+function addLabStepDeptButtons(){const J=L2.ord,el=$('l2In');if(!J||!el||ROLE!=='lab'||!l8Rec())return;const o=J.order,steps=J.steps||[];if(o.st!=='making')return;const rows=el.querySelectorAll('table.l2st tbody tr');
+  steps.forEach((s,i)=>{if(!(s.st==='acc'||(s.st==='pend'&&isLabStepAvailable(steps,s))))return;const a=rows[i]&&rows[i].querySelector('.acts');if(a&&!a.querySelector('[data-l8dc]'))a.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" type="button" data-l8dc="${esc(s.id)}" data-lid="${esc(o.id)}">تغییر دپارتمان</button>`)})}
 
-async function l8DeptOpen(lid,sid){let j,D;try{j=await l6Steps(lid);D=await l2Defs(true)}catch(e){alertMsg(e.message);return}const o=j.order,steps=j.steps||[],s=steps.find(x=>x.id===sid);if(!s){alertMsg('این مرحله پیدا نشد.');return}
+async function openLabStepDeptChange(lid,sid){let j,D;try{j=await fetchLabOrder(lid);D=await loadLabDefinitions(true)}catch(e){alertMsg(e.message);return}const o=j.order,steps=j.steps||[],s=steps.find(x=>x.id===sid);if(!s){alertMsg('این مرحله پیدا نشد.');return}
   const later=steps.filter(x=>(x.part||'')===(s.part||'')&&x.idx>s.idx&&x.st==='pend');
   const sh=mkSheet('l8DcSh',`<h3>تغییر دپارتمان — #${l2No(o.no)} ${esc(o.name)}</h3><p class="note">مرحله‌ی فعلی: <b>${esc(s.dname)}</b> (${esc(L2_STL[s.st]||s.st)}${s.acc_name?' · '+esc(s.acc_name):''}).${s.st==='acc'?' پذیرش فعلی برداشته می‌شود و مرحله دوباره در نوبت پذیرش می‌آید.':''}</p>
     <div class="fields"><label class="f full">دپارتمان تازه<select id="l8dcDept"><option value="">— انتخاب —</option>${D.depts.filter(d=>d.active).map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></label>

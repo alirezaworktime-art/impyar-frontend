@@ -58,7 +58,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(t.dataset.m43who!==undefined){M.who=t.dataset.m43who;draw();return}
   if(t.id==='m43Close'){$('m43Sh').hidden=true;return}
   if(t.id==='m43Save'){save();return}
-  if(t.id==='m43Apply'){if(M.busy)return;const y=await uxAsk({title:'اعمال روی صورتحساب‌های قبلی',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی و روزهای بسته‌شده دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
+  if(t.id==='m43Apply'){if(M.busy)return;const y=await askInDialog({title:'اعمال روی صورتحساب‌های قبلی',msg:`${fa(M.d.autoInv||0)} صورتحساب خودکار با تعرفه و سهم امروز دوباره ساخته می‌شود. صورتحساب‌های دستی و روزهای بسته‌شده دست نمی‌خورند. ادامه بدهم؟`,ok:'اعمال کن'});if(!y)return;M.busy=true;t.disabled=true;try{const r=await apply();M.d=await api('m43Get',{});draw();msg(`روی ${fa(r.done)} صورتحساب اعمال شد${r.skip?' ('+fa(r.skip)+' مورد دست نخورد)':''}.`,'ok')}catch(er){msg(er.message,'err')}finally{M.busy=false}return}});
 document.addEventListener('input',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});
 document.addEventListener('change',e=>{const tr=e.target.closest&&e.target.closest('#m43Body [data-m43row]');if(tr)live(tr)});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{m43Save:'تعرفه و سهم پزشکان'})}catch(e){}

@@ -1,7 +1,7 @@
 /* ---------- pf1: speed — (1) a poll that says «unchanged» does not rebuild the screen (at most once a minute, for the waiting-time labels);
-   (2) the manager dashboard rebuilds the old data shape from the compact server answer, so renderDash itself is unchanged ---------- */
+   (2) the manager dashboard rebuilds the old data shape from the compact server answer, so renderManagerDashboard itself is unchanged ---------- */
 let PF1_LR = 0;
-function pf1Dash(j) {
+function expandDashboardData(j) {
   if (!j || j.v !== 2) return j; const S = j.S || [], s = i => i < 0 ? undefined : S[i];
   const plans = (j.plans || []).map(r => ({ id: '', st: s(r[0]), c: s(r[1]), d: s(r[2]), t: r[3], b: s(r[4]), doc: s(r[5]), ref: s(r[6]), city: s(r[7]), sn: r[8], ps: s(r[9]), s1: s(r[10]), imp: r[11], diff: r[12], lr: s(r[13]), la: s(r[14]) }));
   const pays = [];

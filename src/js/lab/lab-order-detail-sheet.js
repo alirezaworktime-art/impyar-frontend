@@ -10,7 +10,7 @@ function orderSheetHeadHtml(J){const o=J.order,d=o.data||{},me=L2.me||{},lab=ROL
 
 /* order sheet: table of the making steps */
 function orderStepsHtml(J){const o=J.order,me=L2.me||{},lab=ROLE==='lab',steps=J.steps||[],xo=Object.assign({},o,{steps});
-  return `<h3 class="pf-h">مراحل ساخت</h3>`+(steps.length?`<div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&l2Av(steps,s)&&o.st==='making',mine=lab&&l2Mine(s),f=l2Dept(s.dept).flags||{},late=o.st==='making'&&l2Late(xo,s);const B=[];
+  return `<h3 class="pf-h">مراحل ساخت</h3>`+(steps.length?`<div class="ftsc"><table class="tbl ftbl l2st"><thead><tr><th>#</th><th>مرحله</th><th>وضعیت</th><th>کارمند</th><th>زمان</th><th></th></tr></thead><tbody>${steps.map(s=>{const av=s.st==='pend'&&isLabStepAvailable(steps,s)&&o.st==='making',mine=lab&&l2Mine(s),f=l2Dept(s.dept).flags||{},late=o.st==='making'&&isLabStepLate(xo,s);const B=[];
       if(mine&&av)B.push(`<button class="btn sm main" type="button" data-l2step="accept" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">${f.single?'پذیرش و تکمیل':'پذیرش'}</button>${f.single?'':`<button class="btn sm" type="button" data-l2step="quick" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">انجام شد</button>`}`);
       if(mine&&s.st==='acc'&&(s.acc_by===me.id||me.sup))B.push(`<button class="btn sm main" type="button" data-l2step="done" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">تکمیل</button>`);
       if(lab&&(mine||me.sup))B.push(`<button class="btn sm ghost" type="button" data-l2step="note" data-lid="${esc(o.id)}" data-sid="${esc(s.id)}">یادداشت</button>`);
@@ -43,8 +43,8 @@ function addOrderDetails(){try{const box=$('l2In'),J=L2.ord,o=J.order,d=o.data||
   if(d.txt)h+=`<div class="l6blk"><b>توضیحات تایپ‌شده</b><div>${l6Esc(d.txt)}</div></div>`;
   if(d.tbrand&&Object.keys(d.tbrand).length)h+=`<div class="l6blk"><b>برند هر دندان</b><div>${Object.keys(d.tbrand).map(k=>`<span class="pill" dir="ltr">${l6Fdi(k)}: ${l6Esc(d.tbrand[k])}</span>`).join(' ')}</div></div>`;
   if((d.notes||[]).length)h+=`<div class="l6blk"><b>یادداشت‌ها</b><ul class="llog">${d.notes.slice().reverse().map(n=>`<li>${l6Esc(n.t)}<small>${l6Esc(jt(n.at))} · ${l6Esc(n.by)}</small></li>`).join('')}</ul></div>`;
-  if(P.length)h+=`<div class="l6blk"><b>بخش‌های سفارش</b><div class="l5tw"><table class="tbl l5t"><thead><tr><th>بخش</th><th>دندان</th><th>نوع کار</th><th>پروسه</th><th>مرحله‌ی فعلی</th><th></th></tr></thead><tbody>${P.map(p=>{const ss=steps.filter(s=>s.part===p.p),c=ss.find(s=>s.st==='acc')||ss.find(s=>s.st==='pend'&&l2Av(steps,s));
-      return `<tr><td><b>${l6Esc(p.label)}</b></td><td>${l6Cross(p.teeth)}</td><td>${l6Esc(p.wt)}</td><td>${l6Esc(p.procName||'')}</td><td>${c?l6Esc(c.dname)+' <span class="meta">('+l6Esc(L2_STL[c.st])+')</span>':(ss.length&&ss.every(l2Done)?'<span class="pill done">تمام</span>':'—')}</td><td>${lab&&o.st==='making'?`<button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${l6Esc(o.id)}" data-part="${l6Esc(p.p)}">تغییر پروسه از این مرحله</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  if(P.length)h+=`<div class="l6blk"><b>بخش‌های سفارش</b><div class="l5tw"><table class="tbl l5t"><thead><tr><th>بخش</th><th>دندان</th><th>نوع کار</th><th>پروسه</th><th>مرحله‌ی فعلی</th><th></th></tr></thead><tbody>${P.map(p=>{const ss=steps.filter(s=>s.part===p.p),c=ss.find(s=>s.st==='acc')||ss.find(s=>s.st==='pend'&&isLabStepAvailable(steps,s));
+      return `<tr><td><b>${l6Esc(p.label)}</b></td><td>${toothCrossHTML(p.teeth)}</td><td>${l6Esc(p.wt)}</td><td>${l6Esc(p.procName||'')}</td><td>${c?l6Esc(c.dname)+' <span class="meta">('+l6Esc(L2_STL[c.st])+')</span>':(ss.length&&ss.every(l2Done)?'<span class="pill done">تمام</span>':'—')}</td><td>${lab&&o.st==='making'?`<button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${l6Esc(o.id)}" data-part="${l6Esc(p.p)}">تغییر پروسه از این مرحله</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
   else if(lab&&o.st==='making'&&steps.length&&(me=>me.sup||me.recep)(L2.me||{}))h+=`<div class="acts"><button type="button" class="btn sm ghost" data-l6a="reproc" data-lid="${l6Esc(o.id)}">تغییر پروسه از این مرحله</button>${sup?`<button type="button" class="btn sm ghost" data-l6a="finish" data-lid="${l6Esc(o.id)}">تکمیل همه مراحل</button>`:''}<button type="button" class="btn sm ghost" data-l6a="test" data-lid="${l6Esc(o.id)}">موارد کنترل مشتری (تست)</button><button type="button" class="btn sm ghost" data-l6a="note" data-lid="${l6Esc(o.id)}">یادداشت</button></div>`;
   if(h){const hd=[...box.querySelectorAll('h3.pf-h')].find(x=>x.textContent==='مراحل ساخت');if(hd)hd.insertAdjacentHTML('beforebegin',`<div class="l6det">${h}</div>`);else box.insertAdjacentHTML('beforeend',`<div class="l6det">${h}</div>`)}}catch(e){}}
 
@@ -52,16 +52,16 @@ function addOrderDetails(){try{const box=$('l2In'),J=L2.ord,o=J.order,d=o.data||
 function addOrderImplantInfo(){const d=((L2.ord||{}).order||{}).data||{},el=$('l2In');if(el&&(d.implant||(d.ctype||[]).length)){const i=el.querySelector('.l2info');if(i)i.insertAdjacentHTML('beforeend',`<div><small>ایمپلنت</small><b>${esc(d.implant||'—')}</b></div><div><small>روکش ایمپلنت</small><b dir="auto">${esc([(d.ctype||[]).join('، '),(d.cmat||[]).join('، ')].filter(Boolean).join(' · ')||'—')}</b></div>`)}}
 
 /* archive messages to the lab, under the specs card */
-function addOrderArchiveMessages() { try { const J = L2.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = a10Box(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } }
+function addOrderArchiveMessages() { try { const J = L2.ord, o = J && J.order, M = o && o.arcMsg; const w = $('l2In'); if (w && M && M.length) { const b = paperNotesBoxHtml(M.map(t => ({ t, to: ['lab'] })), ['lab']), c = w.querySelector('.labcard'); if (b && c && !w.querySelector('.a10box')) c.insertAdjacentHTML('afterend', b) } } catch (e) { } }
 
 /* plan notes panel */
-function addOrderPlanNotes(){try{const o=L2&&L2.ord&&L2.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',pk3Panel(o.plan,'lab',{name:o.name||'',lab:ROLE==='lab'}));pk3Fill(box.querySelector('.pk3n'))}}catch(e){}}
+function addOrderPlanNotes(){try{const o=L2&&L2.ord&&L2.ord.order;const box=$('l2In');if(o&&o.plan&&box){const old=box.querySelector('.pk3n');if(old)old.remove();const row=box.querySelector('.row1');(row||box).insertAdjacentHTML(row?'afterend':'afterbegin',stageNotesPanelHtml(o.plan,'lab',{name:o.name||'',lab:ROLE==='lab'}));fillStageNotesPanel(box.querySelector('.pk3n'))}}catch(e){}}
 
-/* owner 2026-11-16: the buttons and state pills of the step table follow the workbench rules */
+/* owner 2026-11-16: the buttons and state pills of the setConfirmStep table follow the workbench rules */
 function applyWorkbenchStepRules() {
   try { const J = L2.ord, box = $('l2In'); if (!J || !box || ROLE !== 'lab') return; const o = J.order, d = o.data || {}, me = L2.me || {}, rec = l8Rec(), sup = l5Sup(), S = (J.steps || []).slice().sort((a, b) => a.idx - b.idx), id = esc(o.id);
     const tb = box.querySelector('table.l2st'); if (!tb) return; const rows = [...tb.querySelectorAll('tbody tr')]; if (rows.length !== S.length) return;
-    S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && l2Av(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = m36Fin(s);
+    S.forEach((s, i) => { const tr = rows[i], acts = tr.querySelector('.acts'); if (!acts) return; const a = `data-lid="${id}" data-sid="${esc(s.id)}"`, av = s.st === 'pend' && isLabStepAvailable(S, s) && o.st === 'making', cur = av || s.st === 'acc', B = [], fin = m36Fin(s);
       const mP = me.id && av && s.asg === me.id, mA = me.id && s.st === 'acc' && s.acc_by === me.id;
       if (!fin && o.st === 'making') {
         if (mP) B.push(`<button class="btn sm main" type="button" data-m36="acc" ${a}>شروع کار</button>`);
@@ -79,23 +79,23 @@ function applyWorkbenchStepRules() {
     if (d.back && !box.querySelector('.m36bk')) { const h3 = [...box.querySelectorAll('h3')].find(h => /مراحل ساخت/.test(h.textContent)); if (h3) h3.insertAdjacentHTML('afterend', `<div class="m36bk"><b>برگشت از ${esc(d.back.from || '')} (${esc(d.back.dname || '')}):</b> ${esc(d.back.text || '')}</div>`) }
   } catch (e) { console.error('m36 sheet', e) } }
 
-function l2Render(){const J=L2.ord,o=J.order;
+function renderLabOrderDetail(){const J=L2.ord,o=J.order;
   let h=orderSheetHeadHtml(J);
   h+=orderStepsHtml(J);
   h+=orderFilesHtml(J);
   h+=orderReturnsHtml(J);
-  h+=`<h3 class="pf-h">پیام‌ها و سابقه</h3>${labLog((o.log||[]).slice().reverse().slice(0,40).reverse())||'<div class="empty">—</div>'}`;
-  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>l2UpFiles(o.id,[...fi.files]);
+  h+=`<h3 class="pf-h">پیام‌ها و سابقه</h3>${labOrderLogHtml((o.log||[]).slice().reverse().slice(0,40).reverse())||'<div class="empty">—</div>'}`;
+  $('l2In').innerHTML=h;const fi=$('l2file');if(fi)fi.onchange=()=>uploadLabOrderFiles(o.id,[...fi.files]);
   addOrderStageLine();
   addOrderDetails();
   /* owner 2026-11-03: actions plain staff cannot do are not shown */
-  try{l7Trim($('l2In'))}catch(e){}
-  try{addOrderImplantInfo();l8StepBtns()}catch(e){}
+  try{hideLabSupervisorActions($('l2In'))}catch(e){}
+  try{addOrderImplantInfo();addLabStepDeptButtons()}catch(e){}
   addOrderArchiveMessages();
   addOrderPlanNotes();
   applyWorkbenchStepRules()}
-/* l2UpFiles: earlier versions replaced by the layer below (dead at run time), folded away */
-/* l2UpFiles layer 1 (was js/lab/018-up2.js) */
-async function l2UpFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
-  for (const f of files) { try { await l2Upload(lid, f, k, p => { if (M) M.textContent = f.name + ' — ' + fa(Math.round(p * 100)) + '٪' }); ok++ } catch (e) { bad.push(f.name + ': ' + e.message) } }
-  if (M) M.textContent = ''; if (ok) toast(fa(ok) + ' فایل بارگذاری شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')); l2Load(lid, true); if (ROLE === 'lab') pollLab(true) }
+/* uploadLabOrderFiles: earlier versions replaced by the layer below (dead at run time), folded away */
+/* uploadLabOrderFiles layer 1 (was js/lab/018-up2.js) */
+async function uploadLabOrderFiles(lid, files) { const M = $('l2upM'), k = $('l2fk') ? $('l2fk').value : 'other'; let ok = 0; const bad = [];
+  for (const f of files) { try { await uploadLabFile(lid, f, k, p => { if (M) M.textContent = f.name + ' — ' + fa(Math.round(p * 100)) + '٪' }); ok++ } catch (e) { bad.push(f.name + ': ' + e.message) } }
+  if (M) M.textContent = ''; if (ok) toast(fa(ok) + ' فایل بارگذاری شد.'); if (bad.length) alertMsg('بارگذاری نشد:\n' + bad.join('\n')); loadLabOrderSheet(lid, true); if (ROLE === 'lab') pollLabOrders(true) }

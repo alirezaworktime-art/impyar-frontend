@@ -11,8 +11,8 @@ const m15Ty = b => { const s = String(b || ''); return /zyg|زایگوما|زی�
 const m15Pr = ty => { const pl = A6P('aox_cb') || arbDef('it'); return ty === 'z' ? (A6P('aox_z') || pl) : ty === 't' ? (A6P('aox_t') || pl) : ty === 'n' ? (A6P('aox_n') || pl) : pl };
 const m15Par = l => { if (typeof A6 === 'undefined' || !A6 || !l || l.k !== 'imp') return null; const id = l.ax || l.id; return A6.lines.find(x => x.id === id && x.k === 'aox') || null };
 const m15Groups = l => { const o = {}; (l.teeth || []).forEach(t => { const k = m15Ty(((l.imp || {})[t] || {}).b); (o[k] = o[k] || []).push(t) }); return o };
-/* m15Amt: replaced by js/archive/064-m16.js (m16, owner 2026-11-11: every row keeps its own saved tariff, by kind + tariff), folded here */
-function m15Amt(l) { try { const p = m15Par(l); if (!p) return null; if (m2Only() === 'p') return 0; return m16Groups(l, p).reduce((a, g) => a + g.T.length * g.pr, 0) } catch (e) { return null } }
+/* fullArchImplantAmount: replaced by js/archive/064-m16.js (m16, owner 2026-11-11: every row keeps its own saved tariff, by kind + tariff), folded here */
+function fullArchImplantAmount(l) { try { const p = m15Par(l); if (!p) return null; if (m2Only() === 'p') return 0; return m16Groups(l, p).reduce((a, g) => a + g.T.length * g.pr, 0) } catch (e) { return null } }
 /* save: the implants of an All on X session go as one line per kind, each at its tariff */
 /* api layer 41: folded into api (js/core/001-perf1.js) */
 /* cost table */

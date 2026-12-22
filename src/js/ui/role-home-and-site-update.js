@@ -3,13 +3,13 @@
 /* 5 + 6: tiles */
 
 const DM3_HOME = { staff: 1, doctor: 1, surgery: 1 };
-function dm3Home() { if (!DM3_HOME[ROLE]) return; TILE = ''; document.body.dataset.tile = ''; document.body.classList.add('dm3home'); try { renderTiles() } catch (e) { } window.scrollTo(0, 0) }
+function showRoleHomeTiles() { if (!DM3_HOME[ROLE]) return; TILE = ''; document.body.dataset.tile = ''; document.body.classList.add('dm3home'); try { renderTiles() } catch (e) { } window.scrollTo(0, 0) }
 
 /* show (dm3): folded into show (js/core/001-perf1.js) */
 
-__onReady(()=>{try { if (typeof ROLE !== 'undefined' && ROLE && DM3_HOME[ROLE]) dm3Home() } catch (e) { }
+__onReady(()=>{try { if (typeof ROLE !== 'undefined' && ROLE && DM3_HOME[ROLE]) showRoleHomeTiles() } catch (e) { }
 /* the header logo / name goes back to the tiles */
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.appbar .brand'); if (b && DM3_HOME[ROLE] && !(typeof dirty !== 'undefined' && dirty)) dm3Home() });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.appbar .brand'); if (b && DM3_HOME[ROLE] && !(typeof dirty !== 'undefined' && dirty)) showRoleHomeTiles() });
 /* 2: one typed assistant for the day */
 
 

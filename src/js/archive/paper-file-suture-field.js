@@ -1,6 +1,6 @@
 /* ux7: one suture field for the paper file */
 (function(){
-/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
+/* addPaperFileLine layer: folded into addPaperFileLine (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-a6sutf]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();const v=t.dataset.a6sutf;A6.sut=A6.sut===v?'':v;A6.lines.forEach(l=>{l.sut=A6.sut});A6.dirty=true;
   t.closest('.chips').querySelectorAll('[data-a6sutf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a6sutf===A6.sut)))},true);});
 /* UX7_SUT: arc9 (5) — suture: has / has not, then absorbable / not (was js/archive/016-arc9.js) */

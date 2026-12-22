@@ -1,14 +1,14 @@
 /* definitions: boxes */
-/* l5Boxes: earlier versions replaced by the layer below (dead at run time), folded away */
-/* l5Boxes layer 1 (was js/core/001-perf1.js) */
-async function l5Boxes(L){if(!L.querySelector('.l8boxes'))L.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{L8.boxJ=await api('lab5',{op:'boxes'})}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}await l5Boot().catch(()=>{});if(L5.boot)L5.boot.boxes=L8.boxJ.boxes;l8BoxDraw(L)}
-async function l5BoxEdit(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
-  const r=await l2Ask('جعبه‌ی '+fa(no)+(b.used?' — سفارش #'+fa(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;
-  try{await api('lab5',r.active==='0'?{op:'boxDel',no}:{op:'boxSave',no,note:r.note});renderLab()}catch(e){alertMsg(e.message)}}
+/* renderLabBoxes: earlier versions replaced by the layer below (dead at run time), folded away */
+/* renderLabBoxes layer 1 (was js/core/001-perf1.js) */
+async function renderLabBoxes(L){if(!L.querySelector('.l8boxes'))L.innerHTML='<div class="empty">در حال بارگذاری…</div>';try{L8.boxJ=await api('lab5',{op:'boxes'})}catch(e){L.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}await loadLabStartData().catch(()=>{});if(L5.boot)L5.boot.boxes=L8.boxJ.boxes;renderLabBoxCards(L)}
+async function editLabBox(no){const B=L5.boot,b=B.boxes.find(x=>x.no===no);if(!b)return;
+  const r=await askLabForm('جعبه‌ی '+fa(no)+(b.used?' — سفارش #'+fa(b.used):''),[{k:'note',l:'یادداشت',v:b.note||'',full:1},{k:'active',l:'وضعیت',type:'select',v:'1',opts:[['1','فعال'],['0','حذف از فهرست']]}],'ذخیره');if(!r)return;
+  try{await api('lab5',r.active==='0'?{op:'boxDel',no}:{op:'boxSave',no,note:r.note});renderLabPanel()}catch(e){alertMsg(e.message)}}
 /* definitions: price lists */
-async function l5Plists(L){await l5Boot(true).catch(()=>{});const B=L5.boot;if(!B)return;const used=id=>B.accts.filter(a=>a.plist===id).map(a=>a.name);
+async function renderLabPriceLists(L){await loadLabStartData(true).catch(()=>{});const B=L5.boot;if(!B)return;const used=id=>B.accts.filter(a=>a.plist===id).map(a=>a.name);
   L.innerHTML=`<div class="acts"><button type="button" class="btn sm main" data-l5pl="">＋ لیست قیمت تازه</button></div><div class="list">${B.plists.map(p=>`<div class="item"><div class="row1"><div><b>${esc(p.name)}</b><div class="meta">${fa(p.items.length)} ردیف · ${esc(p.cur)}${used(p.id).length?' · '+esc(used(p.id).join('، ')):''}</div></div><button type="button" class="btn sm ghost" data-l5pl="${p.id}">ویرایش</button></div></div>`).join('')}</div>`}
-async function l5PlistEdit(id){const B=await l5Boot();let D;try{D=await l2Defs()}catch(e){D={wts:[]}}const p=B.plists.find(x=>x.id===Number(id))||{name:'',cur:'ریال',items:[]};let items=p.items.map(i=>Object.assign({},i,{w:(i.w||[]).slice()}));
+async function editLabPriceList(id){const B=await loadLabStartData();let D;try{D=await loadLabDefinitions()}catch(e){D={wts:[]}}const p=B.plists.find(x=>x.id===Number(id))||{name:'',cur:'ریال',items:[]};let items=p.items.map(i=>Object.assign({},i,{w:(i.w||[]).slice()}));
   const sh=mkSheet('l5PlSh','');sh.style.zIndex=66;const wn=id=>(D.wts.find(w=>w.id===id)||{}).name||('#'+id);
   const draw=()=>{sh.querySelector('.in').innerHTML=`<h3>${p.id?'ویرایش لیست قیمت':'لیست قیمت تازه'}</h3><div class="fields"><label class="f">نام<input id="l5pn" value="${esc(p.name)}"></label><label class="f">واحد پول<select id="l5pc"><option${p.cur==='ریال'?' selected':''}>ریال</option><option${p.cur==='تومان'?' selected':''}>تومان</option></select></label></div>
     <div class="l5tw"><table class="tbl"><thead><tr><th>شرح</th><th>واحد</th><th>قیمت</th><th>پایه</th><th>نوع کارها</th><th></th></tr></thead><tbody>${items.map((i,k)=>`<tr><td><input data-pi="${k}" data-f="n" value="${esc(i.n)}"><input data-pi="${k}" data-f="v" value="${esc(i.v||'')}" placeholder="توضیح" style="margin-top:4px"></td><td><select data-pi="${k}" data-f="u">${Object.entries(l5Unit).map(([u,l])=>`<option value="${u}"${i.u===u?' selected':''}>${l}</option>`).join('')}</select></td><td><input data-pi="${k}" data-f="p" inputmode="numeric" value="${esc(fa(i.p))}" style="width:9em"></td><td><input data-pi="${k}" data-f="b" inputmode="numeric" value="${esc(fa(i.b||0))}" style="width:7em"></td>
@@ -19,5 +19,5 @@ async function l5PlistEdit(id){const B=await l5Boot();let D;try{D=await l2Defs()
   sh.onclick=async e=>{const b=e.target.closest('button');if(!b)return;sync();
     if(b.id==='l5pX'){sh.hidden=true;return}if(b.id==='l5pAdd'){items.push({n:'',v:'',u:'tooth',p:0,b:0,w:[]});draw();return}
     if(b.dataset.pix!==undefined){items.splice(+b.dataset.pix,1);draw();return}if(b.dataset.pwx){const [k,w]=b.dataset.pwx.split(':').map(Number);items[k].w=items[k].w.filter(x=>x!==w);draw();return}
-    if(b.id==='l5pOk'){try{await api('lab5',{op:'plistSave',x:{id:p.id||'',name:p.name,cur:p.cur,items}});sh.hidden=true;toast('ذخیره شد.');await l5Boot(true);renderLab()}catch(x){$('l5pM').className='msg err';$('l5pM').textContent=x.message}}};
+    if(b.id==='l5pOk'){try{await api('lab5',{op:'plistSave',x:{id:p.id||'',name:p.name,cur:p.cur,items}});sh.hidden=true;toast('ذخیره شد.');await loadLabStartData(true);renderLabPanel()}catch(x){$('l5pM').className='msg err';$('l5pM').textContent=x.message}}};
   draw();sh.hidden=false}

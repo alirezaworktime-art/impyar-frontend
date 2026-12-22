@@ -1,9 +1,9 @@
 /* ---------- manager dashboard ---------- */
 const DASH={data:null,per:'m1'};
-async function loadDash(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderDash()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function loadManagerDashboard(){try{const j=await api('stats',{},{timeout:20000});DASH.data=j;renderManagerDashboard()}catch(e){if(e.message!=='aborted')$('dBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 const jKey=iso=>{if(!iso)return '';const s=toEn(jalali(new Date(iso.length===10?iso+'T12:00:00Z':iso)).slash);return s.slice(0,7)};
-function perStart(per){const td=tDay(),k=toEn(jDay(td)).split('/').map(Number);if(per==='all')return '';let y=k[0],m=k[1]-(per==='m1'?0:per==='m3'?2:11);while(m<1){m+=12;y--}return parseJ(`${y}/${m}/1`)}
-function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||String(iso).slice(0,10)>=from),P=D.plans;
+function dashboardPeriodStart(per){const td=tDay(),k=toEn(jDay(td)).split('/').map(Number);if(per==='all')return '';let y=k[0],m=k[1]-(per==='m1'?0:per==='m3'?2:11);while(m<1){m+=12;y--}return parseJalaliDate(`${y}/${m}/1`)}
+function renderManagerDashboard(){const D=DASH.data;if(!D)return;const from=dashboardPeriodStart(DASH.per),td=D.today||tDay(),inP=iso=>iso&&(!from||String(iso).slice(0,10)>=from),P=D.plans;
   const appr=P.filter(p=>(p.st==='confirmed'||p.st==='modified')&&inP(p.d||p.c)),created=P.filter(p=>inP(p.c));
   const val=appr.reduce((a,p)=>a+p.t,0),imp=P.filter(p=>inP(p.s1)).reduce((a,p)=>a+p.imp,0);
   const okPay=D.pays.filter(p=>p.st==='ok'),payDay=p=>p.kind==='chq'?p.due:String(p.at).slice(0,10);
@@ -21,7 +21,7 @@ function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.pe
   const mx=Math.max(1,...mv.map(x=>Math.max(x.a,x.r))),W=narrow?360:640,H=narrow?200:220,pl=8,pb=26,bw=(W-pl*2)/nM,hb=Math.min(22,bw/2-4);
   const ys=v=>H-pb-(v/mx)*(H-pb-14);
   const svg=`<svg class="mchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="ارزش طرح‌های تأییدشده و دریافتی ماهانه">${[0.25,0.5,0.75,1].map(f=>`<line class="gl" x1="0" x2="${W}" y1="${ys(mx*f)}" y2="${ys(mx*f)}"/>`).join('')}<line class="gl" x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>
-    ${mv.map((x,i)=>{const cx0=W-pl-(i+.5)*bw;const r1=x.a?`<path class="bar" fill="var(--s1)" d="${barPath(cx0+1+hb,ys(x.a),hb,H-pb)}" data-tip="${esc(JMN[+x.k.slice(5)-1]+' — تأییدشده: '+fa(x.a)+' تومان')}"/>`:'',r2=x.r?`<path class="bar" fill="var(--s2)" d="${barPath(cx0-1,ys(x.r),hb,H-pb)}" data-tip="${esc(JMN[+x.k.slice(5)-1]+' — دریافتی: '+fa(x.r)+' تومان')}"/>`:'';
+    ${mv.map((x,i)=>{const cx0=W-pl-(i+.5)*bw;const r1=x.a?`<path class="bar" fill="var(--s1)" d="${chartBarPath(cx0+1+hb,ys(x.a),hb,H-pb)}" data-tip="${esc(JMN[+x.k.slice(5)-1]+' — تأییدشده: '+fa(x.a)+' تومان')}"/>`:'',r2=x.r?`<path class="bar" fill="var(--s2)" d="${chartBarPath(cx0-1,ys(x.r),hb,H-pb)}" data-tip="${esc(JMN[+x.k.slice(5)-1]+' — دریافتی: '+fa(x.r)+' تومان')}"/>`:'';
       return r1+r2+`<text x="${cx0}" y="${H-8}" text-anchor="middle">${JMN[+x.k.slice(5)-1]}</text>`}).join('')}</svg>`;
   h+=`<div class="dcards"><section class="card wide"><h2>ماه به ماه (تومان)</h2><div class="legend2"><span><i style="background:var(--s1)"></i>ارزش طرح‌های تأییدشده</span><span><i style="background:var(--s2)"></i>دریافتی</span></div>${svg}
     <details><summary class="note">جدول</summary><table class="dtable"><tr><th>ماه</th><th>تأییدشده</th><th>دریافتی</th></tr>${mv.map(x=>`<tr><td>${JMN[+x.k.slice(5)-1]} ${faD(x.k.slice(0,4))}</td><td>${fa(x.a)}</td><td>${fa(x.r)}</td></tr>`).join('')}</table></details></section>`;
@@ -40,6 +40,6 @@ function renderDash(){const D=DASH.data;if(!D)return;const from=perStart(DASH.pe
   h+=`<section class="card"><h2>چک‌های سررسیدگذشته</h2>${chqLate.length?chqLate.slice(0,20).map(p=>`<div class="prow"><span>${esc(jDay(p.due))}</span><span class="amt">${fa(p.amount)}</span><button class="btn sm ghost" type="button" data-file="${esc(p.plan)}" data-fname="" data-ftab="pay">پرونده</button></div>`).join(''):'<div class="empty">چک سررسیدگذشته‌ای نیست.</div>'}</section>`;
   h+=`<section class="card"><h2>دیرکرد لابراتوار</h2>${labLate.length?labLate.map(l=>`<div class="prow"><span>${esc(l.name)}</span><span class="late">${esc(jDay(l.due))}</span><button class="btn sm ghost" type="button" data-file="${esc(l.plan)}" data-fname="${esc(l.name)}" data-ftab="pros">پرونده</button></div>`).join(''):'<div class="empty">سفارشی دیرکرد ندارد.</div>'}</section></div>`;
   $('dBody').innerHTML=h;$('dAt').textContent='به‌روزرسانی: '+jt(D.at)+' · مبالغ بر اساس جمع طرح در برند انتخابی بیمار است.';void nm}
-function barPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);return `M${x-w} ${base}V${y+r}Q${x-w} ${y} ${x-w+r} ${y}H${x-r}Q${x} ${y} ${x} ${y+r}V${base}Z`}
+function chartBarPath(x,y,w,base){const h=base-y,r=Math.min(4,h,w/2);return `M${x-w} ${base}V${y+r}Q${x-w} ${y} ${x-w+r} ${y}H${x-r}Q${x} ${y} ${x} ${y+r}V${base}Z`}
 __onReady(()=>{(function(){let tip=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.className='dtip';document.body.appendChild(tip)}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),Z=(window.ZM?ZM():1),tw=tip.offsetWidth*Z;tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))/Z+'px';tip.style.top=Math.max(8,r.top-38*Z)/Z+'px'})})();});
 

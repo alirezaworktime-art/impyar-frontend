@@ -9,16 +9,16 @@ let RUN=false,JUST=null,HIDE='';
 const role=()=>{try{return typeof ROLE!=='undefined'&&ROLE||''}catch(e){return ''}};
 const tday=t=>new Date((t||Date.now())+3.5*36e5).toISOString().slice(0,10);
 /* api layer 51: folded into api (js/core/001-perf1.js) */
-/* surgCommit (keep the session on this device) and openSurg (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
+/* commitSurgerySession (keep the session on this device) and openSurgeryDay (no new session while one waits): folded into those functions (js/core/001-perf1.js); they reach Q, JUST, save and bar through window.m38 */
 async function run(force){if(RUN||!Q.length)return bar();RUN=true;bar();
   try{for(const o of Q.slice()){if(o.role&&o.role!==role())continue;if(o.err&&!force)continue;
     try{await sendKeptSurgery('surgSave',o.p,{timeout:15000,tries:1,prio:'bg'});Q=Q.filter(x=>x!==o);save();
-      try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQ(true)}catch(e){}}
+      try{toast('جلسه‌ی جراحی '+(o.name||'')+' ثبت شد.')}catch(e){}try{pollQueue(true)}catch(e){}}
     catch(e){const m=(e&&e.message)||'خطا';if(NET.test(m)){o.tries=(o.tries||0)+1;delete o.err;save();break}o.err=m;save()}}}
   finally{RUN=false;bar()}}
 function detail(o){const s=(o.p&&o.p.session)||{},L=[];
   L.push('بیمار: '+(o.name||'—'));L.push('جلسه‌ی '+fa(s.n||0)+' · '+(s.jalali||'')+' · جراح: '+(s.by||'—')+(s.asst?' · دستیار: '+s.asst:''));
-  try{const used=SECTIONS.filter(x=>rowUsed({s:s.s||{},brand:'ko',pay:{}},x));if(used.length){L.push('');L.push('کارهای این جلسه:');used.forEach(x=>L.push('• '+x.t+': '+(secDesc(s.s,x)||'—')))}}catch(e){}
+  try{const used=SECTIONS.filter(x=>rowUsed({s:s.s||{},brand:'ko',pay:{}},x));if(used.length){L.push('');L.push('کارهای این جلسه:');used.forEach(x=>L.push('• '+x.t+': '+(describeSection(s.s,x)||'—')))}}catch(e){}
   const ks=Object.keys(s.imp||{});if(ks.length){L.push('');L.push('ایمپلنت‌ها:');ks.forEach(k=>{let t=k,d='';try{t=toothTxt([k])}catch(e){}try{d=impTxt(s.imp[k])}catch(e){const m=s.imp[k]||{};d=[m.b,m.d,m.l].filter(Boolean).join(' · ')}L.push('• '+t+' — '+d)})}
   (Array.isArray(s.oth)?s.oth:[]).forEach(x=>L.push('• سایر: '+x.t+(x.amt?' — '+fa(x.amt)+' تومان':'')));
   L.push('');L.push(o.p.finish?'آخرین جلسه (پایان درمان جراحی)':'جراحی ادامه دارد');if(o.err){L.push('');L.push('پاسخ سرور: '+o.err)}return L.join('\n')}
@@ -38,7 +38,7 @@ __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.clos
   if(k==='later'){HIDE=document.getElementById('m38Bar').dataset.sig||'';bar();return}
   if(!o)return;
   if(k==='retry'){delete o.err;save();run(true);return}
-  if(k==='det'){const s=fxSheet('m38Det',`<h3>جلسه‌ی جراحیِ ثبت‌نشده</h3><pre id="m38DetT"></pre><div class="btns"><button class="btn ghost" type="button" id="m38DetX" style="flex:1">بستن</button></div>`);$('m38DetT').textContent=detail(o);$('m38DetX').onclick=()=>{s.hidden=true};return}
+  if(k==='det'){const s=openHtmlSheet('m38Det',`<h3>جلسه‌ی جراحیِ ثبت‌نشده</h3><pre id="m38DetT"></pre><div class="btns"><button class="btn ghost" type="button" id="m38DetX" style="flex:1">بستن</button></div>`);$('m38DetT').textContent=detail(o);$('m38DetX').onclick=()=>{s.hidden=true};return}
   if(k==='del'){const ok=await uxConfirm('این جلسه از این دستگاه پاک می‌شود و در پرونده ثبت نمی‌شود. اگر جراحی انجام شده، اول «جزئیات» را ببینید و جلسه را دوباره وارد کنید.','پاک شود',true,'حذف جلسه‌ی ثبت‌نشده');if(!ok)return;Q=Q.filter(x=>x!==o);save();bar()}});
 window.addEventListener('online',()=>setTimeout(()=>run(false),1500));
 setInterval(()=>{if(Q.some(o=>!o.err))run(false);else bar()},20000);

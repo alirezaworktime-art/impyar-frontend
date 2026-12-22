@@ -35,10 +35,10 @@ const A6PB=b=>{const P=((SET&&SET.prices)||{}).imp||{},g=b?arcG(b):'ko';return n
 let A6=null,A6D=null,A6PD='',A6PDV='';
 const a6Id=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const a6Day=at=>at?tDay(new Date(at)):'';/* arc8: a text date */
-const a6Lab=l=>l.k==='pros'||(l.k==='imp'&&+l.ri>0)?a13Lab(l):l.k==='oth'?(l.txt||'سایر'):(A6C[l.k]||{}).t||l.k;
+const a6Lab=l=>l.k==='pros'||(l.k==='imp'&&+l.ri>0)?paperProsthesisStepLabel(l):l.k==='oth'?(l.txt||'سایر'):(A6C[l.k]||{}).t||l.k;
 const a6Amt=l=>num(l.n)*num(l.price);
-function a6Meta(){if(A6D)return Promise.resolve(A6D);return api('arc6Meta').then(j=>{A6D=(j.docs||[]).filter(Boolean);return A6D}).catch(()=>{A6D=null;return arcDocs()})}
-/* a6Docs: earlier versions replaced by the layer below (dead at run time), folded away */
-/* a6Docs layer 1 (was js/archive/017-arc10.js) */
-function a6Docs(cur) { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); const k = a10Nm(d); if (!d || seen.has(k)) return; seen.add(k); L.push(d) };
-  (A6D || []).forEach(add); arcDocs().forEach(add); add(ARC_DOC); if (cur && !L.includes(cur)) L.push(cur); return L }
+function loadPaperFileDoctors(){if(A6D)return Promise.resolve(A6D);return api('arc6Meta').then(j=>{A6D=(j.docs||[]).filter(Boolean);return A6D}).catch(()=>{A6D=null;return paperFileDoctorNames()})}
+/* paperFileDoctorOptions: earlier versions replaced by the layer below (dead at run time), folded away */
+/* paperFileDoctorOptions layer 1 (was js/archive/017-arc10.js) */
+function paperFileDoctorOptions(cur) { const L = [], seen = new Set(), add = d => { d = String(d || '').trim(); const k = a10Nm(d); if (!d || seen.has(k)) return; seen.add(k); L.push(d) };
+  (A6D || []).forEach(add); paperFileDoctorNames().forEach(add); add(ARC_DOC); if (cur && !L.includes(cur)) L.push(cur); return L }

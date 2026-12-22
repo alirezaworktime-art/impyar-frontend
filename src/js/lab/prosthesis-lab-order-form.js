@@ -24,15 +24,15 @@ function labOrderFieldsHTML(j){const M=l4Map(j),K=Object.keys(M);
 function labOrderSheetHTML(j){const base=labOrderFieldsHTML(j);if(!LO)return base;
   const i=base.indexOf('<div class="grp l3files">');const tail=i>=0?base.slice(i):base.slice(base.indexOf('<div class="msg" id="loMsg"></div>'));
   const drop=`<div class="h9drop" id="h9Drop" role="button" tabindex="0" aria-label="انتخاب فایل اسکن یا عکس" data-l8d="1"><b>بارگذاری فایل اسکن / عکس</b><span>برای انتخاب فایل اینجا بزنید، یا فایل را بکشید و اینجا رها کنید</span></div>`;
-  return `<div class="payform h9form">${h9HTML(j)}${drop}${tail.replace('<span>فایل اسکن و عکس (اختیاری) — STL، PLY، OBJ، ZIP، عکس، PDF</span>','<span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span>')}`}
-function loForm(j){
-  let h=f7cLF(labOrderSheetHTML).apply(this,arguments); // «ساخت برای» limited to the allowed pieces
+  return `<div class="payform h9form">${workOrderSheetHTML(j)}${drop}${tail.replace('<span>فایل اسکن و عکس (اختیاری) — STL، PLY، OBJ، ZIP، عکس، PDF</span>','<span>STL، PLY، OBJ، ZIP، عکس، PDF (اختیاری)</span>')}`}
+function labOrderFormHtml(j){
+  let h=withAllowedLabPurposes(labOrderSheetHTML).apply(this,arguments); // «ساخت برای» limited to the allowed pieces
   // tick the file's scans for the order
   try { const pid = PF && PF.id, F = pid && UP2.c[pid] ? UP2.c[pid].files : [];
-    if (pid && !UP2.c[pid]) up2Load(pid).then(f => { if (f.length && PF && PF.id === pid && LO) { try { loRead() } catch (x) { } renderFile() } }).catch(() => { });
+    if (pid && !UP2.c[pid]) loadPatientScans(pid).then(f => { if (f.length && PF && PF.id === pid && LO) { try { readLabOrderForm() } catch (x) { } renderPatientFile() } }).catch(() => { });
     if (F.length) h = h.replace('<div class="msg" id="loMsg"></div>', `<div class="grp up2pick"><span>اسکن‌های پرونده برای این سفارش (بدون بارگذاری دوباره)</span><div class="chips">${F.map(f => `<button type="button" class="chip" data-up2a="${esc(f.id)}" aria-pressed="${UP2.sel.has(f.id)}" dir="ltr">${esc(f.name)}</button>`).join('')}</div></div><div class="msg" id="loMsg"></div>`) } catch (e) { } return h
 }
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!LO)return;
-  if(t.dataset.lometh){loRead();LO.meth=LO.meth===t.dataset.lometh?'':t.dataset.lometh;document.querySelectorAll('[data-lometh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lometh===LO.meth));return}
-  if(t.dataset.losh){loRead();if(t.dataset.losh==='*'){LO.shOth=true;LO.shade='';renderFile();const i=$('lo_shade');if(i)i.focus();return}LO.shOth=false;LO.shade=LO.shade===t.dataset.losh?'':t.dataset.losh;renderFile();return}});});
+  if(t.dataset.lometh){readLabOrderForm();LO.meth=LO.meth===t.dataset.lometh?'':t.dataset.lometh;document.querySelectorAll('[data-lometh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lometh===LO.meth));return}
+  if(t.dataset.losh){readLabOrderForm();if(t.dataset.losh==='*'){LO.shOth=true;LO.shade='';renderPatientFile();const i=$('lo_shade');if(i)i.focus();return}LO.shOth=false;LO.shade=LO.shade===t.dataset.losh?'':t.dataset.losh;renderPatientFile();return}});});
 

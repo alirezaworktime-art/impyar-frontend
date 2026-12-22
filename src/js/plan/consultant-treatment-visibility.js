@@ -6,7 +6,7 @@ const M11_OVD = 0, M11_UNC = 0, M11_UX = ['imp', 'aox', 'ovd'];
 try { SEC.ovd.prosJaw = true; SEC.ovd.def = String(M11_OVD) } catch (e) { }
 const m11P = (k, d) => { try { return num(((SET.prices || {})[k] || {}).price) || d } catch (e) { return d } };
 const m11Open = r => !!r && !['confirmed', 'modified'].includes(r.status);
-function m11Prep(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
+function fillConsultantPlanDefaults(r) { if (!m11Open(r)) return; r.pay = r.pay || {};
   if (r.pay.unc === undefined || r.pay.unc === '') r.pay.unc = m11P('arc_unc', M11_UNC);
   [r.s].concat(r.sx || []).forEach(S => { const o = S && S.ovd; if (o && !num(o.price)) o.price = fmtInput(m11P('ovd', M11_OVD)) });
   if (ROLE === 'consultant' && r.brand === 'ref' && r.pay.blater === undefined) { r.pay.blater = 1; r.pay.plater = (r.alt && r.alt.mode !== 'none') ? 1 : 0 } }
@@ -21,9 +21,9 @@ const m11UncTxt = (r, x) => { const v = m11Unc(r, x); return v ? `آنکاوری
 /* 9 */
 
 /* 4: consultant — only the chosen treatments */
-/* m11Vis: base + layer folded (was plan/059-m11.js, plan/110-m48a.js); before plan/110-m48a.js has run m48More does not exist and the try below swallows that, as when the layer was not there yet */
-function m11Vis(init) { const r = m11VisCore.apply(this, arguments); /* m48a (3): the «درمان‌های انتخاب نشده» button is large and also in the bar (was plan/110-m48a.js) */ try { m48More() } catch (e) { } return r }
-function m11VisCore(init) { if (ROLE !== 'consultant' || SURG || !F) return; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) return;
+/* updateUnselectedTreatments: base + layer folded (was plan/059-m11.js, plan/110-m48a.js); before plan/110-m48a.js has run updateUnselectedTreatmentsButton does not exist and the try below swallows that, as when the layer was not there yet */
+function updateUnselectedTreatments(init) { const r = updateUnselectedTreatmentsCore.apply(this, arguments); /* m48a (3): the «درمان‌های انتخاب نشده» button is large and also in the bar (was plan/110-m48a.js) */ try { updateUnselectedTreatmentsButton() } catch (e) { } return r }
+function updateUnselectedTreatmentsCore(init) { if (ROLE !== 'consultant' || SURG || !F) return; const S = AS(), pv = { s: S, brand: 'ko', pay: {} }; const cards = [...document.querySelectorAll('#viewForm [data-sec]')]; if (!cards.length) return;
   const used = c => { try { return !!rowUsed(pv, SEC[c.dataset.sec]) } catch (e) { return true } };
   if (init) cards.forEach(c => c.classList.toggle('m11hide', !used(c)));
   else cards.forEach(c => { if (used(c)) c.classList.remove('m11hide') });
@@ -34,18 +34,18 @@ function m11VisCore(init) { if (ROLE !== 'consultant' || SURG || !F) return; con
   if (!b) { last.insertAdjacentHTML('afterend', '<div class="btns" id="m11More"><button type="button" class="btn sm ghost" data-m11more="1"></button></div>'); b = $('m11More') }
   document.querySelectorAll('#viewForm .m11hide').forEach(c => c.classList.toggle('m11show', M11_SHOW));
   b.querySelector('button').textContent = M11_SHOW ? 'پنهان کردن درمان‌های انتخاب نشده' : 'درمان‌های انتخاب نشده در طرح درمان' }
-__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11more]'); if (!t) return; e.preventDefault(); M11_SHOW = !M11_SHOW; m11Vis(false) });});
+__onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11more]'); if (!t) return; e.preventDefault(); M11_SHOW = !M11_SHOW; updateUnselectedTreatments(false) });});
 /* 10: consultant — «کامل / فقط پایه ایمپلنت / فقط پروتز» */
-function m11Mode() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x = $('m11Mode'); if (x) x.remove(); return } let w = $('m11Mode'); const sn = $('staffNote');
+function renderTreatmentScopeChips() { if (ROLE !== 'consultant' || SURG || !F || !F.h) { const x = $('m11Mode'); if (x) x.remove(); return } let w = $('m11Mode'); const sn = $('staffNote');
   if (!w) { if (!sn) return; sn.insertAdjacentHTML('afterend', '<div class="chips m11mode" id="m11Mode"></div>'); w = $('m11Mode') }
   const m = F.h.iOnly ? 'i' : F.h.pOnly ? 'p' : '';
   w.innerHTML = '<span class="sgh">نوع درمان:</span>' + [['', 'کامل (ایمپلنت + پروتز)'], ['i', 'فقط پایه ایمپلنت'], ['p', 'فقط پروتز']].map(([k, l]) => `<button type="button" class="chip" data-m11m="${k}" aria-pressed="${k === m}">${l}</button>`).join('') }
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-m11m]'); if (!t || !F || !F.h || ROLE !== 'consultant') return; e.preventDefault(); const m = t.dataset.m11m;
-  F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { pl11Form() } catch (x) { } recalc(); m11Mode(); try { pSumRender() } catch (x) { } });});
+  F.h.iOnly = m === 'i' ? 1 : 0; F.h.pOnly = m === 'p' ? 1 : 0; if (m) F.h.oOnly = 0; touch(); try { applySingleTreatmentLayout() } catch (x) { } recalc(); renderTreatmentScopeChips(); try { renderPlanPatientSummary() } catch (x) { } });});
 /* 8: All on X → only Italian */
 const m11Aox = S => { try { const s = S && S.aox; return !!(s && (qty(s, SEC.aox) || chipSel(s))) } catch (e) { return false } };
 const M11_NB = ['ir', 'ko', 'sw'];
-function m11Brands() { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) return; const bt = $('brandTotals'); if (!bt) return; const on = m11Aox(AS());
+function lockBrandsForFullArch() { if (!['consultant', 'staff'].includes(ROLE) || SURG || !F) return; const bt = $('brandTotals'); if (!bt) return; const on = m11Aox(AS());
   M11_NB.forEach(k => bt.querySelectorAll(`[data-brand="${k}"]`).forEach(b => { b.disabled = on; b.classList.toggle('m11off', on); if (on) b.title = 'برای All on X فقط برند ایتالیایی'; else b.removeAttribute('title') })) }
 
 

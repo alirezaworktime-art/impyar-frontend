@@ -2,11 +2,11 @@ const a6NoteOf=n=>{n=String(n||'');const m=/^پرداخت قبلی \([^)]*\)(?: 
 async function offerArchiveDraft(j,key){try { const x = JSON.parse(localStorage.getItem(key) || 'null'); if (!x || !A6 || m4A6Key(A6) !== key) return; if (Date.now() - x.at > 7 * 864e5) { localStorage.removeItem(key); return }
     const up = j && j.updatedAt ? Date.parse(j.updatedAt) : 0; if (up && up > x.at) { localStorage.removeItem(key); return }
     const ok = await uxConfirm('پیش‌نویس ذخیره‌نشده‌ی این پرونده (' + (x.when || '') + ') روی این دستگاه پیدا شد. بازیابی شود؟ (انصراف = پیش‌نویس پاک شود)', 'بازیابی', false, 'اطلاعات موقت');
-    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; a6Render(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {}}
-function a6Open(j){
+    if (!ok) { localStorage.removeItem(key); return } const s = x.s || {}; for (const k in s) { const v = s[k]; A6[k] = v && v.__set ? new Set(v.__set) : v } A6.dirty = true; renderPaperFile(); toast('پیش‌نویس پرونده بازیابی شد؛ برای ثبت «ذخیره» را بزنید.') } catch (e) {}}
+function openPaperFile(j){
   M51.told={};M51.key='';M51.res=null;A6D=null;A9.pend=[];
-  Promise.all([a6Meta(),ensurePos()]).catch(()=>{}).then(()=>{A6=a6From(j);A6.back=['list','queue','recep'].find(v=>{const el=$('view'+v[0].toUpperCase()+v.slice(1));return el&&!el.hidden})||'list';
-  const pf=$('pfSheet');if(pf&&!pf.hidden)pf.hidden=true;show('arc6');a6Render();window.scrollTo(0,0)});
+  Promise.all([loadPaperFileDoctors(),loadCardReaders()]).catch(()=>{}).then(()=>{A6=paperFileFromRecord(j);A6.back=['list','queue','recep'].find(v=>{const el=$('view'+v[0].toUpperCase()+v.slice(1));return el&&!el.hidden})||'list';
+  const pf=$('pfSheet');if(pf&&!pf.hidden)pf.hidden=true;show('arc6');renderPaperFile();window.scrollTo(0,0)});
   const key = M4A6 + ROLE + ':' + ((j && j.id) || 'new');
   setTimeout(()=>offerArchiveDraft(j,key),900);
   m51Later(1200);
@@ -18,7 +18,7 @@ function a6Open(j){
 
 /* ---- render ---- */
 /* The buttons count A6.lines over A6CAT; both are narrowed while drawing and always put back. */
-function a6ListBtns(side){
+function paperTreatmentButtonsHTML(side){
   const allLines=A6&&A6.lines;
   if(A6){ // one line per implant group
     const seen=new Set();A6.lines=allLines.filter(l=>{if(l.k!=='imp'||l.ax)return true;const g=m34G(l);if(seen.has(g))return false;seen.add(g);return true})}

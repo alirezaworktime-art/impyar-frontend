@@ -4,21 +4,21 @@ const FIN1_ACC=["حساب اصلی کلینیک","حساب دوم کلینیک",
 const FIN1_PAYEE=["کلینیک","دکتر آرش نیک‌منش",["*","سایر"]];
 const FIN1_CT=[['sayad','صیادی'],['digi','دیجیتال']];
 const fin1Chips=(attr,L,sel)=>`<div class="chips">${L.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="${sel===v}">${esc(l)}</button>`}).join('')}</div>`;
-function fin1AcctHTML(attr,show,sel){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${fin1Chips(attr,FIN1_ACC,sel)}</div>`}
-function fin1ChqHTML(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${fin1Chips(pre+'ct',FIN1_CT,o.ctype)}</div><div class="f fin1w"><span>در وجه *</span>${fin1Chips(pre+'pe',FIN1_PAYEE,o.payee)}</div>`}
-function fin1Pick(t,attr){t.closest('.chips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===t));return t.dataset[attr]}
+function transferAccountChoiceHTML(attr,show,sel){return `<div class="f fin1w" data-fin1w="${attr}"${show?'':' hidden'}><span>به کدام حساب کارت‌به‌کارت / واریز شد؟ *</span>${fin1Chips(attr,FIN1_ACC,sel)}</div>`}
+function chequeKindPayeeHTML(pre,o){return `<div class="f fin1w"><span>نوع چک *</span>${fin1Chips(pre+'ct',FIN1_CT,o.ctype)}</div><div class="f fin1w"><span>در وجه *</span>${fin1Chips(pre+'pe',FIN1_PAYEE,o.payee)}</div>`}
+function pickPaymentChip(t,attr){t.closest('.chips').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===t));return t.dataset[attr]}
 const fin1Show=(attr,on)=>{const w=document.querySelector(`[data-fin1w="${attr}"]`);if(w)w.hidden=!on};
 __onReady(()=>{window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.pyacct!==undefined){PYF.acct=fin1Pick(t,'pyacct');return}
-  if(d.pyct!==undefined){PYF.ctype=fin1Pick(t,'pyct');return}
-  if(d.pype!==undefined){PYF.payee=fin1Pick(t,'pype');return}
-  if(d.pcacct!==undefined&&PC){PC.acct=fin1Pick(t,'pcacct');return}
-  if(d.pcct!==undefined&&PC){PC.ctype=fin1Pick(t,'pcct');return}
-  if(d.pcpe!==undefined&&PC){PC.payee=fin1Pick(t,'pcpe');return}
+  if(d.pyacct!==undefined){PYF.acct=pickPaymentChip(t,'pyacct');return}
+  if(d.pyct!==undefined){PYF.ctype=pickPaymentChip(t,'pyct');return}
+  if(d.pype!==undefined){PYF.payee=pickPaymentChip(t,'pype');return}
+  if(d.pcacct!==undefined&&PC){PC.acct=pickPaymentChip(t,'pcacct');return}
+  if(d.pcct!==undefined&&PC){PC.ctype=pickPaymentChip(t,'pcct');return}
+  if(d.pcpe!==undefined&&PC){PC.payee=pickPaymentChip(t,'pcpe');return}
   if(d.pypos!==undefined)setTimeout(()=>fin1Show('pyacct',PYF.pos==='xfer'),0);
   if(d.pcpos!==undefined)setTimeout(()=>fin1Show('pcacct',PC&&PC.via==='xfer'),0);
   /* «مالی بیماران»: a patient picked from the list opens on his payments */
-  if(d.file!==undefined&&TILE==='pay'&&['staff','consultant'].includes(ROLE)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openFile(d.file,d.fname,'pay');return}},true);
+  if(d.file!==undefined&&TILE==='pay'&&['staff','consultant'].includes(ROLE)&&t.closest('#viewList')){e.preventDefault();e.stopImmediatePropagation();openPatientFile(d.file,d.fname,'pay');return}},true);
 /* consultant: the collection sheet after confirmation takes only the deposit (reception collects the rest) */
 
 

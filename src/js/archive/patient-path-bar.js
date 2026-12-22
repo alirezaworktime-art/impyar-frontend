@@ -1,7 +1,7 @@
 /* 2. patient path bar */
-/* pathBar layer 1 (was js/archive/049-a18.js; a18): paper files — stages before the chosen «مرحله‌ی فعلی» and the paper lines (آنکاوری) count as done; the «مرحله‌ی بعدی» marker follows the chosen stage */
+/* patientPathBarHtml layer 1 (was js/archive/049-a18.js; a18): paper files — stages before the chosen «مرحله‌ی فعلی» and the paper lines (آنکاوری) count as done; the «مرحله‌ی بعدی» marker follows the chosen stage */
 const A18_R = { sut: 0, unc: 1, heal: 1, imprw: 2, impr: 2, lab: 3, rabt: 3, frame: 3, jig: 3, bite: 3, tryin: 3, deliv: 4, done: 5 };
-/* m42b (2026-11-17): helpers of the pathBar layer below, shared with the m42b block in js/reception/091-m42b.js */
+/* m42b (2026-11-17): helpers of the patientPathBarHtml layer below, shared with the m42b block in js/reception/091-m42b.js */
 const m42bHasPlan=j=>{try{if(['consult','consulting','undecided'].includes(j.queue))return true;if(j.queue!=='lost')return false;const r=fromDoc(j.id||(PF&&PF.id)||'',j.data||{});return !/طرحی ثبت نشده/.test(planViewHTML(r.s))}catch(e){return false}};
 const m42bPlanAt=j=>{let at=j.updatedAt||j.queuedAt||j.createdAt;if(j.lost&&j.lost.at&&String(at)>String(j.lost.at))at=j.lost.at;if(String(at)<String(j.createdAt||''))at=j.createdAt;return at};
 /* the bar itself; S = [label, date] of every station */
@@ -34,4 +34,4 @@ function filePathBar(j){const html=livePathBar(j);try{return archivePathBar(j)||
 
 /* patient path bar on top of the file.
    owner 2026-11-17: «طرح درمان» is done once the plan was given to the patient */
-function pathBar(j){try{if(j&&!j.consultAt&&!(j.status==='confirmed'||j.status==='modified')&&m42bHasPlan(j))return filePathBar(Object.assign({},j,{consultAt:m42bPlanAt(j)}))}catch(e){console.error('m42b bar',e)}return filePathBar(j)}
+function patientPathBarHtml(j){try{if(j&&!j.consultAt&&!(j.status==='confirmed'||j.status==='modified')&&m42bHasPlan(j))return filePathBar(Object.assign({},j,{consultAt:m42bPlanAt(j)}))}catch(e){console.error('m42b bar',e)}return filePathBar(j)}

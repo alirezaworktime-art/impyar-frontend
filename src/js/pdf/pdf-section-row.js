@@ -19,8 +19,8 @@ function buildSectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=
     if(x.cnt==='jaws')[['U','فک بالا'],['L','فک پایین']].forEach(([j,l])=>{if(num(s.jc[j]))notes.push(`تعداد کل ${l}: ${fa(num(s.jc[j]))}`)});if(x.both&&num(s.cnt))notes.push(`مجموع دو فک: ${fa(num(s.cnt))}`);
     if(x.cnt==='jaw')[['U','فک بالا'],['L','فک پایین']].forEach(([j,l])=>{if(num(s.jc[j]))notes.push(`Full EXT ${l}: ${fa(num(s.jc[j]))} عدد`)});
     if(notes.length){const yy=mh;draws.push((cx,top)=>T(cx,notes.join('   ·   '),C.midR-pad,top+pad+yy+14,{s:19,w:800}));mh+=32}}
-  if(x.id==='cbct'){const it=[{label:'نوع:',w:Wd(c,'نوع:',{w:700,s:19})+16},...['CBCT','CT scan'].map(o=>{const on=(o==='CT scan')===!!s.isel['m:ct'];return {text:o,on,w:28+Wd(c,o,{w:on?800:400,s:20})+26}})];
-    [['z:1','CBCT زایگوما، تریگوئید و نازال'],['zs:1','CBCT ساب‌پریوستئال']].forEach(([zk,o])=>{if(s.isel[zk])it.push({text:o,on:true,w:28+Wd(c,o,{w:800,s:20})+26})});mh+=drawChipLines(draws,chipLine(c,it,maxW),mh);
+  if(x.id==='cbct'){const it=[{label:'نوع:',w:measurePdfText(c,'نوع:',{w:700,s:19})+16},...['CBCT','CT scan'].map(o=>{const on=(o==='CT scan')===!!s.isel['m:ct'];return {text:o,on,w:28+measurePdfText(c,o,{w:on?800:400,s:20})+26}})];
+    [['z:1','CBCT زایگوما، تریگوئید و نازال'],['zs:1','CBCT ساب‌پریوستئال']].forEach(([zk,o])=>{if(s.isel[zk])it.push({text:o,on:true,w:28+measurePdfText(c,o,{w:800,s:20})+26})});mh+=drawChipLines(draws,chipLine(c,it,maxW),mh);
     if(s.isel['m:ct']){const yy=mh;draws.push((cx,top)=>T(cx,CTTXT,C.midR-pad,top+pad+yy+15,{s:19,w:700}));mh+=30}}
   if(x.kind==='quad'){const cxm=(C.midL+C.midR)/2,bw=70,bh=34,yy=mh;
     draws.push((cx,top)=>{const y0=top+pad+yy,yc=y0+bh+4;cx.fillStyle=INK;cx.fillRect(cxm-1.5,y0,3,2*bh+8);cx.fillRect(cxm-2*bw,yc-1.5,4*bw,3);
@@ -36,11 +36,11 @@ function buildSectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=
     x.items.forEach((it,ii)=>{const cxm=C.midR-(C.midW/n)*(ii+.5);draws.push((cx,top)=>{const y0=top+pad+yy;
       T(cx,it.l,cxm,y0+14,{s:19,w:800,a:'center'});const yt=y0+34,yc=yt+bh+4;cx.fillStyle=INK;cx.fillRect(cxm-1.5,yt,3,2*bh+8);cx.fillRect(cxm-2*bw,yc-1.5,4*bw,3);
       [['UR',-1,-1],['UL',1,-1],['LR',-1,1],['LL',1,1]].forEach(([q,dx,dy])=>{const on=!!s.isel[it.k+':'+q],xc=cxm+dx*bw,ycc=yc+dy*(bh/2+2);
-        checkbox(cx,xc+32,ycc,on);const tt=on&&it.tn?tnTeeth(s,it,q).map(z=>fa(z.slice(2))).join(','):'';T(cx,q+(on&&it.qn?' ×'+fa(num(s.icnt[it.k+':'+q])||1):'')+(tt?' '+tt:''),xc-14,ycc,{s:tt?15:19,w:on?800:400,c:on?INK:'#888',a:'center'})})})});
+        checkbox(cx,xc+32,ycc,on);const tt=on&&it.tn?itemToothList(s,it,q).map(z=>fa(z.slice(2))).join(','):'';T(cx,q+(on&&it.qn?' ×'+fa(num(s.icnt[it.k+':'+q])||1):'')+(tt?' '+tt:''),xc-14,ycc,{s:tt?15:19,w:on?800:400,c:on?INK:'#888',a:'center'})})})});
     mh+=34+2*bh+16}
   else if(x.kind==='items'){const lines=[];x.items.forEach(it=>{
       if(it.type==='chips')lines.push(...chipLine(c,chipItems(c,[{l:it.l,o:it.o}],(gi,o)=>!!s.isel[it.k+':'+o])[0],maxW));
-      else{const v=num(s.icnt[it.k]),tx=`${it.l}: ${v?fa(v)+' عدد':'—'}`;lines.push([{note:tx,w:Wd(c,tx,{s:19,w:700})+48}])}});
+      else{const v=num(s.icnt[it.k]),tx=`${it.l}: ${v?fa(v)+' عدد':'—'}`;lines.push([{note:tx,w:measurePdfText(c,tx,{s:19,w:700})+48}])}});
     mh+=drawChipLines(draws,lines,mh)}
   if(x.id==='imp'&&(s.sp||[]).length){(s.sp||[]).forEach(r=>{const t='مورد خاص — '+(r.k?(isTooth(r.k)?toothTxt([r.k]):QNAME[r.k]||r.k)+': ':'')+[r.b,r.d?'Ø'+r.d:'',r.l?'طول '+r.l:''].filter(Boolean).join('، ');
     wrap(c,t,maxW,{s:19,w:700}).forEach(ln=>{const yy=mh;draws.push((cx,top)=>T(cx,ln,C.midR-pad,top+pad+yy+15,{s:19,w:700}));mh+=30})})}
@@ -62,7 +62,7 @@ function buildSectionRow(r,x){const c=mctx(),s=r.s[x.id],sel=s.sel,pad=14,draws=
 function chosenOptionsRow(r, x) {
   try {
     if (x.id !== 'anes' && !(x.n && !teethSel(r.s[x.id]) && !((r.s[x.id].sp || []).length))) return null;
-    const d = String(secDesc(r.s, x) || '').trim(); if (!d || d === '—') return null;
+    const d = String(describeSection(r.s, x) || '').trim(); if (!d || d === '—') return null;
     const c = mctx(), pad = 14, ws = wrap(c, d, C.midW - 2 * pad, { s: 20, w: 700 }), lab = wrap(c, x.t, C.labW - 2 * pad, { s: 21, w: 800 }), h = Math.max(52, ws.length * 30 + 2 * pad, lab.length * 30 + 2 * pad);
     return { h, table: true, draw(cx, top) {
       box(cx, C.L, top, C.R - C.L, h, null, RULE, 1.2); cx.fillStyle = RULE; cx.fillRect(C.labL, top, 1.2, h); cx.fillRect(C.priceR, top, 1.2, h);

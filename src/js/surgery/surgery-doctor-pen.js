@@ -7,7 +7,7 @@ const m9On = id => !!(SURG && !SURG.arc && !SOLO.includes(id) && SEC[id]);
 const m9A1 = id => SURG.sa[id] || SURG.asst || '';
 const m9Who = (id, k) => (((SURG.pl9st || {})[id] || {})[k]) || m9A1(id);
 const m9Pen = () => SURG.m9pen || SURG.asst || '';
-function m9Set(id, k, who) { const a1 = m9A1(id); SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; SURG.st = SURG.st || {}; SURG.st[id] = m }
+function assignToothDoctor(id, k, who) { const a1 = m9A1(id); SURG.pl9st = SURG.pl9st || {}; const m = SURG.pl9st[id] = SURG.pl9st[id] || {}; if (!who || who === a1) delete m[k]; else m[k] = who; SURG.st = SURG.st || {}; SURG.st[id] = m }
 const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s && ((s.sel && s.sel[k]) || (s.isel && s.isel[k]))) };
 /* no per-section assistant menu / «+» on the surgery day */
 
@@ -16,13 +16,13 @@ const m9Sel = (id, k) => { const s = SURG && SURG.s && SURG.s[id]; return !!(s &
 /* badge on every chosen tooth / area */
 
 /* the pen row on top of the open treatments */
-function m9Bar() { const box = $('surgSecs'); if (!box || !SURG) return; const old = $('m9Pen'); if (old) old.remove(); if (SURG.arc || !SURG.asst) return;
+function renderDoctorPenBar() { const box = $('surgSecs'); if (!box || !SURG) return; const old = $('m9Pen'); if (old) old.remove(); if (SURG.arc || !SURG.asst) return;
   const any = SURG_SECS().some(x => SURG.openSecs && SURG.openSecs.has(x.id) && m9On(x.id)); if (!any) return; const p = m9Pen();
   box.insertAdjacentHTML('afterbegin', `<div class="m9pen" id="m9Pen"><small>قلم پزشک: پزشک را بزنید، بعد دندان‌ها/ناحیه‌هایی را که او انجام داد روی نمودار بزنید (پیش‌فرض: ${esc(SURG.asst)})</small><div class="chips">${m9Docs().map(n => `<button type="button" class="chip" data-m9pen="${esc(n)}" style="--c:${m9Col(n)}" aria-pressed="${n === p}"><i></i>${esc(n)}</button>`).join('')}</div></div>`) }
-/* renderSurg (the pen row after every render): folded into renderSurg (js/core/001-perf1.js) */
+/* renderSurgeryDay (the pen row after every render): folded into renderSurgeryDay (js/core/001-perf1.js) */
 
 __onReady(()=>{document.addEventListener('click', e => { if (!SURG) return; const t = e.target.closest && e.target.closest('button'); if (!t) return;
   if (t.dataset.m9pen) { e.preventDefault(); e.stopImmediatePropagation(); SURG.m9pen = t.dataset.m9pen; document.querySelectorAll('[data-m9pen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m9pen === SURG.m9pen))); return }
   if (!t.closest('#surgSecs') || t.disabled) return; const id = t.dataset.sid || t.dataset.isid, k = t.dataset.k || t.dataset.ik; if (!id || !k || !m9On(id)) return; const pen = m9Pen(); if (!pen) return;
-  if (m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); m9Set(id, k, pen); SURG.dirty = true; reSec(id); return }
-  setTimeout(() => { try { if (!SURG) return; if (m9Sel(id, k)) m9Set(id, k, pen); else m9Set(id, k, ''); reSec(id) } catch (x) { } }, 0) }, true);});
+  if (m9Sel(id, k) && m9Who(id, k) !== pen) { e.preventDefault(); e.stopImmediatePropagation(); assignToothDoctor(id, k, pen); SURG.dirty = true; refreshPlanSection(id); return }
+  setTimeout(() => { try { if (!SURG) return; if (m9Sel(id, k)) assignToothDoctor(id, k, pen); else assignToothDoctor(id, k, ''); refreshPlanSection(id) } catch (x) { } }, 0) }, true);});

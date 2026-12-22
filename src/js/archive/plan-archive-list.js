@@ -1,5 +1,5 @@
 /* ---------- archive ---------- */
-function statusPill(d){if(d.queue&&d.queue!=='done'&&QLBL[d.queue])return qPill(d);if(d.status==='queued')return '<span class="pill wait">در صف پزشک</span>';
+function statusPill(d){if(d.queue&&d.queue!=='done'&&QLBL[d.queue])return queuePillHTML(d);if(d.status==='queued')return '<span class="pill wait">در صف پزشک</span>';
   if(d.status==='draft')return '<span class="pill draft">پیش‌نویس</span>';
   if(d.status==='modified')return '<span class="pill mod">ویرایش ثبت‌نشده</span>';
   if(d.emailStatus==='sent')return '<span class="pill sent">ثبت و ایمیل شد</span>';
@@ -9,15 +9,15 @@ let listLoaded=false;
 let LPAGE=150,LKEY='';__onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lmore]');if(!t)return;LPAGE+=300;renderList()});});
 /* the archive list: with the paper-files filter (FXARC) only those rows are drawn; the search box calls drawArchiveList directly */
 function renderList(){
-  try{fxArcBar()}catch(e){}
+  try{renderPaperFileBar()}catch(e){}
   if(!FXARC)drawArchiveList();
   else{const all=ARCHIVE;ARCHIVE=all.filter(d=>d.arc);try{drawArchiveList()}finally{ARCHIVE=all}}
-  /* manager trash bar */try{if(ROLE==='manager')m33Bar(false)}catch(e){}
-  /* doctor's plan counter */try{m52Cnt()}catch(e){}}
+  /* manager trash bar */try{if(ROLE==='manager')renderDeletedFilesBar(false)}catch(e){}
+  /* doctor's plan counter */try{renderSentPlansCount()}catch(e){}}
 function drawArchiveList(){const q=toEn($('q').value.trim()).toLowerCase();const el=$('list');
   if(!listLoaded){el.innerHTML='<div class="empty">در حال بارگذاری بایگانی…</div>';return}
   if(!ARCHIVE.length){el.innerHTML='<div class="empty">هنوز فرمی ثبت نشده. از «فرم جدید» اولین طرح درمان را پر کنید.</div>';return}
-  renderFilt();const rows=ARCHIVE.filter(d=>(LFILT==='all'||fx2Key(d)===LFILT)&&(!q||(String(d.name||'').toLowerCase().includes(q)||toEn(d.nid||'').includes(q)||(d.fno!=null&&d.fno!==''&&toEn(String(d.fno)).toLowerCase().includes(q)))));
+  renderArchiveFilters();const rows=ARCHIVE.filter(d=>(LFILT==='all'||archiveStageKey(d)===LFILT)&&(!q||(String(d.name||'').toLowerCase().includes(q)||toEn(d.nid||'').includes(q)||(d.fno!=null&&d.fno!==''&&toEn(String(d.fno)).toLowerCase().includes(q)))));
   if(!rows.length){el.innerHTML='<div class="empty">نتیجه‌ای پیدا نشد.</div>';return}
   const lk=q+'|'+LFILT;if(lk!==LKEY){LKEY=lk;LPAGE=150}const more=rows.length-LPAGE;
   el.innerHTML=rows.slice(0,LPAGE).map(d=>`<div class="item"><div class="row1"><div><div class="nm">${esc(d.name||'بدون نام')}${pdfIco(d.id,d.name)}</div>

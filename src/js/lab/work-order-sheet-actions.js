@@ -5,19 +5,19 @@ const H9NEED='روی چارت «پایه» دندان‌های پایه را ب�
 var H9SKIP=0;
 
 /* sheet clicks */
-__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!LO||!LO.h9)return;e.stopPropagation();h9Read();const H=LO.h9;
-  if(b.dataset.h9t){const g=b.dataset.h9t,k=b.dataset.k,o=g==='base'?'pon':'base';H[g]=H[g].includes(k)?H[g].filter(v=>v!==k):H[g].concat(k);H[o]=H[o].filter(v=>v!==k);h9Apply();renderFile();return}
-  if(b.dataset.h9o){const g=b.dataset.h9o,v=b.dataset.v;H[g]=H[g].includes(v)?[]:[v];renderFile();return}
-  if(b.dataset.h9p){H.photo=H.photo===b.dataset.h9p?'':b.dataset.h9p;renderFile();return}
-  if(b.id==='h9Draw')h9Pad()},true);
+__onReady(()=>{document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h9t],[data-h9o],[data-h9p],#h9Draw');if(!b||!LO||!LO.h9)return;e.stopPropagation();readWorkOrderSheet();const H=LO.h9;
+  if(b.dataset.h9t){const g=b.dataset.h9t,k=b.dataset.k,o=g==='base'?'pon':'base';H[g]=H[g].includes(k)?H[g].filter(v=>v!==k):H[g].concat(k);H[o]=H[o].filter(v=>v!==k);applyWorkOrderSheet();renderPatientFile();return}
+  if(b.dataset.h9o){const g=b.dataset.h9o,v=b.dataset.v;H[g]=H[g].includes(v)?[]:[v];renderPatientFile();return}
+  if(b.dataset.h9p){H.photo=H.photo===b.dataset.h9p?'':b.dataset.h9p;renderPatientFile();return}
+  if(b.id==='h9Draw')openWorkOrderPenPad()},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.h9f&&LO&&LO.h9){LO.h9[e.target.dataset.h9f]=e.target.value;if(e.target.dataset.h9f==='shade')LO.shade=e.target.value}});
 /* scans: drag and drop */
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z)return;e.preventDefault();const d=$('h9Drop');if(d)d.classList.add('on')});
 document.addEventListener('dragleave',e=>{const d=$('h9Drop');if(d&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.h9form')))d.classList.remove('on')});
-document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer)return;e.preventDefault();loRead();
-  for(const f of [...e.dataTransfer.files]){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}if(!LOF.some(x=>x.name===f.name&&x.size===f.size))LOF.push(f)}renderFile()});});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.h9form');if(!z||!e.dataTransfer)return;e.preventDefault();readLabOrderForm();
+  for(const f of [...e.dataTransfer.files]){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}if(!LOF.some(x=>x.name===f.name&&x.size===f.size))LOF.push(f)}renderPatientFile()});});
 /* «توضیحات»: a full white page for the pen */
-function h9Pad(){const H=LO.h9;let ov=$('h9Pad');if(ov)ov.remove();ov=document.createElement('div');ov.id='h9Pad';
+function openWorkOrderPenPad(){const H=LO.h9;let ov=$('h9Pad');if(ov)ov.remove();ov=document.createElement('div');ov.id='h9Pad';
   ov.innerHTML=`<div class="h9pbar"><b>توضیحات دستورکار</b><span class="h9pw"><button type="button" data-h9w="2" aria-pressed="true">نازک</button><button type="button" data-h9w="4">متوسط</button><button type="button" data-h9w="8">ضخیم</button></span><span class="h9pc"><button type="button" data-h9c="#111" aria-pressed="true" style="--c:#111"></button><button type="button" data-h9c="#0b3b8c" style="--c:#0b3b8c"></button><button type="button" data-h9c="#b3261e" style="--c:#b3261e"></button></span><button type="button" class="btn sm ghost" id="h9Undo">برگشت</button><button type="button" class="btn sm ghost" id="h9Clr">پاک کردن همه</button><button type="button" class="btn sm ghost" id="h9X">انصراف</button><button type="button" class="btn sm main" id="h9Ok">ذخیره</button></div><canvas id="h9C"></canvas>`;
   document.body.appendChild(ov);const cv=$('h9C'),dpr=Math.max(1,window.devicePixelRatio||1);let W=0,Hh=0,ctx,strokes=[],cur=null,pen=false,lw=2,col='#111';
   const size=()=>{const r=cv.getBoundingClientRect();W=r.width;Hh=r.height;cv.width=W*dpr;cv.height=Hh*dpr;ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);redraw()};
@@ -34,10 +34,10 @@ function h9Pad(){const H=LO.h9;let ov=$('h9Pad');if(ov)ov.remove();ov=document.c
     if(b.id==='h9Undo'){if(strokes.length)strokes.pop();else base=null;redraw()}
     if(b.id==='h9Clr'){strokes=[];base=null;redraw()}
     if(b.id==='h9X'){ov.remove()}
-    if(b.id==='h9Ok'){const empty=!strokes.length&&!base;H.draw=empty?'':cv.toDataURL('image/png');H.drawN=strokes.length;ov.remove();renderFile()}});
+    if(b.id==='h9Ok'){const empty=!strokes.length&&!base;H.draw=empty?'':cv.toDataURL('image/png');H.drawN=strokes.length;ov.remove();renderPatientFile()}});
   requestAnimationFrame(size);window.addEventListener('resize',size,{once:true})}
 /* prosthesis session: patient summary = name, surgeon, surgery date, medical history, implant brand(s); the rest is the sheet */
-function h9Sum(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},ses=((j.surg||{}).sessions||[]),ms=medShort(r.med),br=h9Brands(j);
+function prosthesisSummaryHTML(j){const r=fromDoc(PF.id,j.data||{}),h=r.h||{},ses=((j.surg||{}).sessions||[]),ms=medShort(r.med),br=listPatientImplantBrands(j);
   const surgeons=[...new Set(ses.map(s=>s.by).filter(Boolean))],days=[...new Set(ses.map(s=>s.jalali||jd(s.at||s.savedAt)).filter(Boolean))];if(!days.length&&(j.surg||{}).lastDay)days.push(jDay((j.surg||{}).lastDay));
   const kv=[['نام بیمار',h.name||'—'],['پزشک جراح',surgeons.join('، ')||(h.pOnly?'جای دیگر':'—')],['تاریخ جراحی',days.join('، ')||(h.pOnly?'جای دیگر':'—')],['برند ایمپلنت',br.join('، ')||(h.pOnly?'ایمپلنت در جای دیگر':'—')]];
   return `<section class="l4info h9sum"><div class="l2info">${kv.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>

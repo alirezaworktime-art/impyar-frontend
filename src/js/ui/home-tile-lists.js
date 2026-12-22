@@ -70,7 +70,7 @@ const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان
 function tileList(){
   if(dm4On()){try{M1.more=true}catch(e){}}
   let L=roleTiles();
-  if(MQ_HOME[ROLE]){const n=ROLE==='manager'?0:mqItems().length;L=[{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
+  if(MQ_HOME[ROLE]){const n=ROLE==='manager'?0:workQueueItems().length;L=[{k:'q',c:'q',l:ROLE==='manager'?'تابلو':'صف من',s:'',n,tab:'tabQueue',view:ROLE==='staff'?'recep':undefined}].concat(L)}
   L=L.filter(t => !(t.k === 'q' && ROLE !== 'manager') && t.k !== 'lfm' && t.k !== 'lfmr' && t.k !== 'oc');
   if(!dm4On())return L;
   // the dashboard tile comes right after the finance tile («مالی»)
@@ -87,7 +87,7 @@ function drawTiles(){let el=$('tiles');if(!el){el=document.createElement('div');
 /* the finance tiles that live inside the one money tile are taken off the home screen */
 function mergeFinanceTiles() { try { const el = $('tiles'); if (el && dm4On()) {
       DM4_HIDE.forEach(k => { const b = el.querySelector('[data-tile="' + k + '"]'); if (b) b.remove() }); el.dataset.n = el.querySelectorAll('.htile').length;
-      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (dm4View()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } }
+      const m = el.querySelector('[data-tile="m1"]'); if (m) { if (findOpenFinanceView()) m.setAttribute('aria-current', 'true'); const s = m.querySelector('.ts'); if (s) s.textContent = 'دریافت و چک، هزینه و صندوق، پزشکان، گزارش‌ها' } } } catch (e) { console.error('dm4 tiles', e) } }
 
 /* help button in the bar and the «new here?» banner above the tiles */
 function showStartGuide() { try { const has = typeof ROLE !== 'undefined' && !!ROLE && !!DM9_S[ROLE];
@@ -97,11 +97,11 @@ function showStartGuide() { try { const has = typeof ROLE !== 'undefined' && !!R
     if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el) } catch (e) { } }
 
 function renderTiles(){
-  if(!ROLE)ttlLoginClean();
+  if(!ROLE)cleanLoginScreen();
   else{
     drawTiles();
-    try{renderPi()}catch(e){}
-    try{uxTileSync()}catch(e){}
-    ttlSet()}
+    try{renderIdleProsthesisList()}catch(e){}
+    try{syncTileStrip()}catch(e){}
+    updateScreenTitle()}
   mergeFinanceTiles();
   showStartGuide()}

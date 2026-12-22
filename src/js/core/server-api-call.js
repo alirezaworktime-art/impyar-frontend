@@ -14,7 +14,7 @@ const API_OC4N={n:0};
 /* api layer 51 (was js/surgery/085-m38.js, m38 owner 2026-11-17) */
 /* the queue, save, NET and role live in the m38 IIFE (js/surgery/085-m38.js): window.m38 */
 /* api(action, payload, opt): the page's one call to the server. The request goes through API_STEPS from top to bottom, then callServer sends it.
-   A step gets next(action, payload, opt) = "go on with the steps below me". It may change the request before next, act on the answer after it,
+   A setConfirmStep gets next(action, payload, opt) = "go on with the steps below me". It may change the request before next, act on the answer after it,
    or call next again (the server asked something, or an extra request is needed). Everything up to the first question runs synchronously, so the
    request holds the payload as it is at the moment of the call. */
 const API_STEPS = [
@@ -47,7 +47,7 @@ function runApiSteps(from, action, payload, opt){
   if (from >= API_STEPS.length) return callServer(action, payload, opt);
   return API_STEPS[from]((a, p, o) => runApiSteps(from + 1, a, p, o), action, payload, opt) }
 
-/* a surgery session kept on this device while offline is sent without the offline step, or it would be kept again */
+/* a surgery session kept on this device while offline is sent without the offline setConfirmStep, or it would be kept again */
 function sendKeptSurgery(action, payload, opt){ return runApiSteps(API_STEPS.indexOf(keepSurgeryOffline) + 1, action, payload, opt) }
 
 /* Send; when the server answers with a question (CODE|...), ask it here and send once more with the answer in the payload. */
@@ -66,7 +66,7 @@ async function saveVisitExtras(next, action, payload, opt){
   if (action === 'taskDone' && payload && payload.id && !payload.undo && !payload.note && !payload.how && typeof TASKS !== 'undefined') {
     const task = (TASKS || []).find(x => x.id === payload.id);
     if (task && !task.done && ['numb', 'week', 'pweek'].includes(task.kind)) {
-      const note = await m54Ask(task); if (!note) throw new Error('ثبت نشد؛ نتیجه‌ی تماس انتخاب نشد.');
+      const note = await askFollowupCallResult(task); if (!note) throw new Error('ثبت نشد؛ نتیجه‌ی تماس انتخاب نشد.');
       payload = Object.assign({}, payload, { note }) } }
   const r = await next(action, payload, opt);
   try {
@@ -85,7 +85,7 @@ function confirmSurgeryCost(next, action, payload, opt){
   try { if (payload && payload.finish && SURG && SURG.id === payload.id && !payload.m45ok) {
     const a = Number(payload.actual), p = Number(payload.planned) || 0, d = a - p;
     if (Number.isFinite(a) && p > 0 && Math.abs(d) > Math.max(0.3 * p, 5e6))
-      return uxAsk({ title: 'هزینه‌ی جراحی با طرح فرق زیادی دارد', msg: `هزینه‌ی طرح ${fa(p)} تومان و هزینه‌ی کارهای انجام‌شده ${fa(a)} تومان است؛ ${fa(Math.abs(d))} تومان ${d > 0 ? 'بیشتر' : 'کمتر'} از طرح. اگر دندان‌ها و درمان‌های ثبت‌شده درست است ثبت کنید؛ اختلاف برای تسویه به مشاور می‌رود.`, ok: 'درست است، ثبت شود', cancel: 'برمی‌گردم و نگاه می‌کنم' })
+      return askInDialog({ title: 'هزینه‌ی جراحی با طرح فرق زیادی دارد', msg: `هزینه‌ی طرح ${fa(p)} تومان و هزینه‌ی کارهای انجام‌شده ${fa(a)} تومان است؛ ${fa(Math.abs(d))} تومان ${d > 0 ? 'بیشتر' : 'کمتر'} از طرح. اگر دندان‌ها و درمان‌های ثبت‌شده درست است ثبت کنید؛ اختلاف برای تسویه به مشاور می‌رود.`, ok: 'درست است، ثبت شود', cancel: 'برمی‌گردم و نگاه می‌کنم' })
         .then(yes => { if (!yes) throw new Error('ثبت نشد؛ برگه را بازبینی کنید.'); payload.m45ok = 1; return next(action, payload, opt) }) } }
   catch (e) { console.error('m45a amt', e) }
   const sent = next(action, payload, opt);
@@ -98,11 +98,11 @@ function sendSurgeryCorrection(next, action, payload, opt){
     const E = M43BH.MM.edit; let actual = payload.actual;
     /* the recorded amount moves only by what the correction changes (the same sessions priced before and after, in this browser) */
     try {
-      const cost = L => { const a0 = surgActual(SURG.rec, L); return (typeof discOn === 'function' && discOn(SURG.rec)) ? a0 - discAmt(SURG.rec, a0) : a0 },
+      const cost = L => { const a0 = surgeryActualCost(SURG.rec, L); return (typeof isCashDiscountOn === 'function' && isCashDiscountOn(SURG.rec)) ? a0 - discAmt(SURG.rec, a0) : a0 },
         after = cost(SURG.prev.concat([payload.session], E.after)), before = cost(SURG.prev.concat([E.old], E.after));
       actual = Number.isFinite(E.recorded) ? Math.max(0, E.recorded + after - before) : after } catch (e) { console.error('m43b actual', e) }
     const sent = next('surgFix', { id: payload.id, n: E.n, session: payload.session, actual, sendId: payload.sendId }, opt);
-    Promise.resolve(sent).then(() => { setTimeout(() => { try { home(); openFile(E.id, E.name) } catch (e) { } }, 500) }).catch(() => { });
+    Promise.resolve(sent).then(() => { setTimeout(() => { try { home(); openPatientFile(E.id, E.name) } catch (e) { } }, 500) }).catch(() => { });
     return sent }
   if (action === 'surgSave' && M42DH.M.edit && payload && payload.id === M42DH.M.edit.id) return next('surgEdit', Object.assign({}, payload, { n: M42DH.M.edit.n }), opt);
   return next(action, payload, opt) }
@@ -137,16 +137,16 @@ async function askOrderDates(next, action, payload, opt){
     catch (e) {
       const m = /^(DUEPAST|SAMEDAY)\|([^|]*)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e;
       const due = m[1] === 'DUEPAST';
-      const ok = await uxAsk({ title: due ? 'تاریخ تحویل گذشته است' : 'قالب‌گیری در روز جراحی', msg: m[3], ok: due ? 'بله، همین تاریخ ثبت شود' : 'بله، امروز قالب گرفته شد', cancel: 'نه، برمی‌گردم' });
+      const ok = await askInDialog({ title: due ? 'تاریخ تحویل گذشته است' : 'قالب‌گیری در روز جراحی', msg: m[3], ok: due ? 'بله، همین تاریخ ثبت شود' : 'بله، امروز قالب گرفته شد', cancel: 'نه، برمی‌گردم' });
       if (!ok) throw new Error(due ? 'ثبت نشد؛ تاریخ تحویل را اصلاح کنید.' : 'ثبت نشد.');
       p = Object.assign({}, p || {}, due ? { duePast: 1 } : { sameDay: 1 }) } }
   throw new Error('ثبت نشد؛ دوباره تلاش کنید.') }
 
-/* a second open lab order for the same step asks first */
+/* a second open lab order for the same setConfirmStep asks first */
 function askSecondOrder(next, action, payload, opt){
   if (action !== 'labNew') return next(action, payload, opt);
   return sendOrAsk(p => next(action, p, opt), payload, /^DUP2\|([^|]*)\|([\s\S]*)$/, async m => {
-    const ok = await uxAsk({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' });
+    const ok = await askInDialog({ title: 'سفارش باز در لابراتوار', msg: m[2], ok: 'بله، سفارش دیگری ثبت شود', cancel: 'نه، ثبت نشود' });
     if (!ok) throw new Error('سفارش تازه ثبت نشد؛ سفارش شماره‌ی ' + m[1] + ' هنوز باز است.');
     return { dup2: 1 } }) }
 
@@ -180,7 +180,7 @@ function fillFileTag(payload){ try { if (payload.file && PF && payload.id === PF
 function fillOnlyChoices(payload){ try { if (payload.patient && $('rc_ionly') && ROLE === 'staff') { payload.patient.iOnly = $('rc_ionly').checked ? 1 : 0; payload.patient.oOnly = $('rc_oonly').checked ? 1 : 0 } } catch (e) { } }
 
 function fillProsthesisSession(payload){
-  try { if ($('m10Doc')) { const d = m10DocPick(); if (d) payload.by = d } } catch (e) { }
+  try { if ($('m10Doc')) { const d = prosthesisSessionDoctor(); if (d) payload.by = d } } catch (e) { }
   try { if (L5 && PF && PF.sess === L5) {
     payload.ty = L5.work; payload.pt = Object.assign({}, L5.pt || {}); payload.redo = !!L5.redo && !!PK4_TEETH[L5.work];
     payload.cem = L5.work === 'cem' ? L5.cem : ''; payload.amt = L5.redo ? 0 : (pk4N(L5.amt) || '') } } catch (e) { } }
@@ -201,10 +201,10 @@ function fillNoteAuthor(payload){
 function prepareArchiveSave(arc){
   tryEach([keepBrandGroups, keepFailedImplantsAndDue, splitFullArchByTariff, splitFullArchByKind, keepFilePrices, fillFullArchBases, fillProsthesisLines, fillReimplantBrands], arc);
   checkArchiveNotes();
-  arc.msgs = a10Clean(A6.msgs); (arc.lines || []).forEach(x => { if (A10_LOCK[x.k]) x.doc = ARC_DOC });
+  arc.msgs = cleanPaperNotes(A6.msgs); (arc.lines || []).forEach(x => { if (A10_LOCK[x.k]) x.doc = ARC_DOC });
   tryEach([keepGuideAndScans, fillLineDiscounts, splitImplantsByBrand], arc) }
 
-/* each step stands alone: a failure in one stops neither the save nor the steps after it */
+/* each setConfirmStep stands alone: a failure in one stops neither the save nor the steps after it */
 function tryEach(steps, arc){ for (const step of steps) try { step(arc) } catch (e) { } }
 
 const formLineOf = x => A6.lines.find(y => y.id === x.id);
@@ -276,7 +276,7 @@ function keepGuideAndScans(arc){
 
 /* the per-line discount goes with the save; the file-level discount is their sum */
 function fillLineDiscounts(arc){
-  a8Sync(); const by = {}; A6.lines.forEach(l => by[l.id] = l.ds);
+  syncPaperDiscounts(); const by = {}; A6.lines.forEach(l => by[l.id] = l.ds);
   (arc.lines || []).forEach(x => { const base = String(x.id || '').replace(/-(ir|ko|it|sw|rt)$/, ''); if (by[base] && !x.ds) x.ds = by[base] });
   if (a8Any()) arc.disc = { c: { m: 'a', v: A6.disc.c.v }, d: { m: 'a', v: A6.disc.d.v } } }
 
@@ -298,9 +298,9 @@ async function openSheetForRefusal(next, action, payload, opt){
   try { return await sent } catch (e) {
     const msg = (e && e.message) || '', noBrand = /برند ایمپلنت بیمار هنوز انتخاب نشده/.test(msg), id = payload && payload.id;
     const openIfLeft = async (left, open) => { try { const j = await next('get', { id }); if (j && j.data && j.data.pay && j.data.pay[left]) setTimeout(() => open(fromDoc(id, j.data)), 350) } catch (x) { } };
-    if (ROLE === 'staff' && noBrand && id) await openIfLeft('blater', r => pl10BrandSheet(r));
-    if (ROLE === 'staff' && /طرح درمان بیمار هنوز انتخاب نشده/.test(msg) && id) await openIfLeft('plater', r => q7PlanSheet(r));
-    if (action !== 'apptSet' && ROLE === 'staff' && /تسویه‌ی مالی بیمار انجام نشده/.test(msg) && id && !payload.payAck) setTimeout(() => q9Sheet(action, payload, msg), 350);
+    if (ROLE === 'staff' && noBrand && id) await openIfLeft('blater', r => openBrandChoiceSheet(r));
+    if (ROLE === 'staff' && /طرح درمان بیمار هنوز انتخاب نشده/.test(msg) && id) await openIfLeft('plater', r => openPlanChoiceSheet(r));
+    if (action !== 'apptSet' && ROLE === 'staff' && /تسویه‌ی مالی بیمار انجام نشده/.test(msg) && id && !payload.payAck) setTimeout(() => openUnsettledReferralSheet(action, payload, msg), 350);
     /* the consultant left the brand to reception: «تعیین تکلیف مالی» asks for it */
     if (action === 'toSurgery' && sentByReception && noBrand && id) openFinancialSettlement(id);
     throw e } }
@@ -313,20 +313,20 @@ async function askAccountBalance(next, action, payload, opt){
   try { return await next(action, payload, opt) }
   catch (e) {
     const m = /^EX1\|(\d+)\|([\s\S]*)$/.exec((e && e.message) || ''); if (!m) throw e;
-    const r = await ex1Ask(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.');
+    const r = await askStoppedPatientBalance(Number(m[1]), m[2]); if (!r) throw new Error('ثبت نشد: تکلیف مانده‌ی حساب مشخص نشد.');
     return next(action, Object.assign({}, payload, { ex1: r })) } }
 
 /* what this page keeps is brought up to date with the answer */
 async function refreshAfterAnswer(next, action, payload, opt){
   const sent = next(action, payload, opt), sentByManager = ROLE === 'manager', r = await sent;
-  if (action === 'stats') return pf1Dash(r);
+  if (action === 'stats') return expandDashboardData(r);
   try {
     if (action === 'get' && payload && payload.id && r && r.data) PL10_GET[payload.id] = r;
     if (action === 'labList' && r && r.m36 && r.m36.stwt) M36.stwt = r.m36.stwt;
     if (action === 'surgSave' && payload && payload.id) localStorage.removeItem(M31K(payload.id));
-    if (action === 'settings' && payload && payload.settings && payload.settings.prices && sentByManager && $('m14Box')) setTimeout(m14Load, 300);
+    if (action === 'settings' && payload && payload.settings && payload.settings.prices && sentByManager && $('m14Box')) setTimeout(loadShareSettings, 300);
     /* after a note is saved / edited / deleted: refresh every panel of that plan */
-    if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op)) { delete PK3.cache[payload.id]; document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s => pk3Fill(s, true)) }
+    if (action === 'fxNote' && payload && ['add', 'edit', 'del'].includes(payload.op)) { delete PK3.cache[payload.id]; document.querySelectorAll(`.pk3n[data-pk3plan="${payload.id}"]`).forEach(s => fillStageNotesPanel(s, true)) }
   } catch (e) { }
   return r }
 
@@ -371,7 +371,7 @@ async function checkTypedValues(next, action, payload, opt){
   payload = payload || {};
   checkTypedDates(action, payload);
   const unusual = unusualValueQuestion(action, payload);
-  if (unusual && !(await uxAsk(unusual.ask))) throw ux8Bad(unusual.refused);
+  if (unusual && !(await askInDialog(unusual.ask))) throw ux8Bad(unusual.refused);
   if (action === 'payAdd' && payload.pay && payload.pay.kind === 'chq' && !payload.pid && /^قسط /.test(String(payload.pay.note || '')) && PF && payload.id === PF.id) payload.pid = ('ic-' + payload.id + '-' + payload.pay.due + '-' + payload.pay.amount).slice(0, 60);
   let fp = '';
   if (['finMove', 'expAdd', 'invMove'].includes(action) && payload.sendId) {
@@ -412,13 +412,13 @@ function askRefundBacking(next, action, payload, opt){
     if (!(await uxConfirm(m[2], 'ادامه', true, 'این پرداخت پشتوانه‌ی استرداد است'))) throw new Error('تغییری ثبت نشد.');
     return { rfAck: 1 } }) }
 
-/* reception / consultant record a prosthesis step in a doctor's name; a delivery without lab work is confirmed */
+/* reception / consultant record a prosthesis setConfirmStep in a doctor's name; a delivery without lab work is confirmed */
 async function askProsthesisDoctor(next, action, payload, opt){
   if (action === 'prosAct' && ['staff', 'consultant'].includes(ROLE) && payload && ['ok', 'redo', 'fail'].includes(payload.op) && !payload.doc) {
-    let d = f7cDocs().includes(payload.by) ? payload.by : ''; if (!d) d = await f7cDocPick(); if (!d) throw new Error('ثبت نشد؛ نام پزشک انتخاب نشد.');
+    let d = decisionDoctorNames().includes(payload.by) ? payload.by : ''; if (!d) d = await askDecisionDoctor(); if (!d) throw new Error('ثبت نشد؛ نام پزشک انتخاب نشد.');
     payload = Object.assign({}, payload, { doc: d }) }
   return sendOrAsk(p => next(action, p, opt), payload, /^F7NOLAB\|([\s\S]*)$/, async m => {
-    if (!(await f7cNoLab(m[1]))) throw new Error('تحویل ثبت نشد.');
+    if (!(await confirmDeliveryWithoutLabOrder(m[1]))) throw new Error('تحویل ثبت نشد.');
     return { noLabAck: 1 } }) }
 
 async function askNameOrForce(next, action, payload, opt){
@@ -426,9 +426,9 @@ async function askNameOrForce(next, action, payload, opt){
     const s = (e && e.message) || '';
     let m = /^NONAME\|([^|]+)\|([\s\S]*)$/.exec(s);
     if (m) {
-      const name = await fx7aAskName(m[1], m[2]); if (!name) throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');
+      const name = await askMissingPatientName(m[1], m[2]); if (!name) throw new Error('برای گرفتن نوبت، نام بیمار لازم است.');
       const p = Object.assign({}, payload); if (p.appt && typeof p.appt === 'object') p.appt = Object.assign({}, p.appt, { name }); else p.name = name;
-      /* a new request, through every step again */
+      /* a new request, through every setConfirmStep again */
       return await api(action, p, opt) }
     m = /^FORCE\|([\s\S]*)$/.exec(s);
     if (m) {
@@ -440,19 +440,19 @@ async function askNameOrForce(next, action, payload, opt){
 async function keepStaleCopy(next, action, payload, opt){
   try { return await next(action, payload, opt) } catch (e) {
     if (e && e.message === FX6_STALE && ['save', 'toConsult', 'confirm', 'undecided'].includes(action) && payload && payload.record) {
-      fx6bKeep(payload.record, true);
+      keepStalePlanCopy(payload.record, true);
       try { toast(FX6_STALE + ' تغییرات شما روی همین دستگاه نگه داشته شد؛ پرونده را دوباره باز کنید و در صورت نیاز «بازگرداندن نسخه‌ی من» را بزنید.', true) } catch (x) { } }
     throw e } }
 
 function askOpenLabWork(next, action, payload, opt){
   return sendOrAsk(p => next(action, p, opt), payload, /^F6LAB\|(\d+)\|([\s\S]*)$/, async m => {
-    if (!(await f6Confirm(m[2]))) throw new Error('تحویل ثبت نشد؛ کار لابراتوار هنوز باز است.');
+    if (!(await confirmUnfinishedLabDelivery(m[2]))) throw new Error('تحویل ثبت نشد؛ کار لابراتوار هنوز باز است.');
     return { labAck: 1 } }) }
 
 /* last additions; this runs again for each retry of the questions above */
 async function completeOrderAndSettlement(next, action, payload, opt){
   try { if ((action === 'labNew' || action === 'lab4New') && payload.order && LO && LO.h9) {
-    const H = LO.h9, X = l6Extra(H); if (Object.keys(X.tbrand).length) payload.order.tbrand = X.tbrand; if (X.txt) payload.order.txt = X.txt; if (String(H.file || '').trim()) payload.order.file = toEn(String(H.file).trim()) } } catch (e) { }
+    const H = LO.h9, X = readWorkOrderExtras(H); if (Object.keys(X.tbrand).length) payload.order.tbrand = X.tbrand; if (X.txt) payload.order.txt = X.txt; if (String(H.file || '').trim()) payload.order.file = toEn(String(H.file).trim()) } } catch (e) { }
   if (typeof payload === 'object' && FX4_ONCE.includes(action) && !payload.sendId) payload.sendId = uuid();
   if (action === 'settleDone' && payload.id && ROLE !== 'surgery') {
     if (typeof ST !== 'undefined' && ST && ST.k === 'waive') {
@@ -461,14 +461,14 @@ async function completeOrderAndSettlement(next, action, payload, opt){
     /* the cost of the surgery work is counted again here from the saved sessions and the plan prices */
     if (payload.actual === undefined && ROLE === 'consultant') { try {
       const j = await next('get', { id: payload.id }); const r = fromDoc(payload.id, j.data || {}), sg = j.surg || {};
-      if (r && sg.sessions && sg.sessions.length && !sg.arc) { const pl = planTotal(r); if (Math.abs(pl - (Number(sg.planned) || 0)) <= 1) { const a0 = surgActual(r, sg.sessions); payload.actual = (typeof discOn === 'function' && discOn(r)) ? a0 - discAmt(r, a0) : a0 } } } catch (e) { } } }
+      if (r && sg.sessions && sg.sessions.length && !sg.arc) { const pl = planTotal(r); if (Math.abs(pl - (Number(sg.planned) || 0)) <= 1) { const a0 = surgeryActualCost(r, sg.sessions); payload.actual = (typeof isCashDiscountOn === 'function' && isCashDiscountOn(r)) ? a0 - discAmt(r, a0) : a0 } } } catch (e) { } } }
   return next(action, payload, opt) }
 
 /* the shares of surgery and prosthesis go with a confirmed file; going on with an unpaid balance needs a written reason */
 async function askUnpaidBalance(next, action, payload, opt){
-  if (action === 'confirm' && payload.record && payload.record.data) { try { const r = fromDoc(payload.record.id || '', payload.record.data), S0 = partS(r), P0 = partP(r), T = Number(payload.record.total) || planTotal(r) || 0; payload.record.data.parts = fx6bParts(r, S0, P0, T) } catch (e) { } }
+  if (action === 'confirm' && payload.record && payload.record.data) { try { const r = fromDoc(payload.record.id || '', payload.record.data), S0 = partS(r), P0 = partP(r), T = Number(payload.record.total) || planTotal(r) || 0; payload.record.data.parts = splitConfirmedTotal(r, S0, P0, T) } catch (e) { } }
   return sendOrAsk(p => next(action, p, opt), payload, /^ACK\|(\d+)\|(\w+)\|([\s\S]*)$/, async m => {
-    const reason = await fx3Ack(Number(m[1]), m[2], m[3]); if (!reason) throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
+    const reason = await askPaymentWarningReason(Number(m[1]), m[2], m[3]); if (!reason) throw new Error('انجام نشد: پرداخت بیمار کامل نیست.');
     return { payAck: reason } }) }
 
 /* ---------- the call itself ---------- */

@@ -21,5 +21,5 @@ const msgFor=(kind,name)=>{const c=SET.clinic||'کلینیک';const n=name?name+
   fol:`${n}، سلام. از ${c} تماس می‌گیریم. خواستیم بپرسیم درباره‌ی طرح درمانتان تصمیم گرفته‌اید؟ اگر سؤالی درباره‌ی درمان یا شرایط پرداخت دارید خوشحال می‌شویم کمک کنیم.`}[kind]||`${n}، سلام. از ${c} تماس می‌گیریم.`};
 
 /* Iranian national ID checksum (warning only) */
-function nidOk(v){const d=toEn(v||'').replace(/\D/g,'');return d.length===10}
+function isNationalIdValid(v){const d=toEn(v||'').replace(/\D/g,'');return d.length===10}
 

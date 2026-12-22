@@ -8,11 +8,11 @@ const ocCl=id=>((OC.d&&OC.d.clinics)||[]).find(c=>c.id===id)||{name:'—',svc:[]
 const ocMine=()=>{const d=OC.d;if(!d)return [];const act=d.clinics.filter(c=>c.active);return d.sel&&d.sel.length?act.filter(c=>d.sel.includes(c.id)):act};
 const ocItemsTxt=it=>(it||[]).map(x=>`${x.n}${x.q>1?' ×'+fa(x.q):''}`).join('، ');
 const ocNewId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function ocRange(per){const td=tDay();if(per==='d0')return [td,td];if(per==='d1'){const y=dAdd(td,-1);return [y,y]}if(per==='m0')return [jMonth(td)[0],td];
-  if(per==='m1'){const f=jMonth(td)[0],p=jMonth(dAdd(f,-1));return [p[0],p[1]]}if(per==='m3'){let f=jMonth(td)[0];for(let i=0;i<2;i++)f=jMonth(dAdd(f,-1))[0];return [f,td]}
-  if(per==='y0'){const P=jParts(td);const s=j2g(P[0],1,1);return [`${s[0]}-${String(s[1]).padStart(2,'0')}-${String(s[2]).padStart(2,'0')}`,td]}return [OC.from||jMonth(td)[0],OC.to||td]}
-async function ocLoad(){if(OC.busy)return;OC.busy=true;const [f,t]=OC.seg==='rep'||OC.seg==='pay'?ocRange(OC.per):ocRange('m0');
-  try{const j=await api('oc',{op:'load',from:f,to:t});OC.d=j;OC.from=j.from;OC.to=j.to;OC.at=Date.now();OC.key=f+'|'+t}catch(e){toast(e.message,1)}finally{OC.busy=false}ocRender();try{renderTiles()}catch(e){}}
+function otherClinicDateRange(per){const td=tDay();if(per==='d0')return [td,td];if(per==='d1'){const y=dAdd(td,-1);return [y,y]}if(per==='m0')return [jalaliMonthBounds(td)[0],td];
+  if(per==='m1'){const f=jalaliMonthBounds(td)[0],p=jalaliMonthBounds(dAdd(f,-1));return [p[0],p[1]]}if(per==='m3'){let f=jalaliMonthBounds(td)[0];for(let i=0;i<2;i++)f=jalaliMonthBounds(dAdd(f,-1))[0];return [f,td]}
+  if(per==='y0'){const P=jParts(td);const s=jalaliToGregorian(P[0],1,1);return [`${s[0]}-${String(s[1]).padStart(2,'0')}-${String(s[2]).padStart(2,'0')}`,td]}return [OC.from||jalaliMonthBounds(td)[0],OC.to||td]}
+async function loadOtherClinicData(){if(OC.busy)return;OC.busy=true;const [f,t]=OC.seg==='rep'||OC.seg==='pay'?otherClinicDateRange(OC.per):otherClinicDateRange('m0');
+  try{const j=await api('oc',{op:'load',from:f,to:t});OC.d=j;OC.from=j.from;OC.to=j.to;OC.at=Date.now();OC.key=f+'|'+t}catch(e){toast(e.message,1)}finally{OC.busy=false}renderOtherClinics();try{renderTiles()}catch(e){}}
 TILES.oclin=()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],soon=d?d.chq.filter(c=>c.due<=dAdd(td,7)).length:0;return [
   {k:'add',c:'surg',l:'ثبت کار',s:tw.length?`امروز ${fa(tw.length)} بیمار · ${fa(tw.reduce((a,w)=>a+w.amount,0)/1e6)} میلیون ریال`:'کارهای امروز در هر کلینیک',n:tw.length,oseg:'add'},
   {k:'rep',c:'plan',l:'کارکرد و درآمد',s:'روزانه، ماهانه، ریز کارها',n:0,oseg:'rep'},
@@ -22,23 +22,23 @@ TILES.oclin=()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],so
 
 
 /* the accountant starts with the reports, the clinic's own user with entering work */
-function ocSegBar(){if(ROLE!=='accountant'&&ROLE!=='oclin')return '';
+function otherClinicTabsHTML(){if(ROLE!=='accountant'&&ROLE!=='oclin')return '';
   const segs = ROLE === 'accountant' ? [['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['cl', 'کلینیک‌ها و تعرفه‌ها']] : [['add', 'ثبت کار'], ['tr', 'درمان بیمار'], ['rep', 'کارکرد و درآمد'], ['pay', 'دریافتی‌ها و چک‌ها'], ['cl', 'کلینیک‌ها و تعرفه‌ها']]; return `<div class="seg oc-seg" role="tablist">${segs.map(([k, l]) => `<button type="button" data-ocseg="${k}" aria-pressed="${OC.seg === k}">${l}</button>`).join('')}</div>`}
 // The other-clinics page: the treatment tab when a clinic is chosen, otherwise the chosen section.
-function ocRender(){
-  if(OC3.f&&(!OC2.pat||OC.seg!=='tr'))oc3Unmount();
+function renderOtherClinics(){
+  if(OC3.f&&(!OC2.pat||OC.seg!=='tr'))unmountOtherClinicPlanForm();
   const el=$('ocRoot');
   if(el&&!$('viewOc').hidden){const d=OC.d;
     if(!d||OC.seg!=='tr'||(ROLE==='oclin'&&(!d.sel||!d.sel.length)))drawOtherClinicSection();
-    else{el.innerHTML=ocSegBar()+oc2HTML();oc2Post()}}
-  try{if(OC.seg==='cl')oc2FixRows()}catch(e){}
-  try{if(OC.seg==='cl')oc3SecSel()}catch(e){}}
+    else{el.innerHTML=otherClinicTabsHTML()+otherClinicPatientsHTML();bindOtherClinicPatientSearch()}}
+  try{if(OC.seg==='cl')lockFixedTariffRows()}catch(e){}
+  try{if(OC.seg==='cl')addOtherClinicServiceSectionSelects()}catch(e){}}
 
 function drawOtherClinicSection(){const el=$('ocRoot');if(!el||$('viewOc').hidden)return;const d=OC.d;
-  if(!d){el.innerHTML=ocSegBar()+'<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
-  if(ROLE==='oclin'&&(!d.sel||!d.sel.length)){el.innerHTML=ocPickHTML(true);return}
-  const H={add:ocAddHTML,rep:ocRepHTML,pay:ocPayHTML,cl:ocClHTML}[OC.seg]||ocAddHTML;el.innerHTML=ocSegBar()+H();if(OC.seg==='add')ocSum()}
-function ocPickHTML(first){const d=OC.d,sel=new Set(d.sel||[]);return `<div class="card oc-pick"><h2>${first?'به بخش «سایر کلینیک‌ها» خوش آمدید':'کلینیک‌های من'}</h2>
+  if(!d){el.innerHTML=otherClinicTabsHTML()+'<div class="card"><p class="note">در حال بارگذاری…</p></div>';return}
+  if(ROLE==='oclin'&&(!d.sel||!d.sel.length)){el.innerHTML=otherClinicChoiceHTML(true);return}
+  const H={add:otherClinicWorkFormHTML,rep:otherClinicReportHTML,pay:otherClinicReceiptsHTML,cl:otherClinicTariffsHTML}[OC.seg]||otherClinicWorkFormHTML;el.innerHTML=otherClinicTabsHTML()+H();if(OC.seg==='add')updateOtherClinicWorkSum()}
+function otherClinicChoiceHTML(first){const d=OC.d,sel=new Set(d.sel||[]);return `<div class="card oc-pick"><h2>${first?'به بخش «سایر کلینیک‌ها» خوش آمدید':'کلینیک‌های من'}</h2>
   <p class="note">کلینیک‌هایی را که در آن‌ها کار می‌کنید انتخاب کنید. موقع ثبت کار فقط همین‌ها نشان داده می‌شوند و تعرفه‌ی هر کلینیک خودکار حساب می‌شود. بعداً از «کلینیک‌ها و تعرفه‌ها» عوض می‌شود.</p>
   <div class="oc-cards">${d.clinics.filter(c=>c.active).map(c=>`<button type="button" class="oc-cc" data-ocpick="${esc(c.id)}" aria-pressed="${sel.has(c.id)||(first&&!d.sel)}"><b>${esc(c.name)}</b><small>${c.svc.some(s=>s.p)?fa(c.svc.filter(s=>s.p).length)+' خدمت با تعرفه':'تعرفه هنوز ثبت نشده'}</small></button>`).join('')}</div>
   <div class="btns"><button class="btn" type="button" id="ocPickSave">${first?'ادامه':'ذخیره‌ی انتخاب'}</button></div><div class="msg" id="ocPickMsg"></div></div>`}

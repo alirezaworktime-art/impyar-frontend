@@ -1,14 +1,14 @@
 /* accounting: «دفتر معین فاکتورها» */
-/* l5Ledger: earlier versions replaced by the layer below (dead at run time), folded away */
-/* l5Ledger layer 1 (was js/core/001-perf1.js) */
-async function l5Ledger(L){await l5Boot().catch(()=>{});const M=L6.mo;
-  if(M.v==='moein'&&M.acct)return l6MoeinV(L);if(M.v==='facs'&&M.acct)return l6FacsV(L);if(M.v==='fac'&&M.fac)return l6FacV(L);return l6AcctsV(L)}
+/* renderLabLedger: earlier versions replaced by the layer below (dead at run time), folded away */
+/* renderLabLedger layer 1 (was js/core/001-perf1.js) */
+async function renderLabLedger(L){await loadLabStartData().catch(()=>{});const M=L6.mo;
+  if(M.v==='moein'&&M.acct)return renderLabDoctorLedger(L);if(M.v==='facs'&&M.acct)return renderLabInvoices(L);if(M.v==='fac'&&M.fac)return renderLabInvoice(L);return renderLabAccountLedgers(L)}
 /* comprehensive reports */
-async function l5Report(L){const F=L5.repF=L5.repF||{};
+async function renderLabReport(L){const F=L5.repF=L5.repF||{};
   L.innerHTML=`<div class="l5fb"><label class="f">از تاریخ<input id="l5rf" inputmode="numeric" value="${esc(l5JDate(F.from||dAdd(tDay(),-30)))}"></label><label class="f">تا تاریخ<input id="l5rt" inputmode="numeric" value="${esc(l5JDate(F.to||tDay()))}"></label><button type="button" class="btn sm main" id="l5rgo">نمایش</button><button type="button" class="btn sm ghost" id="l5rxl">اکسل</button></div><div id="l5rb"><div class="empty">در حال بارگذاری…</div></div>`;
   const tbl=(t,cols,rows)=>`<h3 class="pf-h">${t}</h3><div class="l5tw"><table class="tbl l5t"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="meta">موردی نیست.</td></tr>`}</tbody></table></div>`;
   const mins=m=>m==null?'—':m<120?fa(m)+' دقیقه':m<2880?fa(Math.round(m/60))+' ساعت':fa(Math.round(m/1440))+' روز';
-  const run=async()=>{F.from=parseJ($('l5rf').value)||'';F.to=parseJ($('l5rt').value)||'';const box=$('l5rb');try{const j=L5.rep=await api('lab5',{op:'report',from:F.from,to:F.to});
+  const run=async()=>{F.from=parseJalaliDate($('l5rf').value)||'';F.to=parseJalaliDate($('l5rt').value)||'';const box=$('l5rb');try{const j=L5.rep=await api('lab5',{op:'report',from:F.from,to:F.to});
     box.innerHTML=`<div class="l5kpi">${[['سفارش ثبت‌شده',fa(j.n)],['فاکتور صادرشده',fa(j.invN)+' · '+l5M(j.invSum)],['دریافتی',fa(j.payN)+' · '+l5M(j.paySum)],['اصلاحیه / برگشتی',fa(j.rets)],['کارهای باز الان',fa(j.open)],['باز و دیرشده',fa(j.lateOpen)]].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>
       <div class="meta">وضعیت سفارش‌های این بازه: ${Object.entries(j.bySt).map(([k,n])=>esc(LST[k]||k)+' '+fa(n)).join(' · ')||'—'}</div>
       ${tbl('به تفکیک نوع کار',['نوع کار','تعداد','واحد','دیرکرد','اصلاحی','مبلغ فاکتور'],j.byWt.map(x=>[esc(x.k),fa(x.n),fa(x.units),fa(x.late),fa(x.redo),l5M(x.amt)]))}

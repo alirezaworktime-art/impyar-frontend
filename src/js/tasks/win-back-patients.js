@@ -1,12 +1,12 @@
 /* -- win-back: patients who drifted away -- */
 const WB={items:[],k:'all'};
 const WBK={lost:['تصمیم نگرفت یا انصراف','wait'],nosurg:['طرح را پذیرفت، جراحی نشد','surg'],recall:['چکاپ دوره‌ای عقب افتاده','rev'],pros:['پروتز نیمه‌کاره مانده','mod']};
-function wbMsg(x){const n=x.name||'',c=SET.clinic||'کلینیک',p=SET.phone?' '+faD(SET.phone):'';
+function winBackMessageText(x){const n=x.name||'',c=SET.clinic||'کلینیک',p=SET.phone?' '+faD(SET.phone):'';
   return x.kind==='lost'?`سلام ${n} عزیز، از ${c} پیام می‌دهیم. اگر هنوز درباره‌ی درمان ایمپلنت سؤال یا نگرانی دارید، خوشحال می‌شویم دوباره در خدمتتان باشیم.${p}`
     :x.kind==='nosurg'?`سلام ${n} عزیز، طرح درمان ایمپلنت شما در ${c} آماده است. برای گرفتن نوبت جراحی با ما تماس بگیرید.${p}`
     :x.kind==='recall'?`سلام ${n} عزیز، زمان چکاپ دوره‌ای ایمپلنت‌های شما در ${c} رسیده است. برای گرفتن نوبت با ما تماس بگیرید.${p}`
     :`سلام ${n} عزیز، برای ادامه‌ی مرحله‌ی پروتز ایمپلنت‌ها در ${c} منتظر شما هستیم. برای گرفتن نوبت با ما تماس بگیرید.${p}`}
-async function loadWb(){try{const j=await api('winback');WB.items=j.items||[];renderWb()}catch(e){$('wbList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function loadWinBackList(){try{const j=await api('winback');WB.items=j.items||[];renderWinBackList()}catch(e){$('wbList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 /* the kind chips of the win-back list with their counts */
 function drawWinBackChips(items){
   const cnt={};items.forEach(x=>cnt[x.kind]=(cnt[x.kind]||0)+1);
@@ -16,20 +16,20 @@ function drawWinBackChips(items){
 function drawWinBackItems(){
   const A=WB.items;drawWinBackChips(A);
   const V=WB.k==='all'?A:A.filter(x=>x.kind===WB.k);
-  $('wbList').innerHTML=V.length?V.slice(0,300).map((x,i)=>{const tx=wbMsg(x),wa=x.phone?waLink(x.phone,tx):'',sm=x.phone?smsLink(x.phone,tx):'';
+  $('wbList').innerHTML=V.length?V.slice(0,300).map((x,i)=>{const tx=winBackMessageText(x),wa=x.phone?waLink(x.phone,tx):'',sm=x.phone?smsLink(x.phone,tx):'';
     return `<div class="item"><div class="row1"><div><span class="nm">${esc(x.name)}</span> <span class="pill ${WBK[x.kind][1]}">${esc(WBK[x.kind][0])}</span>
       <div class="meta">${x.phone?esc(faD(x.phone))+' · ':''}${x.since?'از '+esc(x.since.length>10?jd(x.since):jDay(x.since)):''}${x.info?' · '+esc(x.kind==='pros'?(PSTN[x.info]||x.info):x.info):''}</div></div>
       <div class="acts">${x.phone?`<a class="btn sm" href="tel:${esc(String(x.phone).replace(/[^\d+]/g,''))}">تماس</a>`:''}${wa?`<a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(wa)}">واتس‌اپ</a>`:''}${sm?`<a class="btn sm ghost" href="${esc(sm)}">پیامک</a>`:''}
       <button class="btn sm ghost" type="button" data-wbfile="${esc(x.id)}" data-wbn="${esc(x.name)}">پرونده</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="30">یک ماه بعد</button><button class="btn sm ghost" type="button" data-wbsn="${esc(x.id)}" data-wbkind="${x.kind}" data-days="3650">دیگر پیگیری نشود</button></div></div></div>`}).join('')+(V.length>300?`<p class="note">${fa(V.length-300)} مورد دیگر هم هست.</p>`:''):'<div class="empty">موردی نیست.</div>'}
 
 /* win-back list: search, chips, cards page by page */
-function renderWb(){
+function renderWinBackList(){
   const all=WB.items;
   try{
     let q=$('wbQ');
     if(!q){
       $('wbList').insertAdjacentHTML('beforebegin','<input id="wbQ" type="search" placeholder="جستجوی نام یا موبایل" autocomplete="off">');
-      q=$('wbQ');q.addEventListener('input',()=>{WB.q=q.value.trim();WB.n=300;renderWb()})}
+      q=$('wbQ');q.addEventListener('input',()=>{WB.q=q.value.trim();WB.n=300;renderWinBackList()})}
     const k=toEn(WB.q||'').replace(/\s+/g,''),
       V0=WB.q?all.filter(x=>String(x.name||'').includes(WB.q)||(k&&toEn(String(x.phone||'')).includes(k))):all,
       V=WB.k==='all'?V0:V0.filter(x=>x.kind===WB.k);
@@ -42,7 +42,7 @@ function renderWb(){
   catch(e){WB.items=all;drawWinBackItems()}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.id==='tabWb'){if(dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}show('wb');return}
-  if(t.dataset.wbk){WB.k=t.dataset.wbk;renderWb();return}
-  if(t.dataset.wbfile){openFile(t.dataset.wbfile,t.dataset.wbn);return}
-  if(t.dataset.wbsn){if(t.dataset.days==='3650'&&!arm2(t))return;t.disabled=true;try{await api('wbSnooze',{id:t.dataset.wbsn,kind:t.dataset.wbkind,days:+t.dataset.days});WB.items=WB.items.filter(x=>!(x.id===t.dataset.wbsn&&x.kind===t.dataset.wbkind));renderWb();toast(t.dataset.days==='30'?'یک ماه دیگر دوباره در فهرست می‌آید.':'از فهرست برداشته شد.')}catch(err){toast(err.message,1);t.disabled=false}return}});});
+  if(t.dataset.wbk){WB.k=t.dataset.wbk;renderWinBackList();return}
+  if(t.dataset.wbfile){openPatientFile(t.dataset.wbfile,t.dataset.wbn);return}
+  if(t.dataset.wbsn){if(t.dataset.days==='3650'&&!arm2(t))return;t.disabled=true;try{await api('wbSnooze',{id:t.dataset.wbsn,kind:t.dataset.wbkind,days:+t.dataset.days});WB.items=WB.items.filter(x=>!(x.id===t.dataset.wbsn&&x.kind===t.dataset.wbkind));renderWinBackList();toast(t.dataset.days==='30'?'یک ماه دیگر دوباره در فهرست می‌آید.':'از فهرست برداشته شد.')}catch(err){toast(err.message,1);t.disabled=false}return}});});
 

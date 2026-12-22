@@ -1,6 +1,6 @@
 /* the filled sheet as an image (A5) for the lab and the file */
 /* the filled sheet as an image for the lab and the file: the A5 form, then the voice-note line, then the typed notes under it */
-async function h9Sheet(){
+async function drawWorkOrderSheetImage(){
   const form=await drawLabOrderForm();
   const sheet=await addVoiceNoteLine(form);
   return addTypedOrderNotes(sheet)}
@@ -25,12 +25,12 @@ async function drawLabOrderForm(){const H=LO.h9,W=1240,Hh=1754,c=document.create
   else for(let i=1;i<7;i++){x.setLineDash([4,10]);x.strokeStyle='#999';x.lineWidth=2;x.beginPath();x.moveTo(70,y+i*70);x.lineTo(W-70,y+i*70);x.stroke();x.setLineDash([])}
   return await new Promise(res=>c.toBlob(b=>res(new File([b],'برگه-دستورکار-'+(H.name||'بیمار').replace(/[\\/:*?"<>|]/g,'')+'.png',{type:'image/png'})),'image/png'))}
 /* number of voice notes at the bottom of the form; the plain form if there is none or drawing fails */
-async function addVoiceNoteLine(f){const n=v9Files().length;if(!n)return f;
+async function addVoiceNoteLine(f){const n=listVoiceFiles().length;if(!n)return f;
   try{const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
     x.font=`700 28px ${getComputedStyle(document.body).fontFamily}`;x.fillStyle='#0b3b8c';x.fillText('🎙 '+fa(n)+' توضیح صوتی همراه این سفارش',im.width-70,im.height-50);
     return await new Promise(res=>c.toBlob(b=>res(new File([b],f.name,{type:'image/png'})),'image/png'))}catch(e){return f}}
 /* brand of each tooth and the typed notes, in extra space below the form; the form as it is if there is none or drawing fails */
-async function addTypedOrderNotes(f){try{const H=LO&&LO.h9,X=l6Extra(H),tb=Object.keys(X.tbrand);if(!X.txt&&!tb.length)return f;
+async function addTypedOrderNotes(f){try{const H=LO&&LO.h9,X=readWorkOrderExtras(H),tb=Object.keys(X.tbrand);if(!X.txt&&!tb.length)return f;
   const im=await createImageBitmap(f),W=im.width,F=getComputedStyle(document.body).fontFamily||'sans-serif',m=document.createElement('canvas').getContext('2d');m.font=`400 28px ${F}`;
   const wrap=t=>{const out=[];String(t).split('\n').forEach(p=>{let ln='';p.split(/\s+/).forEach(w=>{const tt=ln?ln+' '+w:w;if(m.measureText(tt).width>W-140&&ln){out.push(ln);ln=w}else ln=tt});out.push(ln)});return out};
   const L=[];if(tb.length)L.push(['b','برند هر دندان:'],...wrap(tb.map(k=>l6Fdi(k)+': '+X.tbrand[k]).join('   ')).map(s=>['t',s]));if(X.txt)L.push(['b','توضیحات تایپ‌شده:'],...wrap(X.txt).map(s=>['t',s]));

@@ -2,13 +2,13 @@
 const FS_ON=false;
 const FB_V='10.12.2',FB_PROJECT='';
 let FB=null,FBP=null;
-function fbReady(){if(FB)return Promise.resolve(FB);if(FBP)return FBP;
+function loadFirestore(){if(FB)return Promise.resolve(FB);if(FBP)return FBP;
   FBP=(async()=>{const A=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`);const F=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore.js`);
     const app=A.initializeApp({projectId:FB_PROJECT});let db;
     try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     FB={F,db};return FB})().catch(e=>{FBP=null;throw e});
   return FBP}
-__onReady(()=>{if(typeof FS_ON!=='undefined'&&FS_ON)fbReady().catch(()=>{});}); // start loading the SDK at page load
+__onReady(()=>{if(typeof FS_ON!=='undefined'&&FS_ON)loadFirestore().catch(()=>{});}); // start loading the SDK at page load
 const FS_ROLE_Q={doctor:['waiting','reviewing'],consultant:['consult','consulting'],staff:['waiting','reviewing','consult','consulting']};
 const isoNow=()=>new Date().toISOString();
 const tehranDay=d=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d?new Date(d):new Date())}catch(e){return ''}};
@@ -34,7 +34,7 @@ function fsSortItems(items,role){const key=role==='consultant'?(x=>x.consultAt||
 const FS_DCACHE=new Map();
 async function fsData(id,ver){const c=FS_DCACHE.get(id);if(c&&c.ver===ver)return c.d;const {F}=FB;const s=await F.getDoc(dRef(id));const d=s.exists()?parseD(s.data().data):{};FS_DCACHE.set(id,{ver,d});return d}
 
-async function fsApi(action,p={}){await fbReady();const {F,db}=FB;
+async function fsApi(action,p={}){await loadFirestore();const {F,db}=FB;
   switch(action){
   case 'ping':{const k=await F.getDoc(F.doc(db,'keys',await fsKey(API.pw)));if(!k.exists())return fsAuthFail();
     const kd=k.data();API.t=kd.t;saveApi();const s=await F.getDoc(sRef());const set=s.exists()?parseD(s.data().json):{};
@@ -94,7 +94,7 @@ async function fsConfirm(req){const rec=req.record;if(!rec||!rec.data)return fsE
 
 /* realtime inbox: Firestore pushes every change; no polling */
 let FS_UNSUB=[],FS_SNAP={};
-function fsListen(){fsStopListen();if(!ROLE||!API.t)return;fbReady().then(({F})=>{const role=ROLE,want=FS_ROLE_Q[role]||[];FS_SNAP={};
+function fsListen(){fsStopListen();if(!ROLE||!API.t)return;loadFirestore().then(({F})=>{const role=ROLE,want=FS_ROLE_Q[role]||[];FS_SNAP={};
   const on=(key,q)=>FS_UNSUB.push(F.onSnapshot(q,{includeMetadataChanges:true},s=>{const arr=[];s.forEach(d=>arr.push(d.data()));FS_SNAP[key]=arr;setLive(!s.metadata.fromCache);fsRebuild(role)},()=>setLive(false)));
   on('q',F.query(pCol(),F.where('queue','in',want)));
   if(role==='staff')on('d',F.query(pCol(),F.where('doneDay','==',tehranDay())))}).catch(()=>setLive(false))}

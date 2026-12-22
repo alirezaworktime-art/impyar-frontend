@@ -7,8 +7,8 @@
 const JW={U:'فک بالا',L:'فک پایین',B:'هر دو فک'},SUT=m45aSUT,GT=M45A_GT;
 const SK=m45aSK; /* moved next to m45aSUT in js/core/001-perf1.js */
 /* ---- (1) suture ---- */
-const sutUI=m45aSutUI; /* moved next to m45aSUT in js/core/001-perf1.js */
-/* openSurg, renderSurg (the suture chips): folded into those functions (js/core/001-perf1.js) */
+const sutUI=renderSutureChoice; /* moved next to m45aSUT in js/core/001-perf1.js */
+/* openSurgeryDay, renderSurgeryDay (the suture chips): folded into those functions (js/core/001-perf1.js) */
 /* ---- (2) surgical guide ---- */
 const gdRow=m45aGdRow;
 const gdJaw=o=>{const t=String((o&&o.t)||'');return /هر دو/.test(t)?'B':/پایین/.test(t)?'L':'U'};
@@ -21,10 +21,10 @@ function gdDraw(){const s=mkSheet('m45Gd',`<h3>${GT}</h3><p class="note">فکی 
     <div class="btns"><button type="button" class="btn" id="m45GdOk">ثبت</button>${gdRow()?'<button type="button" class="btn ghost danger" id="m45GdDel">حذف گاید از این جلسه</button>':''}<button type="button" class="btn ghost" id="m45GdNo">بستن</button></div>`);s.hidden=false}
 function gdOpen(){const o=gdRow();GD={j:o?gdJaw(o):'U',amt:o?num(o.amt||''):(gdTar()||'')};if(!o&&GD.amt)GD.amt=gdTar();gdDraw()}
 function gdSet(del){SURG.oth=(SURG.oth||[]).filter(o=>!String(o.t||'').trim().startsWith(GT)&&(String(o.t||'').trim()||String(o.amt||'').trim()));
-  if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{m31Keep()}catch(e){}$('m45Gd').hidden=true;renderSurg()}
+  if(!del)SURG.oth.push({t:GT+' — '+JW[GD.j],amt:GD.amt?String(GD.amt):''});SURG.m31oth=SURG.oth.length>0;SURG.dirty=true;try{saveOtherTreatmentsDraft()}catch(e){}$('m45Gd').hidden=true;renderSurgeryDay()}
 /* ---- (3) the same tooth again ---- */
-const dups=m45aDups; /* moved next to m45aSUT in js/core/001-perf1.js */
-/* surgSave (the confirmation; the suture goes with the session): folded into surgSave (js/core/001-perf1.js) */
+const dups=repeatedImplantTeeth; /* moved next to m45aSUT in js/core/001-perf1.js */
+/* reviewSurgerySession (the confirmation; the suture goes with the session): folded into reviewSurgerySession (js/core/001-perf1.js) */
 /* ---- (4) cost far from the plan ---- */
 /* api layer 56: folded into api (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('button');if(!t||!SURG)return;const d=t.dataset;
@@ -35,6 +35,6 @@ __onReady(()=>{document.addEventListener('click',e=>{const t=e.target&&e.target.
   if(t.id==='m45GdOk'){GD.amt=num($('m45GdA').value);gdSet(false);return}
   if(t.id==='m45GdDel'){gdSet(true);return}
   if(t.id==='m45GdNo'){$('m45Gd').hidden=true;return}});});
-/* the patient file shows the suture kind of each session: folded into renderFile (js/core/001-perf1.js) */
+/* the patient file shows the suture kind of each session: folded into renderPatientFile (js/core/001-perf1.js) */
 window.m45a={dups,gdRow};
 })();

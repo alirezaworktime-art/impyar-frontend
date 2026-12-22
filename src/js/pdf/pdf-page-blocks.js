@@ -6,15 +6,15 @@ function headerBlock(r,meta){if(M19.on)return otherClinicHeader(r);
   T(cx,meta.title||'طرح درمان ایمپلنت',PW/2,top+70,{s:42,w:800,a:'center'});T(cx,'(مشخصات فردی بیمار)',PW/2,top+112,{s:20,c:'#444',a:'center'});
   const y0=top+140,rowH=50,colW=(C.R-C.L)/3;box(cx,C.L,y0,C.R-C.L,rowH*3,null,RULE,1.2);cx.fillStyle='#bbb';cx.fillRect(C.L,y0+rowH,C.R-C.L,1);cx.fillRect(C.L,y0+2*rowH,C.R-C.L,1);
   const f=[['نام و نام خانوادگی',r.h.name],['کد ملی',r.h.nid],['سن',r.h.age],['تاریخ مراجعه',r.h.date],['موبایل',r.h.phone],['نام پزشک',r.h.doc],['پذیرنده',r.h.asst],['شهر',r.h.city],['تماس جهت هماهنگی',SET.phone]];
-  f.forEach(([k,v],i)=>{const col=i%3,row=Math.floor(i/3),xr=C.R-col*colW-14,y=y0+row*rowH+rowH/2;T(cx,k+':',xr,y,{s:17,c:'#555'});const kw=Wd(cx,k+':',{s:17});
-    const val=faD(v||'—');let vs=22;while(Wd(cx,val,{s:vs,w:800})>colW-kw-36&&vs>14)vs--;T(cx,val,xr-kw-10,y,{s:vs,w:800})});
+  f.forEach(([k,v],i)=>{const col=i%3,row=Math.floor(i/3),xr=C.R-col*colW-14,y=y0+row*rowH+rowH/2;T(cx,k+':',xr,y,{s:17,c:'#555'});const kw=measurePdfText(cx,k+':',{s:17});
+    const val=faD(v||'—');let vs=22;while(measurePdfText(cx,val,{s:vs,w:800})>colW-kw-36&&vs>14)vs--;T(cx,val,xr-kw-10,y,{s:vs,w:800})});
   T(cx,meta.dateLine||('تاریخ تأیید طرح: '+(meta.jalali||'')),C.R,top+316,{s:18,w:700,c:'#333'})}}}
 /* plan header for a patient of another clinic: their logo and name */
 function otherClinicHeader(r) { return { h: 318, draw(cx, top) { const D = 132;
     if (M19.img) { cx.save(); cx.beginPath(); cx.arc(C.L + D / 2, top + D / 2, D / 2, 0, 2 * Math.PI); cx.clip(); cx.drawImage(M19.img, C.L, top, D, D); cx.restore(); cx.strokeStyle = '#888'; cx.lineWidth = 2; cx.beginPath(); cx.arc(C.L + D / 2, top + D / 2, D / 2, 0, 2 * Math.PI); cx.stroke() }
     T(cx, m19Cl(M19.c.name), C.R, top + 34, { s: 36, w: 800 }); T(cx, 'طرح درمان', PW / 2, top + 108, { s: 44, w: 800, a: 'center' });
     const y0 = top + 166, rh = 58, W = C.R - C.L; box(cx, C.L, y0, W, rh * 2, null, RULE, 1.2); cx.fillStyle = '#bbb'; cx.fillRect(C.L, y0 + rh, W, 1); cx.fillRect(C.L + W * 0.42, y0, 1, rh);
-    const kv = (k, v, xr, y, maxW) => { T(cx, k + ':', xr, y, { s: 18, c: '#555' }); const kw = Wd(cx, k + ':', { s: 18 }); let vs = 24; while (Wd(cx, v, { s: vs, w: 800 }) > maxW - kw - 30 && vs > 14) vs--; T(cx, v, xr - kw - 10, y, { s: vs, w: 800 }) };
+    const kv = (k, v, xr, y, maxW) => { T(cx, k + ':', xr, y, { s: 18, c: '#555' }); const kw = measurePdfText(cx, k + ':', { s: 18 }); let vs = 24; while (measurePdfText(cx, v, { s: vs, w: 800 }) > maxW - kw - 30 && vs > 14) vs--; T(cx, v, xr - kw - 10, y, { s: vs, w: 800 }) };
     kv('نام بیمار', faD(r.h.name || '—'), C.R - 14, y0 + rh / 2, W * 0.58); kv('تاریخ و ساعت', M19.when, C.L + W * 0.42 - 14, y0 + rh / 2, W * 0.42); kv('پزشک', M19.doc, C.R - 14, y0 + rh + rh / 2, W) } } }
 /* Small header of the next pages; the file for another clinic carries that clinic's name. */
 function miniHeader(r,meta){
@@ -32,10 +32,10 @@ function brandTotalsTable(r,title){const T0=totals(r),eb=effBrand(r),rows=needBr
 /* two tables: surgery by brand, and prosthesis (the same for every brand) */
 function splitTotalsTables(r,title){const T0=totals(r),p=r.pay||{},nb=needBrand(r),eb=effBrand(r),P=T0.pros||0,n1=String(p.opt)==='1'?num(p.n1):1,n3=num(p.n3)||1;
   const brands=nb?BRANDS:[{k:eb,n:(BRANDS.find(b=>b.k===eb)||{}).n||'جمع'}];
-  const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),fa(S),fa(q8Cash(r,S,P,'s')),q8Chq(r,S,fracS(r),n1,p.opt)]}});
-  const t1=q8Table(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
+  const rows=brands.map(b=>{const S=T0.surg[b.k]||0;return {k:b.k,cells:[b.n+(nb&&b.k===r.brand?'  (انتخاب بیمار)':''),fa(S),fa(pdfCashAmount(r,S,P,'s')),pdfChequeText(r,S,fracS(r),n1,p.opt)]}});
+  const t1=pdfPaymentTable(title||(nb?'الف) جراحی — به تفکیک برند ایمپلنت':'الف) جراحی'),['برند ایمپلنت','جمع پارت جراحی','پرداخت نقدی','چک‌ها'],rows,[200,240,240],row=>nb&&row.k===r.brand);
   if(!P)return t1;const S0=nb?(r.brand&&r.brand!=='ref'?T0.surg[r.brand]:Math.min(...BRANDS.map(b=>T0.surg[b.k]))):T0.surg[eb]||0;
-  const t2=q8Table('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[fa(P),fa(q8Cash(r,S0,P,'p')),q8Chq(r,P,fracP(r),n3,'')]}],[300,300],null);
+  const t2=pdfPaymentTable('ب) پروتز — در همه‌ی برندها یکسان',['جمع پارت پروتز','پرداخت نقدی','چک‌ها'],[{cells:[fa(P),fa(pdfCashAmount(r,S0,P,'p')),pdfChequeText(r,P,fracP(r),n3,'')]}],[300,300],null);
   return {h:t1.h+t2.h+6,draw(cx,top){t1.draw(cx,top);t2.draw(cx,top+t1.h+6)}}}
 function totalsBlock(r,title){
   let b=OC3.pdf?{h:0,draw(){}}:brandTotalsTable(r,title); // the PDF for another clinic has no price

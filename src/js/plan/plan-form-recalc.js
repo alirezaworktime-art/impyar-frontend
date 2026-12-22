@@ -33,7 +33,7 @@ function showPayOptionFields(p){
 /* «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice: say so under the crown row */
 function showCrownSumWithoutImplantTeeth(){
   if(SURG)return;
-  const pv={s:AS()},d=p8Dup(pv),el=document.getElementById('calc_crw');
+  const pv={s:AS()},d=duplicateCrownTeeth(pv),el=document.getElementById('calc_crw');
   if(!el||!d.length)return;
   const s=pv.s.crw,q=qty(s,SEC.crw),n=Math.max(0,q-d.length),u=num(s.price);
   el.innerHTML=(n?`${fa(n)} واحد × ${fa(u)} = <b>${fa(n*u)}</b><br>`:'')+`<span class="note">${esc(toothTxt(d))}: ایمپلنت همین طرح است و روکشش در «پایه ایمپلنت» حساب شده؛ دوباره حساب نشد.</span>`}
@@ -57,7 +57,7 @@ function showUncoverNotes(){
 /* after every change of the plan form: sums, totals, payment part and the local draft */
 function recalc(){
   try{if(F&&F.h)pl11MarkAll(F)}catch(e){}
-  if(SURG)setTimeout(needUpd,0);
+  if(SURG)setTimeout(updateNeededTeeth,0);
   const pv={s:AS(),brand:F.brand,pay:F.pay};
   showRowSums(pv);
   if(!(CUR===2&&F.alt.mode==='text'))showPlanTotals(pv);
@@ -65,13 +65,13 @@ function recalc(){
   showPayOptionFields(F.pay);
   try{localStorage.setItem('implantPlanDraft',JSON.stringify(F))}catch(e){}
   try{showCrownSumWithoutImplantTeeth()}catch(e){}
-  try{if(document.body.classList.contains('ux2cf'))uxFormSync()}catch(e){}
-  try{pl9Calc()}catch(e){}
-  try{pl9PayUI()}catch(e){}
-  try{oc3Paint()}catch(e){}
-  try{pl10PayUI()}catch(e){}
-  try{storeDiscountAndGuideAmounts();pk1Rows();pk1Refresh()}catch(e){}
-  q2Paint();
-  q4Apply();
-  try{q7RefCard()}catch(e){}
-  try{m11Brands();m11Vis(false);showUncoverNotes()}catch(e){}}
+  try{if(document.body.classList.contains('ux2cf'))syncPlanFormFold()}catch(e){}
+  try{updatePlanCalcLines()}catch(e){}
+  try{updatePlanPaymentMode()}catch(e){}
+  try{updateOtherClinicTreatmentSums()}catch(e){}
+  try{updatePaymentTermsCard()}catch(e){}
+  try{storeDiscountAndGuideAmounts();renderPlanDiscountRows();refreshPlanDiscountGuide()}catch(e){}
+  updateBrandPriceSums();
+  applyImplantOnlyMode();
+  try{updateBrandReferralCard()}catch(e){}
+  try{lockBrandsForFullArch();updateUnselectedTreatments(false);showUncoverNotes()}catch(e){}}

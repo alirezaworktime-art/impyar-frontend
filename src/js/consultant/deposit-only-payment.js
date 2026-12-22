@@ -1,6 +1,6 @@
 /* ---------- pay4: «فقط بیعانه» in the consultant's collection sheet; the rest is collected later by the consultant from the patient file, as before ---------- */
 /* «فقط بیعانه» in the consultant's collection sheet; the rest is collected later by the consultant from the patient file */
-function p4Mode(dep){if(PC)applyDepositMode(dep);
+function setDepositOnlyMode(dep){if(PC)applyDepositMode(dep);
   const c=$('fin1PcChq');if(c)c.hidden=!!dep||!(PC&&PC.chq&&PC.chq.length)}
 
 function applyDepositMode(dep){PC.dep=!!dep;document.querySelectorAll('#p4Mode .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p4mode==='dep'?PC.dep:!PC.dep)));
@@ -10,8 +10,8 @@ function applyDepositMode(dep){PC.dep=!!dep;document.querySelectorAll('#p4Mode .
   const sv=$('pcSave');if(sv)sv.textContent=PC.dep?'ثبت بیعانه':'ثبت دریافت‌ها در پرونده';const m=$('pcMsg');if(m){m.className='msg';m.textContent=PC.dep?'بیعانه به حساب پارت جراحی ثبت می‌شود؛ مانده‌ی نقد و چک‌ها را بعداً از «پرداخت‌ها»ی پرونده‌ی بیمار بگیرید.':''}}
 
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.dataset.p4mode&&PC){e.stopImmediatePropagation();p4Mode(t.dataset.p4mode==='dep');return}
-  if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openPostConfirm(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
+  if(t.dataset.p4mode&&PC){e.stopImmediatePropagation();setDepositOnlyMode(t.dataset.p4mode==='dep');return}
+  if(t.dataset.p4rest){e.stopImmediatePropagation();const id=t.dataset.p4rest;t.disabled=true;try{const j=await api('get',{id});openCollectionSheet(fromDoc(id,j.data||{}))}catch(err){toast(err.message,1)}finally{t.disabled=false}return}
   if(t.id==='pcSave'&&PC&&PC.dep){e.stopImmediatePropagation();const m=$('pcMsg'),a=num(($('pc_cash')||{}).value);
     if(!a){m.className='msg err';m.textContent='مبلغ بیعانه را بنویسید.';return}if(!PC.via){m.className='msg err';m.textContent='مشخص کنید بیعانه با کدام کارتخوان (یا اسکناس / کارت‌به‌کارت) دریافت شد.';return}
     t.disabled=true;try{const q=await api('payAdd',{id:PC.id,pid:'dep-'+PC.id.slice(0,36)+'-'+PC.k,pay:{kind:posKind(PC.via),pos:posId(PC.via),part:'s',amount:a,by:ROLE_LBL[ROLE],note:'بیعانه',acct:PC.via==='xfer'?PC.acct||'':''}});

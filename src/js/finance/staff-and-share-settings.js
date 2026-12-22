@@ -3,10 +3,10 @@ let M14 = null, M14_WHO = '';
 const M14_MAP = ['EXT IMPLANT', 'GBR 1', 'سینوس باز 1', 'سینوس بسته', 'آلوئولوپلاستی', 'نسج سخت 1', 'پوینتیک', 'FGG', 'آنکاوری', 'هزینه روکش', 'پیوند استخوان بلاک راموس', 'CT scan', 'روکش موقت', 'سرجیکال گاید', 'هزینه جراحی کره ای', 'هزینه جراحی ایتالیایی', 'هزینه جراحی سویسی'];
 const m14Map = n => M14_MAP.some(x => normN(x) === normN(n));
 const M14K = { doc: ['پزشک (نوبت‌دهی، لابراتوار، پروتز)', 'set_docs', 'docs', 'doctor'], asst: ['پزشک دستیار جراحی', 'set_assts', 'assts', 'doctor'], recep: ['پذیرنده', 'set_recep', 'recep', 'staff'], staff: ['سایر کارکنان (فقط حسابداری)', '', '', 'staff'] };
-function m14Box() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }
-async function m14Load() { const b = m14Box(); if (!b) return; b.innerHTML = '<p class="note">در حال خواندن جدول حسابداری…</p>'; try { M14 = await api('m14Cat', {}); m14Render() } catch (e) { b.innerHTML = `<p class="msg err">${esc(e.message)}</p>` } }
+function ensureShareSettingsBox() { if (ROLE !== 'manager') return null; let b = $('m14Box'); if (b) return b; const m = $('sMsg'); if (!m) return null; m.insertAdjacentHTML('beforebegin', '<div id="m14Box" class="m14"></div>'); return $('m14Box') }
+async function loadShareSettings() { const b = ensureShareSettingsBox(); if (!b) return; b.innerHTML = '<p class="note">در حال خواندن جدول حسابداری…</p>'; try { M14 = await api('m14Cat', {}); renderShareSettings() } catch (e) { b.innerHTML = `<p class="msg err">${esc(e.message)}</p>` } }
 const m14Fee = (s, p) => { const f = (M14.fees || []).find(x => x.svc === s && x.payee === p); return f ? Number(f.amount) || 0 : 0 };
-/* m43f (owner, 2026-11-17): the new name is chosen from the personal accounts of the clinic — state and helpers shared by m14Render and js/manager/101-m43f.js (was js/manager/101-m43f.js) */
+/* m43f (owner, 2026-11-17): the new name is chosen from the personal accounts of the clinic — state and helpers shared by renderShareSettings and js/manager/101-m43f.js (was js/manager/101-m43f.js) */
 const M43F=(function(){
 let USERS=null,asked=false;
 const nrm=s=>{try{return normN(s)}catch(e){return String(s||'').trim()}};
@@ -17,9 +17,9 @@ function fit(){const i=$('m14Name');if(!i||!i.closest('#m14Box'))return;const la
 function after(){fit();if(!USERS&&!asked&&ROLE==='manager'){asked=true;api('userList',{}).then(j=>{USERS=(j&&(j.items||j.users||j.rows))||[];const s=$('m43fSel');if(s){s.remove();fit()}}).catch(()=>{USERS=[];const s=$('m43fSel');if(s){s.remove();fit()}})}}
 return {cand,after,reset:()=>{USERS=null;asked=false}};
 })();
-/* m14Render: base + layer folded (was js/manager/101-m43f.js) */
-function m14Render() { const r = m14RenderCore.apply(this, arguments); /* m43f: name chooser */try{M43F.after()}catch(e){console.error('m43f',e)}return r }
-function m14RenderCore() { const b = m14Box(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
+/* renderShareSettings: base + layer folded (was js/manager/101-m43f.js) */
+function renderShareSettings() { const r = renderShareSettingsCore.apply(this, arguments); /* m43f: name chooser */try{M43F.after()}catch(e){console.error('m43f',e)}return r }
+function renderShareSettingsCore() { const b = ensureShareSettingsBox(); if (!b || !M14) return; const PY = (M14.payees || []).filter(p => p.active !== 0 && p.kind !== 'clinic'), SV = (M14.svc || []).filter(s => s.active !== 0);
   if (M14_WHO && !PY.some(p => p.id === M14_WHO)) M14_WHO = ''; const who = PY.find(p => p.id === M14_WHO), CAT = { s: 'جراحی', p: 'پروتز', o: 'سایر' };
   b.innerHTML = `<h3>پزشکان، کارکنان، سهم پزشک و تعرفه‌ی حسابداری</h3><p class="note">نامی که این‌جا اضافه شود هم در فهرست‌های تنظیمات (نوبت‌دهی، لابراتوار، پروتز، روز جراحی) و هم در حسابداری می‌آید. تعرفه‌های بالای همین صفحه با «ذخیره تنظیمات» در تعرفه‌ی حسابداری هم ثبت می‌شوند.</p>
     <div class="m14row"><label class="f">نام تازه<input id="m14Name" placeholder="مثلاً دکتر رضایی"></label><label class="f">نقش<select id="m14Kind">${Object.entries(M14K).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label><button type="button" class="btn sm" id="m14Add">افزودن</button></div>
@@ -29,16 +29,16 @@ function m14RenderCore() { const b = m14Box(); if (!b || !M14) return; const PY 
     <div class="msg" id="m14Msg"></div><div class="btns"><button type="button" class="btn" id="m14Save">ذخیره‌ی تعرفه‌ها و سهم‌ها</button></div>` }
 const m14Msg = (t, k) => { const m = $('m14Msg'); if (m) { m.className = 'msg ' + (k || ''); m.textContent = t } };
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('#m14Box button'); if (!t || ROLE !== 'manager' || !M14) return;
-  if (t.dataset.m14who !== undefined) { M14_WHO = M14_WHO === t.dataset.m14who ? '' : t.dataset.m14who; m14Render(); return }
+  if (t.dataset.m14who !== undefined) { M14_WHO = M14_WHO === t.dataset.m14who ? '' : t.dataset.m14who; renderShareSettings(); return }
   if (t.id === 'm14Add') { const n = $('m14Name').value.trim(), k = $('m14Kind').value, K = M14K[k]; if (!n) { m14Msg('نام را بنویسید.', 'err'); return } t.disabled = true;
     try { await api('m14Save', { t: 'payee', x: { name: n, kind: K[3], ord: 200 } });
       if (K[1]) { const ta = $(K[1]), L = (ta ? ta.value : '').split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.some(x => normN(x) === normN(n))) L.push(n); if (ta) ta.value = L.join('\n'); await api('settings', { settings: { [K[2]]: L } }); SET[K[2]] = L }
-      M14 = await api('m14Cat', {}); m14Render(); m14Msg(`«${n}» اضافه شد${K[1] ? ' (در فهرست تنظیمات و حسابداری)' : ' (در حسابداری)'}.`, 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } return }
+      M14 = await api('m14Cat', {}); renderShareSettings(); m14Msg(`«${n}» اضافه شد${K[1] ? ' (در فهرست تنظیمات و حسابداری)' : ' (در حسابداری)'}.`, 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } return }
   if (t.id === 'm14SvcAdd') { const n = $('m14SvcN').value.trim(); if (!n) { m14Msg('نام خدمت را بنویسید.', 'err'); return } if ((M14.svc || []).some(s => normN(s.name) === normN(n))) { m14Msg('این خدمت در جدول هست.', 'err'); return } t.disabled = true;
-    try { await api('m14Save', { t: 'svc', x: { name: n, cat: $('m14SvcC').value, price: num($('m14SvcP').value), rule: 'doctor', ord: 900, active: true } }); M14 = await api('m14Cat', {}); m14Render(); m14Msg(`خدمت «${n}» اضافه شد.`, 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } return }
+    try { await api('m14Save', { t: 'svc', x: { name: n, cat: $('m14SvcC').value, price: num($('m14SvcP').value), rule: 'doctor', ord: 900, active: true } }); M14 = await api('m14Cat', {}); renderShareSettings(); m14Msg(`خدمت «${n}» اضافه شد.`, 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } return }
   if (t.id === 'm14Save') { t.disabled = true; let n = 0;
     try { for (const i of document.querySelectorAll('#m14Box [data-m14p]')) { const s = M14.svc.find(x => x.id === i.dataset.m14p); const v = num(i.value); if (s && v !== (Number(s.price) || 0)) { await api('m14Save', { t: 'svc', x: Object.assign({}, s, { price: v, active: s.active !== 0 }) }); n++ } }
       if (M14_WHO) { const rows = []; document.querySelectorAll('#m14Box [data-m14f]').forEach(i => { const v = num(i.value); if (v !== m14Fee(i.dataset.m14f, M14_WHO)) rows.push({ svc: i.dataset.m14f, payee: M14_WHO, amount: v }) }); if (rows.length) { await api('m14Save', { t: 'fees', x: { rows } }); n += rows.length } }
-      M14 = await api('m14Cat', {}); m14Render(); m14Msg(n ? `${fa(n)} مورد ذخیره شد؛ حسابداری از همین جدول استفاده می‌کند.` : 'تغییری نبود.', 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } } });
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(m14Load, 80) });});
+      M14 = await api('m14Cat', {}); renderShareSettings(); m14Msg(n ? `${fa(n)} مورد ذخیره شد؛ حسابداری از همین جدول استفاده می‌کند.` : 'تغییری نبود.', 'ok') } catch (er) { m14Msg(er.message, 'err') } finally { t.disabled = false } } });
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#tabSet'); if (t && ROLE === 'manager') setTimeout(loadShareSettings, 80) });});
 /* api layer 40: folded into api (js/core/001-perf1.js) */

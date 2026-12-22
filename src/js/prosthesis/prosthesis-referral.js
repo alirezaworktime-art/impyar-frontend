@@ -3,15 +3,15 @@ var QPREF=[],L3={plan:'',aid:''},LOF=[],L3SEEN=null;
 const l3K=k=>AGRP.pr.includes(k)||AGRP.cp.includes(k)||k==='rpr';
 const l3Of=id=>QPREF.find(p=>p.id===id);
 /* reception: button on today's prosthesis appointments and in the patient file */
-/* l3ApBtn: earlier versions replaced by the layer below (dead at run time), folded away */
-/* l3ApBtn layer 1 (was js/core/001-perf1.js) */
-function l3ApBtn(a,st,n){return apRefBtn(a,st,n)}
-/* pfPros layer: folded into pfPros (js/core/001-perf1.js) */
-async function l3Ref(id,aid,b){if(b)b.disabled=true;try{await api('prosRef',{id,aid:aid||'',op:'set',by:USERNAME||ROLE_LBL[ROLE]});toast('به پزشک پروتز ارجاع شد.');await pollQ(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderFile()}catch(e){alertMsg(e.message);toast(e.message,1)}finally{if(b)b.disabled=false}}
-async function l3Clr(id,b){if(b)b.disabled=true;try{await api('prosRef',{id,op:'clear'});toast('ارجاع برداشته شد.');await pollQ(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderFile();if(ROLE==='surgery')l3RenderRef()}catch(e){alertMsg(e.message)}finally{if(b)b.disabled=false}}
+/* prosthesisReferButtonHTML: earlier versions replaced by the layer below (dead at run time), folded away */
+/* prosthesisReferButtonHTML layer 1 (was js/core/001-perf1.js) */
+function prosthesisReferButtonHTML(a,st,n){return appointmentReferButtonHTML(a,st,n)}
+/* fileProsthesisTabHtml layer: folded into fileProsthesisTabHtml (js/core/001-perf1.js) */
+async function referToProsthesisDoctor(id,aid,b){if(b)b.disabled=true;try{await api('prosRef',{id,aid:aid||'',op:'set',by:USERNAME||ROLE_LBL[ROLE]});toast('به پزشک پروتز ارجاع شد.');await pollQueue(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderPatientFile()}catch(e){alertMsg(e.message);toast(e.message,1)}finally{if(b)b.disabled=false}}
+async function clearProsthesisReferral(id,b){if(b)b.disabled=true;try{await api('prosRef',{id,op:'clear'});toast('ارجاع برداشته شد.');await pollQueue(true);if(PF&&PF.id===id&&!$('pfSheet').hidden)renderPatientFile();if(ROLE==='surgery')renderProsthesisReferrals()}catch(e){alertMsg(e.message)}finally{if(b)b.disabled=false}}
 /* prosthesis doctor: referred patients on top of «پروتز» */
 /* prosthesis doctor: referred patients on top of «پروتز»; the main button starts a prosthesis session and the name opens the file */
-function l3RenderRef(){drawReferredPatients();
+function renderProsthesisReferrals(){drawReferredPatients();
   const b=$('l3Ref');if(b){b.querySelectorAll('[data-l3lab]').forEach(x=>{x.dataset.l5=x.dataset.l3lab;x.dataset.l5n=x.dataset.l3n;delete x.dataset.l3lab;x.textContent='شروع جلسه‌ی پروتز'});b.querySelectorAll('.l3it .nm').forEach((s,i)=>{const p=QPREF[i];if(p){s.classList.add('l5nm');s.dataset.l5nm=p.id;s.dataset.l5n=p.name;s.dataset.aid=p.aid}})}}
 
 function drawReferredPatients(){const v=$('viewPday');if(!v||ROLE!=='surgery')return;let b=$('l3Ref');if(!b){b=document.createElement('div');b.id='l3Ref';const q=v.querySelector('.qhead');q.after(b)}
@@ -20,21 +20,21 @@ function drawReferredPatients(){const v=$('viewPday');if(!v||ROLE!=='surgery')re
 
 (function(){const _t=TILES.surgery;TILES.surgery=()=>_t().map(t=>t.k==='pros'?Object.assign({},t,{n:(t.n||0)+QPREF.length,s:QPREF.length?fa(QPREF.length)+' بیمار ارجاع‌شده':t.s}):t)})();
 /* opens the patient's file at the lab order form, or says why no order can be made now */
-async function openLabOrderForm(id,name,aid){L3={plan:id,aid:aid||''};LOF=[];await openFile(id,name,'pros');if(!PF||PF.id!==id)return;const pr=PF.j.pros;
+async function openLabOrderForm(id,name,aid){L3={plan:id,aid:aid||''};LOF=[];await openPatientFile(id,name,'pros');if(!PF||PF.id!==id)return;const pr=PF.j.pros;
   if(!pr){toast('مرحله‌ی پروتز این بیمار شروع نشده؛ در پرونده «شروع از قالب‌گیری» را بزنید.',1);return}
   if(['pause','fail','done'].includes(pr.stage)){toast(pr.stage==='done'?'پروتز این بیمار تحویل شده؛ برای ترمیم از «ثبت مشکل بعد از تحویل» استفاده کنید.':pr.stage==='pause'?'درمان پروتز متوقف است؛ اول «ادامه‌ی درمان» را بزنید.':'شکست ایمپلنت ثبت شده است.',1);return}
-  if(!LO)loInit(PF.j);renderFile();setTimeout(()=>{const f=$('lo_files')||$('loSend');if(f)f.closest('.payform').scrollIntoView({behavior:'smooth',block:'start'})},80)}
+  if(!LO)initLabOrderForm(PF.j);renderPatientFile();setTimeout(()=>{const f=$('lo_files')||$('loSend');if(f)f.closest('.payform').scrollIntoView({behavior:'smooth',block:'start'})},80)}
 
-async function l3OpenLab(id,name,aid){H9SKIP=Date.now()+3000;
+async function openProsthesisLabOrder(id,name,aid){H9SKIP=Date.now()+3000;
   await openLabOrderForm(id,name,aid);
   /* no abutment / pontic map yet: ask for it */
-  try{if(PF&&PF.id===id&&LO&&PF.j.pros&&!l4HasA(PF.j))setTimeout(()=>openPmap(id,(fromDoc(id,PF.j.data||{}).h||{}).name||''),300)}catch(e){}}
+  try{if(PF&&PF.id===id&&LO&&PF.j.pros&&!l4HasA(PF.j))setTimeout(()=>openAbutmentMap(id,(fromDoc(id,PF.j.data||{}).h||{}).name||''),300)}catch(e){}}
 /* the lab order form: scans + one button */
-/* loForm layer: folded into loForm (js/core/001-perf1.js) */
-__onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==='lo_files'){loRead();const F=[...e.target.files];for(const f of F){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}LOF.push(f)}renderFile()}});
+/* labOrderFormHtml layer: folded into labOrderFormHtml (js/core/001-perf1.js) */
+__onReady(()=>{document.addEventListener('change',e=>{if(e.target&&e.target.id==='lo_files'){readLabOrderForm();const F=[...e.target.files];for(const f of F){if(f.size>120*1024*1024){alertMsg('حجم «'+f.name+'» بیش از ۱۲۰ مگابایت است.');continue}LOF.push(f)}renderPatientFile()}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.dataset.l3ref){l3Ref(t.dataset.l3ref,t.dataset.aid,t);return}
-  if(t.dataset.l3clr){if(t.dataset.armed!=='1'){t.dataset.armed='1';const o=t.textContent;t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}l3Clr(t.dataset.l3clr,t);return}
-  if(t.dataset.l3lab){l3OpenLab(t.dataset.l3lab,t.dataset.l3n,t.dataset.aid);return}
-  if(t.dataset.lofx!==undefined){loRead();LOF.splice(Number(t.dataset.lofx),1);renderFile();return}},true);});
+  if(t.dataset.l3ref){referToProsthesisDoctor(t.dataset.l3ref,t.dataset.aid,t);return}
+  if(t.dataset.l3clr){if(t.dataset.armed!=='1'){t.dataset.armed='1';const o=t.textContent;t.textContent='مطمئنید؟ دوباره بزنید';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent=o}},4000);return}clearProsthesisReferral(t.dataset.l3clr,t);return}
+  if(t.dataset.l3lab){openProsthesisLabOrder(t.dataset.l3lab,t.dataset.l3n,t.dataset.aid);return}
+  if(t.dataset.lofx!==undefined){readLabOrderForm();LOF.splice(Number(t.dataset.lofx),1);renderPatientFile();return}},true);});
 

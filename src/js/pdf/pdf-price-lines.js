@@ -4,7 +4,7 @@
 function priceLines(r,x){
   let L=sectionPriceLines(r,x);
   /* a chosen anesthesia / sedation shows its own tariff; everything else gets the left-to-right line */
-  try{const kind=x.id==='anes'&&(x.items||[]).find(i=>itemQty(r.s[x.id],i));L=kind?anesthesiaPriceLines(r,x,kind,L):pl9PL(r,x,L)}catch(e){}
+  try{const kind=x.id==='anes'&&(x.items||[]).find(i=>itemQty(r.s[x.id],i));L=kind?anesthesiaPriceLines(r,x,kind,L):formatPlanPriceLines(r,x,L)}catch(e){}
   /* uncover line (owner, 2026-11-11) */
   try{const t=m11UncTxt(r,x);if(t&&Array.isArray(L))L.unshift({t,c:'#444',s:16})}catch(e){}
   L=specialImplantLines(r,x,L);
@@ -13,7 +13,7 @@ function priceLines(r,x){
 
 function sectionPriceLines(r,x){
   /* «فقط روکش» on a tooth that gets an implant in the same plan is not charged twice */
-  if(x&&x.id==='crw'){const d=p8Dup(r);if(d.length)return crownLinesWithoutImplantTeeth(r,x,d)}
+  if(x&&x.id==='crw'){const d=duplicateCrownTeeth(r);if(d.length)return crownLinesWithoutImplantTeeth(r,x,d)}
   const s=r.s[x.id],q=qty(s,x),L=[];if(!x.price)return L;
   if(x.price==='unit'){const u=num(s.price);if(q&&u){L.push({t:`${fa(q)} ${x.kind==='quad'?'Q':'واحد'} × ${fa(u)}`,c:'#444',s:18});L.push({t:fa(q*u),b:1})}}
   else if(x.price==='flat'){const v=rowTotals(r,x).flat;if(v)L.push({t:fa(v),b:1})}
@@ -34,7 +34,7 @@ function addBrandLines(L,r,x,s,q){const rt0=rowTotals(r,x),t=rt0.brand;if(x.id==
 function anesthesiaPriceLines(r,x,kind,L){const v=rowTotals(r,x).flat;return v?[{t:kind.l,c:'#444',s:17},{t:fa(v),b:1}]:L}
 
 // Makes the text of each line smaller until it fits the width of the price column.
-function shrinkToPriceColumn(L){try{const c=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&Wd(c,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}
+function shrinkToPriceColumn(L){try{const c=mctx(),W=C.priceW-28;L.forEach(o=>{let z=o.s||20;while(z>10&&measurePdfText(c,o.t,{s:z,w:o.b?800:400})>W)z--;o.s=z})}catch(e){}}
 
 /* «موارد خاص» (owner, 2026-11-17): implants of another brand or with a special part are counted apart from the brand price */
 function specialImplantLines(r,x,L){try{if(x&&x.id==='imp'&&Array.isArray(L)&&r&&r.s&&r.s.imp){const s=r.s.imp,M=M43A.mix(s);if(M.n){const q=qty(s,x),rt=rowTotals(r,x),LRM='\u200e';let last=-1;

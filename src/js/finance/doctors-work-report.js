@@ -9,28 +9,28 @@ const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/
 /* show (m35 view): folded into show (js/core/001-perf1.js) */
 { const _t = TILES.manager; if (_t) TILES.manager = () => { const L = _t(); const i = L.findIndex(t => t.k === 'm1'); L.splice(i < 0 ? 0 : i + 1, 0, { k: 'dr', c: 'fin', l: 'گزارش پزشکان', s: 'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک', n: 0, dr: 1 }); return L } }
 
-function drPer() { if (!DR.per) { DR.per = i2Range(DR.pk) || i2Range('t') } return DR.per }
-async function drLoad() { if (DR.busy) return; DR.busy = true; const p = drPer(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } drRender() }
+function doctorReportPeriod() { if (!DR.per) { DR.per = inventoryDateRange(DR.pk) || inventoryDateRange('t') } return DR.per }
+async function loadDoctorReport() { if (DR.busy) return; DR.busy = true; const p = doctorReportPeriod(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } renderDoctorReport() }
 const drSub = () => { const d = DR.d || {}; return d.from === d.to ? jDay(d.from) : jDay(d.from) + ' تا ' + jDay(d.to) };
-function drDocs(rows) { const S = new Set(); rows.forEach(r => S.add(r.clinic ? DR_CLIN : (r.doc || 'نامشخص'))); return [...S].sort((a, b) => drKey(a).localeCompare(drKey(b), 'fa')) }
-function drHead() { const p = drPer(), c = DR.pk === 'c', d = DR.d || {}, docs = d.rows ? drDocs(d.rows).filter(x => x !== DR_CLIN) : [];
+function doctorReportNames(rows) { const S = new Set(); rows.forEach(r => S.add(r.clinic ? DR_CLIN : (r.doc || 'نامشخص'))); return [...S].sort((a, b) => drKey(a).localeCompare(drKey(b), 'fa')) }
+function doctorReportHeadHtml() { const p = doctorReportPeriod(), c = DR.pk === 'c', d = DR.d || {}, docs = d.rows ? doctorReportNames(d.rows).filter(x => x !== DR_CLIN) : [];
   const T = [['day', 'گزارش روزانه'], ['det', 'کارکرد به ریز'], ['sum', 'تجمیعی و قابل پرداخت']];
   return `<div class="card m1top"><div class="m1per"><span class="chips">${M1_PRE.map(([k, l]) => `<button type="button" class="chip" data-drpre="${k}" aria-pressed="${DR.pk === k}">${l}</button>`).join('')}</span>
     <div class="m1dates"${c ? '' : ' hidden'}><label class="f">از<input id="drFrom" data-jd inputmode="numeric" value="${esc(jDay(p.from))}"></label><label class="f">تا<input id="drTo" data-jd inputmode="numeric" value="${esc(jDay(p.to))}"></label><button class="btn sm" type="button" id="drGo">نمایش</button></div></div>
     <div class="drbar"><span class="chips" role="tablist">${T.map(([k, l]) => `<button type="button" class="chip" role="tab" data-drtab="${k}" aria-pressed="${DR.tab === k}">${l}</button>`).join('')}</span>
     ${DR.tab !== 'day' ? `<label class="f drdoc">پزشک<select id="drDoc"><option value="">همه‌ی پزشکان</option>${docs.map(x => `<option${x === DR.doc ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
     <span class="btns" style="margin:0"><button type="button" class="btn sm ghost" data-drfee="1">تعرفه‌ی پزشکان و خدمات</button><button type="button" class="btn sm ghost" data-drmap="1">جدول تطبیق خدمات</button></span></div></div>` }
-function drWarn(d) { const L = []; if ((d.skip || []).length) L.push(`<p class="note">خدمت‌های پرونده‌ی جا مانده که به هیچ خدمت حسابداری وصل نیستند و در گزارش نیامدند: ${d.skip.map(x => esc(x.k) + ' ×' + fa(x.n)).join('، ')} — از «جدول تطبیق خدمات» یا «سهم پزشکان (تعرفه‌ی پزشکان)» در حسابداری وصلشان کنید.</p>`);
+function doctorReportWarningsHtml(d) { const L = []; if ((d.skip || []).length) L.push(`<p class="note">خدمت‌های پرونده‌ی جا مانده که به هیچ خدمت حسابداری وصل نیستند و در گزارش نیامدند: ${d.skip.map(x => esc(x.k) + ' ×' + fa(x.n)).join('، ')} — از «جدول تطبیق خدمات» یا «سهم پزشکان (تعرفه‌ی پزشکان)» در حسابداری وصلشان کنید.</p>`);
   const nf0 = d.rows.filter(r => !r.clinic && r.note && !/بدون سهم \(/.test(r.note)); if (nf0.length) L.push(`<p class="msg err">${fa(nf0.length)} ردیف سهم پزشک ندارند (پزشک پیدا نشد یا تعرفه‌ی سهمش ثبت نشده)؛ در «کارکرد به ریز» ستون «توضیح» را ببینید.</p>`);
   if (d.cut) L.push('<p class="msg err">بیش از ۳۰٬۰۰۰ ردیف؛ بازه را کوتاه‌تر کنید.</p>'); return L.join('') }
-function drDay(d) { const rows = d.rows, docs = drDocs(rows), M = {};
+function doctorDailyReportHtml(d) { const rows = d.rows, docs = doctorReportNames(rows), M = {};
   rows.forEach(r => { const c = r.clinic ? DR_CLIN : (r.doc || 'نامشخص'); const x = M[r.svc] || (M[r.svc] = { svc: r.svc, c: {}, tot: 0 }); x.c[c] = (x.c[c] || 0) + r.qty; x.tot += r.qty });
   const ord = s => { const i = DR_ORDER.findIndex(x => normN(x) === normN(s)); return i < 0 ? 999 : i };
   const R = Object.values(M).filter(x => x.tot).sort((a, b) => ord(a.svc) - ord(b.svc) || a.svc.localeCompare(b.svc, 'fa'));
   const cols = [{ k: 'svc', l: 'نام خدمت' }].concat(docs.map(n => ({ k: 'c:' + n, l: n, t: 'n', v: r => r.c[n] || '' })), [{ k: 'tot', l: 'جمع کل', t: 'n' }]);
   return `<div class="card"><div class="drttl"><b>گزارش عملکرد پزشکان بخش تخصصی کلینیک</b><span>تاریخ: ${esc(drSub())}</span><button type="button" class="btn sm ghost" data-drprint="1">🖨 چاپ مثل فایل اکسل</button></div>
-    ${FT('drDayT', 'گزارش پزشکان و خدمات', cols, R, { sum: cols.slice(1).map(c => c.k), sub: drSub(), land: 1, cap: 500, empty: 'در این بازه کاری ثبت نشده.' })}<p class="note">عدد هر خانه = تعداد واحد (دندان / فیکسچر / بسته). ستون «کلینیک» = قطعه و ماده‌ی بدون سهم پزشک. منبع: پرونده‌های جا مانده و صورتحساب‌های روز (برگه‌ی جراحی، مراحل پروتز، «کار امروز»).</p></div>` }
-function drPrint() { const d = DR.d; if (!d || !d.rows) return; const rows = d.rows, docs = drDocs(rows), M = {};
+    ${financeTableHtml('drDayT', 'گزارش پزشکان و خدمات', cols, R, { sum: cols.slice(1).map(c => c.k), sub: drSub(), land: 1, cap: 500, empty: 'در این بازه کاری ثبت نشده.' })}<p class="note">عدد هر خانه = تعداد واحد (دندان / فیکسچر / بسته). ستون «کلینیک» = قطعه و ماده‌ی بدون سهم پزشک. منبع: پرونده‌های جا مانده و صورتحساب‌های روز (برگه‌ی جراحی، مراحل پروتز، «کار امروز»).</p></div>` }
+function printDoctorDailyReport() { const d = DR.d; if (!d || !d.rows) return; const rows = d.rows, docs = doctorReportNames(rows), M = {};
   rows.forEach(r => { const c = r.clinic ? DR_CLIN : (r.doc || 'نامشخص'); const x = M[r.svc] || (M[r.svc] = { svc: r.svc, c: {}, tot: 0 }); x.c[c] = (x.c[c] || 0) + r.qty; x.tot += r.qty });
   const ord = s => { const i = DR_ORDER.findIndex(x => normN(x) === normN(s)); return i < 0 ? 999 : i }; const R = Object.values(M).filter(x => x.tot).sort((a, b) => ord(a.svc) - ord(b.svc) || a.svc.localeCompare(b.svc, 'fa'));
   const tc = n => R.reduce((a, r) => a + (r.c[n] || 0), 0), all = R.reduce((a, r) => a + r.tot, 0), v = x => x ? fa(x) : '';
@@ -46,45 +46,45 @@ const drCol = { day: { k: 'day', l: 'تاریخ', t: 'd' }, pat: { k: 'pat', l: 
   amt: { k: 'amt', l: 'مبلغ خدمت', t: 'm' }, dC: { k: 'dC', l: 'تخفیف سهم کلینیک', t: 'm' }, dT: { k: 'dT', l: 'تخفیف کل', t: 'm' }, dD: { k: 'dD', l: 'تخفیف سهم پزشک', t: 'm' }, net: { k: 'net', l: 'مبلغ گرفته‌شده از بیمار', t: 'm' },
   fee: { k: 'fee', l: 'سهم پزشک', t: 'm' }, ded: { k: 'ded', l: 'کسر از سهم پزشک', t: 'm' }, pay: { k: 'pay', l: 'قابل پرداخت به پزشک', t: 'm' }, note: { k: 'note', l: 'توضیح', v: r => (r.src === 'arc' ? 'پرونده‌ی جا مانده' : 'صورتحساب ' + faD(String(r.no || ''))) + (r.note ? ' — ' + r.note : '') } };
 const drRowsF = () => { const d = DR.d; return !DR.doc ? d.rows : d.rows.filter(r => DR.doc === DR_CLIN ? r.clinic : !r.clinic && r.doc === DR.doc) };
-function drDet(d) { const R = drRowsF(), C = ['day', 'pat', 'file', 'svc', 'qty', 'doc', 'amt', 'dC', 'dT', 'dD', 'net', 'fee', 'ded', 'pay', 'note'].map(k => drCol[k]);
-  return `<div class="card">${FT('drDetT', 'کارکرد پزشکان به ریز' + (DR.doc ? ' — ' + DR.doc : ''), C, R, { sum: ['qty', 'amt', 'dC', 'dT', 'dD', 'net', 'fee', 'ded', 'pay'], sub: drSub(), land: 1, cap: 800 })}
+function doctorWorkDetailHtml(d) { const R = drRowsF(), C = ['day', 'pat', 'file', 'svc', 'qty', 'doc', 'amt', 'dC', 'dT', 'dD', 'net', 'fee', 'ded', 'pay', 'note'].map(k => drCol[k]);
+  return `<div class="card">${financeTableHtml('drDetT', 'کارکرد پزشکان به ریز' + (DR.doc ? ' — ' + DR.doc : ''), C, R, { sum: ['qty', 'amt', 'dC', 'dT', 'dD', 'net', 'fee', 'ded', 'pay'], sub: drSub(), land: 1, cap: 800 })}
     <p class="note">کسر از سهم پزشک = تخفیف سهم پزشک (۱۰۰٪) + نصف تخفیف کل؛ تخفیف سهم کلینیک از سهم پزشک کم نمی‌شود. تخفیف کلِ پرونده به نسبت مبلغ هر خدمت پخش شده است.</p></div>` }
-function drSum(d) { const R = drRowsF().filter(r => !r.clinic), by = {}, A = {};
+function doctorPayableSummaryHtml(d) { const R = drRowsF().filter(r => !r.clinic), by = {}, A = {};
   R.forEach(r => { const k = r.doc || 'نامشخص'; const x = by[k] || (by[k] = { doc: k, n: 0, qty: 0, amt: 0, net: 0, dT: 0, dD: 0, fee: 0, ded: 0, pay: 0 }); ['qty', 'amt', 'net', 'dT', 'dD', 'fee', 'ded', 'pay'].forEach(f => x[f] += r[f] || 0); x.n++;
     const g = r.doc + '|' + r.day + '|' + r.svc, y = A[g] || (A[g] = { doc: k, day: r.day, svc: r.svc, qty: 0, net: 0, dT: 0, dD: 0, fee: 0, ded: 0, pay: 0 }); ['qty', 'net', 'dT', 'dD', 'fee', 'ded', 'pay'].forEach(f => y[f] += r[f] || 0) });
   const D = Object.values(by).sort((a, b) => b.pay - a.pay), G = Object.values(A).sort((a, b) => drKey(a.doc).localeCompare(drKey(b.doc), 'fa') || (a.day < b.day ? -1 : a.day > b.day ? 1 : a.svc.localeCompare(b.svc, 'fa')));
   const one = DR.doc && DR.doc !== DR_CLIN ? D[0] : null;
   return `${one ? `<div class="kpis"><div class="kpi"><span>قابل پرداخت به ${esc(one.doc)}</span><b>${money(one.pay)}</b><span>سهم ${nf(one.fee)} − کسر ${nf(one.ded)}</span></div><div class="kpi"><span>مبلغ گرفته‌شده از بیمار</span><b>${money(one.net)}</b><span>${fa(one.qty)} واحد خدمت</span></div></div>` : ''}
-   <div class="card">${FT('drSumG', 'کارکرد تجمیعی' + (DR.doc ? ' — ' + DR.doc : ' هر پزشک'), [{ k: 'doc', l: 'پزشک' }, drCol.day, drCol.svc, drCol.qty, drCol.net, drCol.fee, drCol.dT, drCol.dD, drCol.ded, drCol.pay], G, { sum: ['qty', 'net', 'fee', 'dT', 'dD', 'ded', 'pay'], sub: drSub(), land: 1, cap: 800 })}</div>
-   <div class="card">${FT('drSumD', 'قابل پرداخت به هر پزشک', [{ k: 'doc', l: 'پزشک' }, { k: 'n', l: 'ردیف خدمت', t: 'n' }, drCol.qty, drCol.net, drCol.fee, drCol.dT, drCol.dD, drCol.ded, drCol.pay], D, { sum: ['n', 'qty', 'net', 'fee', 'dT', 'dD', 'ded', 'pay'], sub: drSub() })}
+   <div class="card">${financeTableHtml('drSumG', 'کارکرد تجمیعی' + (DR.doc ? ' — ' + DR.doc : ' هر پزشک'), [{ k: 'doc', l: 'پزشک' }, drCol.day, drCol.svc, drCol.qty, drCol.net, drCol.fee, drCol.dT, drCol.dD, drCol.ded, drCol.pay], G, { sum: ['qty', 'net', 'fee', 'dT', 'dD', 'ded', 'pay'], sub: drSub(), land: 1, cap: 800 })}</div>
+   <div class="card">${financeTableHtml('drSumD', 'قابل پرداخت به هر پزشک', [{ k: 'doc', l: 'پزشک' }, { k: 'n', l: 'ردیف خدمت', t: 'n' }, drCol.qty, drCol.net, drCol.fee, drCol.dT, drCol.dD, drCol.ded, drCol.pay], D, { sum: ['n', 'qty', 'net', 'fee', 'dT', 'dD', 'ded', 'pay'], sub: drSub() })}
    <p class="note">سهم پزشک از «سهم پزشکان (تعرفه‌ی پزشکان)» در حسابداری. قابل پرداخت = سهم پزشک − تخفیف سهم پزشک − نصف تخفیف کل.</p></div>` }
-function drRender() { const el = $('drRoot'); if (!el || $('viewDr').hidden) return; const d = DR.d;
-  const body = !d ? '<div class="card"><p class="note">در حال بارگذاری…</p></div>' : !d.ok ? `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>` : `<div class="card drw0">${drWarn(d)}</div>` + (DR.tab === 'det' ? drDet(d) : DR.tab === 'sum' ? drSum(d) : drDay(d));
-  el.innerHTML = drHead() + body.replace('<div class="card drw0"></div>', '') }
-async function drMapOpen() { let j; try { j = await api('m1Rep', { op: 'drMap' }) } catch (e) { toast(e.message, 1); return } DR.map = j;
+function renderDoctorReport() { const el = $('drRoot'); if (!el || $('viewDr').hidden) return; const d = DR.d;
+  const body = !d ? '<div class="card"><p class="note">در حال بارگذاری…</p></div>' : !d.ok ? `<div class="card"><p class="msg err">${esc(d.error || 'خطا')}</p></div>` : `<div class="card drw0">${doctorReportWarningsHtml(d)}</div>` + (DR.tab === 'det' ? doctorWorkDetailHtml(d) : DR.tab === 'sum' ? doctorPayableSummaryHtml(d) : doctorDailyReportHtml(d));
+  el.innerHTML = doctorReportHeadHtml() + body.replace('<div class="card drw0"></div>', '') }
+async function openServiceMapSheet() { let j; try { j = await api('m1Rep', { op: 'drMap' }) } catch (e) { toast(e.message, 1); return } DR.map = j;
   const lbl = k => (A6C[k] && (A6C[k].l || A6C[k].t)) || k;
   const s = mkSheet('drMapSh', `<h3>جدول تطبیق خدمات</h3><p class="note">هر خدمت پرونده‌ی جا مانده در گزارش با کدام خدمت حسابداری (ردیف گزارش روزانه) شمرده شود. ایمپلنت به برند، کاشت مجدد و مراحل پروتز خودکارند.</p>
     <div class="drmap">${j.keys.map(k => `<label class="f">${esc(lbl(k))}<select data-drmk="${esc(k)}">${j.svcs.map(n => `<option${n === j.map[k] ? ' selected' : ''}>${esc(n)}</option>`).join('')}${j.svcs.includes(j.map[k]) ? '' : `<option selected>${esc(j.map[k])}</option>`}</select><small class="note">پیش‌فرض: ${esc(j.def[k] || '')}</small></label>`).join('')}</div>
     <div class="msg" id="drMapMsg"></div><div class="btns"><button type="button" class="btn" id="drMapOk">ذخیره</button><button type="button" class="btn ghost" data-drmapx="1">بستن</button></div>`); s.hidden = false }
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-drpre],[data-drtab],#drGo,[data-drprint],[data-drmap],[data-drmapx],#drMapOk,[data-drfee]'); if (!t) return;
   if (t.dataset.drfee) { try { M1.more = true; FIN.sec = 'set'; FIN.stab = 'fee' } catch (x) {} goTile('fin'); return }
-  if (t.dataset.drpre) { const k = t.dataset.drpre; DR.pk = k; if (k !== 'c') { DR.per = i2Range(k); drRender(); drLoad() } else drRender(); return }
-  if (t.dataset.drtab) { DR.tab = t.dataset.drtab; drRender(); return }
-  if (t.id === 'drGo') { const f = parseJ($('drFrom').value), o = parseJ($('drTo').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } DR.per = { from: f, to: o }; DR.pk = 'c'; drRender(); drLoad(); return }
-  if (t.dataset.drprint) { drPrint(); return }
-  if (t.dataset.drmap) { drMapOpen(); return }
+  if (t.dataset.drpre) { const k = t.dataset.drpre; DR.pk = k; if (k !== 'c') { DR.per = inventoryDateRange(k); renderDoctorReport(); loadDoctorReport() } else renderDoctorReport(); return }
+  if (t.dataset.drtab) { DR.tab = t.dataset.drtab; renderDoctorReport(); return }
+  if (t.id === 'drGo') { const f = parseJalaliDate($('drFrom').value), o = parseJalaliDate($('drTo').value); if (!f || !o || f > o) { toast('تاریخ‌ها را درست بنویسید.', 1); return } DR.per = { from: f, to: o }; DR.pk = 'c'; renderDoctorReport(); loadDoctorReport(); return }
+  if (t.dataset.drprint) { printDoctorDailyReport(); return }
+  if (t.dataset.drmap) { openServiceMapSheet(); return }
   if (t.dataset.drmapx) { const s = $('drMapSh'); if (s) s.hidden = true; return }
   if (t.id === 'drMapOk') { const map = {}; document.querySelectorAll('#drMapSh [data-drmk]').forEach(s => map[s.dataset.drmk] = s.value); t.disabled = true;
-    try { await api('m1Rep', { op: 'drMapSave', map }); $('drMapSh').hidden = true; toast('جدول تطبیق ذخیره شد.'); drLoad() } catch (err) { const m = $('drMapMsg'); m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } } });
-document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; drRender() } });});
+    try { await api('m1Rep', { op: 'drMapSave', map }); $('drMapSh').hidden = true; toast('جدول تطبیق ذخیره شد.'); loadDoctorReport() } catch (err) { const m = $('drMapMsg'); m.className = 'msg err'; m.textContent = err.message } finally { t.disabled = false } } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'drDoc') { DR.doc = e.target.value; renderDoctorReport() } });});
 
 /* ---- drug tracking code at discharge (one code for the whole prescription; optional) ---- */
-/* renderSd: the drug-code layer is folded into renderSd (js/core/001-perf1.js) */
+/* renderDischargeList: the drug-code layer is folded into renderDischargeList (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.sdrxc) SDC[t.dataset.sdrxc] = Object.assign(SDC[t.dataset.sdrxc] || {}, { rxc: toEn(t.value) }) });});
 /* api layer 49: folded into api (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', async e => { const t = e.target && e.target.closest && e.target.closest('[data-m35rx]'); if (!t || !PF || !PF.j) return; e.preventDefault();
-  const dis = (PF.j.surg || {}).dis || {}; const v = await uxAsk({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
-  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderFile() } catch (err) { toast(err.message, 1) } });});
+  const dis = (PF.j.surg || {}).dis || {}; const v = await askInDialog({ title: 'کد رهگیری دارو', ok: 'ثبت', cancel: 'انصراف', fields: [{ k: 'c', l: 'کد رهگیری نسخه', v: dis.rxc || '' }] }); if (!v) return;
+  try { const r = ROLE === 'manager' ? await api('m1Rep', { op: 'drRxc', id: PF.id, rxc: toEn(v.c || '') }) : await api('discharge', { id: PF.id, rxcOnly: 1, rxc: toEn(v.c || '') }); PF.j.surg.dis.rxc = r.rxc; toast('کد رهگیری دارو ثبت شد.'); const b = $('m35Rx'); if (b) b.remove(); renderPatientFile() } catch (err) { toast(err.message, 1) } });});
 
 /* ---- tariffs: each level of a paper-file treatment has its own tariff (empty = the base tariff of that treatment) ---- */
 const M35_TP = [['ext2', 'کشیدن دندان ۲', 'ext'], ['ext3', 'کشیدن دندان ۳', 'ext'], ['gbr2', 'جراحی GBR ۲', 'gbr'], ['gbr3', 'جراحی GBR ۳', 'gbr'], ['sino2', 'سینوس لیفت باز ۲', 'sin_o'], ['sinc2', 'سینوس لیفت بسته ۲', 'sin_c'], ['alv2', 'آلوئولوپلاستی ۲', 'alv'], ['alv3', 'آلوئولوپلاستی ۳', 'alv'], ['hard2', 'جراحی نسج سخت ۲', 'hard'], ['hard3', 'جراحی نسج سخت ۳', 'hard'], ['tn2', 'جراحی دندان نهفته ۲', ''], ['tn3', 'جراحی دندان نهفته ۳', '']];

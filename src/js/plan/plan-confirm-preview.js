@@ -14,7 +14,7 @@ const mailFor=r=>({subject:`طرح درمان ایمپلنت - ${r.h.name} - ${r
 let lastPDF=null,busy=false;const PK={btn:null};
 const $=id=>document.getElementById(id);
 const validEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||'');
-function step(n,st){$('st'+n).className='s '+(st||'')}
+function setConfirmStep(n,st){$('st'+n).className='s '+(st||'')}
 function safeName(s){return String(s||'').replace(/[\/\\:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()}
 function alertMsg(t){/* m30 (owner, 2026-11-14, was js/archive/078-m30.js): a «#…» message outside the patient form is information — a normal toast */try{const f=$('viewForm');if((!f||f.hidden||f.offsetParent===null)&&/^#/.test(String(t||''))){toast(String(t));return}}catch(e){}
   /* m28 (owner, 2026-11-13, was js/ui/076-m28.js): outside the patient form the message shows as a red toast */try{const f=$('viewForm');if(!f||f.hidden||f.offsetParent===null){toast(String(t==null?'':t),1);return}}catch(e){}

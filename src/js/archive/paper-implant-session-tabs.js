@@ -11,12 +11,12 @@ __onReady(()=>{window.addEventListener('click', e => { const t = e.target && e.t
   let x = sib.find(s => (+s.ri || 0) === v);
   if (!x) { const cur = sib.find(s => (+s.ri || 0) === m34Act(l)) || l;
     if (sib.length === 1 && !(cur.teeth || []).length) { cur.ri = v; x = cur }   /* an empty session just changes its kind */
-    else { x = a6NewLine('imp'); A6.lines.splice(A6.lines.indexOf(x), 1); A6.lines.splice(A6.lines.indexOf(sib[sib.length - 1]) + 1, 0, x);
+    else { x = addPaperFileLine('imp'); A6.lines.splice(A6.lines.indexOf(x), 1); A6.lines.splice(A6.lines.indexOf(sib[sib.length - 1]) + 1, 0, x);
       Object.assign(x, { ri: v, grp: g, day: cur.day || '', dayJ: cur.dayJ || '', doc: cur.doc || '', teeth: [], imp: {}, n: 0, b: '' }); x.price = v ? 0 : (A6C.imp.p(x) || 0);
       if (!l.grp) sib.forEach(s => { s.grp = g }) } }
-  M34A[g] = v; A6.dirty = true; const sc = window.scrollY; a6Render(); window.scrollTo(0, sc); try { a6MoneyLite() } catch (x2) {} }, true);});
+  M34A[g] = v; A6.dirty = true; const sc = window.scrollY; renderPaperFile(); window.scrollTo(0, sc); try { refreshPaperFileMoney() } catch (x2) {} }, true);});
 /* deleting the shown tab: show another tab of the same session */
-/* a6Render layer: folded into a6Render (js/core/001-perf1.js) */
+/* renderPaperFile layer: folded into renderPaperFile (js/core/001-perf1.js) */
 /* every line keeps its group on the way to the server */
 /* api layer 48: folded into api (js/core/001-perf1.js) */
 /* the side list counts sessions, not tabs */

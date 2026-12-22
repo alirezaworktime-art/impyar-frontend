@@ -1,7 +1,7 @@
 /* notes to the other departments, right after the patient card (doctor / consultant) */
 function mountPlanFormNotes(){
   const pc=$('pCard');
-  if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))pk3Mount(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
+  if(pc&&F&&F.id&&['doctor','consultant'].includes(ROLE))mountStageNotesPanel(pc.parentElement,F.id,PK3_STAGE[ROLE],{name:(F.h||{}).name||''},pc.nextSibling?'afterbegin':'beforeend');
   if(pc&&F&&F.id){const s=pc.parentElement.querySelector('.pk3n');if(s&&s.previousElementSibling!==pc)pc.insertAdjacentElement('afterend',s)}}
 
 /* the patient's files strip under the patient card; the plan may have changed while the files were loading */
@@ -12,11 +12,11 @@ function mountPlanFormFiles(){
   if(ex&&ex.dataset.q6plan===F.id)return;
   if(ex)ex.remove();
   const id=F.id;
-  q6Files(id).then(files=>{
+  loadPatientImages(id).then(files=>{
     const pc2=$('pCard');
     if(pc2&&F&&F.id===id&&!document.querySelector('#viewForm .q6strip')){
       const n=pc2.nextElementSibling;
-      (n&&n.classList&&n.classList.contains('pk3n')?n:pc2).insertAdjacentHTML('afterend',q6StripHTML(files,id))}})}
+      (n&&n.classList&&n.classList.contains('pk3n')?n:pc2).insertAdjacentHTML('afterend',patientImageStripHtml(files,id))}})}
 
 /* doctor: the notes go under the treatment sections */
 function moveDoctorNotesBelowSections(){
@@ -33,28 +33,28 @@ function renderForm(){
   document.getElementById('sections').innerHTML=head+(textOnly?'':SECTIONS.map(sectionHTML).join(''));
   document.getElementById('totalsCard').hidden=textOnly;
   if(!F.h.doc||F.h.doc==='')F.h.doc=MAIN_DOC;HDOC_O=F.h.doc!==MAIN_DOC;
-  document.querySelectorAll('[data-h]').forEach(i=>i.value=F.h[i.dataset.h]||'');hdocSync();try{pSumRender()}catch(e){}
+  document.querySelectorAll('[data-h]').forEach(i=>i.value=F.h[i.dataset.h]||'');syncDoctorChoice();try{renderPlanPatientSummary()}catch(e){}
   ['n1','m2','n3','cs','cp','disc','cash','chq1'].forEach(k=>document.getElementById('p_'+k).value=F.pay[k]||'');
   const en=document.getElementById('editNote');
   if(F.status==='confirmed'||F.status==='modified'){en.hidden=false;en.textContent=`این فرم در ${F.jalali||''} ثبت شده است. اگر چیزی را عوض کنید و دوباره «ثبت نهایی» بزنید، PDF تازه ساخته و دوباره ایمیل می‌شود.`}else en.hidden=true;
   document.getElementById('confirmBtn').textContent=ROLE==='doctor'?'ارسال به مشاور':ROLE==='consultant'&&CF_ON&&!(F.status==='confirmed'||F.status==='modified')?'نتیجه‌ی مشاوره':(F.status==='confirmed'||F.status==='modified')?'تأیید ویرایش و دانلود PDF':'تأیید نهایی و دانلود PDF';
   document.getElementById('payCard').hidden=ROLE==='doctor';
   renderMed('f');const sn=document.getElementById('staffNote');sn.hidden=!F.note;sn.textContent=F.note?'توضیحات پذیرش: '+F.note:'';
-  renderPlanSw();recalc();
-  /* quote banner */try{fx3QBanner()}catch(e){}
-  /* compact plan form */try{uxFormSync()}catch(e){}
-  /* consultant «برگشت به پزشک طرح درمان» */try{fx7aBackShow()}catch(e){}
-  try{pl11Form()}catch(e){}
-  try{pk1Mount();pk1Refresh();pk1Rows()}catch(e){}
+  renderPlanSwitch();recalc();
+  /* quote banner */try{renderQuoteBanner()}catch(e){}
+  /* compact plan form */try{syncPlanFormFold()}catch(e){}
+  /* consultant «برگشت به پزشک طرح درمان» */try{toggleSendBackToDoctor()}catch(e){}
+  try{applySingleTreatmentLayout()}catch(e){}
+  try{mountPlanDiscountGuide();refreshPlanDiscountGuide();renderPlanDiscountRows()}catch(e){}
   try{mountPlanFormNotes()}catch(e){}
-  q4Apply(); /* «فقط ایمپلنت» */
-  q5Mount(); /* surgical guide */
+  applyImplantOnlyMode(); /* «فقط ایمپلنت» */
+  mountSurgicalGuideCard(); /* surgical guide */
   try{mountPlanFormFiles()}catch(e){}
-  q7Mount();try{q7RefCard()}catch(e){}
-  try{m11Mode();m11Vis(true)}catch(e){}
+  mountOtherPlansCard();try{updateBrandReferralCard()}catch(e){}
+  try{renderTreatmentScopeChips();updateUnselectedTreatments(true)}catch(e){}
   try{moveDoctorNotesBelowSections()}catch(e){}
-  m48GenMount()}
-function renderPlanSw(){const m=F.alt.mode;
+  mountGeneralVisitCard()}
+function renderPlanSwitch(){const m=F.alt.mode;
   const N=m==='full'?(F.sx||[]).length:0;
   document.getElementById('planSw').innerHTML=`<button type="button" class="ps" data-plan="1" aria-pressed="${CUR===1}">طرح ۱</button>`+
     (m==='none'?`<button type="button" class="ps add" id="altAdd">+ طرح دوم</button>`:m==='text'?`<button type="button" class="ps" data-plan="2" aria-pressed="${CUR===2}">طرح ۲ (توضیحات)</button>`:Array.from({length:N},(_,i)=>`<button type="button" class="ps" data-plan="${i+2}" aria-pressed="${CUR===i+2}">طرح ${fa(i+2)}</button>`).join('')+((ROLE==='doctor'||ROLE==='consultant')?`<button type="button" class="ps add" id="altAdd">+ طرح دیگر</button>`:''))}

@@ -21,7 +21,7 @@ const swShow=()=>{const b=swBtn();if(b)b.hidden=!(ROLE&&Array.isArray(API.roles)
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#m42Sw');if(!t)return;
   if(typeof dirty!=='undefined'&&dirty&&!$('viewForm').hidden){alertMsg('اول فرم را ذخیره کنید.');return}
   const roles=API.roles||[];choose(roles,'تغییر کارتابل',async r=>{if(!r||r===ROLE)return;const pw=API.pw;logout();API.pw=pw;API.roles=roles;API.as=r;setTile(r);const m=$('lgMsg');m.className='msg';m.textContent='در حال ورود…';
-    try{const k=await api('ping');API.roles=k.roles||roles;enter(k)}catch(e2){m.className='msg err';m.textContent=e2.message}})});
+    try{const k=await api('ping');API.roles=k.roles||roles;startUserSession(k)}catch(e2){m.className='msg err';m.textContent=e2.message}})});
 /* after a reload */
 try{if(API.pw&&ROLE)swShow()}catch(e){}});
 /* ---- manager: several roles for one account ---- */
@@ -31,7 +31,7 @@ function rolesBox(){let b=$('m42Roles');if(b)return b;const sel=$('ua_role');if(
   lab.hidden=true;lab.after(w);b.addEventListener('change',sync);return b}
 const picked=()=>[...document.querySelectorAll('#m42Roles [data-m42r]:checked')].map(x=>x.dataset.m42r);
 function sync(){const p=picked(),sel=$('ua_role');if(!sel)return;const v=p.includes('lab')?'lab':(p[0]||sel.value);if(sel.value!==v){sel.value=v}sel.dispatchEvent(new Event('change'))}
-/* renderUsers (m42 roles + shared passwords): folded into renderUsers (js/core/001-perf1.js) */
+/* renderStaffAccounts (m42 roles + shared passwords): folded into renderStaffAccounts (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#uaSave');if(!t||!$('m42Roles'))return;const p=picked();
   if(!p.length){e.preventDefault();e.stopImmediatePropagation();const m=$('uaMsg');m.className='msg err';m.textContent='دست‌کم یک نقش انتخاب کنید.';return}M.save=p},true);});
 /* ---- manager: shared password of each cartable ---- */
@@ -42,9 +42,9 @@ function sharedDraw(){const b=sharedBox();if(!b)return;if(!SH){b.innerHTML='<b>�
     SH.roles.map(r=>{const off=!!SH.off[r],n=SH.count[r]||0;return `<div class="m42row"><div><span class="nm">${esc(L(r))}</span><div class="meta">${off?'<b class="off">خاموش</b>':'روشن'} · ${n?fa(n)+' حساب شخصی فعال':'بدون حساب شخصی فعال'}</div></div><button type="button" class="btn sm ${off?'':'ghost'}" data-m42sh="${r}">${off?'روشن کردن رمز مشترک':'خاموش کردن رمز مشترک'}</button></div>`}).join('')+'<div class="msg" id="m42ShM" role="alert"></div>'}
 async function sharedLoad(force){if(ROLE!=='manager')return;const now=Date.now();if(!force&&SH&&now-SHT<4000){sharedDraw();return}SHT=now;sharedDraw();try{SH=await api('pwSharedGet');sharedDraw()}catch(e){const b=sharedBox();if(b)b.innerHTML='<b>رمز مشترک کارتابل‌ها</b><p class="note">'+esc(e.message)+'</p>'}}
 __onReady(()=>{document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-m42sh]');if(!t||!SH)return;const r=t.dataset.m42sh,off=!SH.off[r],n=SH.count[r]||0;
-  if(off){const y=await uxAsk({title:'خاموش کردن رمز مشترک «'+L(r)+'»',msg:n?'از این به بعد فقط با رمز شخصی می‌شود وارد این کارتابل شد ('+fa(n)+' حساب شخصی فعال). کسانی که با رمز مشترک وارد شده‌اند بیرون می‌افتند.':'هیچ حساب شخصی فعالی با این نقش نیست. اگر خاموش کنید، تا ساختن حساب شخصی هیچ‌کس نمی‌تواند وارد این کارتابل شود. مطمئن هستید؟',ok:'خاموش کن',danger:true});if(!y)return}
+  if(off){const y=await askInDialog({title:'خاموش کردن رمز مشترک «'+L(r)+'»',msg:n?'از این به بعد فقط با رمز شخصی می‌شود وارد این کارتابل شد ('+fa(n)+' حساب شخصی فعال). کسانی که با رمز مشترک وارد شده‌اند بیرون می‌افتند.':'هیچ حساب شخصی فعالی با این نقش نیست. اگر خاموش کنید، تا ساختن حساب شخصی هیچ‌کس نمی‌تواند وارد این کارتابل شود. مطمئن هستید؟',ok:'خاموش کن',danger:true});if(!y)return}
   t.disabled=true;try{SH=await api('pwShared',{role:r,off:off?1:0,ack:off&&!n?1:0});SHT=Date.now();sharedDraw()}catch(err){t.disabled=false;const m=$('m42ShM');if(m){m.className='msg err';m.textContent=err.message}}});});
 try{if(typeof ACT_L==='object')Object.assign(ACT_L,{pwShared:'رمز مشترک کارتابل'})}catch(e){}
 window.m42={choose,sharedLoad};
-/* shared with applyRole / logout / login / renderUsers (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api (js/core/001-perf1.js) */};
+/* shared with applyRole / logout / login / renderStaffAccounts (js/core/001-perf1.js) */return {M,swShow,MULTI,mark,setTile,choose,rolesBox,sharedLoad,asOn:()=>asOn /* for api (js/core/001-perf1.js) */};
 })();

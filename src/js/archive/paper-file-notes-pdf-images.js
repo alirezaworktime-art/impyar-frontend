@@ -4,9 +4,9 @@
 const A10T = { surg: 'جراح', unc: 'پزشک آنکاوری', pros: 'پزشک پروتز', lab: 'لابراتوار' }, A10_LOCK = { pon: 1, unc: 1 }, A10_MAXP = 30;
 /* (1) PDF → page images */
 let A10PDF = null;
-function a10Lib() { if (!A10PDF) A10PDF = import(new URL('pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', location.href).href; return m }).catch(e => { A10PDF = null; throw new Error('خواننده‌ی PDF بارگذاری نشد؛ صفحه را یک بار تازه کنید.') }); return A10PDF }
+function loadPdfReader() { if (!A10PDF) A10PDF = import(new URL('pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', location.href).href; return m }).catch(e => { A10PDF = null; throw new Error('خواننده‌ی PDF بارگذاری نشد؛ صفحه را یک بار تازه کنید.') }); return A10PDF }
 const a10IsPdf = f => f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
-async function a10PdfImgs(file, max, msg) { const lib = await a10Lib(); let doc;
+async function convertPdfToImages(file, max, msg) { const lib = await loadPdfReader(); let doc;
   try { doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise } catch (e) { throw new Error((file.name || 'PDF') + ': ' + (/password/i.test(e && e.name || '') ? 'این PDF رمز دارد؛ بدون رمز ذخیره کنید.' : 'این PDF خوانده نشد.')) }
   const N = Math.min(doc.numPages, A10_MAXP), base = String(file.name || 'گرافی').replace(/\.pdf$/i, ''), out = [];
   try { for (let i = 1; i <= N; i++) { if (msg) msg(i, N); const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), sc = Math.min(5, max / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale: sc });
@@ -14,8 +14,8 @@ async function a10PdfImgs(file, max, msg) { const lib = await a10Lib(); let doc;
       await pg.render({ canvasContext: x, viewport: vp }).promise; const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); c.width = c.height = 0; pg.cleanup();
       out.push(new File([blob], `${base}${N > 1 ? ' — ص' + i : ''}.jpg`, { type: 'image/jpeg' })) } } finally { try { doc.destroy() } catch (e) { } }
   return { files: out, more: doc.numPages > N ? doc.numPages : 0 } }
-async function a10Expand(files, max, msg, all) { const out = []; let more = 0;
-  for (const f of files) { if (a10IsPdf(f) && (all || f.size > 1.4e6)) { const r = await a10PdfImgs(f, max, msg); out.push(...r.files); if (r.more) more = Math.max(more, r.more) } else out.push(f) }
+async function expandPdfFiles(files, max, msg, all) { const out = []; let more = 0;
+  for (const f of files) { if (a10IsPdf(f) && (all || f.size > 1.4e6)) { const r = await convertPdfToImages(f, max, msg); out.push(...r.files); if (r.more) more = Math.max(more, r.more) } else out.push(f) }
   if (more) alertMsg(`فقط ${fa(A10_MAXP)} صفحه‌ی اول PDF (از ${fa(more)} صفحه) ذخیره شد.`);
   return out }
 /* radiographs in the paper-file form: every PDF becomes images (zoom works); patient-file images: only PDFs too big to keep */
@@ -29,39 +29,39 @@ const a10Rows = l => { if (l.k !== 'imp') return [{ lab: a6Lab(l) + (l.k === 'sg
     return { lab: a6Lab(l) + ' — ' + (g ? (ARB_GL[g] || g) : 'بدون برند') + (br.length ? ' (' + br.join('، ') + ')' : '') + ' — ' + toothTxt(t), n: t.length, p, a: t.length * p } }) };
 
 /* (3) a doctor change refreshes the table at once */
-__onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { a6MoneyLite() } catch (x) { } }, 0) }));});
+__onReady(()=>{['change', 'input'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches('#a6Root [data-a6f="doc"]')) setTimeout(() => { try { refreshPaperFileMoney() } catch (x) { } }, 0) }));});
 /* (4) pontic + uncover: «پزشک کلینیک» only */
-/* a6NewLine layer: folded into a6NewLine (js/core/001-perf1.js) */
+/* addPaperFileLine layer: folded into addPaperFileLine (js/core/001-perf1.js) */
 /* (6) doctor list: the settings list + the accounting doctors, same name written two ways shown once (accounting spelling wins); fetched again on every open */
 const a10Nm = s => String(s || '').replace(/[‌\s.]/g, '').replace(/^(دکتر|د)/, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
 
 
 /* (5) notes for the next departments, at the end of the form */
-/* a10Clean: earlier versions replaced by the layer below (dead at run time), folded away */
-/* a10Clean layer 1 (was js/archive/021-nt2.js) */
-function a10Clean(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]), day: m.day || '', dayJ: m.dayJ != null ? m.dayJ : nt2Day(m.day), by: String(m.by || '').trim() })).filter(m => m.t) }
-/* ARC10_MSG: earlier versions replaced by the layer below (dead at run time), folded away */
-/* ARC10_MSG layer 1 (was js/archive/021-nt2.js) */
-function ARC10_MSG() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msgs.length ? A6.msgs : [{ t: '', to: [], dayJ: '', by: '' }];
+/* cleanPaperNotes: earlier versions replaced by the layer below (dead at run time), folded away */
+/* cleanPaperNotes layer 1 (was js/archive/021-nt2.js) */
+function cleanPaperNotes(M) { return (M || []).map(m => ({ t: String(m.t || '').trim(), to: (m.to || []).filter(k => A10T[k]), day: m.day || '', dayJ: m.dayJ != null ? m.dayJ : nt2Day(m.day), by: String(m.by || '').trim() })).filter(m => m.t) }
+/* paperNotesFormHtml: earlier versions replaced by the layer below (dead at run time), folded away */
+/* paperNotesFormHtml layer 1 (was js/archive/021-nt2.js) */
+function paperNotesFormHtml() { if (!A6) return ''; const M = A6.msgs = A6.msgs && A6.msgs.length ? A6.msgs : [{ t: '', to: [], dayJ: '', by: '' }];
   return `<div class="grp a10m" id="a10Msg"><span>توضیحات (تاریخ، نویسنده و گیرنده)</span>${nt2DL()}${M.map((m, i) => `<div class="a10i"><div class="nt2r"><label class="f">تاریخ *<input data-a10d="${i}" value="${esc(m.dayJ != null ? m.dayJ : nt2Day(m.day))}" placeholder="مثلاً ${esc(jDay(tDay()))}" autocomplete="off"></label><label class="f">نویسنده *<input data-a10b="${i}" list="nt2Names" value="${esc(m.by || '')}" placeholder="نام نویسنده" maxlength="60" autocomplete="off"></label></div>
     <textarea data-a10t="${i}" rows="2" maxlength="1000" placeholder="متن توضیح…">${esc(m.t || '')}</textarea>
     <div class="chips" role="group" aria-label="برای کدام بخش"><small class="nt2l">برای:</small>${Object.keys(A10T).map(k => `<button type="button" class="chip" data-a10to="${k}" data-a10i="${i}" aria-pressed="${(m.to || []).includes(k)}">${A10T[k]}</button>`).join('')}${M.length > 1 ? `<button type="button" class="chip a10x" data-a10x="${i}">حذف</button>` : ''}</div></div>`).join('')}
     <div class="btns"><button type="button" class="btn sm ghost" id="a10Add">+ توضیح دیگر</button></div></div>` }
-function a10Mount() { const ta = document.querySelector('#a6Root [data-a6h="note"]'), sec = ta && ta.closest('section'); if (!sec) return; const o = $('a10Msg'); if (o) o.remove(); sec.insertAdjacentHTML('beforeend', ARC10_MSG()) }
-/* a6Render layer (a10Mount): folded into a6Render (js/core/001-perf1.js) */
+function mountPaperNotesForm() { const ta = document.querySelector('#a6Root [data-a6h="note"]'), sec = ta && ta.closest('section'); if (!sec) return; const o = $('a10Msg'); if (o) o.remove(); sec.insertAdjacentHTML('beforeend', paperNotesFormHtml()) }
+/* renderPaperFile layer (mountPaperNotesForm): folded into renderPaperFile (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a10to],[data-a10x],#a10Add'); if (!t || !A6) return; e.preventDefault(); e.stopPropagation(); A6.dirty = true;
-  if (t.id === 'a10Add') { A6.msgs.push({ t: '', to: [] }); a10Mount(); const n = document.querySelector(`[data-a10t="${A6.msgs.length - 1}"]`); if (n) n.focus(); return }
-  if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); a10Mount(); return }
+  if (t.id === 'a10Add') { A6.msgs.push({ t: '', to: [] }); mountPaperNotesForm(); const n = document.querySelector(`[data-a10t="${A6.msgs.length - 1}"]`); if (n) n.focus(); return }
+  if (t.dataset.a10x) { A6.msgs.splice(Number(t.dataset.a10x), 1); mountPaperNotesForm(); return }
   const m = A6.msgs[Number(t.dataset.a10i)]; if (!m) return; const k = t.dataset.a10to; m.to = (m.to || []).includes(k) ? m.to.filter(x => x !== k) : (m.to || []).concat(k); t.setAttribute('aria-pressed', String(m.to.includes(k))) }, true);
 document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || t.dataset.a10t == null || !A6) return; const m = A6.msgs[Number(t.dataset.a10t)]; if (m) { m.t = t.value; A6.dirty = true } }, true);});
 /* api layer 24: folded into api (js/core/001-perf1.js) */
 /* where the notes show */
-/* a10Box: earlier versions replaced by the layer below (dead at run time), folded away */
-/* a10Box layer 1 (was js/archive/021-nt2.js) */
-function a10Box(M, keys, cls) { const L = a10Clean(M).filter(m => m.to.some(k => keys.includes(k))); if (!L.length) return '';
+/* paperNotesBoxHtml: earlier versions replaced by the layer below (dead at run time), folded away */
+/* paperNotesBoxHtml layer 1 (was js/archive/021-nt2.js) */
+function paperNotesBoxHtml(M, keys, cls) { const L = cleanPaperNotes(M).filter(m => m.to.some(k => keys.includes(k))); if (!L.length) return '';
   return `<div class="a10box ${cls || ''}" role="note"><b>توضیح پرونده‌ی کاغذی</b>${L.map(m => `<div><small>${m.day ? esc(jDay(m.day)) + ' · ' : ''}${m.by ? 'نویسنده: ' + esc(m.by) + ' · ' : ''}برای ${m.to.map(k => A10T[k]).join('، ')}</small><p>${esc(m.t)}</p></div>`).join('')}</div>` }
 const a10Of = d => (((d || {}).arc || {}).msgs) || [];
-/* surgery day: the notes for the surgeon: folded into openSurg (js/core/001-perf1.js) */
-/* l2Render layer: folded into l2Render (js/core/001-perf1.js) */
+/* surgery day: the notes for the surgeon: folded into openSurgeryDay (js/core/001-perf1.js) */
+/* renderLabOrderDetail layer: folded into renderLabOrderDetail (js/core/001-perf1.js) */
 /* (7) settings: tariffs the paper-file form uses that had no box (values kept with the other prices) */
 const A10_TP = [['arc_unc', 'آنکاوری · هر واحد', 0], ['arc_heal', 'بستن هیلینگ · هر واحد', 0], ['arc_sgd', 'سرجیکال گاید · هر فک', 0], ['hard', 'جراحی نسج سخت · هر واحد', 0]];

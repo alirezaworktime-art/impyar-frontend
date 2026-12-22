@@ -6,14 +6,14 @@ A6CAT.push({k:'reimp',t:'ایمپلنت مجدد',s:'X',m:'t',p:()=>0});
 A6C.gbr4=A6CAT.find(x=>x.k==='gbr4');A6C.reimp=A6CAT.find(x=>x.k==='reimp');A6SOLO.reimp=1;
 /* (2) the re-implant lines live in the «پایه ایمپلنت» card */
 
-/* a6Render layer (reimp card, a11Unc): folded into a6Render (js/core/001-perf1.js) */
+/* renderPaperFile layer (reimp card, mountUncoverMonthChips): folded into renderPaperFile (js/core/001-perf1.js) */
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a11re]');if(!t||!A6)return;e.preventDefault();e.stopPropagation();
-  A6.op.add('imp');A6.op.add('reimp');const l=a6NewLine('reimp');A6.dirty=true;const sc=window.scrollY;a6Render();window.scrollTo(0,sc);
+  A6.op.add('imp');A6.op.add('reimp');const l=addPaperFileLine('reimp');A6.dirty=true;const sc=window.scrollY;renderPaperFile();window.scrollTo(0,sc);
   const el=document.querySelector(`.a6l[data-l="${l.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},true);});
 /* (1) uncover: 1…7 months after the last treatment */
 const a11Last=()=>A6.lines.map(l=>l.day).filter(Boolean).sort().pop()||tDay();
-function a11Unc(){const i=$('a6Due');if(!i||!A6||A6.stage!=='unc')return;const lab=i.closest('label');if(!lab||$('a11M'))return;
-  const last=a11Last(),cur=A6.dueJ?parseJ(A6.dueJ):'';
+function mountUncoverMonthChips(){const i=$('a6Due');if(!i||!A6||A6.stage!=='unc')return;const lab=i.closest('label');if(!lab||$('a11M'))return;
+  const last=a11Last(),cur=A6.dueJ?parseJalaliDate(A6.dueJ):'';
   const d=document.createElement('div');d.id='a11M';d.className='a11m';
   d.innerHTML=`<span>آنکاوری چند ماه بعد از آخرین درمان (${esc(jDay(last))})</span><div class="chips" role="group" aria-label="آنکاوری چند ماه بعد">${[1,2,3,4,5,6,7].map(m=>`<button type="button" class="chip" data-a11m="${m}" aria-pressed="${!!cur&&cur===mAdd(last,m)}">${fa(m)} ماه بعد</button>`).join('')}</div>`;
   lab.parentNode.insertBefore(d,lab)}
