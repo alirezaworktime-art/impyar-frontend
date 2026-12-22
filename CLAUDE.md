@@ -12,6 +12,12 @@
 Branch → edit `src/` → `npm test` here → in impyar-backend next to this folder: `npm run build`, `npm test`, golden for big changes →
 `npm run leak-check` in both repos → release from impyar-backend.
 
+## Names and structure (npm test checks this)
+- Folder = section, file = 2-5 English words in kebab-case, no numbers or ticket codes; the order lives only in `src/index.html`.
+- Function = English camelCase, verb first. Every function is written once in the file of its subject; to change it, edit it there:
+  no wrapper, no second definition, no `name__1`. A data table is complete where it is declared.
+- Server action names and element ids stay as they are. Old → new names: `docs/RENAMES.md`.
+
 ## Start here
 `README.md`, then `docs/HANDOFF.md`.
 

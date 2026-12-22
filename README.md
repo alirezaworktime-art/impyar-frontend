@@ -9,8 +9,8 @@ History comes from the old single repo (`IMPYar main project`, 1.0.0 → 1.0.1):
 ## Layout
 | Path | What it is |
 |---|---|
-| `src/index.html` | Page template. Each `@@INCLUDE css/..@@` / `@@INCLUDE js/<feature>/NNN-*.js@@` becomes its own block; the order is the run order. |
-| `src/css/<feature>/`, `src/js/<feature>/` | Styles and scripts by feature (core security reception plan consultant surgery prosthesis lab appointments finance inventory manager archive excel other-clinics portal pdf ui start-guide tasks). `js/core/001-perf1.js` (~1.4 MB) is still one file. |
+| `src/index.html` | Page template. Each `@@INCLUDE css/..@@` / `@@INCLUDE js/<section>/<what-it-does>.js@@`, `@@INCLUDE html/..@@` is replaced by that file; the order here is the run order. |
+| `src/css/<feature>/`, `src/js/<feature>/` | Styles and scripts by feature (core security reception plan consultant surgery prosthesis lab appointments finance inventory manager archive excel other-clinics portal pdf ui start-guide tasks). |
 | `public/` | Files served as they are: `p.html` (patient page), `f.html` (intake form), `sw.js`, `manifest.webmanifest`, icons, PDF.js, font. |
 | `assets.json` | Which files the server serves, at which path, with which fields (order = byte order in the bundle). |
 | `tools/assets.mjs` | Builds the page and the ASSETS object. **impyar-backend's build imports it.** |

@@ -8,5 +8,5 @@
 
 ## کارهای باز
 - اکشن‌های deploy در `.github/workflows/` (جلسه‌ی deploy-actions).
-- refactor فرانت (لایه‌ها، شکستن `js/core/001-perf1.js`) با golden قبل و بعد و اسکیل refactorer.
+- refactor فرانت (لایه‌ها، فایل‌های کوچک، نام‌ها): انجام شد (3.0.0؛ `docs/RENAMES.md`).
 - محیط `test.impyar.ir` قرار است به dev تغییر نام بدهد (سرور و DNS؛ با اجازه‌ی مالک).
