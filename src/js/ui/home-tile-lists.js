@@ -5,17 +5,21 @@ const tOpen=(ks,h)=>TASKS.filter(t=>!t.done&&ks.includes(t.kind)&&dDiff(t.due,tD
 const apToday=f=>QAPPT.filter(a=>a.st==='set'&&a.day===tDay()&&f(a.kind)).length;
 const SG_K=['surg','tooth','soft'],CK_K=['chks','postop','suture','chkp','check'];
 const sdItems=()=>QITEMS.filter(x=>x.sg&&x.sg.lastDay&&!x.sg.dis);/* m45b: no 60-day limit */
+/* The home tiles of every role, in order (feature data such as counts is read when the tiles are drawn). */
 const TILES={
   staff:()=>[
     {k:'plan',c:'plan',l:'طرح درمان امروز',s:'ارجاع به پزشک طرح درمان',n:QITEMS.filter(x=>['waiting','reviewing','consult','consulting'].includes(x.queue)).length+QINT.filter(x=>x.st==='filled').length,view:'recep'},
     {k:'fol',c:'cons',l:'پیگیری‌ها',s:'تماس با بیماران',n:tOpen(['fol1','fol4','fol3','numb','week','pweek','collect','paylost','payok','afup'],0)+TASKS.filter(t=>!t.done&&t.kind==='book'&&t.info!=='cont'&&dDiff(tDay(),t.due)>30).length,view:'recep'},
     {k:'surg',c:'surg',l:'نوبت‌دهی',s:'نوبت‌های امروز و صف نوبت‌دهی',n:apToday(k=>SG_K.includes(k))+TASKS.filter(t=>!t.done&&t.kind==='book'&&(t.info==='cont'||dDiff(tDay(),t.due)<=30)).length,view:'recep'},
+    {k:'bkd',c:'chk',l:'تقویم نوبت‌ها',s:'فهرست روزها، هفته و ماه',n:countGivenAppointments(),view:'recep'},
     {k:'sdone',c:'surg',l:'جراحی‌شده‌ی امروز',s:'دارو، مراقبت، تسویه، ترخیص',n:sdItems().length+QSET.length,view:'recep'},
     {k:'chk',c:'chk',l:'چکاپ و بخیه',s:'چکاپ جراحی و پروتز',n:apToday(k=>CK_K.includes(k)||(!AGRP.sg.includes(k)&&!AGRP.pr.includes(k)&&!AGRP.cs.includes(k)&&!AGRP.cp.includes(k)))+tOpen(['suture'],1)+tOpenR('chk',1),view:'recep'},
     {k:'unc',c:'chk',l:'انکاوری',s:'۳ تا ۴ ماه بعد از جراحی',n:apToday(k=>k==='uncover')+tOpen(['uncover','recall','aexam'],0)+tOpenR('unc',0),view:'recep'},
-    {k:'pros',c:'pros',l:'نوبت پروتز',s:'قالب‌گیری، تست، تحویل',n:apToday(k=>AGRP.pr.includes(k))+tOpen(['labready','impr','pcall','pfail','repair'],1)+tOpenR('pros',1)+QPIDLE.length+QLAB.length,view:'recep'},
-    {k:'wb',c:'arch',l:'بازگشت بیماران',s:'انصرافی‌ها، راکدها، چکاپ عقب‌افتاده',n:(typeof WB!=='undefined'&&WB.items?WB.items.length:0),tab:'tabWb'},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
+    {k:'pros',c:'pros',l:'نوبت پروتز',s:'قالب‌گیری، تست، تحویل',n:apToday(k=>AGRP.pr.includes(k))+tOpen(['labready','impr','pcall','pfail','repair'],1)+tOpenR('pros',1)+QPIDLE.length+QLAB.length+QF6.length,view:'recep'},
+    {k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1},
+    labFollowupTile(),
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'},
+    {k:'dm6',c:'fin',l:DM6_ROLES.staff,s:'خرج از تنخواه، درخواست پرداخت، مدرک',n:0,dm6:1}],
   doctor:()=>[
     {k:'plan',c:'plan',l:'طرح درمان امروز',s:'بیماران ارجاع‌شده از پذیرش',n:QITEMS.filter(x=>x.queue==='waiting'||x.queue==='reviewing').length,tab:'tabQueue'},
     {k:'new',c:'plan',l:'طرح درمان جدید',s:'بدون پذیرش قبلی',n:0,tab:'tabNew',act:1},
@@ -24,19 +28,16 @@ const TILES={
   consultant:()=>[
     {k:'cons',c:'cons',l:'مشاوره',s:'بیماران منتظر مشاور',n:QITEMS.filter(x=>x.queue==='consult'||x.queue==='consulting'||x.settle==='pending').length,tab:'tabQueue'},
     {k:'set',c:'set',l:'تنظیمات',s:'تعرفه‌ها و پزشکان',n:0,tab:'tabSet',act:1},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
-  surgery:()=>[
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'},
+    {k:'dm6',c:'fin',l:DM6_ROLES.consultant,s:'درخواست و پیگیری پرداخت',n:0,dm6:1}],
+  surgery:()=>{const due=apToday(k=>AGRP.pr.includes(k))+QPREF.length;return [
     {k:'surg',c:'surg',l:'جراحی',s:'بیماران ارجاع‌شده برای جراحی',n:QITEMS.filter(x=>x.queue==='surgery').length,tab:'tabQueue'},
     {k:'chk',c:'chk',l:'ویزیت و کشیدن بخیه',s:'نوبت‌های امروز',n:apToday(k=>CK_K.includes(k)),tab:'tabQueue'},
     {k:'unc',c:'chk',l:'انکاوری',s:'نوبت‌های امروز',n:apToday(k=>k==='uncover'),tab:'tabQueue'},
-    {k:'pros',c:'pros',l:'پروتز',s:'نوبت‌های امروز و مراحل',n:apToday(k=>AGRP.pr.includes(k)),tab:'tabPday'},
+    {k:'pros',c:'pros',l:'پروتز',s:QLABN.length&&!due?fa(QLABN.length)+' سفارش لاب ثبت نشده':QPREF.length?fa(QPREF.length)+' بیمار ارجاع‌شده':'نوبت‌های امروز و مراحل',n:due+QLABN.length,tab:'tabPday'},
     {k:'cal',c:'chk',l:'تقویم',s:'نوبت‌های این هفته',n:0,tab:'tabCal'},
-    {k:'arch',c:'arch',l:'بایگانی',s:'بیماران جراحی‌شده',n:0,tab:'tabList'}],
-  lab:()=>[
-    {k:'new',c:'lab',l:'سفارش جدید',s:'دستور کار تازه',n:LB.items.filter(x=>x.st==='new'||x.st==='redo').length,seg:'new'},
-    {k:'work',c:'pros',l:'در حال ساخت',s:'دریافت‌شده',n:LB.items.filter(x=>x.st==='recv'||x.st==='making').length,seg:'work'},
-    {k:'ready',c:'cons',l:'ارسال‌شده',s:'آماده و فرستاده‌شده',n:LB.items.filter(x=>x.st==='ready').length,seg:'ready'},
-    {k:'done',c:'arch',l:'تحویل‌شده',s:'بسته‌شده',n:0,seg:'done'}],
+    {k:'arch',c:'arch',l:'بایگانی',s:'بیماران جراحی‌شده',n:0,tab:'tabList'}]},
+  lab:()=>L4T.map(([k,l],i)=>({k:'s_'+k,c:['lab','surg','cons','pros'][i],l,s:'کارهای این مرحله',n:LB.items.filter(x=>l4Act(x)&&l4F(x)===k).length,seg:'s_'+k})),
   inventory:()=>[
     {k:'fix',c:'surg',l:'فیکسچرها',s:'ایمپلنت‌ها',n:0,iseg:'fix'},
     {k:'acc',c:'pros',l:'هیلینگ، کاور و مواد',s:'مصرفی',n:0,iseg:'acc'},
@@ -44,16 +45,18 @@ const TILES={
     {k:'cnt',c:'chk',l:'انبارگردانی',s:'شمارش و اختلاف',n:0,iseg:'cnt'},
     {k:'po',c:'fin',l:'سفارش خرید',s:'سفارش، دریافت، تطبیق',n:0,iseg:'po'},
     {k:'rep',c:'plan',l:'گزارش‌ها',s:'موجودی، خرید، مصرف',n:0,iseg:'rep'},
-    {k:'ifin',c:'fin',l:'خرید و بها',s:'تأمین‌کنندگان، بهای مصرف و اقلام',n:0,iseg:'ifin'},{k:'icat',c:'plan',l:'تطبیق با فهرست جراحی',s:'اقلام خارج از فهرست ایمپلنت‌ها',n:0,iseg:'icat'}],
-  accountant:()=>[
+    {k:'ifin',c:'fin',l:'خرید و بها',s:'تأمین‌کنندگان، بهای مصرف و اقلام',n:0,iseg:'ifin'},{k:'icat',c:'plan',l:'تطبیق با فهرست جراحی',s:'اقلام خارج از فهرست ایمپلنت‌ها',n:0,iseg:'icat'},
+    {k:'dm6',c:'fin',l:DM6_ROLES.inventory,s:'درخواست و پیگیری پرداخت',n:0,dm6:1}],
+  accountant:()=>groupFinanceTiles('accountant',[
     {k:'xl',c:'fin',l:'دفتر اکسل',s:'فرم ثبت، محاسبات، تعرفه‌ها، گزارش‌ها',n:0,fsec:'xform'},
     {k:'chq',c:'fin',l:'چک‌های سررسید',s:'تا یک هفته‌ی آینده',n:0,fsec:'rcv'},
     {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد، دفاتر، گزارش‌ها',n:0,fsec:'dash'},
     {k:'inv',c:'set',l:'انبار و گزارش‌ها',s:'ارزش انبار، خرید، مصرف',n:0,iseg:'rep'},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}],
-  manager:()=>[
-    {k:'dash',c:'plan',l:'داشبورد',s:'عملکرد کلینیک',n:0,tab:'tabDash'},
-    {k:'mrep',c:'plan',l:'گزارش‌های مدیریتی',s:'بیمار، مالی، درمان، نوبت',n:0,tab:'tabDash'},
+    {k:'oc',c:'surg',l:'سایر کلینیک‌ها',s:'کارکرد و دریافتی پزشک در کلینیک‌های دیگر',n:0,oseg:'rep'},
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران',n:0,tab:'tabList'}]).concat([
+    dailySummaryTile()]),
+  manager:()=>groupFinanceTiles('manager',[
+    {k:'dash',c:'plan',l:'داشبورد و گزارش‌ها',s:'عملکرد کلینیک و گزارش‌های مدیریتی',n:0,tab:'tabDash'},
     {k:'fin',c:'fin',l:'حسابداری کامل',s:'اسناد و گزارش‌ها',n:0,tab:'tabFin'},
     {k:'acc',c:'fin',l:'صندوق و هزینه',s:'حسابداری ساده',n:0,tab:'tabAcc'},
     {k:'inv',c:'set',l:'انبار و گزارش‌ها',s:'موجودی، خرید، مصرف',n:0,iseg:'rep'},
@@ -61,8 +64,34 @@ const TILES={
     {k:'cal',c:'chk',l:'تقویم',s:'نوبت‌ها',n:0,tab:'tabCal'},
     {k:'pros',c:'pros',l:'پروتز و لابراتوار',s:'تابلوی مراحل',n:0,tab:'tabPros'},
     {k:'set',c:'set',l:'تنظیمات',s:'تعرفه‌ها، پزشکان، رضایت‌نامه',n:0,tab:'tabSet',act:1},
-    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران (فقط‌خواندنی)',n:0,tab:'tabList'}]
+    labFollowupTile(),
+    {k:'arch',c:'arch',l:'بایگانی',s:'همه‌ی بیماران (فقط‌خواندنی)',n:0,tab:'tabList'},
+    {k:'lev',c:'pros',l:'نظارت لابراتوار',s:'چه کسی، چه کاری، چه زمانی',n:0},
+    {k:'lfm',c:'lab',l:'تعامل لابراتوار و پزشک',s:'مشکل کارهای لابراتوار (فقط دیدن)',n:0,lseg:'all'}],[
+    {k:'dr',c:'fin',l:'گزارش پزشکان',s:'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک',n:0,dr:1},
+    {k:'m43',c:'cons',l:'تعرفه و سهم پزشکان',s:'تعرفه‌ی بیمار · سهم پزشک هر خدمت',n:0,act:1,tab:'m43Open'}]).concat([
+    {k:'lfmr',c:'cons',l:'گزارش ایرادهای لابراتوار',s:'تعداد بیمار هر کلینیک به تفکیک نوع ایراد',n:0,lseg:'rpt'},
+    dailySummaryTile()]),
+  oclin:()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],soon=d?d.chq.filter(c=>c.due<=dAdd(td,7)).length:0;return [
+  {k:'add',c:'surg',l:'ثبت کار',s:tw.length?`امروز ${fa(tw.length)} بیمار · ${fa(tw.reduce((a,w)=>a+w.amount,0)/1e6)} میلیون ریال`:'کارهای امروز در هر کلینیک',n:tw.length,oseg:'add'},
+  {k:'rep',c:'plan',l:'کارکرد و درآمد',s:'روزانه، ماهانه، ریز کارها',n:0,oseg:'rep'},
+  {k:'pay',c:'fin',l:'دریافتی‌ها و چک‌ها',s:soon?`${fa(soon)} چک سررسید تا یک هفته`:'انتقال، واریز، چک، نقد',n:soon,oseg:'pay'},
+  {k:'cl',c:'set',l:'کلینیک‌ها و تعرفه‌ها',s:'انتخاب کلینیک‌ها، تعرفه، مانده',n:0,oseg:'cl'}]},
+  lfdoc:()=>{const C=lfCases();return [
+  {k:'lfnew',c:'surg',l:'ثبت مشکل تازه',s:'کار کدام کلینیک و کدام بیمار مشکل دارد',n:0,lseg:'new'},
+  {k:'lfrep',c:'cons',l:'از لابراتوار — منتظر شما',s:'پاسخ‌ها و ایرادهای لابراتوار',n:C.filter(c=>c.st==='doc').length,lseg:'rep'},
+  {k:'lfver',c:'chk',l:'منتظر تأیید شما',s:'لابراتوار خاتمه داده؛ رضایت یا نارضایتی',n:C.filter(c=>c.st==='closed'&&!c.verdict).length,lseg:'ver'},
+  {k:'lflab',c:'lab',l:'در دست لابراتوار',s:'ارسال‌شده و منتظر لابراتوار',n:C.filter(c=>c.st==='lab').length,lseg:'lab'},
+  {k:'lfall',c:'arch',l:'همه‌ی پرونده‌ها',s:'جستجو، گزارش و خروجی اکسل',n:0,lseg:'all'}]},
+  lflab:()=>{const C=lfCases(),q=C.filter(c=>c.st==='lab');return [
+  {k:'lfq',c:'surg',l:'صف لابراتوار',s:q.length?`${fa(q.filter(c=>c.pri==='urgent').length)} فوری · ${fa(q.filter(lfLate).length)} عقب‌افتاده`:'مشکل‌های رسیده از پزشک',n:q.length,lseg:'q'},
+  {k:'lfnew2',c:'chk',l:'ثبت ایراد برای پزشک',s:'قالب، اسکن یا دستور کار مشکل دارد',n:0,lseg:'new'},
+  {k:'lfdoc',c:'cons',l:'نزد پزشک',s:'پاسخ داده‌اید؛ منتظر پزشک',n:C.filter(c=>c.st==='doc').length,lseg:'doc'},
+  {k:'lfdone',c:'fin',l:'خاتمه‌یافته',s:'با نتیجه و رضایت پزشک',n:C.filter(c=>c.st==='closed').length,lseg:'done'},
+  {k:'lfall',c:'arch',l:'همه‌ی پرونده‌ها',s:'جستجو، گزارش و خروجی اکسل',n:0,lseg:'all'}]},
+  lfnazer:()=> { const C = lfCases(); return [{ k: 'lfrpt', c: 'cons', l: 'گزارش ایرادها', s: 'تعداد بیمار هر کلینیک به تفکیک تاریخ و نوع ایراد', n: 0, lseg: 'rpt' }, { k: 'lfall', c: 'arch', l: 'همه‌ی پرونده‌ها', s: 'جستجو و خروجی اکسل (فقط دیدن)', n: C.length, lseg: 'all' }] }
 };
+function dailySummaryTile(){return {k:'dm8',c:'fin',l:'خلاصه‌ی روز و یادآورها',s:'دریافتی، صندوق، نوبت‌ها و موارد پیگیری',n:(DM6.n||{}).rem||0,dm8:1}}
 const TILE_HD={staff:{plan:'بیماران امروز برای طرح درمان',fol:'پیگیری‌ها و تماس‌ها',surg:'نوبت جراحی',sdone:'جراحی‌شده‌ی امروز',chk:'چکاپ و بخیه',unc:'انکاوری',pros:'نوبت پروتز'},
   consultant:{cons:'بیماران منتظر مشاور',chq:'چک‌های سررسید (تا یک هفته‌ی آینده)',und:'بیماران مردد (طرح تأییدنشده)'},
   surgery:{surg:'جراحی امروز',chk:'ویزیت و کشیدن بخیه — امروز',unc:'انکاوری — امروز'},doctor:{plan:'بیماران امروز برای طرح درمان'}};

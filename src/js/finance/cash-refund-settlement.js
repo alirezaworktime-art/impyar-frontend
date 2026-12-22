@@ -33,5 +33,6 @@ async function payPatientRefund(t){const id=t.dataset.rfpay,m=t.dataset.rfm;if(!
     const c=$('rfdCard');if(c){try{const j=await api('refundList');c.innerHTML=refundListHtml(j.items||[])}catch(e){}}if(PF&&!$('pfSheet').hidden)refreshPatientFile();pollQueue(true)}
   catch(err){alertMsg(err.message)}finally{t.disabled=false}}
 __onReady(()=>{document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rfpay]');if(t)payPatientRefund(t)});});
-if(typeof FREND!=='undefined'&&FREND.rcv){const _rcv0=FREND.rcv;FREND.rcv=async B=>{await _rcv0(B);try{const j=await api('refundList');const el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=refundListHtml(j.items||[]);B.prepend(el)}catch(e){}}}
+/* The refunds card on top of the receipts page. */
+async function prependRefundsCard(B){try{const j=await api('refundList');const el=document.createElement('section');el.className='card';el.id='rfdCard';el.innerHTML=refundListHtml(j.items||[]);B.prepend(el)}catch(e){}}
 

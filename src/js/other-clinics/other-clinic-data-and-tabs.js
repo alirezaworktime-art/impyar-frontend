@@ -13,12 +13,6 @@ function otherClinicDateRange(per){const td=tDay();if(per==='d0')return [td,td];
   if(per==='y0'){const P=jParts(td);const s=jalaliToGregorian(P[0],1,1);return [`${s[0]}-${String(s[1]).padStart(2,'0')}-${String(s[2]).padStart(2,'0')}`,td]}return [OC.from||jalaliMonthBounds(td)[0],OC.to||td]}
 async function loadOtherClinicData(){if(OC.busy)return;OC.busy=true;const [f,t]=OC.seg==='rep'||OC.seg==='pay'?otherClinicDateRange(OC.per):otherClinicDateRange('m0');
   try{const j=await api('oc',{op:'load',from:f,to:t});OC.d=j;OC.from=j.from;OC.to=j.to;OC.at=Date.now();OC.key=f+'|'+t}catch(e){toast(e.message,1)}finally{OC.busy=false}renderOtherClinics();try{renderTiles()}catch(e){}}
-TILES.oclin=()=>{const d=OC.d,td=tDay(),tw=d?d.works.filter(w=>w.day===td):[],soon=d?d.chq.filter(c=>c.due<=dAdd(td,7)).length:0;return [
-  {k:'add',c:'surg',l:'ثبت کار',s:tw.length?`امروز ${fa(tw.length)} بیمار · ${fa(tw.reduce((a,w)=>a+w.amount,0)/1e6)} میلیون ریال`:'کارهای امروز در هر کلینیک',n:tw.length,oseg:'add'},
-  {k:'rep',c:'plan',l:'کارکرد و درآمد',s:'روزانه، ماهانه، ریز کارها',n:0,oseg:'rep'},
-  {k:'pay',c:'fin',l:'دریافتی‌ها و چک‌ها',s:soon?`${fa(soon)} چک سررسید تا یک هفته`:'انتقال، واریز، چک، نقد',n:soon,oseg:'pay'},
-  {k:'cl',c:'set',l:'کلینیک‌ها و تعرفه‌ها',s:'انتخاب کلینیک‌ها، تعرفه، مانده',n:0,oseg:'cl'}]};
-(function(){const _a=TILES.accountant;TILES.accountant=()=>{const L=_a(),i=L.findIndex(t=>t.k==='arch');L.splice(i<0?L.length:i,0,{k:'oc',c:'surg',l:'سایر کلینیک‌ها',s:'کارکرد و دریافتی پزشک در کلینیک‌های دیگر',n:0,oseg:'rep'});return L}})();
 
 
 /* the accountant starts with the reports, the clinic's own user with entering work */

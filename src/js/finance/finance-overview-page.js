@@ -6,12 +6,13 @@ const M1_KIND = { cash: 'نقد', card: 'کارتخوان', chq: 'چک', arc: '�
 const m1Cat = k => { try { const e = EXPC.find(x => x[0] === k); if (e) return e[1] } catch (e) {} return k || '' };
 (function () { const s = document.createElement('section'); s.id = 'viewM1'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="m1Root" class="m1"></div>'; const o = $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
 /* show (m1 view): folded into show (js/core/001-perf1.js) */
-for (const role of ['manager', 'accountant']) { const _t = TILES[role]; if (!_t) continue; TILES[role] = () => { let L = _t(); const H = M1_HIDE[role];
-  if (!M1.more && H.includes(TSAVE[role] || '')) M1.more = true;
-  const T = { k: 'm1', c: 'fin', l: 'مالی', s: 'دریافتی، بدهی بیماران، سهم پزشکان، سود', n: 0, m1: 1 };
-  const i = L.findIndex(t => H.includes(t.k)); const hid = L.filter(t => H.includes(t.k)); L = L.filter(t => !H.includes(t.k)); L.splice(i < 0 ? 0 : Math.min(i, L.length), 0, T);
-  if (hid.length) { if (M1.more) L = L.concat(hid); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hid.map(t => t.l).join('، '), n: 0, m1more: 1 }); }
-  return L } }
+/* The «مالی» tile stands for the advanced finance tiles of the role (M1_HIDE); «بیشتر» shows them. `beside`: tiles right after it. */
+function groupFinanceTiles(role, tiles, beside = []) { const isHidden = t => M1_HIDE[role].includes(t.k);
+  if (!M1.more && M1_HIDE[role].includes(TSAVE[role] || '')) M1.more = true;
+  const at = tiles.findIndex(isHidden), hidden = tiles.filter(isHidden); let L = tiles.filter(t => !isHidden(t));
+  L.splice(at < 0 ? 0 : Math.min(at, L.length), 0, { k: 'm1', c: 'fin', l: 'مالی', s: 'دریافتی، بدهی بیماران، سهم پزشکان، سود', n: 0, m1: 1 }, ...beside);
+  if (hidden.length) { if (M1.more) L = L.concat(hidden); L.push({ k: 'm1more', c: 'set', l: M1.more ? 'کمتر ▴' : 'بیشتر ▾', s: M1.more ? 'پنهان کردن بخش‌های پیشرفته' : hidden.map(t => t.l).join('، '), n: 0, m1more: 1 }) }
+  return L }
 
 function financeOverviewPeriod() { if (!M1.per) { M1.per = inventoryDateRange('m'); M1.pk = 'm' } return M1.per }
 /* loadFinanceOverview: layers folded (was finance/050-m1.js, manager/111-m49a.js replacement, finance/129-dm6.js); the first body here was replaced by m49a, dead at run time */

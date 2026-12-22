@@ -7,7 +7,6 @@ const DR_CLIN = 'کلینیک';
 const drKey = n => normN(String(n || '').replace(/^\s*(د|دکتر)\s*[.\-]?\s*/, ''));
 (function () { const s = document.createElement('section'); s.id = 'viewDr'; s.className = 'wrap'; s.style.padding = '0'; s.hidden = true; s.innerHTML = '<div id="drRoot" class="m1 drw"></div>'; const o = $('viewM1') || $('viewInv'); if (o && o.parentNode) o.parentNode.insertBefore(s, o.nextSibling); else document.body.appendChild(s); })();
 /* show (m35 view): folded into show (js/core/001-perf1.js) */
-{ const _t = TILES.manager; if (_t) TILES.manager = () => { const L = _t(); const i = L.findIndex(t => t.k === 'm1'); L.splice(i < 0 ? 0 : i + 1, 0, { k: 'dr', c: 'fin', l: 'گزارش پزشکان', s: 'کارکرد روزانه، کارکرد به ریز، تجمیعی و قابل پرداخت هر پزشک', n: 0, dr: 1 }); return L } }
 
 function doctorReportPeriod() { if (!DR.per) { DR.per = inventoryDateRange(DR.pk) || inventoryDateRange('t') } return DR.per }
 async function loadDoctorReport() { if (DR.busy) return; DR.busy = true; const p = doctorReportPeriod(); try { DR.d = await api('m1Rep', { op: 'drRep', from: p.from, to: p.to }) } catch (e) { DR.d = { error: e.message } } finally { DR.busy = false } renderDoctorReport() }

@@ -14,7 +14,6 @@ function openPaperFile(j){
 
 /* show (arc6 view): folded into show (js/core/001-perf1.js) */
 /* reception: a clear entry in its own tiles */
-{const _t=TILES.staff;TILES.staff=()=>{const L=_t(),i=L.findIndex(t=>t.k==='arch'),T={k:'arcp',c:'arch',l:'+ پرونده‌ی جا مانده',s:'ورود پرونده‌ی کاغذی بیماران قبلی',n:0,a6:1};if(i<0)L.push(T);else L.splice(i,0,T);return L}}
 
 /* ---- render ---- */
 /* The buttons count A6.lines over A6CAT; both are narrowed while drawing and always put back. */

@@ -5,10 +5,6 @@ const M20U = { doctor: 'lfdoc', lab: 'lflab', nazer: 'lfnazer' };
 __onReady(()=>{try { $('lf_user').placeholder = 'doctor، lab یا Nazer' } catch (e) { }});
 
 /* tiles */
-{ const _l = TILES.lflab; TILES.lflab = () => { const L = _l(); L.splice(1, 0, { k: 'lfnew2', c: 'chk', l: 'ثبت ایراد برای پزشک', s: 'قالب، اسکن یا دستور کار مشکل دارد', n: 0, lseg: 'new' }); return L } }
-{ const _d = TILES.lfdoc; TILES.lfdoc = () => _d().map(t => t.k === 'lfrep' ? Object.assign({}, t, { l: 'از لابراتوار — منتظر شما', s: 'پاسخ‌ها و ایرادهای لابراتوار' }) : t) }
-TILES.lfnazer = () => { const C = lfCases(); return [{ k: 'lfrpt', c: 'cons', l: 'گزارش ایرادها', s: 'تعداد بیمار هر کلینیک به تفکیک تاریخ و نوع ایراد', n: 0, lseg: 'rpt' }, { k: 'lfall', c: 'arch', l: 'همه‌ی پرونده‌ها', s: 'جستجو و خروجی اکسل (فقط دیدن)', n: C.length, lseg: 'all' }] };
-try { const _t = TILES.manager; TILES.manager = () => _t().concat([{ k: 'lfmr', c: 'cons', l: 'گزارش ایرادهای لابراتوار', s: 'تعداد بیمار هر کلینیک به تفکیک نوع ایراد', n: 0, lseg: 'rpt' }]) } catch (e) { }
 /* lab: the new-case form */
 
 

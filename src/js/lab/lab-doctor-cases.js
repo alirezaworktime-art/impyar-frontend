@@ -36,18 +36,6 @@ async function loginToLabCases() { const m = $('lgMsg'), u = $('lf_user').value.
 
 /* pollQueue (lf1): folded into pollQueue (js/core/001-perf1.js) */
 /* logout (lf1): folded into logout (js/core/001-perf1.js) */
-TILES.lfdoc=()=>{const C=lfCases();return [
-  {k:'lfnew',c:'surg',l:'ثبت مشکل تازه',s:'کار کدام کلینیک و کدام بیمار مشکل دارد',n:0,lseg:'new'},
-  {k:'lfrep',c:'cons',l:'پاسخ‌های لابراتوار',s:'منتظر پاسخ شما',n:C.filter(c=>c.st==='doc').length,lseg:'rep'},
-  {k:'lfver',c:'chk',l:'منتظر تأیید شما',s:'لابراتوار خاتمه داده؛ رضایت یا نارضایتی',n:C.filter(c=>c.st==='closed'&&!c.verdict).length,lseg:'ver'},
-  {k:'lflab',c:'lab',l:'در دست لابراتوار',s:'ارسال‌شده و منتظر لابراتوار',n:C.filter(c=>c.st==='lab').length,lseg:'lab'},
-  {k:'lfall',c:'arch',l:'همه‌ی پرونده‌ها',s:'جستجو، گزارش و خروجی اکسل',n:0,lseg:'all'}]};
-TILES.lflab=()=>{const C=lfCases(),q=C.filter(c=>c.st==='lab');return [
-  {k:'lfq',c:'surg',l:'صف لابراتوار',s:q.length?`${fa(q.filter(c=>c.pri==='urgent').length)} فوری · ${fa(q.filter(lfLate).length)} عقب‌افتاده`:'مشکل‌های رسیده از پزشک',n:q.length,lseg:'q'},
-  {k:'lfdoc',c:'cons',l:'نزد پزشک',s:'پاسخ داده‌اید؛ منتظر پزشک',n:C.filter(c=>c.st==='doc').length,lseg:'doc'},
-  {k:'lfdone',c:'fin',l:'خاتمه‌یافته',s:'با نتیجه و رضایت پزشک',n:C.filter(c=>c.st==='closed').length,lseg:'done'},
-  {k:'lfall',c:'arch',l:'همه‌ی پرونده‌ها',s:'جستجو، گزارش و خروجی اکسل',n:0,lseg:'all'}]};
-try{const _t=TILES.manager;TILES.manager=()=>_t().concat([{k:'lfm',c:'lab',l:'تعامل لابراتوار و پزشک',s:'مشکل کارهای لابراتوار (فقط دیدن)',n:0,lseg:'all'}])}catch(e){}
 
 async function loadLabCases(soft){if(LF.busy)return;if(soft&&LF.d&&Date.now()-LF.at<4000)return;LF.busy=true;
   try{const j=await api('lf',{op:'list'},{prio:soft?'poll':''});LF.d=j;LF.at=Date.now()}catch(e){if(!soft)toast(e.message,1)}finally{LF.busy=false}

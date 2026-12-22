@@ -3,8 +3,6 @@ const LB1 = { d: null, busy: false, ed: '', at: 0 };
 const LB1_T = { staff: 1, manager: 1 };
 function refreshLabFollowups() { if (!LB1_T[ROLE] || LB1.busy || (LB1.at && Date.now() - LB1.at < 20000)) return; LB1.at = Date.now(); const r0 = ROLE; api('lb', { op: 'list' }, { prio: 'bg' }).then(j => { if (ROLE !== r0) return; LB1.d = j; renderTiles(); if (!$('viewLb').hidden) renderLabFollowups() }).catch(() => { }) }
 const lb1Open = () => { const d = LB1.d; if (!d || d.role !== ROLE) { refreshLabFollowups(); return [] } return d.items.filter(x => x.st !== 'ready') };
-Object.keys(LB1_T).forEach(r => { const _f = TILES[r]; if (!_f) return; TILES[r] = () => { const L = _f(), i = L.findIndex(t => t.k === 'arch'), O = ROLE === r ? lb1Open() : [], late = O.filter(x => x.due < tDay()).length;
-  L.splice(i < 0 ? L.length : i, 0, { k: 'lb', c: 'lab', l: 'پیگیری لابراتوار', s: O.length ? fa(O.length) + ' کار نزد لابراتوار' + (late ? ' · ' + fa(late) + ' عقب‌افتاده' : '') : 'کارهای نزد لابراتوار و موعدشان', n: late, lb: 1 }); return L } });
 /* show (lb1 view): folded into show (js/core/001-perf1.js) */
 
 async function loadLabFollowups() { if (LB1.busy) return; LB1.busy = true; try { LB1.d = await api('lb', { op: 'list' }); LB1.at = Date.now() } catch (e) { toast(e.message, 1) } finally { LB1.busy = false } renderLabFollowups(); try { renderTiles() } catch (e) { } }
@@ -29,4 +27,6 @@ __onReady(()=>{document.addEventListener('click', async e => { const t = e.targe
 setInterval(() => { try { if (ROLE && LB1_T[ROLE] && !document.hidden) refreshLabFollowups() } catch (e) { } }, 60000);});
 /* the work-order sheet is gone: a prosthesis session is saved without an order (the server opens the lab item itself) */
 /* api layer 59: folded into api (js/core/001-perf1.js) */
-
+/* The home tile of the lab follow-up list (reception and manager). */
+function labFollowupTile() { const open = lb1Open(), late = open.filter(x => x.due < tDay()).length;
+  return { k: 'lb', c: 'lab', l: 'پیگیری لابراتوار', s: open.length ? fa(open.length) + ' کار نزد لابراتوار' + (late ? ' · ' + fa(late) + ' عقب‌افتاده' : '') : 'کارهای نزد لابراتوار و موعدشان', n: late, lb: 1 } }
